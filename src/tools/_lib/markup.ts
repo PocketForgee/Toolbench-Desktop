@@ -19,8 +19,8 @@ const fail = (src: string, at: number, msg: string): never => {
 };
 
 // ---------- XML ----------
-type Leaf = { t: "decl" | "pi" | "comment" | "cdata" | "doctype" | "text"; raw: string; at: number };
-type Open = { t: "open"; name: string; attrs: string[]; self: boolean; at: number; end: number };
+export type Leaf = { t: "decl" | "pi" | "comment" | "cdata" | "doctype" | "text"; raw: string; at: number };
+export type Open = { t: "open"; name: string; attrs: string[]; self: boolean; at: number; end: number };
 type Close = { t: "close"; name: string; at: number; end: number };
 type Tok = Leaf | Open | Close;
 
@@ -156,9 +156,18 @@ function tokenize(src: string): Tok[] {
   return toks;
 }
 
-type El = { open: Open; kids: Node[]; close?: Close };
-type Node = El | Leaf;
-const isEl = (x: Node): x is El => "open" in x;
+export type El = { open: Open; kids: Node[]; close?: Close };
+export type Node = El | Leaf;
+export const isEl = (x: Node): x is El => "open" in x;
+
+/** An element's attributes as [name, decoded value]. */
+export const attrsOf = (o: Open): [string, string][] =>
+  o.attrs.map((a) => {
+    const eq = a.indexOf("=");
+    return [a.slice(0, eq), htmlDecode(a.slice(eq + 2, -1))];
+  });
+/** Text of a text or CDATA node, decoded. */
+export const textOf = (l: Leaf) => (l.t === "cdata" ? l.raw.slice(9, -3) : l.t === "text" ? htmlDecode(l.raw) : "");
 
 export interface XmlInfo {
   root: string;

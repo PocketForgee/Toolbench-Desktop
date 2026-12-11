@@ -1112,9 +1112,21 @@ textarea.field {
   overflow: hidden;
   border: 1px solid var(--line2);
 }
-.stats div {
+.stats div,
+.stats button {
   background: var(--card);
   padding: 14px 16px;
+}
+.stats button {
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.stats button:active {
+  background: var(--hl);
 }
 .stats b {
   display: block;

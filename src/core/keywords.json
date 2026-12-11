@@ -40,6 +40,23 @@
   "smaller",
   "strip comments"
  ],
+ "curl-converter": [
+  "curl",
+  "convert",
+  "fetch",
+  "axios",
+  "python requests",
+  "copy as curl",
+  "http request"
+ ],
+ "docker-run-compose": [
+  "docker",
+  "docker run",
+  "docker compose",
+  "compose.yaml",
+  "container",
+  "convert"
+ ],
  "emi-calculator": [
   "emi",
   "loan",
@@ -140,6 +157,16 @@
   "size",
   "optimize"
  ],
+ "ip-address-converter": [
+  "ip address",
+  "ipv4",
+  "ipv6",
+  "decimal",
+  "hex",
+  "binary",
+  "reverse dns",
+  "ip to number"
+ ],
  "javascript-beautifier": [
   "javascript",
   "js",
@@ -159,6 +186,87 @@
   "compress",
   "smaller"
  ],
+ "json-to-c-class": [
+  "json",
+  "c#",
+  "csharp",
+  "dotnet",
+  "class",
+  "system.text.json",
+  "generate"
+ ],
+ "json-to-go-struct": [
+  "json",
+  "go",
+  "golang",
+  "struct",
+  "types",
+  "json tags",
+  "generate"
+ ],
+ "json-to-java-pojo": [
+  "json",
+  "java",
+  "pojo",
+  "class",
+  "jackson",
+  "getters setters",
+  "generate"
+ ],
+ "json-to-kotlin-data-class": [
+  "json",
+  "kotlin",
+  "data class",
+  "kotlinx serialization",
+  "android",
+  "types",
+  "generate"
+ ],
+ "json-to-python-pydantic": [
+  "json",
+  "python",
+  "pydantic",
+  "basemodel",
+  "dataclass",
+  "types",
+  "generate"
+ ],
+ "json-to-rust-serde": [
+  "json",
+  "rust",
+  "serde",
+  "struct",
+  "derive",
+  "types",
+  "generate"
+ ],
+ "json-to-swift-codable": [
+  "json",
+  "swift",
+  "codable",
+  "struct",
+  "ios",
+  "decodable",
+  "generate"
+ ],
+ "json-to-zod-schema": [
+  "json",
+  "zod",
+  "schema",
+  "typescript",
+  "validation",
+  "infer",
+  "generate"
+ ],
+ "json-xml": [
+  "json",
+  "xml",
+  "convert",
+  "json to xml",
+  "xml to json",
+  "soap",
+  "rss"
+ ],
  "jwt-decoder": [
   "jwt",
   "json web token",
@@ -168,6 +276,15 @@
   "exp",
   "oauth",
   "id token"
+ ],
+ "line-endings-and-tabs-converter": [
+  "line endings",
+  "crlf",
+  "lf",
+  "eol",
+  "tabs to spaces",
+  "indentation",
+  "dos2unix"
  ],
  "markdown-formatter": [
   "markdown",
@@ -186,6 +303,25 @@
   "telegraph",
   "itu",
   "cw"
+ ],
+ "ndjson-json-lines-converter": [
+  "ndjson",
+  "json lines",
+  "jsonl",
+  "json array",
+  "convert",
+  "logs",
+  "stream"
+ ],
+ "number-base-converter": [
+  "binary",
+  "hex",
+  "octal",
+  "decimal",
+  "base 36",
+  "radix",
+  "convert",
+  "number base"
  ],
  "password-generator": [
   "password",
@@ -295,6 +431,15 @@
   "clean",
   "extract text"
  ],
+ "svg-to-jsx": [
+  "svg",
+  "jsx",
+  "react",
+  "component",
+  "icon",
+  "classname",
+  "convert"
+ ],
  "text-ascii-codes": [
   "ascii",
   "char code",
@@ -311,6 +456,16 @@
   "binary to text",
   "bytes"
  ],
+ "text-encoding-converter-utf-8-latin-1-utf-16": [
+  "encoding",
+  "utf-8",
+  "latin-1",
+  "utf-16",
+  "mojibake",
+  "windows-1252",
+  "charset",
+  "garbled text"
+ ],
  "text-octal": [
   "octal",
   "base 8",
@@ -325,6 +480,23 @@
   "codepoint",
   "hex",
   "character"
+ ],
+ "timestamp-converter": [
+  "timestamp",
+  "unix time",
+  "epoch",
+  "iso 8601",
+  "date",
+  "milliseconds",
+  "convert"
+ ],
+ "toml-json": [
+  "toml",
+  "json",
+  "convert",
+  "cargo.toml",
+  "pyproject",
+  "config"
  ],
  "typescript-to-javascript": [
   "typescript",
@@ -366,6 +538,14 @@
   "speed",
   "metric",
   "imperial"
+ ],
+ "unix-timestamp": [
+  "unix",
+  "epoch",
+  "timestamp",
+  "now",
+  "current time",
+  "seconds since 1970"
  ],
  "url-decoder": [
   "url",

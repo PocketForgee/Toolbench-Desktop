@@ -103,10 +103,15 @@ export function TextTransform({ def }: { def: AnyDef }) {
           <Section title="Result">
             <div className="stats" role="status" aria-live="polite">
               {out.map((s) => (
-                <div key={s.label}>
+                <button
+                  type="button"
+                  key={s.label}
+                  onClick={() => copyText(s.value)}
+                  aria-label={`${s.label}: ${s.value}. Tap to copy`}
+                >
                   <b>{s.value}</b>
                   <span>{s.label}</span>
-                </div>
+                </button>
               ))}
             </div>
           </Section>

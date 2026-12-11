@@ -20,6 +20,7 @@
     "@tauri-apps/api": "^2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "smol-toml": "1.9.1",
     "sql-formatter": "15.10.0",
     "sucrase": "3.35.1",
     "terser": "5.51.4",

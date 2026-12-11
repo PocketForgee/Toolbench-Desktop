@@ -1,0 +1,283 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`JSON to code > csharp matches its snapshot 1`] = `
+"using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public class Address
+{
+    [JsonPropertyName("city")]
+    public string City { get; set; }
+
+    [JsonPropertyName("zip")]
+    public JsonElement? Zip { get; set; }
+}
+
+public class Order
+{
+    [JsonPropertyName("sku")]
+    public string Sku { get; set; }
+
+    [JsonPropertyName("qty")]
+    public long? Qty { get; set; }
+}
+
+public class Root
+{
+    [JsonPropertyName("id")]
+    public long Id { get; set; }
+
+    [JsonPropertyName("user_name")]
+    public string UserName { get; set; }
+
+    [JsonPropertyName("score")]
+    public double Score { get; set; }
+
+    [JsonPropertyName("tags")]
+    public List<string> Tags { get; set; }
+
+    [JsonPropertyName("address")]
+    public Address Address { get; set; }
+
+    [JsonPropertyName("orders")]
+    public List<Order> Orders { get; set; }
+}"
+`;
+
+exports[`JSON to code > go matches its snapshot 1`] = `
+"type Address struct {
+	City string \`json:"city"\`
+	Zip any \`json:"zip"\`
+}
+
+type Order struct {
+	Sku string \`json:"sku"\`
+	Qty int64 \`json:"qty,omitempty"\`
+}
+
+type Root struct {
+	ID int64 \`json:"id"\`
+	UserName string \`json:"user_name"\`
+	Score float64 \`json:"score"\`
+	Tags []string \`json:"tags"\`
+	Address Address \`json:"address"\`
+	Orders []Order \`json:"orders"\`
+}"
+`;
+
+exports[`JSON to code > java matches its snapshot 1`] = `
+"import java.util.List;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+public class Root {
+    private Long id;
+    @JsonProperty("user_name")
+    private String userName;
+    private Double score;
+    private List<String> tags;
+    private Address address;
+    private List<Order> orders;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getUserName() { return userName; }
+    public void setUserName(String userName) { this.userName = userName; }
+    public Double getScore() { return score; }
+    public void setScore(Double score) { this.score = score; }
+    public List<String> getTags() { return tags; }
+    public void setTags(List<String> tags) { this.tags = tags; }
+    public Address getAddress() { return address; }
+    public void setAddress(Address address) { this.address = address; }
+    public List<Order> getOrders() { return orders; }
+    public void setOrders(List<Order> orders) { this.orders = orders; }
+
+    public static class Address {
+        private String city;
+        private Object zip;
+
+        public String getCity() { return city; }
+        public void setCity(String city) { this.city = city; }
+        public Object getZip() { return zip; }
+        public void setZip(Object zip) { this.zip = zip; }
+    }
+
+    public static class Order {
+        private String sku;
+        private Long qty;
+
+        public String getSku() { return sku; }
+        public void setSku(String sku) { this.sku = sku; }
+        public Long getQty() { return qty; }
+        public void setQty(Long qty) { this.qty = qty; }
+    }
+}"
+`;
+
+exports[`JSON to code > kotlin matches its snapshot 1`] = `
+"import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+
+@Serializable
+data class Address(
+    val city: String,
+    val zip: JsonElement? = null,
+)
+
+@Serializable
+data class Order(
+    val sku: String,
+    val qty: Long? = null,
+)
+
+@Serializable
+data class Root(
+    val id: Long,
+    @SerialName("user_name") val userName: String,
+    val score: Double,
+    val tags: List<String>,
+    val address: Address,
+    val orders: List<Order>,
+)"
+`;
+
+exports[`JSON to code > pydantic matches its snapshot 1`] = `
+"from __future__ import annotations
+
+from typing import Any, Optional
+
+from pydantic import BaseModel
+
+
+class Address(BaseModel):
+    city: str
+    zip: Any = None
+
+
+class Order(BaseModel):
+    sku: str
+    qty: Optional[int] = None
+
+
+class Root(BaseModel):
+    id: int
+    user_name: str
+    score: float
+    tags: list[str]
+    address: Address
+    orders: list[Order]"
+`;
+
+exports[`JSON to code > rust matches its snapshot 1`] = `
+"use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Address {
+    pub city: String,
+    pub zip: Value,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Order {
+    pub sku: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub qty: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Root {
+    pub id: i64,
+    pub user_name: String,
+    pub score: f64,
+    pub tags: Vec<String>,
+    pub address: Address,
+    pub orders: Vec<Order>,
+}"
+`;
+
+exports[`JSON to code > swift matches its snapshot 1`] = `
+"import Foundation
+
+struct Address: Codable {
+    let city: String
+    let zip: JSONValue?
+}
+
+struct Order: Codable {
+    let sku: String
+    let qty: Int?
+}
+
+struct Root: Codable {
+    let id: Int
+    let userName: String
+    let score: Double
+    let tags: [String]
+    let address: Address
+    let orders: [Order]
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userName = "user_name"
+        case score
+        case tags
+        case address
+        case orders
+    }
+}
+
+/// Any JSON value, for fields whose type varies.
+enum JSONValue: Codable {
+    case string(String), number(Double), bool(Bool), array([JSONValue]), object([String: JSONValue]), null
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() { self = .null }
+        else if let v = try? c.decode(Bool.self) { self = .bool(v) }
+        else if let v = try? c.decode(Double.self) { self = .number(v) }
+        else if let v = try? c.decode(String.self) { self = .string(v) }
+        else if let v = try? c.decode([JSONValue].self) { self = .array(v) }
+        else { self = .object(try c.decode([String: JSONValue].self)) }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .string(let v): try c.encode(v)
+        case .number(let v): try c.encode(v)
+        case .bool(let v): try c.encode(v)
+        case .array(let v): try c.encode(v)
+        case .object(let v): try c.encode(v)
+        case .null: try c.encodeNil()
+        }
+    }
+}"
+`;
+
+exports[`JSON to code > zod matches its snapshot 1`] = `
+"import { z } from "zod";
+
+export const AddressSchema = z.object({
+  city: z.string(),
+  zip: z.null(),
+});
+export type Address = z.infer<typeof AddressSchema>;
+
+export const OrderSchema = z.object({
+  sku: z.string(),
+  qty: z.number().int().optional(),
+});
+export type Order = z.infer<typeof OrderSchema>;
+
+export const RootSchema = z.object({
+  id: z.number().int(),
+  user_name: z.string(),
+  score: z.number(),
+  tags: z.array(z.string()),
+  address: AddressSchema,
+  orders: z.array(OrderSchema),
+});
+export type Root = z.infer<typeof RootSchema>;"
+`;
