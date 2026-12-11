@@ -61,6 +61,13 @@
   "identifier",
   "javascript naming"
  ],
+ "caption-formatter": [
+  "instagram caption",
+  "caption formatter",
+  "format caption",
+  "hashtags at end",
+  "caption spacing"
+ ],
  "case-converter": [
   "case converter",
   "change case",
@@ -167,6 +174,14 @@
   "lock text",
   "cipher"
  ],
+ "engagement-rate-calculator": [
+  "engagement rate",
+  "instagram engagement",
+  "influencer rate",
+  "er calculator",
+  "likes per follower",
+  "reach rate"
+ ],
  "extract-emails": [
   "extract emails",
   "find email addresses",
@@ -234,6 +249,21 @@
   "regex replace",
   "bulk replace"
  ],
+ "git-branch-name-generator": [
+  "branch name",
+  "git branch",
+  "feature branch",
+  "branch naming convention",
+  "jira branch"
+ ],
+ "github-url-parser": [
+  "github url",
+  "repo url",
+  "clone url",
+  "raw github",
+  "github api url",
+  "ssh clone"
+ ],
  "graphql-formatter": [
   "graphql",
   "gql",
@@ -264,6 +294,14 @@
   "crc32",
   "checksum",
   "digest"
+ ],
+ "hashtag-formatter": [
+  "hashtag generator",
+  "make hashtags",
+  "hashtag formatter",
+  "camelcase hashtags",
+  "instagram hashtags",
+  "accessible hashtags"
  ],
  "hex-decoder": [
   "hex",
@@ -512,6 +550,14 @@
   "phrase frequency",
   "keyword stuffing"
  ],
+ "line-break-formatter": [
+  "line breaks",
+  "instagram line break",
+  "linkedin spacing",
+  "paragraph spacing",
+  "blank line",
+  "invisible character"
+ ],
  "line-counter": [
   "line count",
   "count lines",
@@ -535,6 +581,15 @@
   "numbered list",
   "add numbers",
   "remove line numbers"
+ ],
+ "lookalike-phishing-url-inspector": [
+  "phishing link",
+  "fake url",
+  "lookalike domain",
+  "homograph",
+  "punycode",
+  "is this link safe",
+  "scam link"
  ],
  "lorem-ipsum": [
   "lorem ipsum",
@@ -678,6 +733,21 @@
   "international domain",
   "homograph",
   "idna"
+ ],
+ "query-string-builder": [
+  "build query string",
+  "url parameters",
+  "encode params",
+  "urlencode",
+  "search params builder"
+ ],
+ "query-string-parser": [
+  "query string",
+  "parse query",
+  "url params",
+  "search params",
+  "decode query",
+  "form urlencoded"
  ],
  "random-base64-key-generator": [
   "base64 key",
@@ -828,6 +898,22 @@
   "encryption key",
   "env"
  ],
+ "semver-calculator": [
+  "semver range",
+  "npm range",
+  "caret tilde",
+  "version satisfies",
+  "dependency range",
+  "package.json version"
+ ],
+ "semver-parser": [
+  "semver",
+  "semantic version",
+  "version number",
+  "parse version",
+  "prerelease",
+  "npm version"
+ ],
  "sentence-case": [
   "sentence case",
   "capitalize first letter",
@@ -879,6 +965,14 @@
   "underscore",
   "python naming",
   "database column"
+ ],
+ "social-character-counter": [
+  "character limit",
+  "tweet length",
+  "twitter counter",
+  "caption length",
+  "linkedin character limit",
+  "post length"
  ],
  "sort-lines": [
   "sort lines",
@@ -1041,6 +1135,14 @@
   "hex",
   "character"
  ],
+ "thread-splitter": [
+  "thread maker",
+  "split tweet",
+  "twitter thread",
+  "threads post",
+  "bluesky thread",
+  "long post splitter"
+ ],
  "timestamp-converter": [
   "timestamp",
   "unix time",
@@ -1144,6 +1246,15 @@
   "turned text",
   "australian text"
  ],
+ "url-cleaner": [
+  "clean url",
+  "remove tracking",
+  "fbclid",
+  "gclid",
+  "tracking parameters",
+  "privacy link",
+  "unwrap redirect"
+ ],
  "url-decoder": [
   "url",
   "decode",
@@ -1161,6 +1272,30 @@
   "query string",
   "encodeuricomponent"
  ],
+ "url-parser": [
+  "url parser",
+  "parse url",
+  "url parts",
+  "query params",
+  "hostname",
+  "path",
+  "url decode"
+ ],
+ "utm-cleaner": [
+  "remove utm",
+  "utm cleaner",
+  "strip utm parameters",
+  "clean campaign link",
+  "utm_source"
+ ],
+ "utm-link-builder": [
+  "utm builder",
+  "campaign url",
+  "utm parameters",
+  "google analytics link",
+  "tracking link",
+  "campaign tagging"
+ ],
  "uuid-generator": [
   "uuid",
   "guid",
@@ -1168,6 +1303,22 @@
   "uuid v4",
   "uuid v7",
   "random id"
+ ],
+ "whatsapp-click-to-chat-link": [
+  "whatsapp link",
+  "wa.me",
+  "click to chat",
+  "whatsapp chat link",
+  "whatsapp business link",
+  "message link"
+ ],
+ "whatsapp-text-formatter": [
+  "whatsapp formatting",
+  "whatsapp bold",
+  "markdown to whatsapp",
+  "whatsapp italic",
+  "strikethrough whatsapp",
+  "chatgpt to whatsapp"
  ],
  "whitespace-visualizer": [
   "show whitespace",
@@ -1221,6 +1372,13 @@
   "lint",
   "kubernetes",
   "compose"
+ ],
+ "youtube-chapters-formatter": [
+  "youtube chapters",
+  "timestamps",
+  "video chapters",
+  "chapter markers",
+  "description timestamps"
  ],
  "zip-creator": [
   "zip",

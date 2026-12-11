@@ -7,6 +7,13 @@ import { diff } from "../src/tools/_lib/diff";
 import { flip, plain, STYLES, stylize, type StyleId } from "../src/tools/_lib/fancy";
 import { open, seal } from "../src/tools/_lib/seal";
 import braille from "../src/tools/text/braille-translator";
+import nodeSemver from "semver";
+import {
+  compare as compareV,
+  parse as parseV,
+  parseRange,
+  satisfies as semverSatisfies,
+} from "../src/tools/_lib/semver";
 
 const mods = import.meta.glob<{ default: ToolDef<string, string, Record<string, unknown>> }>("../src/tools/text/*.ts", {
   eager: true,
@@ -195,4 +202,39 @@ describe("encrypt and decrypt text", () => {
       { numRuns: 8 },
     );
   }, 30_000);
+});
+
+describe("semver ranges match npm's node-semver", () => {
+  const num = fc.integer({ min: 0, max: 3 });
+  const pre = fc.option(fc.constantFrom("alpha", "beta.1", "rc.2", "0"), { nil: undefined });
+  const ver = fc.tuple(num, num, num, pre).map(([a, b, c, p]) => `${a}.${b}.${c}${p ? "-" + p : ""}`);
+  const part = fc.oneof(
+    ver,
+    fc.tuple(num, num).map(([a, b]) => `${a}.${b}`),
+    num.map(String),
+    fc.tuple(num, fc.constantFrom("x", "*")).map(([a, x]) => `${a}.${x}`),
+  );
+  const cmp = fc.tuple(fc.constantFrom("", "^", "~", ">=", "<=", ">", "<", "="), part).map(([o, p]) => o + p);
+  const range = fc.oneof(
+    fc.array(cmp, { minLength: 1, maxLength: 2 }).map((a) => a.join(" ")),
+    fc.tuple(cmp, cmp).map(([a, b]) => `${a} || ${b}`),
+    fc.tuple(part, part).map(([a, b]) => `${a} - ${b}`),
+  );
+
+  it("satisfies() agrees on random ranges and versions", () => {
+    fc.assert(
+      fc.property(range, ver, (r, v) => {
+        expect(semverSatisfies(parseV(v), parseRange(r)), `${v} in ${r}`).toBe(nodeSemver.satisfies(v, r));
+      }),
+      { numRuns: 3000 },
+    );
+  });
+
+  it("compare() agrees", () => {
+    fc.assert(
+      fc.property(ver, ver, (a, b) => {
+        expect(compareV(parseV(a), parseV(b))).toBe(nodeSemver.compare(a, b));
+      }),
+    );
+  });
 });
