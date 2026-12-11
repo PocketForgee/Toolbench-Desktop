@@ -4,6 +4,9 @@ import fc from "fast-check";
 import type { RunContext, ToolDef } from "../src/core/types";
 import { CASES, convert, words, type Case } from "../src/tools/_lib/case";
 import { diff } from "../src/tools/_lib/diff";
+import { flip, plain, STYLES, stylize, type StyleId } from "../src/tools/_lib/fancy";
+import { open, seal } from "../src/tools/_lib/seal";
+import braille from "../src/tools/text/braille-translator";
 
 const mods = import.meta.glob<{ default: ToolDef<string, string, Record<string, unknown>> }>("../src/tools/text/*.ts", {
   eager: true,
@@ -138,4 +141,58 @@ describe("diff (Myers)", () => {
       { numRuns: 200 },
     );
   });
+});
+
+describe("fancy text", () => {
+  const ascii = fc.string({ unit: fc.integer({ min: 32, max: 126 }).map((c) => String.fromCharCode(c)) });
+  const alnum = fc.string({
+    unit: fc.constantFrom(..."abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "),
+  });
+
+  it("upside down twice gives the text back", () => {
+    fc.assert(
+      fc.property(ascii, (s) => {
+        expect(flip(flip(s))).toBe(s);
+      }),
+    );
+  });
+
+  it("every style turns back into plain text", () => {
+    const keepCase = (Object.keys(STYLES) as StyleId[]).filter((s) => s !== "blackBubble" && s !== "squares");
+    fc.assert(
+      fc.property(alnum, fc.constantFrom(...keepCase), (s, style) => {
+        expect(plain(stylize(s, style))).toBe(s);
+      }),
+    );
+    fc.assert(
+      fc.property(alnum, fc.constantFrom<StyleId>("blackBubble", "squares"), (s, style) => {
+        expect(plain(stylize(s, style))).toBe(s.toUpperCase());
+      }),
+    );
+  });
+});
+
+describe("braille", () => {
+  it("round-trips letters, numbers and punctuation", async () => {
+    const text = fc.string({ unit: fc.constantFrom(..."abcxyzABQZ0159 ,.?!-'") }).map((s) => s.replace(/\s+/g, " "));
+    await fc.assert(
+      fc.asyncProperty(text, async (s) => {
+        const b = await braille.run(s, { to: "braille" }, ctx);
+        expect(await braille.run(b, { to: "text" }, ctx)).toBe(s);
+      }),
+    );
+  });
+});
+
+describe("encrypt and decrypt text", () => {
+  it("opens what it locks, and only with the same password", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.string({ unit: "grapheme", minLength: 1 }), fc.string({ minLength: 1 }), async (s, pw) => {
+        const locked = await seal(s, pw);
+        expect(await open(locked, pw)).toBe(s);
+        await expect(open(locked, pw + "x")).rejects.toThrow(/Wrong password/);
+      }),
+      { numRuns: 8 },
+    );
+  }, 30_000);
 });

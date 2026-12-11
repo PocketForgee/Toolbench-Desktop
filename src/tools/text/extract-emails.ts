@@ -1,14 +1,11 @@
-import { extractTool } from "../_lib/extract";
-
-// Practical address shape (RFC 5322 minus quoted and bracketed forms, which people don't write in prose).
-const EMAIL = /[\p{L}\p{N}._%+-]+@(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}/gu;
+import { EMAIL_RE, extractTool } from "../_lib/extract";
 
 export default extractTool({
   id: "extract-emails",
   name: "Extract Emails",
   keywords: ["extract emails", "find email addresses", "email extractor", "email list", "harvest emails"],
   about: "Every email address in a text, one per line. Repeats with different capitals count once.",
-  find: (text) => Array.from(text.matchAll(EMAIL), (m) => m[0].replace(/^[.]+|[.]+$/g, "")),
+  find: (text) => Array.from(text.matchAll(EMAIL_RE), (m) => m[0].replace(/^[.]+|[.]+$/g, "")),
   key: (s) => s.toLowerCase(),
   examples: [
     {

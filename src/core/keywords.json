@@ -31,6 +31,29 @@
   "binary to text",
   "mime"
  ],
+ "bold-text-generator": [
+  "bold text",
+  "bold font",
+  "bold letters",
+  "linkedin bold",
+  "instagram bold",
+  "unicode bold"
+ ],
+ "braille-translator": [
+  "braille",
+  "braille translator",
+  "text to braille",
+  "braille to text",
+  "ueb",
+  "blind alphabet"
+ ],
+ "bubble-text": [
+  "bubble text",
+  "circle letters",
+  "circled text",
+  "bubble font",
+  "enclosed letters"
+ ],
  "camelcase": [
   "camelcase",
   "camel case",
@@ -89,6 +112,20 @@
   "copy as curl",
   "http request"
  ],
+ "cursive-text-generator": [
+  "cursive text",
+  "script font",
+  "handwriting font",
+  "calligraphy text",
+  "fancy cursive"
+ ],
+ "decrypt-text": [
+  "decrypt text",
+  "unlock text",
+  "open secret message",
+  "aes decrypt",
+  "decipher"
+ ],
  "docker-run-compose": [
   "docker",
   "docker run",
@@ -121,6 +158,14 @@
   "car loan",
   "mortgage",
   "interest"
+ ],
+ "encrypt-text": [
+  "encrypt text",
+  "password protect text",
+  "aes",
+  "secret message",
+  "lock text",
+  "cipher"
  ],
  "extract-emails": [
   "extract emails",
@@ -163,6 +208,23 @@
   "get links",
   "url extractor",
   "link grabber"
+ ],
+ "fancy-text-generator": [
+  "fancy text",
+  "font generator",
+  "instagram fonts",
+  "cool text",
+  "stylish text",
+  "unicode fonts",
+  "bio fonts"
+ ],
+ "fancy-text-to-plain-text": [
+  "fancy text to normal",
+  "remove fancy font",
+  "unicode to plain",
+  "normalize text",
+  "unfancy",
+  "searchable text"
  ],
  "find-and-replace": [
   "find and replace",
@@ -282,6 +344,15 @@
   "size",
   "optimize"
  ],
+ "invisible-character-detector": [
+  "invisible characters",
+  "zero width space",
+  "hidden characters",
+  "bidi",
+  "trojan source",
+  "nbsp",
+  "watermark"
+ ],
  "ip-address-converter": [
   "ip address",
   "ipv4",
@@ -291,6 +362,13 @@
   "binary",
   "reverse dns",
   "ip to number"
+ ],
+ "italic-text-generator": [
+  "italic text",
+  "italic font",
+  "slanted text",
+  "unicode italic",
+  "italics for instagram"
  ],
  "javascript-beautifier": [
   "javascript",
@@ -482,6 +560,20 @@
   "prettier",
   "tables"
  ],
+ "markdown-link-extractor": [
+  "markdown links",
+  "extract links",
+  "readme links",
+  "link checker list",
+  "reference links"
+ ],
+ "markdown-toc-generator": [
+  "table of contents",
+  "markdown toc",
+  "readme toc",
+  "heading links",
+  "github anchors"
+ ],
  "mock-json-generator": [
   "mock data",
   "fake data",
@@ -506,6 +598,14 @@
   "url-safe id",
   "random id",
   "unique"
+ ],
+ "nato-phonetic-alphabet": [
+  "nato alphabet",
+  "phonetic alphabet",
+  "spelling alphabet",
+  "alfa bravo charlie",
+  "spell over phone",
+  "icao alphabet"
  ],
  "ndjson-json-lines-converter": [
   "ndjson",
@@ -758,6 +858,21 @@
   "kebab",
   "friendly url"
  ],
+ "small-caps-text": [
+  "small caps",
+  "tiny capitals",
+  "small capital letters",
+  "smallcaps generator"
+ ],
+ "smart-quotes-to-straight": [
+  "smart quotes",
+  "curly quotes",
+  "straight quotes",
+  "fix quotes",
+  "apostrophes",
+  "typographer quotes",
+  "em dash"
+ ],
  "snake-case": [
   "snake case",
   "snake_case",
@@ -807,6 +922,13 @@
   "authorized_keys",
   "github ssh",
   "openssh"
+ ],
+ "strikethrough-text": [
+  "strikethrough",
+  "crossed out text",
+  "strike text",
+  "underline text",
+  "line through"
  ],
  "string-literal-escaper-java-python-c": [
   "escape",
@@ -869,6 +991,14 @@
   "binary to text",
   "bytes"
  ],
+ "text-cleaner": [
+  "clean text",
+  "tidy text",
+  "fix pasted text",
+  "remove formatting",
+  "normalize whitespace",
+  "pdf text fix"
+ ],
  "text-diff": [
   "diff",
   "compare text",
@@ -893,6 +1023,15 @@
   "text to octal",
   "octal to text",
   "bytes"
+ ],
+ "text-redactor": [
+  "redact",
+  "redaction",
+  "hide personal info",
+  "mask pii",
+  "censor text",
+  "anonymize",
+  "black out"
  ],
  "text-unicode-code-points": [
   "unicode",
@@ -998,6 +1137,13 @@
   "all caps",
   "caps lock"
  ],
+ "upside-down-text": [
+  "upside down text",
+  "flip text",
+  "rotate text",
+  "turned text",
+  "australian text"
+ ],
  "url-decoder": [
   "url",
   "decode",
@@ -1022,6 +1168,14 @@
   "uuid v4",
   "uuid v7",
   "random id"
+ ],
+ "whitespace-visualizer": [
+  "show whitespace",
+  "tabs vs spaces",
+  "trailing whitespace",
+  "visible spaces",
+  "line endings",
+  "crlf"
  ],
  "word-counter": [
   "count",
