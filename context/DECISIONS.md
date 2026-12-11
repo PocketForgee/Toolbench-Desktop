@@ -22,4 +22,10 @@ Locked decisions, newest first. Change one only when the user says so, and add a
 | 2026-12-12 | React Compiler through Babel (`@rolldown/plugin-babel` + `reactCompilerPreset`); the native oxc compiler is still experimental | phase 1 |
 | 2026-12-12 | Tailwind palette switched off (`--color-*: initial`): utilities exist only for DESIGN.md tokens | phase 1 |
 | 2026-12-12 | Emulator: API 35 Google APIs **16 KB page** x86_64 image (`D:\dev\sysimg`, started with `-sysdir`); the SDK's API 35 and 37.1 images were incomplete | phase 1 |
+| 2026-12-12 | Router: TanStack Router with **hash history**, so Android back walks the web view history. Sheets and confirms are native `<dialog>` | phase 2 |
+| 2026-12-12 | Files on Android stay SAF `content://` URIs; Kotlin detaches an fd and Rust owns it (`File::from_raw_fd`). Rust reads paths only inside the app cache (widen for Windows in phase 9) | phase 2 |
+| 2026-12-12 | Outputs live in the app cache until saved and are cleared at start-up. Save = MediaStore Downloads (Android 10+), "Save as" on Android 8–9. No storage permission | phase 2 |
+| 2026-12-12 | Photo metadata: EXIF orientation is applied to pixels and **all** metadata is dropped on re-encode (plan said strip GPS only). No `kamadak-exif`: `image` 0.25 reads orientation | phase 2 |
+| 2026-12-12 | mozjpeg built without nasm: NEON SIMD on arm64, plain C on x86_64. libdeflate (via oxipng) needs `/std:c11` on MSVC, set in `.cargo/config.toml` | phase 2 |
+| 2026-12-12 | File tools' examples name the `cargo test` cases that prove them; the JS example runner skips `file` and `studio` templates | phase 2 |
 | standing | The user uploads to the Play Store; Claude never publishes alone. Commits carry no Claude attribution | `build-plan/00-RULES.md` |

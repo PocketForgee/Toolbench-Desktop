@@ -1,0 +1,77 @@
+// Fields → one headline figure, supporting rows and an optional table, live (PHASE-02 step 5).
+import { useEffect, useState } from "react";
+import type { CalcResult } from "../core/types";
+import { Card, Section } from "../ui/kit";
+import { About, errorText, lightCtx, Options, type AnyDef } from "./common";
+
+export function Calculator({ def }: { def: AnyDef }) {
+  const [opts, setOpts] = useState(def.options?.defaults ?? {});
+  const [out, setOut] = useState<CalcResult | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    def.run(null, opts, lightCtx()).then(
+      (o: CalcResult) => live && (setOut(o), setErr(null)),
+      (e: unknown) => live && (setOut(null), setErr(errorText(e))),
+    );
+    return () => {
+      live = false;
+    };
+  }, [def, opts]);
+
+  return (
+    <main className="main screen">
+      <About def={def} />
+      <Card className="result">
+        {out ? (
+          <div role="status" aria-live="polite">
+            <div className="big num">{out.primary.value}</div>
+            <p className="what">{out.primary.label}</p>
+            {out.rows?.map(([l, v]) => (
+              <div key={l} className="kv" style={{ padding: "10px 0" }}>
+                <span>{l}</span>
+                <span className="num">{v}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p role="alert" style={{ margin: 0, color: "var(--bad)" }}>
+            {err ?? " "}
+          </p>
+        )}
+      </Card>
+      {def.options && (
+        <Section title="Numbers">
+          <Options fields={def.options.fields} value={opts} onChange={setOpts} />
+        </Section>
+      )}
+      {out?.table && (
+        <Section title={out.table.caption}>
+          <Card className="scrollx">
+            <table className="table">
+              <thead>
+                <tr>
+                  {out.table.head.map((h) => (
+                    <th key={h} scope="col">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {out.table.rows.map((r, i) => (
+                  <tr key={i}>
+                    {r.map((c, j) => (
+                      <td key={j}>{c}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </Section>
+      )}
+    </main>
+  );
+}

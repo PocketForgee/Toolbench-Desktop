@@ -1,0 +1,243 @@
+// Pieces every template shares: options form, run context, copy/save, Send to.
+import { useEffect, useId, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { invoke } from "@tauri-apps/api/core";
+import { byId } from "../core/catalog";
+import { createDocument, openFd } from "../core/files";
+import { inTauri } from "../core/ipc";
+import { consumersOf, savePipeline, sendTo } from "../core/pipeline";
+import type { IO, OptionField, RunContext, ToolDef } from "../core/types";
+import { ToolError } from "../core/types";
+import { CAT_ICON } from "../design/icons";
+import { toast } from "../ui/feedback";
+import { Card, Chips, List, ListRow, Section, Segmented, Slider } from "../ui/kit";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyDef = ToolDef<any, any, any>;
+
+export const lightCtx = (signal = new AbortController().signal): RunContext => ({
+  signal,
+  progress: () => {},
+  engine: (command, args) => invoke(command, args),
+});
+
+/** The message to show for a failed run: a ToolError as written, anything else as a plain fallback. */
+export const errorText = (e: unknown) =>
+  e instanceof ToolError ? e.message : e instanceof Error ? `Something went wrong: ${e.message}` : String(e);
+
+export function About({ def }: { def: AnyDef }) {
+  return <p style={{ margin: "4px 4px 16px", color: "var(--ink2)" }}>{def.about}</p>;
+}
+
+/** Renders a ToolDef's option fields. */
+export function Options<O extends Record<string, unknown>>({
+  fields,
+  value,
+  onChange,
+  locked,
+}: {
+  fields: OptionField[];
+  value: O;
+  onChange(v: O): void;
+  locked?: boolean;
+}) {
+  const set = (k: string, v: unknown) => onChange({ ...value, [k]: v });
+  return (
+    <Card className={locked ? "disabled-sec" : undefined}>
+      {fields
+        .filter((f) => !f.when || f.when(value))
+        .map((f) => (
+          <Field key={f.key} f={f} v={value[f.key]} set={(v) => set(f.key, v)} locked={locked} />
+        ))}
+    </Card>
+  );
+}
+
+function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unknown): void; locked?: boolean }) {
+  const id = useId();
+  if (f.type === "slider")
+    return (
+      <div className="opt">
+        <Slider
+          label={f.label}
+          value={v as number}
+          min={f.min}
+          max={f.max}
+          step={f.step}
+          ends={f.ends}
+          onChange={set}
+          disabled={locked}
+        />
+      </div>
+    );
+  if (f.type === "segmented" || f.type === "chips") {
+    const C = f.type === "chips" ? Chips : Segmented;
+    return (
+      <div className="opt">
+        <div className="opt-h">
+          <span id={id}>{f.label}</span>
+        </div>
+        <C
+          labelledBy={id}
+          value={v as string}
+          choices={f.choices as [string, string][]}
+          onChange={set}
+          disabled={locked}
+        />
+      </div>
+    );
+  }
+  if (f.type === "toggle")
+    return (
+      <label className="opt" style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 56 }}>
+        <span style={{ flex: 1 }}>
+          <span style={{ fontWeight: 500, display: "block" }}>{f.label}</span>
+          {f.hint && <span style={{ color: "var(--ink2)", fontSize: 14 }}>{f.hint}</span>}
+        </span>
+        <input
+          type="checkbox"
+          checked={!!v}
+          onChange={(e) => set(e.target.checked)}
+          disabled={locked}
+          className="size-6"
+        />
+      </label>
+    );
+  if (f.type === "select")
+    return (
+      <div className="opt">
+        <label className="opt-h" htmlFor={id}>
+          {f.label}
+        </label>
+        <select id={id} className="field" value={v as string} onChange={(e) => set(e.target.value)} disabled={locked}>
+          {f.choices.map(([c, l]) => (
+            <option key={c} value={c}>
+              {l}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  return (
+    <NumberField f={f as Extract<OptionField, { type: "number" }>} v={v as number} set={set} locked={locked} id={id} />
+  );
+}
+
+/** Numbers are typed as text so "1,00" or "" mid-edit never jump; the template sees NaN until valid. */
+function NumberField({
+  f,
+  v,
+  set,
+  locked,
+  id,
+}: {
+  f: Extract<OptionField, { type: "number" }>;
+  v: number;
+  set(v: unknown): void;
+  locked?: boolean;
+  id: string;
+}) {
+  const [text, setText] = useState(Number.isFinite(v) ? String(v) : "");
+  // Follow outside changes (a reset) without fighting the user's own typing.
+  const [seen, setSeen] = useState(v);
+  if (!Object.is(v, seen)) {
+    setSeen(v);
+    if (Number.isFinite(v) && Number(text.replace(/,/g, "")) !== v) setText(String(v));
+  }
+  return (
+    <div className="opt">
+      <div className="opt-h">
+        <label htmlFor={id}>{f.label}</label>
+        {f.unit && <span className="v">{f.unit}</span>}
+      </div>
+      <input
+        id={id}
+        className="field num"
+        inputMode="decimal"
+        value={text}
+        disabled={locked}
+        onChange={(e) => {
+          setText(e.target.value);
+          const t = e.target.value.replace(/,/g, "").replace(/−/g, "-").trim();
+          set(t === "" ? NaN : Number(t));
+        }}
+      />
+    </div>
+  );
+}
+
+export async function copyText(text: string) {
+  await navigator.clipboard.writeText(text);
+  toast("Copied");
+}
+
+/** Save text through the system "Save as" (Android) or a download (browser dev). */
+export async function saveText(name: string, text: string, mime = "text/plain") {
+  if (!inTauri()) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+    a.download = name;
+    a.click();
+    return true;
+  }
+  const uri = await createDocument(name, mime);
+  if (!uri) return false;
+  await invoke("write_text_fd", { fd: await openFd(uri, "w"), text });
+  toast("Saved", name);
+  return true;
+}
+
+/** Tools that take this output; tapping one hands the value over. Hidden when nothing fits. */
+export function SendTo({
+  from,
+  io,
+  value,
+  what,
+}: {
+  from: string;
+  io: IO;
+  value: unknown;
+  what?: (id: string) => string;
+}) {
+  const [ids, setIds] = useState<string[]>([]);
+  const navigate = useNavigate();
+  useEffect(() => {
+    let live = true;
+    consumersOf(io, from).then((x) => live && setIds(x));
+    return () => {
+      live = false;
+    };
+  }, [io, from]);
+  if (!ids.length) return null;
+  return (
+    <Section title="Send to">
+      <Card>
+        <List>
+          {ids.map((id) => {
+            const t = byId.get(id)!;
+            return (
+              <li key={id}>
+                <ListRow
+                  icon={CAT_ICON[t.category] ?? "file"}
+                  title={t.name}
+                  sub={what?.(id)}
+                  label={`Send to ${t.name}`}
+                  chev
+                  onClick={async () => {
+                    const offer = await sendTo(from, id, io, value);
+                    navigate({ to: "/tool/$id", params: { id } });
+                    if (offer)
+                      toast("Keep this as a pipeline?", `${byId.get(from)!.name} then ${t.name}`, {
+                        label: "Save pipeline",
+                        run: () => savePipeline(offer.id).then(() => toast("Pipeline saved", "In Library")),
+                      });
+                  }}
+                />
+              </li>
+            );
+          })}
+        </List>
+      </Card>
+    </Section>
+  );
+}

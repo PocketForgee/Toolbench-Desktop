@@ -1,11 +1,12 @@
-// Builds prototypes/shared/catalog.json (1000 tools) from:
+// Builds src/core/catalog.json (1000 tools, copied to prototypes/shared/) from:
 //   1. the parity list (551 tool names, snapshot in tools/parity.json, fetched once with --fetch)
 //   2. docs/TOOLS-new.md (our 449 new tools)
 // Usage: node tools/build-catalog.mjs [--fetch]
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const PARITY = "tools/parity.json";
-const OUT = "prototypes/shared/catalog.json";
+const OUT = "src/core/catalog.json"; // source of truth; a copy goes to prototypes/shared for the HTML prototypes
+const PROTO_COPY = "prototypes/shared/catalog.json";
 
 // Featured tools on the reference index have no section heading; map them by hand.
 const FEATURED = {
@@ -101,6 +102,8 @@ console.assert(tools.every((t) => t.category), "tool without category");
 
 const counts = {};
 for (const t of tools) counts[t.category] = (counts[t.category] ?? 0) + 1;
-writeFileSync(OUT, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), total: tools.length, counts, tools }));
+const json = JSON.stringify({ generated: new Date().toISOString().slice(0, 10), total: tools.length, counts, tools });
+writeFileSync(OUT, json);
+writeFileSync(PROTO_COPY, json);
 console.log(tools.length, "tools,", ids.size, "unique ids");
 console.log(counts);

@@ -1,11 +1,11 @@
-// Assigns every tool in prototypes/shared/catalog.json to exactly one build phase (Android first).
+// Assigns every tool in src/core/catalog.json to exactly one build phase (Android first).
 // Writes build-plan/tools/phase-NN.json and build-plan/tools/desktop-later.json.
 // The checklist (context/TOOLS.md) is rendered by tools/progress.mjs, which keeps the ticks.
 // Run: node tools/plan-phases.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 const root = new URL("..", import.meta.url);
-const { tools } = JSON.parse(readFileSync(new URL("prototypes/shared/catalog.json", root), "utf8"));
+const { tools } = JSON.parse(readFileSync(new URL("src/core/catalog.json", root), "utf8"));
 
 const PILOTS = ["word-counter", "password-generator", "emi-calculator", "unit-converter", "habit-tracker", "image-compressor", "zip-creator"];
 const STUDIO = /\b(Studio|Editor|Maker|Builder|Board|Whiteboard|Mind Map|Flowchart|Gantt|Recorder|Playground|Graphing Calculator|Tuner|Sketchpad|Teleprompter|Planner)\b/;

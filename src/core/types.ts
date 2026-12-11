@@ -1,0 +1,153 @@
+// The tool contract (build-plan/00-RULES.md §4). Every tool is data: one ToolDef file.
+
+export type IO =
+  "none" | "text" | "number" | "json" | "csv" | "image[]" | "pdf" | "pdf[]" | "file[]" | "audio" | "video" | "archive";
+
+export type Category =
+  | "Images"
+  | "PDF"
+  | "Data"
+  | "Developer"
+  | "Text & writing"
+  | "Media"
+  | "Files"
+  | "Design"
+  | "Utilities"
+  | "Finance"
+  | "Business"
+  | "Security"
+  | "Social"
+  | "Health"
+  | "Student"
+  | "Math"
+  | "Productivity"
+  | "Home & DIY"
+  | "Kitchen"
+  | "Travel"
+  | "Device";
+
+export type Platform = "android" | "windows";
+export type Region = "IN" | "US" | "UK";
+export type TemplateName = "text" | "calculator" | "converter" | "generator" | "file" | "tracker" | "studio";
+
+/** One row of src/core/catalog.json. */
+export interface CatalogTool {
+  id: string;
+  name: string;
+  category: Category;
+  template: TemplateName;
+  region: Region | null;
+  platforms: Platform[];
+  online: boolean;
+  source?: "parity" | "new";
+}
+
+/** Options a template renders. Keys match the tool's Opt type. */
+/** `when` hides a field that does not apply to the current options (e.g. quality for lossless PNG). */
+export type OptionField = { when?: (opts: Record<string, unknown>) => boolean } & (
+  | { key: string; label: string; type: "slider"; min: number; max: number; step?: number; ends?: [string, string] }
+  | { key: string; label: string; type: "segmented" | "chips"; choices: [value: string | number, label: string][] }
+  | { key: string; label: string; type: "toggle"; hint?: string }
+  | { key: string; label: string; type: "number"; min?: number; max?: number; step?: number; unit?: string }
+  | { key: string; label: string; type: "select"; choices: [value: string, label: string][] }
+);
+
+export type OptionSchema<Opt> = { fields: OptionField[]; defaults: Opt };
+
+export interface RunContext {
+  signal: AbortSignal;
+  progress(p: number, note?: string): void;
+  engine: EngineCall;
+}
+export type EngineCall = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
+
+export interface Example<I, O, Opt> {
+  name: string;
+  input: I;
+  opts?: Partial<Opt>;
+  /** Expected output, or a predicate for outputs that are random or approximate. */
+  expect?: O | ((out: O) => boolean);
+  /** For invalid input: the message must contain this text. */
+  error?: string;
+}
+
+export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>> {
+  id: string;
+  name: string;
+  category: Category;
+  template: TemplateName;
+  keywords: string[];
+  io: { in: IO; out: IO };
+  options?: OptionSchema<Opt>;
+  platforms: Platform[];
+  online?: boolean;
+  region?: Region;
+  run(input: I, opts: Opt, ctx: RunContext): Promise<O>;
+  examples: Example<I, O, Opt>[];
+  about: string;
+  /** Template data that is not an option. Converter: the unit groups. */
+  converter?: { groups: Record<string, { label: string; units: [id: string, label: string][] }> };
+  /** File tools: what they accept and how the screen talks about it. */
+  file?: FileSpec;
+  /** Tracker: what one series is and how a day is recorded. */
+  tracker?: { kind: "check" | "number"; series: string; add: string; unit?: string; days: number };
+}
+
+export interface FileSpec {
+  /** Picker types, like ["image/*"]. Empty: any file. */
+  accept: string[];
+  /** Accepted extensions, lower case. Empty: any. */
+  exts: string[];
+  /** "Not a photo. Pick JPG, PNG or WebP." */
+  reject: string;
+  noun: [one: string, many: string];
+  verb: [doing: string, done: string];
+  /** Drop area text and its hand-written note. */
+  hint: string;
+  hand: string;
+  /** Read each file for a thumbnail and its pixel size. */
+  thumbs?: boolean;
+  /** Show a live size estimate before running. */
+  estimate?: boolean;
+  /** All inputs make one output (ZIP), rather than one output each. */
+  many?: boolean;
+}
+
+/** A file a tool can read: picked or shared (content URI), or made by an earlier tool (app-cache path). */
+export interface FileRef {
+  name: string;
+  size: number;
+  mime: string;
+  uri?: string;
+  path?: string;
+}
+export interface FileProgress {
+  index: number;
+  done: number;
+  total: number;
+  error: string | null;
+}
+export interface FileJob {
+  files: FileRef[];
+  onFile?(p: FileProgress): void;
+}
+export interface FileResult {
+  outputs: (FileRef & { index: number; path: string })[];
+  /** [input index, message] for inputs that failed; the rest finished. */
+  errors: [number, string][];
+}
+
+/** Text tools may return text, or figures shown as a grid. */
+export interface Stat {
+  label: string;
+  value: string;
+}
+/** Calculator output: one headline figure, supporting rows, an optional table. */
+export interface CalcResult {
+  primary: { label: string; value: string };
+  rows?: [label: string, value: string][];
+  table?: { caption: string; head: string[]; rows: string[][] };
+}
+
+/** A user-facing error: the message is shown inline as is. */
+export class ToolError extends Error {}

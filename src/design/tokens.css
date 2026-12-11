@@ -65,6 +65,7 @@
   --p-rose: #ebc0c9;
   --btn-bg: #2b2838;
   --btn-fg: #fffdf8;
+  --on-pastel: #2b2838; /* DESIGN.md §13: text on pastels stays dark in both themes */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font: "Inter", system-ui, sans-serif;
   --hand: "Caveat", cursive;
@@ -97,31 +98,4 @@
   color-scheme: dark;
 }
 
-/* The signature (DESIGN.md §5.1): pressable things and the drop area only. */
-.ink {
-  border: 2px solid var(--outline);
-  border-radius: 12px 14px 11px 15px / 14px 11px 15px 12px;
-  box-shadow: 3px 4px 0 var(--shadow);
-  transition:
-    transform 0.12s var(--ease),
-    box-shadow 0.12s var(--ease);
-}
-.ink:active {
-  transform: translate(3px, 4px);
-  box-shadow: 0 0 0 var(--shadow);
-}
-.ink.sm {
-  box-shadow: 2px 3px 0 var(--shadow);
-}
-.ink.sm:active {
-  transform: translate(2px, 3px);
-}
-.ink.lg {
-  border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px;
-  box-shadow: 5px 6px 0 var(--shadow);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ink {
-    transition: none;
-  }
-}
+/* The signature (.ink, DESIGN.md §5.1) and all component styles live in src/ui/ui.css. */

@@ -28,4 +28,6 @@ kotlin {
 
 dependencies {
     implementation(project(":tauri-android"))
+    // ActivityResult for the file picker and "Save as" callbacks; the app already ships this version.
+    implementation("androidx.activity:activity-ktx:1.10.1")
 }

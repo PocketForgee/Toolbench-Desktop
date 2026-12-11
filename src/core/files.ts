@@ -1,0 +1,82 @@
+// Files on Android go through the Kotlin plugin as SAF content:// URIs and detached fds (00-RULES §4).
+import { invoke } from "@tauri-apps/api/core";
+import { inTauri } from "./ipc";
+
+import type { FileRef } from "./types";
+
+export type PickedFile = FileRef & { uri: string };
+
+/** Opens the system picker. `mimes` like ["image/*"]; empty means any file. */
+export async function pickFiles(mimes: string[] = [], multiple = true): Promise<PickedFile[]> {
+  if (inTauri()) {
+    const r = await invoke<{ files: PickedFile[] }>("plugin:toolkit|pick_files", { mimes, multiple });
+    return r.files;
+  }
+  return browserPick(mimes, multiple);
+}
+
+/** A detached file descriptor for Rust. The caller (Rust) owns and closes it. */
+export async function openFd(uri: string, mode: "r" | "w" = "r"): Promise<number> {
+  const r = await invoke<{ fd: number }>("plugin:toolkit|open_fd", { uri, mode });
+  return r.fd;
+}
+
+/** Ask where to save (ACTION_CREATE_DOCUMENT). Null when the user backs out. */
+export async function createDocument(name: string, mime: string): Promise<string | null> {
+  const r = await invoke<{ uri: string | null }>("plugin:toolkit|create_document", { name, mime });
+  return r.uri;
+}
+
+/** Save straight into Downloads (MediaStore). Returns the new file's content URI. */
+export async function downloadsUri(name: string, mime: string): Promise<string> {
+  const r = await invoke<{ uri: string }>("plugin:toolkit|save_to_downloads", { name, mime });
+  return r.uri;
+}
+
+/** Copy an app-cache file (a tool's output) to a content URI. */
+export async function writeToUri(path: string, uri: string) {
+  const fd = await openFd(uri, "w");
+  await invoke("copy_to_fd", { path, fd });
+}
+
+/**
+ * Saves outputs to Downloads; phones before Android 10 get "Save as" for each file.
+ * Returns how many were saved (fewer when the user backs out of "Save as").
+ */
+export async function saveFiles(files: { path: string; name: string; mime: string }[]): Promise<number> {
+  let saved = 0;
+  for (const f of files) {
+    let uri: string | null;
+    try {
+      uri = await downloadsUri(f.name, f.mime);
+    } catch (e) {
+      if (!String(e).includes("Android 10")) throw e;
+      uri = await createDocument(f.name, f.mime);
+    }
+    if (!uri) continue;
+    await writeToUri(f.path, uri);
+    saved++;
+  }
+  return saved;
+}
+
+// ---------- browser fallback (vite dev only; heavy tools need the app) ----------
+export const browserFiles = new Map<string, File>();
+
+function browserPick(mimes: string[], multiple: boolean): Promise<PickedFile[]> {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = multiple;
+    input.accept = mimes.join(",");
+    input.onchange = () =>
+      resolve(
+        [...(input.files ?? [])].map((f) => {
+          const uri = URL.createObjectURL(f);
+          browserFiles.set(uri, f);
+          return { uri, name: f.name, size: f.size, mime: f.type };
+        }),
+      );
+    input.click();
+  });
+}

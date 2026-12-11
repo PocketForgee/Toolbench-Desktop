@@ -1,10 +1,10 @@
 # Progress
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 
 ## Now
 
-**Phase 1 is built and waiting for the user's tests.** APK: `out/ToolKit-0.1.0-arm64-release-testsigned.apk` (5.86 MB, debug-key signed). The user does all testing; Claude runs no emulators.
+**Phase 2 is built and waiting for the user's tests.** APK: `out/ToolKit-0.1.0-phase2-arm64-release-testsigned.apk` (10.35 MB, debug-key signed). 7 pilot tools done. APK grew 4.5 MB (image + ZIP engine, SQLite): needs the user's OK under the 1 MB rule.
 
 ## Phases
 
@@ -12,7 +12,7 @@ Last updated: 2026-12-11
 |---|---|---|---|
 | 0 | Planning, catalog, prototypes, design lock | Done | Approved 2026-12-11 |
 | 1 | Foundation | Done 2026-12-12 | APK 5.80 MB, no INTERNET; user confirmed it runs. Cold start not measured |
-| 2 | Shell, platform and pilots | Not started | |
+| 2 | Shell, platform and pilots | Built 2026-12-12, user testing | APK 10.29 MB unsigned, no INTERNET, 16 KB aligned. Growth +4.5 MB needs user OK |
 | 3 | Text, developer, security, design code | Not started | |
 | 4 | Calculators, converters, everyday numbers | Not started | |
 | 5 | Images | Not started | |
@@ -25,11 +25,11 @@ Last updated: 2026-12-11
 ## Tool counts
 
 <!-- counts:start -->
-Android: 0 of 991 built. All: 0 of 1000.
+Android: 7 of 991 built. All: 7 of 1000.
 
 | Phase | Built | Total | Left |
 |---|---|---|---|
-| 2. Shell, platform and pilot tools | 0 | 7 | 7 |
+| 2. Shell, platform and pilot tools | 7 | 7 | 0 |
 | 3. Text, developer, security, social text and design code tools | 0 | 282 | 282 |
 | 4. Calculators, converters and everyday numbers | 0 | 270 | 270 |
 | 5. Images (Rust image engine) | 0 | 131 | 131 |
@@ -38,7 +38,7 @@ Android: 0 of 991 built. All: 0 of 1000.
 | 8. Media (FFmpeg) | 0 | 65 | 65 |
 | 9. Studios, trackers and device tools | 0 | 60 | 60 |
 | Desktop later | 0 | 9 | 9 |
-| **All** | **0** | **1000** | **1000** |
+| **All** | **7** | **1000** | **993** |
 <!-- counts:end -->
 
 ## What's made

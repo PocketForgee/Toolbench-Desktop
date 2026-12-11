@@ -1,3 +1,8 @@
+mod jobs;
+mod store;
+
+use tauri::Manager;
+
 /// Engine version, so the UI can show which engine a build carries.
 #[tauri::command]
 fn engine_version() -> String {
@@ -8,7 +13,40 @@ fn engine_version() -> String {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_toolkit::init())
-        .invoke_handler(tauri::generate_handler![engine_version])
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            let db = engine::db::Db::open(&dir.join("toolkit.sqlite"))?;
+            app.manage(store::Store(std::sync::Mutex::new(db)));
+            app.manage(jobs::Jobs::default());
+            jobs::clear_cache(app.handle());
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            engine_version,
+            store::recents,
+            store::touch_recent,
+            store::clear_recents,
+            store::pins,
+            store::toggle_pin,
+            store::reset_pins,
+            store::setting,
+            store::set_setting,
+            store::tracker_series,
+            store::add_series,
+            store::remove_series,
+            store::set_entry,
+            store::tracker_entries,
+            store::record_chain,
+            store::save_pipeline,
+            store::pipelines,
+            jobs::run_job,
+            jobs::cancel_job,
+            jobs::probe_image,
+            jobs::estimate_images,
+            jobs::copy_to_fd,
+            jobs::write_text_fd,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

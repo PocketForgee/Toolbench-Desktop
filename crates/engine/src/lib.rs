@@ -1,6 +1,38 @@
 //! Heavy tool work (image, pdf, media, archive, crypto, data, fs, db).
 //! Pure Rust with no Tauri dependency, so `cargo test -p engine` runs anywhere.
 
+pub mod archive;
+pub mod db;
+pub mod image;
+
+/// A failed tool run. `User` messages are shown as written; `Engine` ones are bugs, shown with a plain lead-in.
+#[derive(Debug)]
+pub enum Error {
+    User(String),
+    Engine(String),
+    Cancelled,
+    Io(std::io::Error),
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Error::User(m) => f.write_str(m),
+            Error::Engine(m) => write!(f, "Something went wrong: {m}"),
+            Error::Cancelled => f.write_str("Cancelled"),
+            Error::Io(e) => write!(f, "The file couldn't be read or written ({e})."),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+impl From<std::io::Error> for Error {
+    fn from(e: std::io::Error) -> Self {
+        Error::Io(e)
+    }
+}
+
 /// Engine version, shown in the app so a build can be matched to its engine.
 pub fn version() -> String {
     env!("CARGO_PKG_VERSION").to_string()

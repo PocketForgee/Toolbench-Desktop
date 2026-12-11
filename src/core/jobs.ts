@@ -1,0 +1,51 @@
+// Heavy runs go to Rust (src-tauri/src/jobs.rs): per-file progress over a Channel, cancel by job id.
+import { Channel, invoke } from "@tauri-apps/api/core";
+import { openFd } from "./files";
+import { inTauri } from "./ipc";
+import { ToolError, type FileJob, type FileProgress, type FileRef, type FileResult } from "./types";
+
+let seq = 0;
+
+/** Rust reads a picked file through a fresh descriptor, and an earlier output by its cache path. */
+async function toSrc(f: FileRef) {
+  return f.path ? { name: f.name, path: f.path } : { name: f.name, fd: await openFd(f.uri!) };
+}
+
+export function needsApp() {
+  if (!inTauri()) throw new ToolError("This tool runs in the Tool Kit app, not in a browser.");
+}
+
+export async function runJob(tool: string, job: FileJob, opts: object, signal: AbortSignal): Promise<FileResult> {
+  needsApp();
+  const id = ++seq;
+  const ch = new Channel<FileProgress>();
+  ch.onmessage = (p) => job.onFile?.(p);
+  const files = await Promise.all(job.files.map(toSrc));
+  const cancel = () => invoke("cancel_job", { id });
+  signal.addEventListener("abort", cancel);
+  try {
+    return await invoke<FileResult>("run_job", { id, tool, files, opts, onProgress: ch });
+  } catch (e) {
+    if (String(e) === "Cancelled") throw new DOMException("Cancelled", "AbortError");
+    throw new ToolError(String(e));
+  } finally {
+    signal.removeEventListener("abort", cancel);
+  }
+}
+
+export interface Probe {
+  width: number;
+  height: number;
+  thumb: string;
+}
+export async function probeImage(f: FileRef): Promise<Probe> {
+  try {
+    return await invoke<Probe>("probe_image", { src: await toSrc(f) });
+  } catch (e) {
+    throw new ToolError(String(e));
+  }
+}
+
+export async function estimateImages(files: FileRef[], opts: object): Promise<{ before: number; after: number }> {
+  return invoke("estimate_images", { files: await Promise.all(files.map(toSrc)), opts });
+}

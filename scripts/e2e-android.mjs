@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Android smoke test: install the debug APK, open the app, drive its WebView over CDP.
 // Usage: node scripts/e2e-android.mjs [path/to/app.apk] [--serial emulator-5554]
+// Covers: Home, search, Word Counter, back, recents, then the token page (engine, plugin ping, fonts, theme).
 // Needs: a running emulator or phone (adb devices), a debug build (WebView debugging is on only in debug).
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -62,6 +63,27 @@ const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
 try {
   const page = browser.contexts()[0]?.pages()[0];
   if (!page) fail("no page in the WebView");
+
+  // Phase 2 shell: Home, search, one light tool, the SQLite-backed recents.
+  await page.getByRole("link", { name: /^Search [\d,]+ tools$/ }).waitFor({ timeout: 15000 });
+  console.log("ok    home shows the search bar");
+  await page.getByRole("link", { name: /^Search/ }).click();
+  await page.getByRole("searchbox", { name: "Search tools" }).fill("word count");
+  await page
+    .getByRole("button", { name: /^Word Counter/ })
+    .first()
+    .click();
+  await page.getByRole("textbox", { name: "Text" }).fill("The quick brown fox jumps over the lazy dog.");
+  await page.getByText("Words", { exact: true }).waitFor();
+  const words = await page.locator(".stats div").first().locator("b").textContent();
+  if (words !== "9") fail(`word counter says ${words} words, expected 9`);
+  console.log("ok    word counter counts 9 words");
+  await page.goBack();
+  await page.goBack();
+  await page.getByRole("button", { name: /^Word Counter/ }).waitFor();
+  console.log("ok    back returns to Home and Word Counter is in Recent");
+
+  await page.evaluate(() => (location.hash = "#/dev/tokens"));
   const version = page.getByTestId("engine-version");
   await version.filter({ hasText: /^\d+\.\d+\.\d+$/ }).waitFor({ timeout: 15000 });
   console.log(`ok    engine_version = ${await version.textContent()}`);

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./design/tokens.css";
+@import "./ui/ui.css";
 
 /* Utilities come from the tokens only: Tailwind's own palette is switched off, so no raw hex. */
 @theme inline {

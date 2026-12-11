@@ -9,6 +9,7 @@ const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
 export default defineConfig(() => ({
+  define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? "0.0.0") },
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
@@ -24,6 +25,6 @@ export default defineConfig(() => ({
     watch: { ignored: ["**/src-tauri/**", "**/crates/**", "**/target/**", "**/prototypes/**"] },
   },
   test: {
-    include: ["tests/**/*.test.ts", "src/**/*.test.ts"],
+    include: ["tests/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
   },
 }));

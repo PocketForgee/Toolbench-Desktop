@@ -1,0 +1,480 @@
+// Files in → files out, with options, a live estimate, per-file progress, cancel, save and Send to
+// (PHASE-02 step 5; the Image Compressor screen of 07-android). The session outlives the screen,
+// so a long batch keeps running when the user goes back, and a toast says when it is done.
+import { useEffect } from "react";
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { create, type StoreApi, type UseBoundStore } from "zustand";
+import { byId } from "../core/catalog";
+import { pickFiles, saveFiles } from "../core/files";
+import { fmtBytes, fmtPct } from "../core/format";
+import { inTauri } from "../core/ipc";
+import { estimateImages, probeImage } from "../core/jobs";
+import { takeHandoff } from "../core/pipeline";
+import type { FileRef, FileResult, FileSpec } from "../core/types";
+import { Icon } from "../design/Icon";
+import { ActionBar } from "../shell/frame";
+import { confirmBox, toast } from "../ui/feedback";
+import { Button, Card, ChainLine, DropArea, IconButton, List, Progress, ResultBars, Section } from "../ui/kit";
+import { About, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
+
+type Status = "loading" | "ready" | "error" | "working" | "done";
+interface Item {
+  key: number;
+  file: FileRef;
+  status: Status;
+  error?: string;
+  thumb?: string;
+  width?: number;
+  height?: number;
+  out?: FileResult["outputs"][number];
+}
+interface Session {
+  items: Item[];
+  opts: Record<string, unknown>;
+  from?: string;
+  working: boolean;
+  /** Fraction of files finished while working. */
+  progress: number;
+  result: FileResult | null;
+  saved: boolean;
+  estimate: { before: number; after: number } | null;
+  lastError?: string;
+  abort?: AbortController;
+}
+
+let keys = 0;
+const sessions = new Map<string, UseBoundStore<StoreApi<Session>>>();
+function sessionOf(def: AnyDef) {
+  let s = sessions.get(def.id);
+  if (!s) {
+    s = create<Session>(() => ({
+      items: [],
+      opts: { ...(def.options?.defaults ?? {}) },
+      working: false,
+      progress: 0,
+      result: null,
+      saved: false,
+      estimate: null,
+    }));
+    sessions.set(def.id, s);
+  }
+  return s;
+}
+
+const ext = (name: string) => (name.split(".").pop() ?? "").toLowerCase();
+const plural = (spec: FileSpec, n: number) => `${n} ${n === 1 ? spec.noun[0] : spec.noun[1]}`;
+
+function add(def: AnyDef, files: FileRef[]) {
+  const spec = def.file!;
+  const s = sessionOf(def);
+  const fresh: Item[] = files.map((file) => {
+    const ok = !spec.exts.length || spec.exts.includes(ext(file.name));
+    return ok
+      ? { key: ++keys, file, status: spec.thumbs ? "loading" : "ready" }
+      : { key: ++keys, file, status: "error", error: spec.reject };
+  });
+  s.setState((st) => ({ items: [...st.items, ...fresh], result: null, saved: false, lastError: undefined }));
+  if (spec.thumbs)
+    void readThumbs(
+      def,
+      fresh.filter((i) => i.status === "loading"),
+    );
+}
+
+async function readThumbs(def: AnyDef, items: Item[]) {
+  const s = sessionOf(def);
+  const set = (key: number, patch: Partial<Item>) =>
+    s.setState((st) => ({ items: st.items.map((i) => (i.key === key ? { ...i, ...patch } : i)) }));
+  // Two at a time: each read decodes a whole photo.
+  const queue = [...items];
+  const worker = async () => {
+    for (let it = queue.shift(); it; it = queue.shift()) {
+      if (!inTauri()) {
+        set(it.key, { status: "ready", thumb: it.file.uri });
+        continue;
+      }
+      try {
+        const p = await probeImage(it.file);
+        set(it.key, { status: "ready", thumb: convertFileSrc(p.thumb), width: p.width, height: p.height });
+      } catch (e) {
+        set(it.key, { status: "error", error: errorText(e) });
+      }
+    }
+  };
+  await Promise.all([worker(), worker()]);
+}
+
+async function run(def: AnyDef) {
+  const s = sessionOf(def);
+  const st = s.getState();
+  const items = st.items.filter((i) => i.status !== "error");
+  if (!items.length) return;
+  const abort = new AbortController();
+  s.setState({
+    working: true,
+    progress: 0,
+    abort,
+    lastError: undefined,
+    result: null,
+    saved: false,
+    items: st.items.map((i) => (i.status === "error" ? i : { ...i, status: "working", out: undefined })),
+  });
+  const keyAt = items.map((i) => i.key);
+  try {
+    const result = (await def.run(
+      {
+        files: items.map((i) => i.file),
+        onFile: (p: { index: number; done: number; total: number; error: string | null }) =>
+          s.setState((cur) => ({
+            progress: p.done / p.total,
+            items: def.file!.many
+              ? cur.items
+              : cur.items.map((i) =>
+                  i.key === keyAt[p.index]
+                    ? { ...i, status: p.error ? "error" : "done", error: p.error ?? undefined }
+                    : i,
+                ),
+          })),
+      },
+      st.opts,
+      { ...lightCtx(abort.signal) },
+    )) as FileResult;
+    s.setState((cur) => ({
+      working: false,
+      result,
+      items: cur.items.map((i) => {
+        const at = keyAt.indexOf(i.key);
+        if (at < 0) return i;
+        const err = result.errors.find(([ix]) => ix === at);
+        if (err) return { ...i, status: "error", error: err[1] };
+        return { ...i, status: "done", out: def.file!.many ? undefined : result.outputs.find((o) => o.index === at) };
+      }),
+    }));
+    const n = result.outputs.length;
+    if (n && !location.hash.includes(`/tool/${def.id}`))
+      toast(`${def.name} is done`, def.file!.many ? result.outputs[0]!.name : plural(def.file!, n));
+  } catch (e) {
+    const cancelled = e instanceof DOMException && e.name === "AbortError";
+    s.setState((cur) => ({
+      working: false,
+      lastError: cancelled ? undefined : errorText(e),
+      items: cur.items.map((i) =>
+        i.status === "working" || i.status === "done" ? { ...i, status: "ready", out: undefined } : i,
+      ),
+    }));
+    if (cancelled) toast("Cancelled", "Nothing was changed");
+  }
+}
+
+function totals(st: Session) {
+  const outs = st.result?.outputs ?? [];
+  const usedIdx = new Set(outs.map((o) => o.index));
+  const inputs = st.items.filter((i) => i.status === "done" || (st.result && usedIdx.size && i.status !== "error"));
+  const before = inputs.reduce((a, i) => a + Math.max(0, i.file.size), 0);
+  const after = outs.reduce((a, o) => a + o.size, 0);
+  return { before, after, count: outs.length };
+}
+
+export function FileTransform({ def }: { def: AnyDef }) {
+  const spec = def.file!;
+  const use = sessionOf(def);
+  const st = use();
+
+  // Files handed over by Open with, Share, or Send to.
+  useEffect(() => {
+    const h = takeHandoff(def.id);
+    if (h && Array.isArray(h.value)) {
+      use.setState({ items: [], result: null, from: h.from ? byId.get(h.from)?.name : undefined });
+      add(def, h.value as FileRef[]);
+    }
+  }, [def, use]);
+
+  const ready = st.items.filter((i) => i.status === "ready");
+  const valid = st.items.filter((i) => i.status !== "error");
+  const errors = st.items.length - valid.length;
+  const loading = st.items.some((i) => i.status === "loading");
+  const done = !!st.result && !st.working;
+  const phase = !st.items.length ? "empty" : st.working ? "working" : done ? "done" : "ready";
+
+  // Live estimate from up to three photos, scaled to the batch.
+  const sampleKey = ready
+    .slice(0, 3)
+    .map((i) => i.key)
+    .join(",");
+  const totalBefore = ready.reduce((a, i) => a + Math.max(0, i.file.size), 0);
+  useEffect(() => {
+    if (!spec.estimate || !inTauri() || !sampleKey || phase !== "ready") return;
+    let live = true;
+    const h = setTimeout(async () => {
+      const sample = use.getState().items.filter((i) => sampleKey.split(",").includes(String(i.key)));
+      try {
+        const e = await estimateImages(
+          sample.map((i) => i.file),
+          st.opts,
+        );
+        if (live && e.before)
+          use.setState({ estimate: { before: totalBefore, after: Math.round((totalBefore * e.after) / e.before) } });
+      } catch {
+        if (live) use.setState({ estimate: null });
+      }
+    }, 300);
+    use.setState({ estimate: null });
+    return () => {
+      live = false;
+      clearTimeout(h);
+    };
+  }, [spec.estimate, sampleKey, totalBefore, st.opts, phase, use]);
+
+  const pick = async () => add(def, await pickFiles(spec.accept, true));
+  const clearAll = async () => {
+    const unsaved = done && !st.saved;
+    if (unsaved) {
+      const n = st.result!.outputs.length;
+      if (!(await confirmBox(`Clear ${plural(spec, n)}?`, "They haven't been saved or sent anywhere yet.", "Clear")))
+        return;
+    }
+    use.setState({ items: [], result: null, saved: false, lastError: undefined, from: undefined, estimate: null });
+  };
+  const save = async () => {
+    try {
+      const n = await saveFiles(st.result!.outputs);
+      if (n) {
+        use.setState({ saved: true });
+        toast(n === 1 ? `Saved ${st.result!.outputs[0]!.name}` : `Saved ${n} files`, "In your Downloads folder");
+      }
+    } catch (e) {
+      use.setState({ lastError: errorText(e) });
+    }
+  };
+  const t = totals(st);
+  const outIo = def.io.out;
+
+  if (phase === "empty")
+    return (
+      <main className="main screen">
+        <About def={def} />
+        <DropArea title={`Pick ${spec.noun[1]}`} text={spec.hint} note={spec.hand}>
+          <Button variant="primary" icon="plus" onClick={pick}>
+            Choose {spec.noun[1]}
+          </Button>
+        </DropArea>
+      </main>
+    );
+
+  return (
+    <>
+      <main className="main screen">
+        {st.from && <ChainLine from={st.from} what={plural(spec, valid.length)} />}
+        {st.lastError && (
+          <div className="errcard" role="alert" style={{ marginTop: 8 }}>
+            <b>Stopped. </b>
+            {st.lastError}
+          </div>
+        )}
+        {done && t.count > 0 && (
+          <>
+            <Card className="result mt-2">
+              <div className="big num">{fmtPct(t.before, t.after)}</div>
+              <p className="what">
+                {spec.many
+                  ? `${plural(spec, valid.length)} in ${st.result!.outputs[0]!.name}`
+                  : t.after < t.before
+                    ? `${plural(spec, t.count)} are ${fmtBytes(t.before - t.after)} smaller`
+                    : `${plural(spec, t.count)}, ${fmtBytes(t.after)} in all`}
+              </p>
+              <ResultBars before={t.before} after={t.after} format={fmtBytes} />
+            </Card>
+            <SendTo from={def.id} io={outIo} value={st.result!.outputs} what={() => plural(spec, t.count)} />
+          </>
+        )}
+        <Section
+          title={plural(spec, valid.length)}
+          right={
+            <span style={{ display: "flex", gap: 16, alignItems: "baseline" }}>
+              {errors > 0 && <small>{errors} skipped</small>}
+              {!st.working && (
+                <>
+                  <button type="button" className="lnk" onClick={pick}>
+                    Add
+                  </button>
+                  <button type="button" className="lnk" onClick={clearAll}>
+                    Clear
+                  </button>
+                </>
+              )}
+            </span>
+          }
+        >
+          <Card>
+            <List>
+              {st.items.map((it) => (
+                <FileRow
+                  key={it.key}
+                  it={it}
+                  spec={spec}
+                  locked={st.working}
+                  onRemove={() =>
+                    use.setState((cur) => ({ items: cur.items.filter((i) => i.key !== it.key), result: null }))
+                  }
+                />
+              ))}
+            </List>
+          </Card>
+        </Section>
+        {def.options && !done && (
+          <Section title="Settings">
+            <Options
+              fields={def.options.fields}
+              value={st.opts}
+              onChange={(opts) => use.setState({ opts })}
+              locked={st.working}
+            />
+          </Section>
+        )}
+        {def.options && done && (
+          <p style={{ margin: "16px 4px", color: "var(--ink2)", fontSize: 14 }}>
+            Change a setting to run again:{" "}
+            <button
+              type="button"
+              className="lnk"
+              style={{ color: "var(--accent)", fontWeight: 500 }}
+              onClick={() =>
+                use.setState({
+                  result: null,
+                  items: st.items.map((i) => (i.status === "done" ? { ...i, status: "ready", out: undefined } : i)),
+                })
+              }
+            >
+              Edit settings
+            </button>
+          </p>
+        )}
+      </main>
+      {phase === "working" && (
+        <ActionBar
+          note={
+            <p className="note" role="status">
+              <b className="num">{spec.verb[0]}</b>
+              <span>Keep the app open</span>
+            </p>
+          }
+        >
+          <div style={{ flex: 1 }}>
+            <div style={{ margin: "0 2px 12px" }}>
+              <Progress value={st.progress || 0.04} label={spec.verb[0]} />
+            </div>
+            <Button grow style={{ width: "100%" }} onClick={() => st.abort?.abort()}>
+              Cancel
+            </Button>
+          </div>
+        </ActionBar>
+      )}
+      {phase === "done" && (
+        <ActionBar
+          note={
+            <p className="note">
+              <span>{st.saved ? "Saved to Downloads" : "Not saved yet"}</span>
+              <b className="num">{fmtBytes(t.after)} in all</b>
+            </p>
+          }
+        >
+          <Button variant="primary" grow icon="save" onClick={save}>
+            {spec.many ? "Save ZIP" : `Save ${plural(spec, t.count)}`}
+          </Button>
+        </ActionBar>
+      )}
+      {phase === "ready" && (
+        <ActionBar
+          note={
+            <p className="note" role="status">
+              <span>
+                {loading
+                  ? `Reading ${spec.noun[1]}…`
+                  : spec.estimate
+                    ? st.estimate
+                      ? "Estimated"
+                      : "Working out the size…"
+                    : `${fmtBytes(totalBefore)} in all`}
+              </span>
+              {spec.estimate && st.estimate && !loading && (
+                <b className="num">
+                  {fmtBytes(st.estimate.before)} → {fmtBytes(st.estimate.after)} (
+                  {fmtPct(st.estimate.before, st.estimate.after)})
+                </b>
+              )}
+            </p>
+          }
+        >
+          <Button variant="primary" grow disabled={loading || !ready.length} onClick={() => run(def)}>
+            {spec.verb[1]} {plural(spec, ready.length)}
+          </Button>
+        </ActionBar>
+      )}
+    </>
+  );
+}
+
+function FileRow({ it, spec, locked, onRemove }: { it: Item; spec: FileSpec; locked: boolean; onRemove(): void }) {
+  const thumb =
+    it.status === "error" ? (
+      <span className="thumb err">
+        <Icon name="alert" size={22} />
+      </span>
+    ) : it.thumb ? (
+      <img className="thumb" src={it.thumb} alt="" />
+    ) : spec.thumbs ? (
+      <span className="thumb skel" aria-hidden="true" />
+    ) : (
+      <span className="thumb" style={{ display: "grid", placeItems: "center" }}>
+        <Icon name="file" size={20} />
+      </span>
+    );
+  let sub: React.ReactNode;
+  let trail: React.ReactNode = null;
+  const remove = <IconButton icon="x" size={20} label={`Remove ${it.file.name}`} onClick={onRemove} />;
+  if (it.status === "loading") sub = <span className="s">Reading…</span>;
+  else if (it.status === "error") {
+    sub = (
+      <span className="s bad" style={{ whiteSpace: "normal" }}>
+        {it.error}
+      </span>
+    );
+    if (!locked) trail = remove;
+  } else if (it.status === "working")
+    sub = (
+      <span>
+        <span className="s">{spec.verb[0]}</span>
+        <span className="bar fileprog" style={{ display: "block" }}>
+          <i style={{ transform: "scaleX(0.3)" }} />
+        </span>
+      </span>
+    );
+  else if (it.status === "done" && it.out) {
+    sub = (
+      <span className="s num">
+        {fmtBytes(it.file.size)} → {fmtBytes(it.out.size)}
+      </span>
+    );
+    trail = <span className="pct num">{fmtPct(it.file.size, it.out.size)}</span>;
+  } else {
+    sub = (
+      <span className="s num">
+        {fmtBytes(it.file.size < 0 ? null : it.file.size)}
+        {it.width ? ` · ${it.width} × ${it.height}` : ""}
+      </span>
+    );
+    if (!locked) trail = remove;
+  }
+  return (
+    <li>
+      <div className="row">
+        {thumb}
+        <span className="tx">
+          <span className="t">{it.file.name}</span>
+          {sub}
+        </span>
+        {trail}
+      </div>
+    </li>
+  );
+}

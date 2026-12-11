@@ -1,0 +1,76 @@
+import data from "./catalog.json";
+import type { CatalogTool, Category } from "./types";
+
+export const catalog = data as unknown as { total: number; counts: Record<Category, number>; tools: CatalogTool[] };
+
+export const byId = new Map(catalog.tools.map((t) => [t.id, t]));
+
+/** DESIGN.md §2.2: group order, and the pastel each group keeps everywhere. */
+export const ORDER: Category[] = [
+  "Images",
+  "PDF",
+  "Data",
+  "Developer",
+  "Text & writing",
+  "Media",
+  "Files",
+  "Design",
+  "Utilities",
+  "Finance",
+  "Business",
+  "Security",
+  "Social",
+  "Health",
+  "Student",
+  "Math",
+  "Productivity",
+  "Home & DIY",
+  "Kitchen",
+  "Travel",
+  "Device",
+];
+
+export const DESC: Record<Category, string> = {
+  Images: "Compress, resize, convert and crop photos",
+  PDF: "Merge, split, compress, sign and convert",
+  Data: "CSV, Excel and JSON",
+  Developer: "Formatters, encoders and generators",
+  "Text & writing": "Count, clean, convert and check text",
+  Media: "Trim, convert and compress audio and video",
+  Files: "ZIP, RAR, 7z and TAR archives",
+  Design: "Colours, fonts, SVG and print",
+  Utilities: "Units, QR codes and calculators",
+  Finance: "Loans, savings, tax and budgets",
+  Business: "Invoices, receipts and margins",
+  Security: "Passwords, hashes and metadata",
+  Social: "Post sizes, captions and links",
+  Health: "BMI, calories, sleep and logs",
+  Student: "Grades, citations and science",
+  Math: "Equations, statistics and graphs",
+  Productivity: "Notes, lists, planners and timers",
+  "Home & DIY": "Paint, tiles, concrete and wiring",
+  Kitchen: "Recipe scaling and conversions",
+  Travel: "Trip costs, fuel and distance",
+  Device: "Screen, touch and sensor tests",
+};
+
+const HUES = ["blue", "peach", "sage", "lavender", "amber", "rose"] as const;
+export const hue = (g: Category) => `var(--p-${HUES[Math.max(0, ORDER.indexOf(g)) % HUES.length]})`;
+
+export const groups: Record<Category, CatalogTool[]> = Object.fromEntries(ORDER.map((g) => [g, []])) as never;
+for (const t of catalog.tools) groups[t.category].push(t);
+
+/** Tools that run on this phone (Android ships first: 991 of 1,000). */
+export const androidTools = catalog.tools.filter((t) => t.platforms.includes("android"));
+
+/** Small status line for a tool row: online, platform-only or regional. */
+export const metaOf = (t: CatalogTool) =>
+  t.online
+    ? "Needs internet"
+    : t.platforms.length === 1
+      ? t.platforms[0] === "android"
+        ? "Android only"
+        : "Windows only"
+      : t.region === "IN"
+        ? "India"
+        : (t.region ?? "");

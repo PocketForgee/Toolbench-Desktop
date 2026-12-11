@@ -1,7 +1,7 @@
 import { ICON, type IconName } from "./icons";
 
 /** Decorative icon (aria-hidden); the control around it carries the label. */
-export function Icon({ name, size = 16 }: { name: IconName; size?: 14 | 16 | 20 | 22 }) {
+export function Icon({ name, size = 16 }: { name: IconName; size?: 14 | 16 | 18 | 20 | 22 | 24 }) {
   return (
     <svg
       viewBox="0 0 24 24"

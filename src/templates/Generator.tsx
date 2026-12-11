@@ -1,0 +1,55 @@
+// Options → a fresh result, with Generate again (PHASE-02 step 5).
+import { useEffect, useState } from "react";
+import { ActionBar } from "../shell/frame";
+import { Button, Card, Section } from "../ui/kit";
+import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
+
+export function Generator({ def }: { def: AnyDef }) {
+  const [opts, setOpts] = useState(def.options?.defaults ?? {});
+  const [round, setRound] = useState(0);
+  const [out, setOut] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    def.run(null, opts, lightCtx()).then(
+      (o: string) => live && (setOut(o), setErr(null)),
+      (e: unknown) => live && (setOut(null), setErr(errorText(e))),
+    );
+    return () => {
+      live = false;
+    };
+  }, [def, opts, round]);
+
+  return (
+    <>
+      <main className="main screen" style={{ paddingBottom: 200 }}>
+        <About def={def} />
+        <Card>
+          <div className="out mono" role="status" aria-live="polite" style={{ fontSize: 20, lineHeight: "30px" }}>
+            {out ?? " "}
+          </div>
+        </Card>
+        {err && (
+          <p className="err-inline" role="alert">
+            {err}
+          </p>
+        )}
+        {def.options && (
+          <Section title="Settings">
+            <Options fields={def.options.fields} value={opts} onChange={setOpts} />
+          </Section>
+        )}
+        {out && <SendTo from={def.id} io={def.io.out} value={out} />}
+      </main>
+      <ActionBar>
+        <Button icon="flow" onClick={() => setRound((r) => r + 1)}>
+          Again
+        </Button>
+        <Button variant="primary" grow disabled={!out} onClick={() => out && copyText(out)}>
+          Copy
+        </Button>
+      </ActionBar>
+    </>
+  );
+}
