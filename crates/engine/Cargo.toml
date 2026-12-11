@@ -1,0 +1,8 @@
+[package]
+name = "engine"
+version = "0.1.0"
+edition.workspace = true
+description = "Ultimate Tool Kit engine: heavy tool work in pure Rust, no Tauri dependency"
+publish = false
+
+[dependencies]

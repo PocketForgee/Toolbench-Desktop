@@ -1,0 +1,3386 @@
+[
+ {
+  "id": "color-picker",
+  "name": "Color Picker",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "regex-tester",
+  "name": "Regex Tester",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "diff-checker",
+  "name": "Diff Checker",
+  "category": "Developer",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-cleaner",
+  "name": "Text Cleaner",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gradient-generator",
+  "name": "Gradient Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "contrast-checker",
+  "name": "Contrast Checker",
+  "category": "Design",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "url-cleaner",
+  "name": "URL Cleaner",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "regex-patterns",
+  "name": "Regex Patterns",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "jwt-decoder",
+  "name": "JWT Decoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "base64-encoder",
+  "name": "Base64 Encoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "base64-decoder",
+  "name": "Base64 Decoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "url-encoder",
+  "name": "URL Encoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "url-decoder",
+  "name": "URL Decoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "html-encoder",
+  "name": "HTML Encoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "html-decoder",
+  "name": "HTML Decoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hash-generator",
+  "name": "Hash Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "uuid-generator",
+  "name": "UUID Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "nano-id-generator",
+  "name": "Nano ID Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "timestamp-converter",
+  "name": "Timestamp Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sql-formatter",
+  "name": "SQL Formatter",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sql-minifier",
+  "name": "SQL Minifier",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "yaml-formatter",
+  "name": "YAML Formatter",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "xml-formatter",
+  "name": "XML Formatter",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "xml-validator",
+  "name": "XML Validator",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cron-expression-helper",
+  "name": "Cron Expression Helper",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "http-status-codes",
+  "name": "HTTP Status Codes",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "mime-type-lookup",
+  "name": "MIME Type Lookup",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "user-agent-inspector",
+  "name": "User-Agent Inspector",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "browser-info",
+  "name": "Browser Info",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "keyboard-inspector",
+  "name": "Keyboard Inspector",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hex-encoder",
+  "name": "Hex Encoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hex-decoder",
+  "name": "Hex Decoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-binary",
+  "name": "Text ⇄ Binary",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-ascii-codes",
+  "name": "Text ⇄ ASCII Codes",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-octal",
+  "name": "Text ⇄ Octal",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "unicode-escape-converter",
+  "name": "Unicode Escape Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-unicode-code-points",
+  "name": "Text ⇄ Unicode Code Points",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "base32-encode-decode",
+  "name": "Base32 Encode / Decode",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rot13",
+  "name": "ROT13",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "morse-code-translator",
+  "name": "Morse Code Translator",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "unicode-character-inspector",
+  "name": "Unicode Character Inspector",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "url-parser",
+  "name": "URL Parser",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "utm-cleaner",
+  "name": "UTM Cleaner",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "query-string-builder",
+  "name": "Query String Builder",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "query-string-parser",
+  "name": "Query String Parser",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "utm-link-builder",
+  "name": "UTM Link Builder",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "http-client",
+  "name": "HTTP Client",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "curl-converter",
+  "name": "cURL Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "curl-generator",
+  "name": "cURL Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fetch-code-generator",
+  "name": "fetch() Code Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "axios-code-generator",
+  "name": "Axios Code Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "httpie-command-generator",
+  "name": "HTTPie Command Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "http-headers-reference",
+  "name": "HTTP Headers Reference",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "git-command-reference",
+  "name": "Git Command Reference",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ascii-table",
+  "name": "ASCII Table",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gitignore-generator",
+  "name": "Gitignore Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "conventional-commit-builder",
+  "name": "Conventional Commit Builder",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "git-branch-name-generator",
+  "name": "Git Branch Name Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "semver-calculator",
+  "name": "SemVer Calculator",
+  "category": "Developer",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "semver-parser",
+  "name": "SemVer Parser",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "github-url-parser",
+  "name": "GitHub URL Parser",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sql-insert-generator",
+  "name": "SQL INSERT Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sql-in-clause-generator",
+  "name": "SQL IN Clause Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "mock-json-generator",
+  "name": "Mock JSON Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "html-formatter",
+  "name": "HTML Formatter",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "html-minifier",
+  "name": "HTML Minifier",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-formatter",
+  "name": "CSS Formatter",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-minifier",
+  "name": "CSS Minifier",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "regex-escape",
+  "name": "Regex Escape",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "regex-splitter",
+  "name": "Regex Splitter",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "regex-match-extractor",
+  "name": "Regex Match Extractor",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "jwt-generator-signer",
+  "name": "JWT Generator / Signer",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "subnet-cidr-calculator",
+  "name": "Subnet / CIDR Calculator",
+  "category": "Developer",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "subnet-splitter",
+  "name": "Subnet Splitter",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ip-range-to-cidr",
+  "name": "IP Range to CIDR",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ipv6-calculator",
+  "name": "IPv6 Calculator",
+  "category": "Developer",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ip-address-converter",
+  "name": "IP Address Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "chmod-calculator",
+  "name": "chmod Calculator",
+  "category": "Developer",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "code-to-image",
+  "name": "Code to Image",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "unix-timestamp",
+  "name": "Unix Timestamp",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "camelcase",
+  "name": "camelCase",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pascalcase",
+  "name": "PascalCase",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "snake-case",
+  "name": "snake_case",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "kebab-case",
+  "name": "kebab-case",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "slug-generator",
+  "name": "Slug Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "whitespace-visualizer",
+  "name": "Whitespace Visualizer",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "constant-case",
+  "name": "CONSTANT_CASE",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "dot-case",
+  "name": "dot.case",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "path-case",
+  "name": "path/case",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "lowercase",
+  "name": "lowercase",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "uppercase",
+  "name": "UPPERCASE",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "title-case",
+  "name": "Title Case",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sentence-case",
+  "name": "Sentence case",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-clamp-generator",
+  "name": "CSS clamp() Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hex-viewer",
+  "name": "Hex Viewer",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "px-rem-em-converter",
+  "name": "px ⇄ rem / em Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "viewport-unit-calculator",
+  "name": "Viewport Unit Calculator",
+  "category": "Developer",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "8px-grid-calculator",
+  "name": "8px Grid Calculator",
+  "category": "Developer",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "golden-ratio-calculator",
+  "name": "Golden Ratio Calculator",
+  "category": "Developer",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "number-base-converter",
+  "name": "Number Base Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "random-string-generator",
+  "name": "Random String Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "secret-key-generator",
+  "name": "Secret Key Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "file-hash-checksum",
+  "name": "File Hash / Checksum",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "2fa-code-generator-totp",
+  "name": "2FA Code Generator (TOTP)",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "key-pair-generator",
+  "name": "Key Pair Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ssh-key-generator",
+  "name": "SSH Key Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rsa-key-generator",
+  "name": "RSA Key Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "open-graph-image-1200-630",
+  "name": "Open Graph Image (1200×630)",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "markdown-preview",
+  "name": "Markdown Preview",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-analyzer",
+  "name": "Text Analyzer",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "character-counter",
+  "name": "Character Counter",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "reading-time",
+  "name": "Reading Time",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-duplicate-lines",
+  "name": "Remove Duplicate Lines",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sort-lines",
+  "name": "Sort Lines",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "reverse-lines",
+  "name": "Reverse Lines",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-empty-lines",
+  "name": "Remove Empty Lines",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-urls",
+  "name": "Extract URLs",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-emails",
+  "name": "Extract Emails",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-hashtags",
+  "name": "Extract Hashtags",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-mentions",
+  "name": "Extract Mentions",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "case-converter",
+  "name": "Case Converter",
+  "category": "Text & writing",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "lorem-ipsum",
+  "name": "Lorem Ipsum",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-diff",
+  "name": "Text Diff",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "find-and-replace",
+  "name": "Find & Replace",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "line-numbers",
+  "name": "Line Numbers",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "markdown-to-html",
+  "name": "Markdown to HTML",
+  "category": "Text & writing",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "html-to-markdown",
+  "name": "HTML to Markdown",
+  "category": "Text & writing",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "markdown-toc-generator",
+  "name": "Markdown TOC Generator",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "markdown-link-extractor",
+  "name": "Markdown Link Extractor",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "markdown-formatter",
+  "name": "Markdown Formatter",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "duplicate-word-finder",
+  "name": "Duplicate Word Finder",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "repeated-phrase-finder",
+  "name": "Repeated Phrase Finder",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "shuffle-lines",
+  "name": "Shuffle Lines",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "trim-whitespace",
+  "name": "Trim Whitespace",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-extra-spaces",
+  "name": "Remove Extra Spaces",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "strip-html-tags",
+  "name": "Strip HTML Tags",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "smart-quotes-to-straight",
+  "name": "Smart Quotes to Straight",
+  "category": "Text & writing",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-numbers",
+  "name": "Extract Numbers",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-phone-numbers",
+  "name": "Extract Phone Numbers",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sentence-counter",
+  "name": "Sentence Counter",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "paragraph-counter",
+  "name": "Paragraph Counter",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "line-counter",
+  "name": "Line Counter",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "markdown-diff",
+  "name": "Markdown Diff",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fancy-text-generator",
+  "name": "Fancy Text Generator",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bold-text-generator",
+  "name": "Bold Text Generator",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "italic-text-generator",
+  "name": "Italic Text Generator",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cursive-text-generator",
+  "name": "Cursive Text Generator",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "strikethrough-text",
+  "name": "Strikethrough Text",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "upside-down-text",
+  "name": "Upside Down Text",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "small-caps-text",
+  "name": "Small Caps Text",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bubble-text",
+  "name": "Bubble Text",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fancy-text-to-plain-text",
+  "name": "Fancy Text to Plain Text",
+  "category": "Text & writing",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-redactor",
+  "name": "Text Redactor",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "encrypt-text",
+  "name": "Encrypt Text",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "decrypt-text",
+  "name": "Decrypt Text",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "palette-generator",
+  "name": "Palette Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "shadow-generator",
+  "name": "Shadow Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "border-radius",
+  "name": "Border Radius",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "type-scale",
+  "name": "Type Scale",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "font-pairing",
+  "name": "Font Pairing",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "font-preview",
+  "name": "Font Preview",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "svg-viewer",
+  "name": "SVG Viewer",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "svg-optimizer",
+  "name": "SVG Optimizer",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "svg-inspector",
+  "name": "SVG Inspector",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "spacing-calculator",
+  "name": "Spacing Calculator",
+  "category": "Design",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-shadow-generator",
+  "name": "Text Shadow Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "glassmorphism-generator",
+  "name": "Glassmorphism Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "neumorphism-generator",
+  "name": "Neumorphism Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "neo-brutalism-generator",
+  "name": "Neo-Brutalism Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-button-generator",
+  "name": "CSS Button Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-blob-generator",
+  "name": "CSS Blob Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-noise-generator",
+  "name": "CSS Noise Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "responsive-font-calculator",
+  "name": "Responsive Font Calculator",
+  "category": "Design",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "aspect-ratio-calculator",
+  "name": "Aspect Ratio Calculator",
+  "category": "Design",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "dpi-and-print-size",
+  "name": "DPI & Print Size",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "social-image-resizer",
+  "name": "Social Image Resizer",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "instagram-post-1080-1080",
+  "name": "Instagram Post (1080×1080)",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "instagram-story-1080-1920",
+  "name": "Instagram Story (1080×1920)",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "x-twitter-post-image-1600-900",
+  "name": "X / Twitter Post Image (1600×900)",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "x-twitter-header-1500-500",
+  "name": "X / Twitter Header (1500×500)",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "linkedin-post-1200-627",
+  "name": "LinkedIn Post (1200×627)",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "linkedin-banner-1584-396",
+  "name": "LinkedIn Banner (1584×396)",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "youtube-thumbnail-1280-720",
+  "name": "YouTube Thumbnail (1280×720)",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "youtube-banner-2560-1440",
+  "name": "YouTube Banner (2560×1440)",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "social-character-counter",
+  "name": "Social Character Counter",
+  "category": "Social",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "caption-formatter",
+  "name": "Caption Formatter",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "line-break-formatter",
+  "name": "Line Break Formatter",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hashtag-formatter",
+  "name": "Hashtag Formatter",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "thread-splitter",
+  "name": "Thread Splitter",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "passphrase-generator",
+  "name": "Passphrase Generator",
+  "category": "Security",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "exif-viewer",
+  "name": "EXIF Viewer",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "exif-remover",
+  "name": "EXIF Remover",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "token-inspector",
+  "name": "Token Inspector",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "random-hex-generator",
+  "name": "Random Hex Generator",
+  "category": "Security",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "random-base64-key-generator",
+  "name": "Random Base64 / Key Generator",
+  "category": "Security",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pin-generator",
+  "name": "PIN Generator",
+  "category": "Security",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "readability-score-flesch",
+  "name": "Readability Score (Flesch)",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "passive-voice-and-adverb-finder",
+  "name": "Passive Voice & Adverb Finder",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "word-frequency-counter",
+  "name": "Word Frequency Counter",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "keyword-density-checker",
+  "name": "Keyword Density Checker",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "syllable-counter",
+  "name": "Syllable Counter",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rhyme-finder",
+  "name": "Rhyme Finder",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "anagram-solver-and-word-unscrambler",
+  "name": "Anagram Solver & Word Unscrambler",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-to-speech",
+  "name": "Text to Speech",
+  "category": "Text & writing",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "spell-checker-offline-dictionaries",
+  "name": "Spell Checker (offline dictionaries)",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extractive-summarizer",
+  "name": "Extractive Summarizer",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "keyword-extractor",
+  "name": "Keyword Extractor",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "letter-templates-leave-complaint-resignation",
+  "name": "Letter Templates (leave/complaint/resignation)",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "email-signature-generator",
+  "name": "Email Signature Generator",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "invisible-character-detector",
+  "name": "Invisible Character Detector",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "devanagari-latin-transliterator",
+  "name": "Devanagari ↔ Latin Transliterator",
+  "category": "Text & writing",
+  "template": "converter",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "braille-translator",
+  "name": "Braille Translator",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "nato-phonetic-alphabet",
+  "name": "NATO Phonetic Alphabet",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "emoji-picker-and-search",
+  "name": "Emoji Picker & Search",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "kaomoji-and-symbol-picker",
+  "name": "Kaomoji & Symbol Picker",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-template-filler-mail-merge",
+  "name": "Text Template Filler (mail merge)",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "regex-visualizer",
+  "name": "Regex Visualizer",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-xml",
+  "name": "JSON ↔ XML",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "toml-json",
+  "name": "TOML ↔ JSON",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ndjson-json-lines-converter",
+  "name": "NDJSON / JSON Lines Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-go-struct",
+  "name": "JSON to Go Struct",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-python-pydantic",
+  "name": "JSON to Python (Pydantic)",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-rust-serde",
+  "name": "JSON to Rust (Serde)",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-kotlin-data-class",
+  "name": "JSON to Kotlin Data Class",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-java-pojo",
+  "name": "JSON to Java POJO",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-c-class",
+  "name": "JSON to C# Class",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-swift-codable",
+  "name": "JSON to Swift Codable",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-zod-schema",
+  "name": "JSON to Zod Schema",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-schema-validator",
+  "name": "JSON Schema Validator",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "openapi-swagger-viewer",
+  "name": "OpenAPI / Swagger Viewer",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "graphql-formatter",
+  "name": "GraphQL Formatter",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "markdown-table-generator",
+  "name": "Markdown Table Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sql-to-er-diagram",
+  "name": "SQL to ER Diagram",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "javascript-minifier",
+  "name": "JavaScript Minifier",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "javascript-beautifier",
+  "name": "JavaScript Beautifier",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "typescript-to-javascript",
+  "name": "TypeScript to JavaScript",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "string-literal-escaper-java-python-c",
+  "name": "String Literal Escaper (Java/Python/C)",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "line-endings-and-tabs-converter",
+  "name": "Line Endings & Tabs Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-encoding-converter-utf-8-latin-1-utf-16",
+  "name": "Text Encoding Converter (UTF-8/Latin-1/UTF-16)",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "punycode-idn-converter",
+  "name": "Punycode / IDN Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "iban-validator",
+  "name": "IBAN Validator",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "luhn-card-number-checker",
+  "name": "Luhn / Card Number Checker",
+  "category": "Developer",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "isbn-validator-and-converter",
+  "name": "ISBN Validator & Converter",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "phone-number-formatter",
+  "name": "Phone Number Formatter",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "websocket-client",
+  "name": "WebSocket Client",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "dns-lookup-online-doh",
+  "name": "DNS Lookup (online, DoH)",
+  "category": "Developer",
+  "template": "text",
+  "online": true,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "env-validator-and-diff",
+  "name": ".env Validator & Diff",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "docker-run-compose",
+  "name": "Docker Run ↔ Compose",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ulid-generator",
+  "name": "ULID Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "snowflake-and-objectid-decoder",
+  "name": "Snowflake & ObjectId Decoder",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "meta-tag-generator",
+  "name": "Meta Tag Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "robots-txt-generator",
+  "name": "robots.txt Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sitemap-xml-generator",
+  "name": "sitemap.xml Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "schema-org-json-ld-generator",
+  "name": "Schema.org JSON-LD Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "web-app-manifest-generator",
+  "name": "Web App Manifest Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-grid-generator",
+  "name": "CSS Grid Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-keyframe-animation-generator",
+  "name": "CSS Keyframe Animation Generator",
+  "category": "Developer",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "svg-to-jsx",
+  "name": "SVG to JSX",
+  "category": "Developer",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "color-mixer",
+  "name": "Color Mixer",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tint-and-shade-generator",
+  "name": "Tint & Shade Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "color-harmony-wheel",
+  "name": "Color Harmony Wheel",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tailwind-color-scale-generator",
+  "name": "Tailwind Color Scale Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "icon-library-browser-lucide-tabler-copy-svg",
+  "name": "Icon Library Browser (Lucide/Tabler, copy SVG)",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "font-converter-ttf-otf-woff-woff2",
+  "name": "Font Converter (TTF/OTF/WOFF/WOFF2)",
+  "category": "Design",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "font-glyph-viewer",
+  "name": "Font Glyph Viewer",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "svg-wave-generator",
+  "name": "SVG Wave Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-loader-spinner-generator",
+  "name": "CSS Loader / Spinner Generator",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "password-strength-checker",
+  "name": "Password Strength Checker",
+  "category": "Security",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "password-breach-check-online-k-anonymity",
+  "name": "Password Breach Check (online, k-anonymity)",
+  "category": "Security",
+  "template": "text",
+  "online": true,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hash-identifier",
+  "name": "Hash Identifier",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bcrypt-and-argon2-hash-tool",
+  "name": "bcrypt & Argon2 Hash Tool",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hmac-generator",
+  "name": "HMAC Generator",
+  "category": "Security",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pgp-encrypt-decrypt",
+  "name": "PGP Encrypt / Decrypt",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pgp-key-generator",
+  "name": "PGP Key Generator",
+  "category": "Security",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "steganography-hide-text-in-image",
+  "name": "Steganography (hide text in image)",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "lookalike-phishing-url-inspector",
+  "name": "Lookalike / Phishing URL Inspector",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "email-header-analyzer",
+  "name": "Email Header Analyzer",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "certificate-pem-and-csr-tool",
+  "name": "Certificate (PEM) & CSR Tool",
+  "category": "Security",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "youtube-chapters-formatter",
+  "name": "YouTube Chapters Formatter",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "whatsapp-click-to-chat-link",
+  "name": "WhatsApp Click-to-Chat Link",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "whatsapp-text-formatter",
+  "name": "WhatsApp Text Formatter",
+  "category": "Social",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "engagement-rate-calculator",
+  "name": "Engagement Rate Calculator",
+  "category": "Social",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ }
+]

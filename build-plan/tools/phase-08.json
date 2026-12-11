@@ -1,0 +1,782 @@
+[
+ {
+  "id": "audio-trimmer",
+  "name": "Audio Trimmer",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "trim-video",
+  "name": "Trim Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-inspector",
+  "name": "Audio Inspector",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "waveform-viewer",
+  "name": "Waveform Viewer",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-metadata",
+  "name": "Video Metadata",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-frame-extractor",
+  "name": "Video Frame Extractor",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-thumbnails",
+  "name": "Video Thumbnails",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-to-gif",
+  "name": "Video to GIF",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-spectrogram",
+  "name": "Audio Spectrogram",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-audio-from-video",
+  "name": "Extract Audio from Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "change-audio-volume",
+  "name": "Change Audio Volume",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-fade-in-out",
+  "name": "Audio Fade In / Out",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "crop-video",
+  "name": "Crop Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "compress-video",
+  "name": "Compress Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "resize-video",
+  "name": "Resize Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-audio-from-video",
+  "name": "Remove Audio from Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "images-to-gif",
+  "name": "Images to GIF",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "screen-recorder",
+  "name": "Screen Recorder",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "webcam-recorder",
+  "name": "Webcam Recorder",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "voice-recorder",
+  "name": "Voice Recorder",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "change-audio-speed",
+  "name": "Change Audio Speed",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "change-tempo-keep-pitch",
+  "name": "Change Tempo (Keep Pitch)",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pitch-shifter",
+  "name": "Pitch Shifter",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "reverse-audio",
+  "name": "Reverse Audio",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "normalize-audio",
+  "name": "Normalize Audio",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-silence",
+  "name": "Remove Silence",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "stereo-mono",
+  "name": "Stereo ↔ Mono",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-to-wav-converter",
+  "name": "Audio to WAV Converter",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-joiner",
+  "name": "Audio Joiner",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "frequency-sweep",
+  "name": "Frequency Sweep",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "binaural-beats",
+  "name": "Binaural Beats",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "dtmf-tone-generator",
+  "name": "DTMF Tone Generator",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rotate-flip-video",
+  "name": "Rotate / Flip Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "change-video-speed",
+  "name": "Change Video Speed",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-converter-webm-mp4",
+  "name": "Video Converter (WebM / MP4)",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-converter-mp3-m4a-ogg-flac",
+  "name": "Audio Converter (MP3/M4A/OGG/FLAC)",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-to-mp3",
+  "name": "Video to MP3",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "merge-videos",
+  "name": "Merge Videos",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "split-video",
+  "name": "Split Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-music-to-video",
+  "name": "Add Music to Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "burn-subtitles-into-video",
+  "name": "Burn Subtitles into Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "subtitle-editor-srt-vtt",
+  "name": "Subtitle Editor (SRT/VTT)",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "srt-vtt-converter",
+  "name": "SRT ↔ VTT Converter",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "subtitle-time-shifter",
+  "name": "Subtitle Time Shifter",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-text-and-titles-to-video",
+  "name": "Add Text & Titles to Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-thumbnail-maker",
+  "name": "Video Thumbnail Maker",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-watermark",
+  "name": "Video Watermark",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "photo-slideshow-maker",
+  "name": "Photo Slideshow Maker",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-equalizer",
+  "name": "Audio Equalizer",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-noise-reduction",
+  "name": "Audio Noise Reduction",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "vocal-remover-karaoke",
+  "name": "Vocal Remover (karaoke)",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ringtone-maker",
+  "name": "Ringtone Maker",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-splitter",
+  "name": "Audio Splitter",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bpm-detector",
+  "name": "BPM Detector",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "guitar-and-chromatic-tuner",
+  "name": "Guitar & Chromatic Tuner",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sound-level-meter-db",
+  "name": "Sound Level Meter (dB)",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "mic-speaker-webcam-test",
+  "name": "Mic / Speaker / Webcam Test",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-to-vertical-9-16",
+  "name": "Video to Vertical 9:16",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "reverse-video",
+  "name": "Reverse Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "video-color-and-brightness",
+  "name": "Video Color & Brightness",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gif-compressor",
+  "name": "GIF Compressor",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gif-to-mp4",
+  "name": "GIF to MP4",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "id3-tag-and-album-art-editor",
+  "name": "ID3 Tag & Album Art Editor",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "compress-video-to-target-size",
+  "name": "Compress Video to Target Size",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "audio-visualizer-video",
+  "name": "Audio Visualizer Video",
+  "category": "Media",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ }
+]

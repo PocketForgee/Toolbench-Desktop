@@ -1,0 +1,3242 @@
+[
+ {
+  "id": "qr-code-generator",
+  "name": "QR Code Generator",
+  "category": "Utilities",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "compound-interest",
+  "name": "Compound Interest",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "scientific-calculator-pro",
+  "name": "Scientific Calculator Pro",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "length-converter",
+  "name": "Length Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "weight-converter",
+  "name": "Weight Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "temperature-converter",
+  "name": "Temperature Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "speed-converter",
+  "name": "Speed Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "area-converter",
+  "name": "Area Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "volume-converter",
+  "name": "Volume Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bytes-converter",
+  "name": "Bytes Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "percentage-calculator",
+  "name": "Percentage Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "percentage-change",
+  "name": "Percentage Change",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ratio-calculator",
+  "name": "Ratio Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cagr-calculator",
+  "name": "CAGR Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "loan-calculator",
+  "name": "Loan Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "discount-calculator",
+  "name": "Discount Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tip-calculator",
+  "name": "Tip Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "time-calculator",
+  "name": "Time Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "date-difference",
+  "name": "Date Difference",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "time-zone-converter",
+  "name": "Time Zone Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "resolution-calculator",
+  "name": "Resolution Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "scientific-calculator",
+  "name": "Scientific Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "simple-interest",
+  "name": "Simple Interest",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sip-calculator",
+  "name": "SIP Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "inflation-calculator",
+  "name": "Inflation Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "savings-goal-calculator",
+  "name": "Savings Goal Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rule-of-72",
+  "name": "Rule of 72",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "unit-price-comparison",
+  "name": "Unit Price Comparison",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "vat-gst-sales-tax",
+  "name": "VAT / GST / Sales Tax",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "average-calculator",
+  "name": "Average Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "weighted-average",
+  "name": "Weighted Average",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "prime-number-checker",
+  "name": "Prime Number Checker",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gcd-and-lcm-calculator",
+  "name": "GCD & LCM Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "factorial-calculator",
+  "name": "Factorial Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "exponent-and-root-calculator",
+  "name": "Exponent & Root Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "logarithm-calculator",
+  "name": "Logarithm Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "modulo-calculator",
+  "name": "Modulo Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "quadratic-equation-solver",
+  "name": "Quadratic Equation Solver",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fraction-calculator",
+  "name": "Fraction Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "split-bill-calculator",
+  "name": "Split Bill Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "proportion-calculator",
+  "name": "Proportion Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "mortgage-calculator",
+  "name": "Mortgage Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "world-clock",
+  "name": "World Clock",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "wi-fi-qr-code",
+  "name": "Wi-Fi QR Code",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "contact-qr-code-vcard",
+  "name": "Contact QR Code (vCard)",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "qr-code-scanner",
+  "name": "QR Code Scanner",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "barcode-generator",
+  "name": "Barcode Generator",
+  "category": "Utilities",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ean-13-barcode",
+  "name": "EAN-13 Barcode",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "upc-a-barcode",
+  "name": "UPC-A Barcode",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "week-number",
+  "name": "Week Number",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "iso-8601-formatter",
+  "name": "ISO 8601 Formatter",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "relative-time",
+  "name": "Relative Time",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "countdown",
+  "name": "Countdown",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "duration-calculator",
+  "name": "Duration Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "working-days-calculator",
+  "name": "Working Days Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-subtract-days",
+  "name": "Add / Subtract Days",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "random-number-generator",
+  "name": "Random Number Generator",
+  "category": "Utilities",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "random-color-generator",
+  "name": "Random Color Generator",
+  "category": "Utilities",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "random-name-generator",
+  "name": "Random Name Generator",
+  "category": "Utilities",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "random-picker",
+  "name": "Random Picker",
+  "category": "Utilities",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "dice-roller-and-coin-flip",
+  "name": "Dice Roller & Coin Flip",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "roman-numeral-converter",
+  "name": "Roman Numeral Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "number-to-words",
+  "name": "Number to Words",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "amount-in-words-cheque-writer",
+  "name": "Amount in Words (Cheque Writer)",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "stopwatch",
+  "name": "Stopwatch",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "countdown-timer",
+  "name": "Countdown Timer",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pomodoro-timer",
+  "name": "Pomodoro Timer",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bmi-calculator",
+  "name": "BMI Calculator",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "calorie-calculator-tdee",
+  "name": "Calorie Calculator (TDEE)",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "age-calculator",
+  "name": "Age Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fuel-cost-calculator",
+  "name": "Fuel Cost Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "electricity-cost-calculator",
+  "name": "Electricity Cost Calculator",
+  "category": "Utilities",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "running-pace-calculator",
+  "name": "Running Pace Calculator",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tone-generator",
+  "name": "Tone Generator",
+  "category": "Utilities",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "white-pink-brown-noise",
+  "name": "White / Pink / Brown Noise",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "metronome",
+  "name": "Metronome",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hourly-annual-salary",
+  "name": "Hourly ↔ Annual Salary",
+  "category": "Finance",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "roi-calculator",
+  "name": "ROI Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "freelance-rate-calculator",
+  "name": "Freelance Rate Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "expense-report",
+  "name": "Expense Report",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "packing-slip",
+  "name": "Packing Slip",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "profit-margin-calculator",
+  "name": "Profit Margin Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "markup-calculator",
+  "name": "Markup Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "break-even-calculator",
+  "name": "Break-even Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "revenue-calculator",
+  "name": "Revenue Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "commission-calculator",
+  "name": "Commission Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "roas-calculator",
+  "name": "ROAS Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "conversion-rate-calculator",
+  "name": "Conversion Rate Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ctr-calculator",
+  "name": "CTR Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cpm-calculator",
+  "name": "CPM Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cpc-calculator",
+  "name": "CPC Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "timesheet-to-invoice",
+  "name": "Timesheet to Invoice",
+  "category": "Business",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "proforma-invoice",
+  "name": "Proforma Invoice",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "credit-note",
+  "name": "Credit Note",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gpa-calculator",
+  "name": "GPA Calculator",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cgpa-calculator",
+  "name": "CGPA Calculator",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cgpa-to-percentage",
+  "name": "CGPA to Percentage",
+  "category": "Student",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "final-grade-needed",
+  "name": "Final Grade Needed",
+  "category": "Student",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "weighted-grade-calculator",
+  "name": "Weighted Grade Calculator",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "attendance-calculator-classes-needed-for-75",
+  "name": "Attendance Calculator (classes needed for 75%)",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "exam-countdown",
+  "name": "Exam Countdown",
+  "category": "Student",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "flashcards-spaced-repetition",
+  "name": "Flashcards (spaced repetition)",
+  "category": "Student",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "citation-generator-apa",
+  "name": "Citation Generator (APA)",
+  "category": "Student",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "citation-generator-mla",
+  "name": "Citation Generator (MLA)",
+  "category": "Student",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "citation-generator-chicago",
+  "name": "Citation Generator (Chicago)",
+  "category": "Student",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "citation-generator-harvard",
+  "name": "Citation Generator (Harvard)",
+  "category": "Student",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "citation-generator-ieee",
+  "name": "Citation Generator (IEEE)",
+  "category": "Student",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bibtex-formatter",
+  "name": "BibTeX Formatter",
+  "category": "Student",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "periodic-table",
+  "name": "Periodic Table",
+  "category": "Student",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "molar-mass-calculator",
+  "name": "Molar Mass Calculator",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "chemical-equation-balancer",
+  "name": "Chemical Equation Balancer",
+  "category": "Student",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "molarity-and-dilution-calculator",
+  "name": "Molarity & Dilution Calculator",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ph-calculator",
+  "name": "pH Calculator",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ideal-gas-law-calculator",
+  "name": "Ideal Gas Law Calculator",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "kinematics-solver-suvat",
+  "name": "Kinematics Solver (SUVAT)",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ohm-s-law-calculator",
+  "name": "Ohm's Law Calculator",
+  "category": "Student",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "unit-circle",
+  "name": "Unit Circle",
+  "category": "Student",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "times-tables-practice",
+  "name": "Times Tables Practice",
+  "category": "Student",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "math-worksheet-generator",
+  "name": "Math Worksheet Generator",
+  "category": "Student",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "typing-speed-test",
+  "name": "Typing Speed Test",
+  "category": "Student",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "graph-lined-dot-paper-generator",
+  "name": "Graph / Lined / Dot Paper Generator",
+  "category": "Student",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-to-handwriting",
+  "name": "Text to Handwriting",
+  "category": "Student",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "graphing-calculator",
+  "name": "Graphing Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "linear-equation-solver",
+  "name": "Linear Equation Solver",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "system-of-equations-solver",
+  "name": "System of Equations Solver",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "polynomial-root-finder",
+  "name": "Polynomial Root Finder",
+  "category": "Math",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "matrix-calculator",
+  "name": "Matrix Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "vector-calculator",
+  "name": "Vector Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "derivative-calculator",
+  "name": "Derivative Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "definite-integral-calculator",
+  "name": "Definite Integral Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "complex-number-calculator",
+  "name": "Complex Number Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "big-number-calculator",
+  "name": "Big Number Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "significant-figures-calculator",
+  "name": "Significant Figures Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "scientific-notation-converter",
+  "name": "Scientific Notation Converter",
+  "category": "Math",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "decimal-to-fraction",
+  "name": "Decimal to Fraction",
+  "category": "Math",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "percent-error-calculator",
+  "name": "Percent Error Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "probability-calculator",
+  "name": "Probability Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "permutation-and-combination",
+  "name": "Permutation & Combination",
+  "category": "Math",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "binomial-distribution",
+  "name": "Binomial Distribution",
+  "category": "Math",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "normal-distribution-and-z-score",
+  "name": "Normal Distribution & Z-Score",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "confidence-interval-calculator",
+  "name": "Confidence Interval Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sample-size-calculator",
+  "name": "Sample Size Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "t-test-calculator",
+  "name": "T-Test Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "chi-square-calculator",
+  "name": "Chi-Square Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "linear-regression-and-correlation",
+  "name": "Linear Regression & Correlation",
+  "category": "Math",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "triangle-solver",
+  "name": "Triangle Solver",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "circle-calculator",
+  "name": "Circle Calculator",
+  "category": "Math",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "2d-shape-area-and-perimeter",
+  "name": "2D Shape Area & Perimeter",
+  "category": "Math",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "3d-volume-and-surface-area",
+  "name": "3D Volume & Surface Area",
+  "category": "Math",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "slope-and-line-equation",
+  "name": "Slope & Line Equation",
+  "category": "Math",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "prime-factorization",
+  "name": "Prime Factorization",
+  "category": "Math",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "long-division-with-steps",
+  "name": "Long Division with Steps",
+  "category": "Math",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "us-federal-income-tax-estimator",
+  "name": "US Federal Income Tax Estimator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "US",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "401-k-calculator",
+  "name": "401(k) Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "US",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "uk-take-home-pay-calculator",
+  "name": "UK Take-home Pay Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "UK",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "uk-stamp-duty-calculator",
+  "name": "UK Stamp Duty Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "UK",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "debt-payoff-planner-snowball-avalanche",
+  "name": "Debt Payoff Planner (Snowball/Avalanche)",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "credit-card-payoff",
+  "name": "Credit Card Payoff",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fire-calculator",
+  "name": "FIRE Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "retirement-calculator",
+  "name": "Retirement Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "net-worth-calculator",
+  "name": "Net Worth Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "emergency-fund-calculator",
+  "name": "Emergency Fund Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "currency-converter-online-rates-offline-last-known",
+  "name": "Currency Converter (online rates, offline last-known)",
+  "category": "Finance",
+  "template": "converter",
+  "online": true,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fixed-deposit-fd-calculator",
+  "name": "Fixed Deposit (FD) Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "recurring-deposit-rd-calculator",
+  "name": "Recurring Deposit (RD) Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ppf-calculator",
+  "name": "PPF Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "epf-calculator",
+  "name": "EPF Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "nps-calculator",
+  "name": "NPS Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "lumpsum-investment-calculator",
+  "name": "Lumpsum Investment Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "swp-calculator",
+  "name": "SWP Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "step-up-sip-calculator",
+  "name": "Step-up SIP Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "xirr-calculator",
+  "name": "XIRR Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "stock-average-calculator",
+  "name": "Stock Average Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "income-tax-calculator-india-old-vs-new-regime",
+  "name": "Income Tax Calculator (India, Old vs New Regime)",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hra-exemption-calculator",
+  "name": "HRA Exemption Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gratuity-calculator",
+  "name": "Gratuity Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ctc-to-in-hand-salary",
+  "name": "CTC to In-hand Salary",
+  "category": "Finance",
+  "template": "converter",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "car-loan-calculator",
+  "name": "Car Loan Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "home-affordability-calculator",
+  "name": "Home Affordability Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rent-vs-buy",
+  "name": "Rent vs Buy",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "loan-comparison",
+  "name": "Loan Comparison",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "loan-prepayment-calculator",
+  "name": "Loan Prepayment Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "amortization-schedule",
+  "name": "Amortization Schedule",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "npv-and-irr-calculator",
+  "name": "NPV & IRR Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "group-expense-settle-up",
+  "name": "Group Expense Settle-Up",
+  "category": "Finance",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "time-blocker",
+  "name": "Time Blocker",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "meeting-cost-calculator",
+  "name": "Meeting Cost Calculator",
+  "category": "Productivity",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "meeting-time-planner-multi-time-zone",
+  "name": "Meeting Time Planner (multi time zone)",
+  "category": "Productivity",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "decision-matrix",
+  "name": "Decision Matrix",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pros-and-cons-list",
+  "name": "Pros & Cons List",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "eisenhower-matrix",
+  "name": "Eisenhower Matrix",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-snippet-library",
+  "name": "Text Snippet Library",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bookmark-manager",
+  "name": "Bookmark Manager",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ics-event-creator",
+  "name": "ICS Event Creator",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "interval-timer-hiit-tabata",
+  "name": "Interval Timer (HIIT/Tabata)",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "random-team-generator",
+  "name": "Random Team Generator",
+  "category": "Productivity",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "water-intake-calculator",
+  "name": "Water Intake Calculator",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sleep-cycle-calculator",
+  "name": "Sleep Cycle Calculator",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "macro-calculator",
+  "name": "Macro Calculator",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "body-fat-calculator-navy",
+  "name": "Body Fat Calculator (Navy)",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ideal-weight-calculator",
+  "name": "Ideal Weight Calculator",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "heart-rate-zones",
+  "name": "Heart Rate Zones",
+  "category": "Health",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "one-rep-max",
+  "name": "One-Rep Max",
+  "category": "Health",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "calories-burned-met",
+  "name": "Calories Burned (MET)",
+  "category": "Health",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "steps-to-distance-and-calories",
+  "name": "Steps to Distance & Calories",
+  "category": "Health",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pregnancy-due-date-and-week",
+  "name": "Pregnancy Due Date & Week",
+  "category": "Health",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ovulation-calculator",
+  "name": "Ovulation Calculator",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "caffeine-half-life-calculator",
+  "name": "Caffeine Half-life Calculator",
+  "category": "Health",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "intermittent-fasting-timer",
+  "name": "Intermittent Fasting Timer",
+  "category": "Health",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "breathing-exercise-box-4-7-8",
+  "name": "Breathing Exercise (Box/4-7-8)",
+  "category": "Health",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "eye-rest-timer-20-20-20",
+  "name": "Eye Rest Timer (20-20-20)",
+  "category": "Health",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "reaction-time-test",
+  "name": "Reaction Time Test",
+  "category": "Health",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "paint-calculator",
+  "name": "Paint Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tile-calculator",
+  "name": "Tile Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "flooring-calculator",
+  "name": "Flooring Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "wallpaper-calculator",
+  "name": "Wallpaper Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "concrete-calculator",
+  "name": "Concrete Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "brick-calculator",
+  "name": "Brick Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gravel-and-mulch-calculator",
+  "name": "Gravel & Mulch Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "stair-calculator",
+  "name": "Stair Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fence-calculator",
+  "name": "Fence Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ac-size-btu-ton-calculator",
+  "name": "AC Size (BTU / Ton) Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "solar-panel-sizing",
+  "name": "Solar Panel Sizing",
+  "category": "Home & DIY",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "wire-gauge-and-voltage-drop-calculator",
+  "name": "Wire Gauge & Voltage Drop Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "led-resistor-calculator",
+  "name": "LED Resistor Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "resistor-color-code",
+  "name": "Resistor Color Code",
+  "category": "Home & DIY",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "battery-life-calculator",
+  "name": "Battery Life Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "inverter-ups-backup-calculator",
+  "name": "Inverter / UPS Backup Calculator",
+  "category": "Home & DIY",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "water-tank-volume",
+  "name": "Water Tank Volume",
+  "category": "Home & DIY",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "land-area-converter-bigha-gaj-acre-hectare",
+  "name": "Land Area Converter (Bigha/Gaj/Acre/Hectare)",
+  "category": "Home & DIY",
+  "template": "converter",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "recipe-scaler",
+  "name": "Recipe Scaler",
+  "category": "Kitchen",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cooking-unit-converter-cups-grams-by-ingredient",
+  "name": "Cooking Unit Converter (cups ↔ grams by ingredient)",
+  "category": "Kitchen",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "oven-temperature-converter-c-f-gas-mark",
+  "name": "Oven Temperature Converter (°C/°F/Gas Mark)",
+  "category": "Kitchen",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "baking-pan-size-converter",
+  "name": "Baking Pan Size Converter",
+  "category": "Kitchen",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "meat-cooking-time-and-temp",
+  "name": "Meat Cooking Time & Temp",
+  "category": "Kitchen",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "coffee-ratio-calculator",
+  "name": "Coffee Ratio Calculator",
+  "category": "Kitchen",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pizza-and-bread-dough-calculator",
+  "name": "Pizza & Bread Dough Calculator",
+  "category": "Kitchen",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "meal-planner-grocery-list",
+  "name": "Meal Planner + Grocery List",
+  "category": "Kitchen",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ingredient-substitution-guide",
+  "name": "Ingredient Substitution Guide",
+  "category": "Kitchen",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "trip-cost-calculator",
+  "name": "Trip Cost Calculator",
+  "category": "Travel",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fuel-economy-converter-mpg-kmpl-l-100km",
+  "name": "Fuel Economy Converter (mpg/kmpl/L-100km)",
+  "category": "Travel",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "distance-between-coordinates",
+  "name": "Distance Between Coordinates",
+  "category": "Travel",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "coordinate-converter-dd-dms-utm",
+  "name": "Coordinate Converter (DD/DMS/UTM)",
+  "category": "Travel",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "packing-list-generator",
+  "name": "Packing List Generator",
+  "category": "Travel",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tire-size-calculator",
+  "name": "Tire Size Calculator",
+  "category": "Travel",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ev-charging-cost-and-time",
+  "name": "EV Charging Cost & Time",
+  "category": "Travel",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "speed-distance-time",
+  "name": "Speed / Distance / Time",
+  "category": "Travel",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "schengen-90-180-day-counter",
+  "name": "Schengen 90/180 Day Counter",
+  "category": "Travel",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sunrise-and-sunset-times",
+  "name": "Sunrise & Sunset Times",
+  "category": "Travel",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "moon-phase-calendar",
+  "name": "Moon Phase Calendar",
+  "category": "Travel",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "envelope-and-address-label-printer",
+  "name": "Envelope & Address Label Printer",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "salary-slip-generator",
+  "name": "Salary Slip Generator",
+  "category": "Finance",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gst-tax-invoice-cgst-sgst-igst",
+  "name": "GST Tax Invoice (CGST/SGST/IGST)",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "startup-runway-and-burn-rate",
+  "name": "Startup Runway & Burn Rate",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "saas-metrics-mrr-arr-churn-ltv-cac",
+  "name": "SaaS Metrics (MRR/ARR/Churn/LTV/CAC)",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "eoq-and-reorder-point-calculator",
+  "name": "EOQ & Reorder Point Calculator",
+  "category": "Business",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cash-flow-forecast",
+  "name": "Cash Flow Forecast",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "shift-scheduler",
+  "name": "Shift Scheduler",
+  "category": "Business",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pressure-converter",
+  "name": "Pressure Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "energy-converter",
+  "name": "Energy Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "power-converter",
+  "name": "Power Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "force-and-torque-converter",
+  "name": "Force & Torque Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "density-converter",
+  "name": "Density Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "data-rate-converter",
+  "name": "Data Rate Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "shoe-and-clothing-size-converter",
+  "name": "Shoe & Clothing Size Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ring-size-converter",
+  "name": "Ring Size Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "paper-size-reference",
+  "name": "Paper Size Reference",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "lakh-crore-million-billion",
+  "name": "Lakh/Crore ↔ Million/Billion",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gold-purity-and-value-karat",
+  "name": "Gold Purity & Value (karat)",
+  "category": "Utilities",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hijri-gregorian-converter",
+  "name": "Hijri ↔ Gregorian Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ }
+]

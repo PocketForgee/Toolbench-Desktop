@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Workbench · Ultimate Tool Kit prototype 1</title>
+<meta name="claude:search" content="Workbench prototype of Ultimate Tool Kit: a dark three-pane desktop app with a tool library tree, a Ctrl K command palette, and an Image Compressor that really compresses photos and shows a byte ledger of before and after sizes. Results can be saved as a ZIP or sent to Images to PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  Style: Data terminal (seed 112863912). Face: every figure in JetBrains Mono so byte counts stack like a ledger.
+  Signature element: the byte ledger: each file's before → after with a signed change and a 2px bar at the true ratio.
+  Screen question: "Is my batch compressed, and by how much?"  Main job: Compress (one click from the tool).
+  Grid (1440): rail 55 + list 288 + work (fluid) + inspector 336; one gap 24; pad 32.
+-->
+<style>
+:root{
+  --ground:#171719;--surface:#131217;--raised:#212023;--border:#222224;--rule:#1b1a1f;--control:#3a3a3e;
+  --text:#fff;--muted:#8a8c92;--accent:#4a8ad6;--positive:#44a282;--negative:#e5566f;--warning:#d9a441;
+  --pill-positive-bg:#1b2828;--pill-positive-ink:#5fc39c;--pill-negative-bg:#2c1a20;--pill-negative-ink:#e5566f;
+  --pill-neutral-bg:#212023;--pill-neutral-ink:#bdbdc0;--shadow:0 12px 28px rgba(0,0,0,.35);
+  --radius-card:6px;--radius-control:999px;--row:42px;--rail:55px;--gap:24px;--pad:32px;--ctl:34px;
+  --fs-title:26px;--fs-section:20px;--fs-body:13px;--fs-small:12px;
+  --font:"Public Sans",Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ground);color:var(--text);font:400 var(--fs-body)/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+main:focus,main:focus-visible{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* shell */
+.app{display:grid;grid-template-columns:var(--rail) 288px 1fr 336px;height:100vh}
+.rail{border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px}
+.mark{color:var(--accent);margin-bottom:18px}
+.rail button{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--muted);border-radius:6px;cursor:pointer;position:relative}
+.rail button:hover{color:var(--text)}
+.rail button[aria-current="true"]{color:var(--text)}
+.rail button[aria-current="true"]::after{content:"";position:absolute;right:-8px;top:10px;bottom:10px;width:1px;background:var(--accent)}
+.rail .sep{width:20px;height:1px;background:var(--border);margin:10px 0}
+.rail .bottom{margin-top:auto}
+.tip{position:absolute;left:48px;white-space:nowrap;background:var(--raised);padding:4px 8px;border-radius:4px;font-size:12px;color:var(--text);opacity:0;pointer-events:none;transition:opacity .12s;z-index:5}
+.rail button:hover .tip,.rail button:focus-visible .tip{opacity:1}
+
+.list{border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.list header{padding:18px 16px 12px}
+.brand{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+.brand b{font-weight:600;font-size:14px}.brand span{color:var(--muted);font-size:12px}
+.search{display:flex;align-items:center;gap:8px;height:var(--ctl);padding:0 12px;border:1px solid var(--control);border-radius:var(--radius-control);background:var(--surface);color:var(--muted);cursor:pointer;width:100%;text-align:left}
+.search:hover{border-color:#55555a}
+.search kbd{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.tree{overflow:auto;flex:1;padding:4px 8px 24px}
+.cat{width:100%;display:flex;align-items:center;gap:10px;height:30px;padding:0 8px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:4px;text-align:left}
+.cat:hover{color:var(--text)}
+.cat[aria-expanded="true"]{color:var(--text)}
+.cat .n{margin-left:auto;font-size:12px}
+.cat .chev{transition:transform .15s var(--ease)}
+.cat[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.tools{margin:2px 0 8px 26px;border-left:1px solid var(--border)}
+.tool{display:block;width:100%;text-align:left;height:28px;padding:0 12px;border:0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.tool:hover{color:var(--text)}
+.tool[aria-current="true"]{color:var(--text)}
+.tool[aria-current="true"]::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:1px;background:var(--accent)}
+.group-label{color:var(--muted);font-size:12px;padding:16px 8px 6px}
+
+.work{min-width:0;overflow:auto;padding:28px var(--pad) 40px}
+.title-row{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px}
+h1{font-size:var(--fs-title);font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.2}
+.sub{color:var(--muted);margin:4px 0 0;font-size:13px}
+.crumbs{color:var(--muted);font-size:12px;margin-bottom:6px}
+.crumbs button{border:0;background:none;color:var(--muted);padding:0;cursor:pointer}.crumbs button:hover{color:var(--text)}
+.title-row .acts{margin-left:auto;display:flex;gap:8px}
+.btn{height:var(--ctl);padding:0 14px;border-radius:var(--radius-control);border:1px solid var(--control);background:none;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .12s,border-color .12s,transform .08s}
+.btn:hover{border-color:#5a5a60}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:#fff;color:#111;border-color:#fff;font-weight:600}
+.btn.primary:hover{background:#e6e6e6}
+.btn[disabled]{opacity:1;color:#77787d;border-color:var(--border);background:none;cursor:not-allowed}
+.btn.primary[disabled]{background:#2a292d;border-color:#2a292d;color:#8a8c92}
+.btn.ghost{border-color:transparent;color:var(--muted)}.btn.ghost:hover{color:var(--text)}
+.btn.danger{color:var(--negative)}
+
+.section-title{font-size:var(--fs-section);font-weight:400;color:var(--muted);margin:28px 0 10px}
+.panel{background:var(--surface);border-radius:var(--radius-card)}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;color:var(--muted);font-size:12px;text-align:left;height:36px;padding:0 12px}
+td{height:var(--row);padding:0 12px;border-top:1px solid var(--rule)}
+td.num,td.r{white-space:nowrap}
+th.r,td.r{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:#18171c}
+
+/* drop zone */
+.drop{border:1px dashed #3a3a3e;border-radius:var(--radius-card);padding:40px 24px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:#151a22}
+.drop h2{font-size:16px;font-weight:600;margin:0 0 4px}
+.drop p{margin:0;color:var(--muted)}
+.drop .acts{display:flex;gap:8px}
+
+/* byte ledger */
+.thumb{width:44px;height:32px;border-radius:3px;object-fit:cover;background:var(--raised);display:block}
+.skel{background:var(--raised);border-radius:3px}
+.name{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim{color:var(--muted)}
+.bar{height:2px;background:var(--raised);position:relative;width:120px;margin-left:auto}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--text);transition:width .25s var(--ease)}
+.bar i.run{background:var(--accent)}
+.pill{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:12px;white-space:nowrap}
+.pill.neg{background:var(--pill-negative-bg);color:var(--pill-negative-ink)}
+.pill.pos{background:var(--pill-positive-bg);color:var(--pill-positive-ink)}
+.pill.neu{background:var(--pill-neutral-bg);color:var(--pill-neutral-ink)}
+.err td{color:var(--muted)}
+.err .msg{color:var(--muted)}
+.iconbtn{width:28px;height:28px;display:inline-grid;place-items:center;border:0;background:none;color:var(--muted);border-radius:6px;cursor:pointer}
+.iconbtn:hover{color:var(--text);background:var(--raised)}
+
+/* inspector */
+.insp{border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.insp .body{overflow:auto;padding:24px;flex:1}
+.insp h2{font-size:16px;font-weight:600;margin:0 0 16px}
+.field{margin-bottom:18px}
+.field label,.field .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+.field label output{color:var(--text)}
+input[type=range]{width:100%;accent-color:#fff;height:20px}
+.seg{display:flex;gap:16px;border-bottom:1px solid var(--border)}
+.seg button{border:0;background:none;color:var(--muted);height:30px;padding:0;cursor:pointer;position:relative}
+.seg button[aria-pressed="true"]{color:var(--text)}
+.seg button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--accent)}
+.seg button:disabled{cursor:not-allowed;color:#55565a}
+select{height:var(--ctl);width:100%;background:var(--surface);border:1px solid var(--control);border-radius:6px;padding:0 10px}
+.estimate{padding:16px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:6px 0 18px}
+.estimate .big{font-family:var(--mono);font-size:20px;display:flex;align-items:baseline;gap:8px}
+.estimate .big .arrow{color:var(--muted);font-size:14px}
+.estimate .note{color:var(--muted);font-size:12px;margin-top:4px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.why{font-size:12px;color:var(--muted);margin:2px 0 0}
+.sendto{margin-top:22px}
+.sendto h3{font-size:12px;font-weight:400;color:var(--muted);margin:0 0 8px}
+.sendrow{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;text-align:left;margin-bottom:6px}
+.sendrow:hover:not(:disabled){border-color:var(--control)}
+.sendrow:disabled{cursor:not-allowed;color:#6f7075}
+.sendrow .k{margin-left:auto;color:var(--muted);font-size:12px}
+.queue{border-top:1px solid var(--border);padding:12px 24px;font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.queue .dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.queue.run .dot{background:var(--accent)}
+
+/* palette + dialogs */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:20}
+.scrim.open{display:flex;animation:fade .14s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.palette{width:640px;max-width:calc(100vw - 32px);background:var(--raised);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;animation:rise .16s var(--ease)}
+.palette input{width:100%;height:52px;border:0;background:none;padding:0 18px;font-size:15px;outline:none;border-bottom:1px solid #2c2b2f}
+.palette ul{list-style:none;margin:0;padding:6px;max-height:420px;overflow:auto}
+.palette li{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:5px;cursor:pointer;color:var(--muted)}
+.palette li .t{color:var(--text)}
+.palette li[aria-selected="true"]{background:#2b2a2e}
+.palette li .c{margin-left:auto;font-size:12px}
+.palette .foot{display:flex;gap:16px;padding:8px 16px;border-top:1px solid #2c2b2f;color:var(--muted);font-size:12px}
+.palette .empty{padding:24px 18px;color:var(--muted)}
+.dialog{width:440px;max-width:calc(100vw - 32px);background:var(--raised);border-radius:8px;box-shadow:var(--shadow);padding:24px;animation:rise .16s var(--ease)}
+.dialog h2{font-size:16px;margin:0 0 8px}
+.dialog p{color:var(--muted);margin:0 0 20px}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--raised);padding:10px 16px;border-radius:6px;box-shadow:var(--shadow);font-size:13px;display:none;z-index:30}
+.toast.show{display:block;animation:rise .16s var(--ease)}
+
+/* home */
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:0 var(--gap)}
+.cats button{display:flex;align-items:center;gap:10px;height:40px;border:0;border-top:1px solid var(--rule);background:none;color:var(--text);cursor:pointer;text-align:left;padding:0 4px}
+.cats button:hover{color:var(--accent)}
+.cats .n{margin-left:auto;color:var(--muted)}
+.emptyline{padding:16px 12px;color:var(--muted);border-top:1px solid var(--rule)}
+
+/* pdf */
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.page{background:var(--surface);border-radius:6px;padding:10px;box-shadow:var(--shadow)}
+.page .sheet{aspect-ratio:1/1.414;background:#e9e9ea;border-radius:2px;display:grid;place-items:center;overflow:hidden}
+.page.l .sheet{aspect-ratio:1.414/1}
+.page .sheet img{max-width:86%;max-height:86%;display:block}
+.page .meta{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;color:var(--muted)}
+.page .meta span{margin-right:auto}
+.notice{border:1px solid #3b3220;background:#211d15;color:var(--warning);padding:10px 12px;border-radius:6px;font-size:12px;margin-bottom:16px}
+.errbox{border:1px solid #3a2028;background:#21151a;padding:12px;border-radius:6px;color:var(--text);margin-bottom:16px;display:flex;gap:12px;align-items:center}
+.errbox .msg{color:var(--muted)}
+
+/* phone */
+.mobilebar,.sheetbtn,.sheetclose,.lib-h1{display:none}
+.lib-h1{font-size:22px;font-weight:600;margin:14px 0 2px}
+.sheetclose{float:right;margin:-4px -6px 0 0}
+@media (max-width:1100px){.app{grid-template-columns:var(--rail) 260px 1fr}.insp{position:fixed;right:0;top:0;bottom:0;width:340px;background:var(--ground);transform:translateX(100%);transition:transform .2s var(--ease);z-index:15}.insp.open{transform:none;box-shadow:var(--shadow)}.sheetbtn{display:inline-flex}.sheetclose{display:inline-grid}}
+@media (max-width:640px){
+  .lib-h1{display:block}
+  :root{--pad:16px}
+  .app{grid-template-columns:1fr;grid-template-rows:1fr 56px;height:100dvh}
+  .rail{grid-row:2;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--border);padding:0}
+  .rail .mark,.rail .sep{display:none}.rail .bottom{margin:0}
+  .rail button{width:64px;height:56px;flex-direction:column;gap:2px;font-size:11px}
+  .rail button .tip{position:static;opacity:1;background:none;padding:0;font-size:11px;color:inherit}
+  .rail button[aria-current="true"]::after{left:20px;right:20px;top:0;bottom:auto;width:auto;height:1px}
+  .list,.work{grid-row:1;grid-column:1}
+  .app[data-pane="work"] .list{display:none}
+  .app[data-pane="list"] .work{display:none}
+  .insp{top:auto;left:0;width:100%;height:78dvh;border-left:0;border-radius:12px 12px 0 0;transform:translateY(100%)}
+  .insp.open{transform:none}
+  .home-grid{grid-template-columns:1fr}.cats{grid-template-columns:1fr}
+  .drop{grid-template-columns:1fr;padding:24px 16px}
+  .title-row{flex-wrap:wrap}.title-row .acts{margin-left:0;width:100%}
+  .hide-sm{display:none}
+  td{padding:0 8px}.name{max-width:130px}
+  .bar{width:64px}
+  h1{font-size:22px}
+  .palette{margin-top:-8vh}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-pane="list">
+  <nav class="rail" aria-label="Main">
+    <svg class="mark" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-label="Ultimate Tool Kit"><path d="M9 6V4h6v2"/><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 12h18"/><path d="M11 11h2v3h-2z"/></svg>
+    <button data-nav="library" aria-current="true"><span class="ico"></span><span class="tip">Tools</span></button>
+    <button data-nav="search" aria-keyshortcuts="Control+K"><span class="ico"></span><span class="tip">Search<span class="hide-sm"> · Ctrl K</span></span></button>
+    <button data-nav="pins"><span class="ico"></span><span class="tip">Pinned</span></button>
+    <span class="sep"></span>
+    <button data-nav="pipelines" class="hide-sm"><span class="ico"></span><span class="tip">Pipelines</span></button>
+    <button data-nav="settings" class="bottom"><span class="ico"></span><span class="tip">Settings</span></button>
+  </nav>
+
+  <aside class="list" aria-label="Tool library">
+    <header>
+      <div class="brand"><b>Ultimate Tool Kit</b><span>this PC · offline</span></div>
+      <h2 class="lib-h1">Tool library</h2>
+      <button class="search" id="openPalette" aria-keyshortcuts="Control+K"><span class="ico-s"></span><span>Find a tool</span><kbd>Ctrl K</kbd></button>
+    </header>
+    <div class="tree" id="tree"><p class="group-label">Loading the tool index…</p></div>
+  </aside>
+
+  <main class="work" id="work" tabindex="-1"></main>
+
+  <aside class="insp" id="insp" aria-label="Options"></aside>
+</div>
+
+<div class="scrim" id="paletteScrim"><div class="palette" role="dialog" aria-modal="true" aria-label="Find a tool">
+  <input id="pq" placeholder="Search 1,000 tools, try “compress”" autocomplete="off" role="combobox" aria-controls="pl" aria-expanded="true">
+  <ul id="pl" role="listbox"></ul>
+  <div class="foot"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span><span style="margin-left:auto" id="pcount"></span></div>
+</div></div>
+<div class="scrim" id="confirmScrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="cT" aria-describedby="cD">
+  <h2 id="cT">Clear 0 compressed images?</h2>
+  <p id="cD">They haven’t been saved or sent anywhere. Clearing removes them from this batch.</p>
+  <div class="acts"><button class="btn" id="cNo">Keep them</button><button class="btn danger" id="cYes">Clear batch</button></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="picker" multiple accept="image/jpeg,image/png,image/webp" hidden>
+
+<script src="../shared/engine.js"></script>
+<script src="../shared/flow.js"></script>
+<script>
+// on a phone the library pane is the whole screen, so its heading is the page's h1
+{ const mq = matchMedia("(max-width:640px)"), fix = () => { const o = document.querySelector(".lib-h1"), n = document.createElement(mq.matches ? "h1" : "h2"); n.className = "lib-h1"; n.textContent = o.textContent; o.replaceWith(n); }; mq.addEventListener("change", fix); fix(); }
+const { h, icon, CAT_ICON, listKeys, CompressorSession, PdfSession } = UTKFlow;
+const U = UTK, S = U.store("workbench");
+const $ = (s) => document.querySelector(s);
+const app = $("#app"), work = $("#work"), insp = $("#insp"), tree = $("#tree");
+let view = { name: "home" }, session = null, pdf = null, openCats = new Set(["Images"]);
+
+// icons into static chrome
+document.querySelectorAll(".rail [data-nav]").forEach((b) => b.querySelector(".ico").replaceWith(icon({ library: "grid", search: "search", pins: "star", pipelines: "flow", settings: "gear" }[b.dataset.nav], 18)));
+$(".ico-s").replaceWith(icon("search", 14));
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
+
+// ---------- library tree ----------
+function renderTree() {
+  const c = U.catalog; tree.replaceChildren();
+  const pins = S.pins().map((id) => c.byId.get(id)).filter(Boolean);
+  tree.append(h("p", { class: "group-label" }, "Pinned"));
+  pins.forEach((t) => tree.append(toolBtn(t)));
+  tree.append(h("p", { class: "group-label" }, `All tools · ${U.fmtInt(c.total)}`));
+  for (const cat of c.categories) {
+    const open = openCats.has(cat.name);
+    const btn = h("button", { class: "cat", "aria-expanded": String(open), onclick: () => { open ? openCats.delete(cat.name) : openCats.add(cat.name); renderTree(); } },
+      h("span", { class: "chev" }, icon("send", 12)), cat.name, h("span", { class: "n num" }, cat.count));
+    tree.append(btn);
+    if (open) {
+      const list = h("div", { class: "tools" });
+      c.tools.filter((t) => t.category === cat.name).forEach((t) => list.append(toolBtn(t)));
+      tree.append(list);
+    }
+  }
+}
+function toolBtn(t) {
+  const cur = view.name === "tool" && view.id === t.id;
+  return h("button", { class: "tool", "aria-current": String(cur), title: t.name, onclick: () => openTool(t.id) }, t.name);
+}
+
+// ---------- palette ----------
+const pScrim = $("#paletteScrim"), pq = $("#pq"), pl = $("#pl");
+let pIndex = 0, pResults = [];
+function openPalette() { pScrim.classList.add("open"); pq.value = ""; renderPalette(); pq.focus(); }
+function closePalette() { pScrim.classList.remove("open"); }
+function renderPalette() {
+  const q = pq.value.trim();
+  if (!q) {
+    const rec = S.recents().map((r) => U.catalog.byId.get(r.id)).filter(Boolean);
+    const pins = S.pins().map((id) => U.catalog.byId.get(id));
+    pResults = [...rec, ...pins.filter((t) => !rec.includes(t))].slice(0, 9).map((tool) => ({ tool }));
+  } else pResults = U.search(q, { limit: 40 });
+  pIndex = 0; pl.replaceChildren();
+  if (!pResults.length) pl.append(h("li", { class: "empty", role: "option", "aria-disabled": "true" }, `No tool matches “${q}”. Try a shorter word, like “pdf” or “resize”.`));
+  pResults.forEach((r, i) => pl.append(h("li", { role: "option", id: "po" + i, "aria-selected": String(i === 0), onclick: () => { closePalette(); openTool(r.tool.id); }, onmousemove: () => setP(i) },
+    icon(CAT_ICON[r.tool.category] ?? "file", 16), h("span", { class: "t" }, r.tool.name), h("span", { class: "c" }, r.tool.category))));
+  $("#pcount").textContent = q ? `${pResults.length}${pResults.length === 40 ? "+" : ""} matches` : "Recent and pinned";
+  pq.setAttribute("aria-activedescendant", pResults.length ? "po0" : "");
+}
+function setP(i) { pIndex = i; pl.querySelectorAll("li").forEach((li, k) => li.setAttribute("aria-selected", String(k === i))); pl.children[i]?.scrollIntoView({ block: "nearest" }); pq.setAttribute("aria-activedescendant", "po" + i); }
+pq.addEventListener("input", renderPalette);
+pq.addEventListener("keydown", listKeys(() => pResults.length, () => pIndex, setP, (i) => { closePalette(); openTool(pResults[i].tool.id); }));
+pScrim.addEventListener("click", (e) => { if (e.target === pScrim) closePalette(); });
+$("#openPalette").onclick = openPalette;
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+  if (e.key === "Escape") { closePalette(); closeConfirm(); insp.classList.remove("open"); }
+});
+
+// ---------- rail ----------
+document.querySelectorAll(".rail [data-nav]").forEach((b) => b.addEventListener("click", () => {
+  const n = b.dataset.nav;
+  if (n === "search") return openPalette();
+  document.querySelectorAll(".rail [data-nav]").forEach((x) => x.setAttribute("aria-current", String(x === b)));
+  if (n === "library") { app.dataset.pane = "list"; go({ name: "home" }); }
+  if (n === "pins") { app.dataset.pane = "work"; go({ name: "home" }); }
+  if (n === "pipelines" || n === "settings") { app.dataset.pane = "work"; go({ name: n }); }
+}));
+
+// ---------- routing ----------
+function go(v) { view = v; render(); renderTree(); work.focus({ preventScroll: true }); }
+function openTool(id) {
+  const t = U.catalog.byId.get(id);
+  S.touch(id);
+  app.dataset.pane = "work";
+  if (id === "image-compressor") { session ??= newSession(); go({ name: "tool", id }); }
+  else if (id === "images-to-pdf") go({ name: "tool", id });
+  else go({ name: "tool", id });
+}
+function newSession() { const s = new CompressorSession(); s.on(() => { if (view.id === "image-compressor") render(); }); return s; }
+
+function render() {
+  UTKFlow.keepFocus(app, renderNow);
+  // on narrow screens the inspector is a sheet: give it a close control
+  const body = insp.querySelector(".body");
+  if (body && !body.querySelector(".sheetclose")) body.prepend(h("button", { class: "iconbtn sheetclose", "aria-label": "Close options", onclick: () => insp.classList.remove("open") }, icon("x", 16)));
+}
+function renderNow() {
+  if (view.name === "home") return renderHome();
+  if (view.name === "pipelines" || view.name === "settings") return renderStub(view.name);
+  if (view.id === "image-compressor") return renderCompressor();
+  if (view.id === "images-to-pdf") return renderPdf();
+  return renderOther();
+}
+
+function titleRow(t, extra) {
+  return h("div", { class: "title-row" },
+    h("div", {},
+      h("div", { class: "crumbs" }, h("button", { onclick: () => { app.dataset.pane = "list"; go({ name: "home" }); } }, "Tools"), " / ", t.category),
+      h("h1", {}, t.name), h("p", { class: "sub" }, U.ABOUT[t.id] ?? `${t.category} tool. Runs on this device.`)),
+    extra ? h("div", { class: "acts" }, ...extra) : null);
+}
+
+// ---------- home ----------
+function renderHome() {
+  const c = U.catalog, rec = S.recents();
+  insp.replaceChildren(h("div", { class: "body" },
+    h("h2", {}, "This device"),
+    kv("Tools available", U.fmtInt(c.total)),
+    kv("Work offline", U.fmtInt(c.tools.filter((t) => !t.online).length)),
+    kv("Need the network", U.fmtInt(c.tools.filter((t) => t.online).length)),
+    kv("Windows only", U.fmtInt(c.tools.filter((t) => t.platforms.length === 1 && t.platforms[0] === "windows").length)),
+    h("p", { class: "why", style: "margin-top:16px" }, "Files you open here are processed on this PC and never uploaded.")));
+  work.replaceChildren(
+    h("div", { class: "title-row" }, h("div", {}, h("h1", {}, "Tools"), h("p", { class: "sub" }, `${U.fmtInt(c.total)} tools in ${c.categories.length} groups. Press Ctrl K to find one by name.`)),
+      h("div", { class: "acts" }, h("button", { class: "btn primary", onclick: () => openTool("image-compressor") }, icon("image", 14), "Compress images"))),
+    h("div", { class: "home-grid" },
+      h("section", {}, h("h2", { class: "section-title", style: "margin-top:0" }, "Recent"),
+        h("div", { class: "panel" }, rec.length
+          ? h("table", {}, h("tbody", {}, ...rec.slice(0, 6).map((r) => { const t = c.byId.get(r.id); return h("tr", { class: "click", onclick: () => openTool(t.id) }, h("td", {}, t.name), h("td", { class: "dim" }, t.category), h("td", { class: "r dim" }, U.relTime(r.at))); })))
+          : h("p", { class: "emptyline", style: "border:0" }, "Tools you open show up here. Nothing opened on this device yet."))),
+      h("section", {}, h("h2", { class: "section-title", style: "margin-top:0" }, "Pinned"),
+        h("div", { class: "panel" }, h("table", {}, h("tbody", {}, ...S.pins().slice(0, 6).map((id) => { const t = c.byId.get(id); return h("tr", { class: "click", onclick: () => openTool(id) }, h("td", {}, t.name), h("td", { class: "dim" }, t.category), h("td", { class: "r" }, h("button", { class: "iconbtn", "aria-label": "Unpin " + t.name, onclick: (e) => { e.stopPropagation(); S.togglePin(id); render(); renderTree(); } }, icon("x", 14)))); })))))),
+    h("h2", { class: "section-title" }, "Groups"),
+    h("div", { class: "cats" }, ...c.categories.map((cat) => h("button", { onclick: () => { openCats.add(cat.name); app.dataset.pane = "list"; renderTree(); } }, icon(CAT_ICON[cat.name], 16), cat.name, h("span", { class: "n num" }, cat.count)))));
+}
+const kv = (k, v) => h("div", { style: "display:flex;justify-content:space-between;height:32px;align-items:center;border-top:1px solid var(--rule)" }, h("span", { class: "dim" }, k), h("span", { class: "num" }, v));
+
+function renderStub(name) {
+  insp.replaceChildren();
+  const txt = name === "pipelines" ? ["Pipelines", "Saved chains of tools appear here. Build one from any result with “Send to”."] : ["Settings", "Theme, default save folder and region live here in the full app."];
+  work.replaceChildren(h("h1", {}, txt[0]), h("p", { class: "sub" }, txt[1]), h("div", { class: "panel", style: "margin-top:20px" }, h("p", { class: "emptyline", style: "border:0" }, name === "pipelines" ? "No pipelines yet." : "Not part of this prototype.")));
+}
+
+function renderOther() {
+  const t = U.catalog.byId.get(view.id);
+  const pinned = S.pins().includes(t.id);
+  insp.replaceChildren(h("div", { class: "body" }, h("h2", {}, "About this tool"),
+    kv("Group", t.category), kv("Runs on", t.platforms.map((p) => p === "windows" ? "Windows" : "Android").join(" · ")),
+    kv("Network", t.online ? "Needed" : "Not needed"), kv("Region", t.region ?? "Everywhere"),
+    h("div", { class: "stack", style: "margin-top:18px" }, h("button", { class: "btn", onclick: () => { S.togglePin(t.id); render(); renderTree(); } }, icon("star", 14), pinned ? "Unpin" : "Pin to the list"))));
+  work.replaceChildren(titleRow(t), h("div", { class: "panel", style: "padding:20px" },
+    h("p", { style: "margin:0 0 12px" }, `${t.name} isn’t built in this prototype. Image Compressor and Images to PDF run in this prototype; ZIP comes from “Save as ZIP”.`),
+    h("button", { class: "btn", onclick: () => openTool("image-compressor") }, "Open Image Compressor")));
+}
+
+// ---------- Image Compressor ----------
+function renderCompressor() {
+  const t = U.catalog.byId.get("image-compressor"), s = session, ph = s.phase;
+  const optionsBtn = h("button", { class: "btn sheetbtn", onclick: () => insp.classList.add("open") }, "Options");
+  const extra = ph === "empty" ? null : [optionsBtn, h("button", { class: "btn ghost", onclick: tryClear, disabled: ph === "working" }, "Clear"), h("button", { class: "btn", onclick: () => $("#picker").click(), disabled: ph === "working" }, icon("plus", 14), "Add")];
+  const kids = [titleRow(t, extra)];
+  if (s.lastError) kids.push(h("div", { class: "errbox" }, icon("alert", 16), h("span", { class: "msg" }, s.lastError), h("button", { class: "btn", onclick: () => s.run() }, "Retry")));
+  if (ph === "empty") kids.push(dropZone());
+  else kids.push(ledger(s));
+  work.replaceChildren(...kids);
+  renderInspector();
+}
+function dropZone() {
+  const z = h("div", { class: "drop", ondragover: (e) => { e.preventDefault(); z.classList.add("over"); }, ondragleave: () => z.classList.remove("over"), ondrop: (e) => { e.preventDefault(); z.classList.remove("over"); session.add(e.dataTransfer.files); } },
+    h("div", {}, h("h2", {}, "Drop photos here"), h("p", {}, "JPG, PNG or WebP · any size · as many as you like. Files stay on this PC.")),
+    h("div", { class: "acts" }, h("button", { class: "btn primary", onclick: () => $("#picker").click() }, "Choose files"), h("button", { class: "btn", onclick: () => session.addSamples() }, "Use sample files")));
+  return z;
+}
+function ledger(s) {
+  const T = s.totals;
+  const rows = s.items.map((it) => {
+    if (it.status === "error") return h("tr", { class: "err" }, h("td", {}, h("div", { class: "thumb skel", style: "display:grid;place-items:center;color:var(--negative)" }, icon("alert", 14))), h("td", {}, h("div", { class: "name" }, it.name), h("div", { class: "msg", style: "font-size:12px" }, it.error)), h("td", { class: "r num hide-sm" }, U.fmtBytes(it.size)), h("td", { class: "r hide-sm" }, "—"), h("td", { class: "r" }, h("span", { class: "pill neg" }, "Skipped")), h("td", { class: "r" }, h("button", { class: "iconbtn", "aria-label": "Remove " + it.name, onclick: () => s.remove(it.id) }, icon("x", 14))));
+    const loading = it.status === "loading";
+    const after = it.out?.size;
+    return h("tr", {},
+      h("td", { style: "width:60px" }, loading ? h("div", { class: "thumb skel" }) : h("img", { class: "thumb", src: it.thumb, alt: "" })),
+      h("td", {}, h("div", { class: "name" }, it.name), h("div", { class: "dim num", style: "font-size:12px" }, loading ? "Reading…" : `${it.width}×${it.height}${it.out ? " → " + it.out.width + "×" + it.out.height : ""}`)),
+      h("td", { class: "r num hide-sm" }, U.fmtBytes(it.size)),
+      h("td", { class: "r num hide-sm" }, after ? U.fmtBytes(after) : "—"),
+      h("td", { class: "r", style: "width:170px" },
+        it.status === "working" ? h("div", { class: "bar" }, h("i", { class: "run", style: `width:${Math.round((it.progress || 0) * 100)}%` }))
+        : after ? h("div", { style: "display:flex;align-items:center;gap:10px;justify-content:flex-end" }, h("span", { class: "num" }, U.fmtPct(it.size, after)), h("div", { class: "bar", style: "width:64px;margin:0" }, h("i", { style: `width:${Math.min(100, Math.round(after / it.size * 100))}%` })))
+        : h("span", { class: "dim" }, loading ? "" : "Waiting")),
+      h("td", { class: "r", style: "width:44px" }, h("button", { class: "iconbtn", "aria-label": "Remove " + it.name, disabled: s.phase === "working", onclick: () => s.remove(it.id) }, icon("x", 14))));
+  });
+  const foot = T.count ? h("tr", {}, h("td", {}), h("td", { style: "font-weight:600" }, `${T.count} compressed`), h("td", { class: "r num hide-sm" }, U.fmtBytes(T.before)), h("td", { class: "r num hide-sm", style: "font-weight:600" }, U.fmtBytes(T.after)), h("td", { class: "r num" }, U.fmtPct(T.before, T.after)), h("td", {})) : null;
+  return h("div", { class: "panel" }, h("table", {},
+    h("thead", {}, h("tr", {}, h("th", {}, h("span", { class: "sr" }, "Preview")), h("th", {}, `${s.items.length} files`), h("th", { class: "r hide-sm" }, "Before"), h("th", { class: "r hide-sm" }, "After"), h("th", { class: "r" }, "Change"), h("th", {}, h("span", { class: "sr" }, "Remove")))),
+    h("tbody", {}, ...rows, foot)));
+}
+function renderInspector() {
+  const s = session, ph = s.phase, busy = ph === "working";
+  const est = s.estimateResult;
+  const q = h("input", { type: "range", min: 30, max: 95, value: s.opts.quality, id: "q", disabled: busy, oninput: (e) => { out.value = e.target.value; }, onchange: (e) => s.setOpt("quality", +e.target.value) });
+  const out = h("output", { for: "q", class: "num" }, s.opts.quality);
+  const fmt = h("div", { class: "seg", role: "group", "aria-label": "Format" }, ...["jpg", "webp", "png"].map((f) => h("button", { "aria-pressed": String(s.opts.format === f), disabled: busy, onclick: () => s.setOpt("format", f) }, f.toUpperCase())));
+  const maxw = h("select", { id: "mw", disabled: busy, onchange: (e) => s.setOpt("maxWidth", +e.target.value) }, ...[[0, "Keep original size"], [3840, "3840 px (4K)"], [2560, "2560 px"], [1920, "1920 px (Full HD)"], [1280, "1280 px (email)"]].map(([v, l]) => h("option", { value: v, selected: s.opts.maxWidth === v }, l)));
+  const readyCount = s.valid.filter((i) => i.status === "ready").length;
+  const runBtn = busy ? h("button", { class: "btn", onclick: () => s.cancel() }, "Cancel") : h("button", { class: "btn primary", disabled: !readyCount || ph === "loading", onclick: () => { insp.classList.remove("open"); s.run(); } }, readyCount ? `Compress ${readyCount} image${readyCount > 1 ? "s" : ""}` : ph === "done" ? "All compressed" : "Compress");
+  const runWhy = ph === "empty" ? "Add photos to start." : ph === "loading" ? "Reading files…" : "";
+  const exp = s.canExport;
+  const why = !exp ? h("p", { class: "why" }, ph === "working" ? "Saving unlocks when the batch finishes." : ph === "empty" ? "" : "Compress first, then save or send the results.") : null;
+  insp.replaceChildren(h("div", { class: "body" },
+    h("h2", {}, "Options"),
+    h("div", { class: "field" }, h("label", { for: "q" }, "Quality", out), q),
+    h("div", { class: "field" }, h("div", { class: "lab" }, "Format"), fmt),
+    h("div", { class: "field" }, h("label", { for: "mw" }, "Longest side"), maxw),
+    h("div", { class: "estimate", "aria-live": "polite" },
+      h("div", { class: "lab dim", style: "font-size:12px;margin-bottom:4px" }, ph === "done" ? "Result" : "Estimate"),
+      ph === "done" ? h("div", { class: "big" }, U.fmtBytes(s.totals.before), h("span", { class: "arrow" }, "→"), U.fmtBytes(s.totals.after), h("span", { class: "dim", style: "font-size:14px" }, U.fmtPct(s.totals.before, s.totals.after)))
+      : est ? h("div", { class: "big" }, U.fmtBytes(est.before), h("span", { class: "arrow" }, "→"), "≈" + U.fmtBytes(est.after), h("span", { class: "dim", style: "font-size:14px" }, U.fmtPct(est.before, est.after)))
+      : h("div", { class: "big dim" }, "—"),
+      h("div", { class: "note" }, ph === "done" ? `${s.totals.count} files, measured` : s.estimating ? "Measuring…" : est ? "Estimated from a quick test encode. Compressing gives the exact size." : "Shown once files are added.")),
+    h("div", { class: "stack" }, runBtn, runWhy ? h("p", { class: "why" }, runWhy) : null),
+    h("div", { class: "sendto" },
+      h("h3", {}, "Save"),
+      h("div", { class: "stack" },
+        h("button", { class: "btn", disabled: !exp, onclick: () => { s.saveAll(); toast(`Saved ${s.done.length} images to Downloads`); } }, icon("save", 14), "Save all"),
+        h("button", { class: "btn", disabled: !exp, onclick: async () => { await s.saveZip(); toast("Saved a ZIP to Downloads"); } }, icon("zip", 14), "Save as ZIP")), why),
+    h("div", { class: "sendto" }, h("h3", {}, "Send to"),
+      h("button", { class: "sendrow", "aria-label": "Send to Images to PDF", disabled: !exp, onclick: () => chainPdf() }, icon("pdf", 16), "Images to PDF", h("span", { class: "k" }, "PDF")),
+      h("button", { class: "sendrow", "aria-label": "Send to ZIP Creator", disabled: !exp, onclick: async () => { await s.saveZip(); toast("ZIP Creator made compressed-images.zip"); } }, icon("zip", 16), "ZIP Creator", h("span", { class: "k" }, "ZIP")))),
+    h("div", { class: "queue" + (busy ? " run" : "") }, h("span", { class: "dot" }), busy ? `Compressing ${s.done.length + 1} of ${s.valid.length}` : ph === "done" ? `Done · ${s.saved ? "saved" : "not saved yet"}` : "Idle"));
+}
+function tryClear() { if (session.clear() === "confirm") openConfirm(); }
+const cScrim = $("#confirmScrim");
+function openConfirm() { $("#cT").textContent = `Clear ${session.done.length} compressed images?`; cScrim.classList.add("open"); $("#cNo").focus(); }
+function closeConfirm() { cScrim.classList.remove("open"); }
+$("#cNo").onclick = closeConfirm;
+$("#cYes").onclick = () => { session.clear(true); closeConfirm(); toast("Batch cleared"); };
+$("#picker").onchange = (e) => { session.add(e.target.files); e.target.value = ""; };
+
+// ---------- Images to PDF (chained) ----------
+function chainPdf() {
+  pdf = new PdfSession(session.outputs());
+  pdf.on(() => { if (view.id === "images-to-pdf") render(); });
+  S.touch("images-to-pdf");
+  go({ name: "tool", id: "images-to-pdf" });
+  toast(`Sent ${pdf.items.length} images to Images to PDF`);
+}
+function renderPdf() {
+  const t = U.catalog.byId.get("images-to-pdf");
+  if (!pdf || !pdf.items.length) {
+    insp.replaceChildren();
+    work.replaceChildren(titleRow(t), h("div", { class: "drop" }, h("div", {}, h("h2", {}, "No images yet"), h("p", {}, "Open Image Compressor and use “Send to → Images to PDF”, or add images here.")), h("div", { class: "acts" }, h("button", { class: "btn", onclick: () => openTool("image-compressor") }, "Open Image Compressor"))));
+    return;
+  }
+  const p = pdf, busy = p.status === "working";
+  work.replaceChildren(titleRow(t),
+    h("p", { class: "notice" }, `From Image Compressor · ${p.items.length} images, ${U.fmtBytes(p.items.reduce((a, b) => a + b.size, 0))}`),
+    p.error ? h("div", { class: "errbox" }, icon("alert", 16), h("span", { class: "msg" }, "Couldn’t build the PDF: " + p.error), h("button", { class: "btn", onclick: () => p.run() }, "Retry")) : null,
+    h("div", { class: "pages" }, ...p.items.map((it, i) => {
+      const land = p.pages === "a4" && it.width > it.height;
+      return h("div", { class: "page" + (land ? " l" : "") }, h("div", { class: "sheet" }, h("img", { src: it.thumb, alt: it.name })),
+        h("div", { class: "meta" }, h("span", { class: "num" }, `Page ${i + 1}`),
+          h("button", { class: "iconbtn", "aria-label": "Move earlier", disabled: busy || i === 0, onclick: () => p.move(it.key, -1) }, icon("back", 14)),
+          h("button", { class: "iconbtn", "aria-label": "Move later", disabled: busy || i === p.items.length - 1, onclick: () => p.move(it.key, 1) }, h("span", { style: "transform:rotate(180deg);display:inline-grid" }, icon("back", 14))),
+          h("button", { class: "iconbtn", "aria-label": "Remove page", disabled: busy, onclick: () => p.remove(it.key) }, icon("x", 14))));
+    })));
+  insp.replaceChildren(h("div", { class: "body" },
+    h("h2", {}, "Options"),
+    h("div", { class: "field" }, h("div", { class: "lab" }, "Page size"), h("div", { class: "seg" }, ...[["a4", "A4"], ["fit", "Fit to image"]].map(([v, l]) => h("button", { "aria-pressed": String(p.pages === v), disabled: busy, onclick: () => p.setPages(v) }, l)))),
+    h("div", { class: "estimate" }, h("div", { class: "dim", style: "font-size:12px;margin-bottom:4px" }, p.status === "done" ? "PDF" : "Pages"),
+      h("div", { class: "big" }, p.status === "done" ? U.fmtBytes(p.pdf.size) : `${p.items.length}`, p.status === "done" ? h("span", { class: "dim", style: "font-size:14px" }, `${p.items.length} pages`) : null),
+      h("div", { class: "note" }, busy ? `Adding page ${p.page + 1} of ${p.items.length}…` : p.status === "done" ? "Ready to save" : "One image per page")),
+    h("div", { class: "stack" },
+      busy ? h("button", { class: "btn", onclick: () => p.cancel() }, "Cancel") : h("button", { class: "btn primary", disabled: p.status === "done", onclick: () => p.run() }, p.status === "done" ? "PDF ready" : "Make PDF"),
+      h("button", { class: "btn", disabled: p.status !== "done", onclick: () => { p.save(); toast("Saved the PDF to Downloads"); } }, icon("save", 14), "Save PDF"),
+      p.status !== "done" ? h("p", { class: "why" }, "Make the PDF first, then save it.") : null)),
+    h("div", { class: "queue" + (busy ? " run" : "") }, h("span", { class: "dot" }), busy ? `Page ${p.page} of ${p.items.length}` : p.status === "done" ? "Done" : "Idle"));
+}
+
+// ---------- boot ----------
+async function boot() {
+  try { await U.loadCatalog(); }
+  catch (e) { tree.replaceChildren(h("p", { class: "group-label" }, e.message), h("button", { class: "btn", style: "margin:0 8px", onclick: boot }, "Retry")); return; }
+  renderTree(); render();
+  const hash = location.hash.slice(1); if (hash) openTool(hash);
+}
+boot();
+</script>
+</body>
+</html>

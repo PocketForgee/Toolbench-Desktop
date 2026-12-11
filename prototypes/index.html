@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Ultimate Tool Kit — five UI directions</title>
+<meta name="claude:search" content="A chooser for five interactive UI prototypes of Ultimate Tool Kit, an offline toolkit of 1,000 everyday tools for Windows and Android. Each option shows a screenshot, a one-line trade-off and its layout, navigation and density, with links to open it or try it at phone size. Design direction comparison.">
+<style>
+:root{--ground:#f6f7f8;--surface:#fff;--text:#16181a;--muted:#5d6166;--border:#e4e6e9;--accent:#1d5fbf;--font:system-ui,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--text);font:400 16px/1.55 var(--font)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.col{width:min(1180px,calc(100% - 48px));margin:0 auto}
+header{padding:48px 0 8px;display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
+h1{font-size:34px;line-height:1.15;margin:0;letter-spacing:-.01em}
+header p{color:var(--muted);margin:8px 0 0;max-width:640px}
+.view{margin-left:auto;display:inline-flex;background:#e9ebee;border-radius:8px;padding:3px}
+.view button{border:0;background:none;height:34px;padding:0 14px;border-radius:6px;cursor:pointer;font:inherit;color:var(--muted)}
+.view button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.flow{color:var(--muted);font-size:14px;margin:18px 0 28px}
+.flow b{color:var(--text);font-weight:600}
+.opt{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;align-items:start}
+.shot{display:block;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:var(--ground)}
+.shot img{display:block;width:100%;height:auto}
+body.phone .shot{max-width:300px;margin:0 auto}
+.opt h2{font-size:24px;margin:0 0 4px;line-height:1.2}
+.opt .style{color:var(--muted);font-size:14px;margin:0 0 14px}
+.opt .trade{font-size:17px;margin:0 0 16px}
+.opt dl{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;margin:0 0 20px;font-size:14px}
+.opt dt{color:var(--muted)}
+.opt dd{margin:0}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:8px;border:1px solid #cfd3d8;background:var(--surface);color:var(--text);text-decoration:none;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:#f1f3f5}
+.btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+.btn.primary:hover{background:#33363a}
+footer{color:var(--muted);font-size:13px;padding:24px 0 56px}
+footer h2{font-size:15px;color:var(--text);margin:24px 0 6px}
+footer ul{margin:0;padding-left:18px}
+footer a{color:inherit}
+.scrim{position:fixed;inset:0;background:rgba(20,22,24,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.scrim.open{display:flex}
+.phoneframe{background:#0e0f10;border-radius:36px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);position:relative}
+.phoneframe iframe{display:block;width:412px;height:min(860px,calc(100vh - 80px));border:0;border-radius:26px;background:#fff}
+.phoneframe .close{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:18px}
+@media (max-width:820px){.opt{grid-template-columns:1fr}.view{margin-left:0}h1{font-size:28px}.phoneframe iframe{width:calc(100vw - 56px)}}
+</style>
+</head>
+<body>
+<div class="col">
+  <header>
+    <div><h1>Ultimate Tool Kit: five UI directions</h1>
+      <p>Each prototype runs the same real flow on the real 1,000-tool catalogue. Only the layout, type, density and navigation change. Pick the one that feels right, and it becomes the design system for the app.</p></div>
+    <div class="view" role="group" aria-label="Screenshots"><button aria-pressed="true" data-v="desktop">Windows</button><button aria-pressed="false" data-v="phone">Android</button></div>
+  </header>
+  <p class="flow"><b>Try this in each one:</b> press Ctrl K (or tap search) and type “compress”, open Image Compressor, choose “Use sample files”, change the quality, compress, try Clear (it asks first), save as ZIP, then Send to → Images to PDF and save the PDF. All of it runs in your browser; nothing is uploaded.</p>
+  <main id="list"></main>
+  <footer>
+    <h2>Sample photos</h2>
+    <ul id="credits"></ul>
+    <h2>Prototype notes</h2>
+    <ul>
+      <li>Typefaces load from Google Fonts here; the app will ship them inside the installer so it works offline.</li>
+      <li>Only Image Compressor and Images to PDF are built. Every other tool opens to an honest “not built in this prototype” message.</li>
+      <li>trip-notes.txt is a real text file, included to show the error state.</li>
+    </ul>
+  </footer>
+</div>
+<div class="scrim" id="scrim"><div class="phoneframe"><button class="close" id="close" aria-label="Close phone preview">×</button><iframe id="frame" title="Phone preview"></iframe></div></div>
+<script>
+const OPTIONS = [
+  { id: "01-workbench", name: "Workbench", style: "Data terminal · dark · Public Sans with JetBrains Mono figures · seed 112863912",
+    trade: "Fastest for daily power use, with everything one click away, but it is the busiest screen, the hardest to learn, and on a phone it turns into three panes in a row.",
+    layout: "Icon rail, a library tree of all 21 groups, the work area, and an options inspector on the right", nav: "Tree plus Ctrl K palette; on a phone, a bottom bar and an options sheet", density: "High: 13–14px type, compact rows, a byte ledger table", face: "A byte ledger: before, after and change per file, in monospace figures" },
+  { id: "02-command", name: "Command", style: "Achromatic ledger · light · Geist · seed 67641179 · shell redrawn to “no sidebar”",
+    trade: "The calmest and quickest if you know what you want, since typing beats browsing, but the weakest for discovering 1,000 tools, which sit behind one search field.",
+    layout: "A 48px top bar over a centred column; home is one large command field; each tool opens as a focused sheet", nav: "Keyboard first: type, arrow keys, Enter, Esc back; on a phone, a search bar pinned at the top", density: "Medium: 14px type, 44–60px rows", face: "The chain line shows the path your files took: 6 photos → Image Compressor → Images to PDF" },
+  { id: "03-index", name: "Index", style: "Editorial greeting · light · Instrument Sans with an Instrument Serif greeting · seed 219635343",
+    trade: "Best for discovery, because the whole catalogue is visible and stays beside the open tool, but the page is long, the type is small, and the tool gets less width.",
+    layout: "A 12-column grid: serif greeting, count tiles, then all 1,000 tools as a printed index; tools open in a split view with the index on the left", nav: "Filter-as-you-type over the index, Groups or A–Z; on a phone, A–Z sections with a letter jump rail", density: "Mixed: a dense 13px index beside a spacious tool", face: "A greeting written from the data (“997 of 1,000 tools work without the internet”)" },
+  { id: "04-studio-tabs", name: "Studio Tabs", style: "Framed sheet · light · IBM Plex Sans · seed 761029610",
+    trade: "Best for chaining and multitasking, with tabs, a shelf of files and a visible job queue, but it has the most chrome, and drag-and-drop is weaker on touch.",
+    layout: "A tinted L-frame (shelf sidebar and top bar) around a white sheet holding tabs of open tools, with a job-queue status bar", nav: "Search in the top bar that also switches tabs, Ctrl W to close a tab; on a phone, swipe between tabs and open the shelf as a bottom drawer", density: "Medium: 14px type, 48px rows", face: "The shelf: files your tools made, which you can drag into any tab" },
+  { id: "05-pocket", name: "Pocket", style: "Pastel consumer · light · Manrope · seed 1317163938",
+    trade: "Easiest for first-time and phone users, with one clear next step and big targets, but slower for repeat batch work: more taps and fewer options on screen at once.",
+    layout: "Home, Tools, Files and Pipelines; each tool is a Pick → Adjust → Result wizard with the next action in the thumb zone", nav: "An icon rail on Windows and a bottom bar with labels on Android; a search sheet", density: "Low: 16px type, 72px rows, 48dp targets", face: "Group colours: each group has its own pale tile with dark ink of the same hue" },
+];
+const list = document.getElementById("list");
+for (const o of OPTIONS) {
+  const el = document.createElement("article"); el.className = "opt"; el.id = o.id;
+  el.innerHTML = `<a class="shot" href="${o.id}/index.html" aria-label="Open ${o.name}"><img data-id="${o.id}" alt="${o.name}: Image Compressor after compressing the sample photos" loading="lazy"></a>
+    <div><h2>${o.name}</h2><p class="style">${o.style}</p><p class="trade">${o.trade}</p>
+    <dl><dt>Layout</dt><dd>${o.layout}</dd><dt>Navigation</dt><dd>${o.nav}</dd><dt>Density</dt><dd>${o.density}</dd><dt>Its face</dt><dd>${o.face}</dd></dl>
+    <div class="acts"><a class="btn primary" href="${o.id}/index.html">Open ${o.name}</a><button class="btn" data-phone="${o.id}">Try at phone size</button></div></div>`;
+  list.append(el);
+}
+const setView = (v) => { document.body.classList.toggle("phone", v === "phone"); document.querySelectorAll(".view button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v))); document.querySelectorAll(".shot img").forEach((i) => (i.src = `shared/shots/${i.dataset.id}-${v}.png`)); };
+document.querySelectorAll(".view button").forEach((b) => (b.onclick = () => setView(b.dataset.v)));
+setView("desktop");
+const scrim = document.getElementById("scrim"), frame = document.getElementById("frame");
+document.querySelectorAll("[data-phone]").forEach((b) => (b.onclick = () => { frame.src = b.dataset.phone + "/index.html"; scrim.classList.add("open"); document.getElementById("close").focus(); }));
+const closeP = () => { scrim.classList.remove("open"); frame.src = "about:blank"; };
+document.getElementById("close").onclick = closeP;
+scrim.onclick = (e) => { if (e.target === scrim) closeP(); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeP(); });
+fetch("shared/samples/credits.json").then((r) => r.json()).then((cs) => {
+  document.getElementById("credits").innerHTML = cs.map((c) => `<li>${c.credit.replace(/^"([^"]+)"/, '<a href="' + c.page + '">“$1”</a>')} (<a href="${c.licenseUrl}">licence</a>)</li>`).join("");
+}).catch(() => (document.getElementById("credits").innerHTML = "<li>Credits couldn’t load. They are in shared/samples/credits.json.</li>"));
+</script>
+</body>
+</html>

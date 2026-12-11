@@ -1,0 +1,86 @@
+[
+ {
+  "id": "image-compressor",
+  "name": "Image Compressor",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "word-counter",
+  "name": "Word Counter",
+  "category": "Text & writing",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "unit-converter",
+  "name": "Unit Converter",
+  "category": "Utilities",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "password-generator",
+  "name": "Password Generator",
+  "category": "Security",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "zip-creator",
+  "name": "ZIP Creator",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "emi-calculator",
+  "name": "EMI Calculator",
+  "category": "Finance",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "habit-tracker",
+  "name": "Habit Tracker",
+  "category": "Productivity",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ }
+]

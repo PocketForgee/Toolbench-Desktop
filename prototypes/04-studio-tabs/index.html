@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Studio Tabs · Ultimate Tool Kit prototype 4</title>
+<meta name="claude:search" content="Studio Tabs prototype of Ultimate Tool Kit: a multi-tool workspace with tabs of open tools, a shelf of files the tools made that drag into other tabs, and a job-queue status bar. Compress real photos, then send them from the shelf into Images to PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<!--
+  Style: Framed sheet (seed 761029610). Tinted L-frame (sidebar + 48px top bar) around a white sheet inset 8px, radius 16.
+  Face: the sidebar is the Shelf, a tray of the files your tools have made; it fills as you work and its files drag into any tab.
+  Signature: tabs of open tools plus the shelf, so a chain is visible: Image Compressor's output sits on the shelf, ready for Images to PDF.
+  Status bar: the job queue, always visible.
+  Screen question: "What is running, and where do its files go next?"
+-->
+<style>
+:root{
+  --ground:#f9fbfc;--surface:#fff;--raised:#f4f6f8;--active:#ebedee;--border:#e8eaec;--rule:#f0f1f2;--control:#cdced1;
+  --text:#131416;--muted:#5d5f60;--accent:#1b6c80;--positive:#1e7b4f;--negative:#c4242a;
+  --pill-positive-bg:#dcfae5;--pill-positive-ink:#04250e;--pill-negative-bg:#ffedea;--pill-negative-ink:#831c1e;--pill-neutral-bg:#ebedee;--pill-neutral-ink:#353736;
+  --radius-card:8px;--radius-control:6px;--radius-sheet:16px;--inset:8px;--row:48px;--side:228px;--gap:24px;--pad:24px;--ctl:32px;
+  --font:"IBM Plex Sans",Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ground);color:var(--text);font:400 14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num,td{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#app{display:grid;grid-template-columns:var(--side) 1fr;grid-template-rows:48px 1fr 30px;height:100vh}
+.iconbtn{width:30px;height:30px;display:inline-grid;place-items:center;border:0;background:none;color:var(--muted);border-radius:var(--radius-control);cursor:pointer;flex:none}
+.iconbtn:hover{background:var(--active);color:var(--text)}
+.iconbtn:disabled{opacity:.4;cursor:not-allowed}
+
+/* top bar */
+.top{grid-column:1/3;display:grid;grid-template-columns:var(--side) 1fr var(--side);align-items:center;padding:0 12px 0 16px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;border:0;background:none;padding:0;cursor:pointer;justify-self:start}
+.search{position:relative;justify-self:center;width:min(548px,100%)}
+.search .box{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-control);color:var(--muted)}
+.search .box:focus-within{border-color:var(--accent)}
+.search input{flex:1;border:0;outline:none;background:none;height:100%;color:var(--text);min-width:0}
+.search kbd{font:12px var(--mono);color:var(--muted);background:var(--raised);border-radius:4px;padding:1px 6px}
+.drop-list{position:absolute;left:0;right:0;top:38px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:0 12px 32px rgba(19,20,22,.14);z-index:30;max-height:420px;overflow:auto;display:none;animation:rise .14s var(--ease)}
+.drop-list.open{display:block}
+.drop-list h3{font-size:12px;font-weight:500;color:var(--muted);margin:0;padding:10px 12px 4px}
+.drop-list .opt{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;cursor:pointer}
+.drop-list .opt[aria-selected="true"]{background:var(--raised)}
+.drop-list .opt .c{margin-left:auto;color:var(--muted);font-size:12px}
+.drop-list .opt .open-pill{font-size:12px;color:var(--accent)}
+.drop-list .empty{padding:12px;color:var(--muted);margin:0}
+.top .right{justify-self:end;display:flex;gap:4px}
+
+/* sidebar: the shelf */
+.side{padding:8px 12px 12px 16px;overflow:auto;display:flex;flex-direction:column;gap:20px}
+.side h2{font-size:12px;font-weight:600;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.side h2 .n{color:var(--muted);font-weight:400}
+.shelf-empty{color:var(--muted);font-size:12px;margin:0;line-height:1.5}
+.shelf-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);overflow:hidden}
+.shelf-group header{display:flex;align-items:center;gap:6px;padding:8px 8px 6px 10px;font-size:12px;color:var(--muted)}
+.shelf-group header b{color:var(--text);font-weight:500}
+.shelf-item{display:flex;align-items:center;gap:8px;padding:5px 10px;cursor:grab;font-size:12px;border-top:1px solid var(--rule)}
+.shelf-item:active{cursor:grabbing}
+.shelf-item img{width:28px;height:22px;object-fit:cover;border-radius:3px;flex:none}
+.shelf-item .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf-item .sz{color:var(--muted)}
+.shelf-item.dragging{opacity:.5}
+.shelf-group .send{display:flex;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid var(--rule);background:none;padding:7px 10px;font-size:12px;color:var(--accent);cursor:pointer;text-align:left}
+.shelf-group .send:hover{background:var(--raised)}
+.side .nav button{display:flex;align-items:center;gap:8px;width:100%;height:30px;border:0;background:none;border-radius:var(--radius-control);padding:0 8px;cursor:pointer;text-align:left;color:var(--text)}
+.side .nav button:hover{background:var(--active)}
+.side .nav button .c{margin-left:auto;color:var(--muted);font-size:12px}
+
+/* the sheet */
+.sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sheet);margin:0 var(--inset) 0 0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:flex;align-items:stretch;height:42px;border-bottom:1px solid var(--border);padding:0 8px;gap:2px;overflow-x:auto;scrollbar-width:none;flex:none}
+.tab{display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;border:0;background:none;cursor:pointer;color:var(--muted);position:relative;white-space:nowrap;max-width:240px;flex:none}
+.tab .t{overflow:hidden;text-overflow:ellipsis}
+.tab[aria-selected="true"]{color:var(--text);font-weight:600}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--accent)}
+.tab:hover{color:var(--text)}
+.tab .x{width:22px;height:22px;border-radius:4px;display:inline-grid;place-items:center;color:var(--muted)}
+.tab .x:hover{background:var(--active);color:var(--text)}
+.tab .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.tab.drop-ok{background:#e7f1f3}
+.tabs .newtab{margin-left:4px}
+.body{flex:1;overflow:auto;padding:var(--pad);min-height:0}
+.body.over{background:#f2f8f9}
+.titlerow{display:flex;align-items:flex-start;gap:16px;margin-bottom:var(--gap)}
+h1{font-size:22px;font-weight:600;margin:0;line-height:1.3}
+.sub{color:var(--muted);margin:2px 0 0}
+.titlerow .acts{margin-left:auto;display:flex;gap:8px}
+.btn{height:var(--ctl);padding:0 12px;border-radius:var(--radius-control);border:1px solid var(--control);background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background .12s,border-color .12s,transform .08s}
+.btn:hover{background:var(--raised)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#155868}
+.btn.plain{border-color:transparent;background:none}.btn.plain:hover{background:var(--raised)}
+.btn.danger{color:var(--negative)}
+.btn[disabled],.btn.primary[disabled]{background:var(--raised);border-color:var(--raised);color:#6e7072;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.kpi .lab{font-weight:600;font-size:12px}
+.kpi .v{font-size:28px;line-height:1.25;margin-top:4px}
+.kpi .v .from{color:var(--muted)}
+.kpi .cap{color:var(--muted);font-size:12px}
+.toolbar{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:14px 16px;background:var(--raised);border-radius:var(--radius-card);margin-bottom:var(--gap)}
+.toolbar label,.toolbar .lab{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.toolbar input[type=range]{width:180px;accent-color:var(--accent);vertical-align:middle}
+.toolbar output{margin-left:6px}
+.toolbar .go{margin-left:auto;display:flex;gap:8px;align-items:center}
+.toolbar .status{color:var(--muted);font-size:12px}
+.toolbar .btn[disabled]{background:var(--surface);border-color:var(--border)}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:var(--radius-control);overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;height:30px;padding:0 12px;cursor:pointer;color:var(--muted)}
+.seg button + button{border-left:1px solid var(--control)}
+.seg button[aria-pressed="true"]{background:var(--active);color:var(--text);font-weight:600}
+.seg button:disabled{cursor:not-allowed}
+select{height:var(--ctl);border:1px solid var(--control);border-radius:var(--radius-control);background:var(--surface);padding:0 8px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:600;text-align:left;height:36px;padding:0 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{height:var(--row);padding:0 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.r{text-align:right}
+.thumb{width:40px;height:30px;object-fit:cover;border-radius:4px;display:block;background:var(--raised)}
+.nm{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.dim{color:var(--muted)}
+.bar{width:100px;height:6px;background:var(--rule);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:8px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .25s var(--ease)}
+.bar.run i{background:var(--text)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px}
+.pill.neg{background:var(--pill-negative-bg);color:var(--pill-negative-ink)}
+.pill.pos{background:var(--pill-positive-bg);color:var(--pill-positive-ink)}
+.errtext{color:var(--pill-negative-ink);font-size:12px}
+.foot{display:flex;align-items:center;gap:8px;margin-top:var(--gap);flex-wrap:wrap}
+.foot .why{color:var(--muted);font-size:12px}
+.foot .sendto{margin-left:auto;display:flex;gap:8px;align-items:center}
+.foot .sendto span{color:var(--muted);font-size:12px}
+.dropzone{border:1.5px dashed var(--control);border-radius:var(--radius-card);padding:48px 24px;display:flex;align-items:center;gap:24px;transition:background .15s,border-color .15s}
+.dropzone.over{border-color:var(--accent);background:#f2f8f9}
+.dropzone h2{font-size:16px;font-weight:600;margin:0 0 4px}
+.dropzone p{color:var(--muted);margin:0}
+.dropzone .acts{margin-left:auto;display:flex;gap:8px}
+.errbox{padding:10px 14px;border-radius:var(--radius-card);background:var(--pill-negative-bg);color:var(--pill-negative-ink);display:flex;gap:10px;align-items:center;margin-bottom:var(--gap)}
+.errbox .btn{margin-left:auto}
+
+/* start tab */
+.start{display:grid;grid-template-columns:2fr 1fr;gap:var(--gap);align-items:start}
+.card{border:1px solid var(--border);border-radius:var(--radius-card)}
+.card h2{font-size:16px;font-weight:600;margin:0;padding:14px 16px 10px}
+.card .row{display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-top:1px solid var(--rule);width:100%;border-left:0;border-right:0;border-bottom:0;background:none;cursor:pointer;text-align:left}
+.card .row:hover{background:var(--raised)}
+.card .row .c{margin-left:auto;color:var(--muted);font-size:12px}
+.card .empty{padding:0 16px 16px;color:var(--muted);margin:0}
+.gtable{width:100%}.gtable td{height:40px;border-bottom:1px solid var(--rule);white-space:normal}
+.gtable td:first-child{padding-left:16px;width:160px}.gtable .n{color:var(--muted);width:56px;text-align:right;padding-right:20px}
+.gtable a{color:var(--text);text-decoration:none;cursor:pointer}.gtable a:hover{text-decoration:underline}
+.gtable .ex{color:var(--muted);font-size:13px}
+.groups{columns:3;column-gap:24px;padding:0 16px 12px}
+.groups button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:6px 0;cursor:pointer;break-inside:avoid;text-align:left}
+.groups button span:last-child{color:var(--muted)}
+.groups button:hover span:first-child{text-decoration:underline}
+
+/* pdf */
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.pg .paper{aspect-ratio:1/1.414;background:var(--raised);border:1px solid var(--border);border-radius:4px;display:grid;place-items:center;overflow:hidden}
+.pg.l .paper{aspect-ratio:1.414/1}
+.pg img{max-width:86%;max-height:86%;display:block}
+.pg .meta{display:flex;align-items:center;margin-top:4px;font-size:12px;color:var(--muted)}
+.pg .meta span{margin-right:auto}
+
+/* status bar: the job queue */
+.status-bar{grid-column:1/3;display:flex;align-items:center;gap:20px;padding:0 16px 0 20px;font-size:12px;color:var(--muted);min-width:0}
+.job{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.job b{color:var(--text);font-weight:500}
+.job .bar{width:80px;height:4px;margin:0}
+.status-bar .rt{margin-left:auto;display:flex;gap:16px;align-items:center}
+.status-bar .shelf-btn{display:none}
+
+.scrim{position:fixed;inset:0;background:rgba(19,20,22,.3);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.scrim.open{display:flex;animation:fade .14s var(--ease)}
+.dialog{width:440px;max-width:100%;background:var(--surface);border-radius:12px;padding:20px 24px;box-shadow:0 16px 40px rgba(0,0,0,.18);animation:rise .16s var(--ease)}
+.dialog h2{font-size:16px;font-weight:600;margin:0 0 6px}
+.dialog p{color:var(--muted);margin:0 0 18px}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:var(--text);color:#fff;padding:8px 14px;border-radius:var(--radius-control);display:none;z-index:50}
+.toast.show{display:block;animation:rise .16s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.drawer-head{display:none}
+
+@media (max-width:860px){
+  #app{grid-template-columns:1fr;grid-template-rows:48px 1fr 44px}
+  .top{grid-column:1;grid-template-columns:auto 1fr auto;gap:8px;padding:0 8px 0 12px}
+  .top .brand span{display:none}
+  .search{display:none}.search.open{display:block;position:fixed;inset:0 0 auto 0;padding:8px;background:var(--ground);z-index:35;width:100%}
+  .search.open .box{height:44px}
+  .search.open .drop-list{position:static;margin-top:8px;max-height:calc(100vh - 80px);display:block}
+  .side{position:fixed;inset:auto 0 0 0;max-height:75vh;background:var(--ground);border-radius:16px 16px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.16);z-index:32;transform:translateY(105%);transition:transform .2s var(--ease);padding:12px 16px 24px}
+  .side.open{transform:none}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between}
+  .sheet{margin:0;border-radius:0;border-left:0;border-right:0}
+  .tabs{scroll-snap-type:x mandatory}.tab{scroll-snap-align:start;min-height:44px}
+  .body{padding:16px}
+  .status-bar{grid-column:1;gap:12px;padding:0 8px 0 16px;overflow:hidden}
+  .job{min-width:0;overflow:hidden;text-overflow:ellipsis}.job + .job{display:none}.status-bar .rt{flex:none}
+  .status-bar .shelf-btn{display:inline-flex}
+  .status-bar .rt .hide-sm{display:none}
+  .job .bar{display:none}
+  .start{grid-template-columns:1fr}.groups{columns:2}.gtable .ex{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:16px}.kpi .v{font-size:22px}
+  .toolbar{gap:14px}.toolbar input[type=range]{width:100%}.toolbar > div{flex:1 1 100%}.toolbar .go{margin-left:0}
+  .titlerow{flex-wrap:wrap}.titlerow .acts{margin-left:0}
+  .hide-sm{display:none}
+  .nm{max-width:140px}
+  td .bar{display:none}
+  table{table-layout:fixed}th:first-child,td:first-child{width:56px}th:last-child,td:last-child{width:48px}
+  .nm{max-width:100%;white-space:nowrap}
+  .dropzone{flex-direction:column;align-items:flex-start}.dropzone .acts{margin-left:0;flex-wrap:wrap}
+  .foot .sendto{margin-left:0;flex-wrap:wrap}
+  .btn{height:40px}.iconbtn{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button class="brand" id="brand" aria-label="Ultimate Tool Kit, start tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 6V4h6v2"/><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 12h18"/><path d="M11 11h2v3h-2z"/></svg><span>Ultimate Tool Kit</span></button>
+    <div class="search" id="search">
+      <label class="box"><span class="sr">Find a tool</span><span id="sIco"></span><input id="q" placeholder="Find a tool, or switch to an open tab" autocomplete="off" role="combobox" aria-controls="dl" aria-expanded="false"><kbd>Ctrl K</kbd></label>
+      <div class="drop-list" id="dl" role="listbox"></div>
+    </div>
+    <div class="right"><button class="iconbtn" id="findBtn" aria-label="Find a tool" style="display:none"></button><button class="iconbtn" id="setBtn" aria-label="Settings"></button></div>
+  </header>
+  <aside class="side" id="side" aria-label="Shelf"></aside>
+  <section class="sheet" aria-label="Open tools">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Open tools"></div>
+    <div class="body" id="body" role="tabpanel" tabindex="-1"></div>
+  </section>
+  <footer class="status-bar" id="status" aria-label="Job queue"></footer>
+</div>
+<div class="scrim" id="cScrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="cT" aria-describedby="cD">
+  <h2 id="cT"></h2><p id="cD"></p>
+  <div class="acts"><button class="btn" id="cNo"></button><button class="btn danger" id="cYes"></button></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="picker" multiple accept="image/jpeg,image/png,image/webp" hidden>
+
+<script src="../shared/engine.js"></script>
+<script src="../shared/flow.js"></script>
+<script>
+const { h, icon, CAT_ICON, listKeys, keepFocus, CompressorSession, PdfSession } = UTKFlow;
+const U = UTK, S = U.store("studio");
+const $ = (s) => document.querySelector(s);
+const phone = matchMedia("(max-width:860px)");
+let tabs = ["start"], active = "start", session = null, pdf = null;
+$("#sIco").replaceWith(icon("search", 16)); $("#setBtn").append(icon("gear", 18)); $("#findBtn").append(icon("search", 18));
+const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); };
+const syncPhone = () => { $("#findBtn").style.display = phone.matches ? "" : "none"; };
+phone.addEventListener("change", syncPhone); syncPhone();
+
+// ---------- confirm dialog (one, reused) ----------
+const cScrim = $("#cScrim"); let onYes = null;
+function confirmBox({ title, body, keep, go, then }) { $("#cT").textContent = title; $("#cD").textContent = body; $("#cNo").textContent = keep; $("#cYes").textContent = go; onYes = then; cScrim.classList.add("open"); $("#cNo").focus(); }
+$("#cNo").onclick = () => cScrim.classList.remove("open");
+$("#cYes").onclick = () => { cScrim.classList.remove("open"); onYes?.(); };
+
+// ---------- search in the top bar ----------
+const q = $("#q"), dl = $("#dl"), searchEl = $("#search");
+const st = { i: 0, rows: [] };
+function setSel(i) { st.i = i; dl.querySelectorAll(".opt").forEach((o, k) => o.setAttribute("aria-selected", String(k === i))); dl.querySelectorAll(".opt")[i]?.scrollIntoView({ block: "nearest" }); q.setAttribute("aria-activedescendant", "dl-" + i); }
+function drawList() {
+  const v = q.value.trim(); st.i = 0; dl.replaceChildren();
+  const row = (t, i, extra) => h("div", { class: "opt", role: "option", id: "dl-" + i, "aria-selected": String(i === 0), onclick: () => pick(t.id), onmousemove: () => setSel(i) }, icon(CAT_ICON[t.category], 16), t.name, extra ?? h("span", { class: "c" }, t.category));
+  if (!v) {
+    const open = tabs.filter((x) => x !== "start").map((id) => U.catalog.byId.get(id));
+    const rec = S.recents().map((r) => U.catalog.byId.get(r.id)).filter((t) => !tabs.includes(t.id)).slice(0, 6);
+    st.rows = [...open, ...rec];
+    if (open.length) dl.append(h("h3", {}, "Open tabs"), ...open.map((t, i) => row(t, i, h("span", { class: "c open-pill" }, "Switch"))));
+    dl.append(h("h3", {}, "Recent"), ...(rec.length ? rec.map((t, i) => row(t, open.length + i)) : [h("p", { class: "empty" }, "Nothing opened yet. Type a tool’s name.")]));
+  } else {
+    const res = U.search(v, { limit: 10 }).map((r) => r.tool); st.rows = res;
+    if (!res.length) dl.append(h("p", { class: "empty" }, `No tool is called “${v}”. Try one word, like “resize” or “merge”.`));
+    else dl.append(h("h3", {}, `${res.length} matches`), ...res.map((t, i) => row(t, i, tabs.includes(t.id) ? h("span", { class: "c open-pill" }, "Open in a tab") : null)));
+  }
+}
+function openSearch() { if (phone.matches) searchEl.classList.add("open"); dl.classList.add("open"); q.setAttribute("aria-expanded", "true"); drawList(); q.focus(); q.select(); }
+function closeSearch() { dl.classList.remove("open"); searchEl.classList.remove("open"); q.setAttribute("aria-expanded", "false"); q.value = ""; }
+function pick(id) { closeSearch(); openTab(id); }
+q.addEventListener("focus", () => { if (!dl.classList.contains("open")) openSearch(); });
+q.addEventListener("input", drawList);
+q.addEventListener("keydown", listKeys(() => st.rows.length, () => st.i, setSel, (i) => pick(st.rows[i].id)));
+q.addEventListener("blur", () => setTimeout(() => { if (!searchEl.contains(document.activeElement)) closeSearch(); }, 150));
+$("#findBtn").onclick = openSearch;
+$("#brand").onclick = () => selectTab("start");
+$("#setBtn").onclick = () => toast("Settings aren’t part of this prototype");
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "w" && active !== "start") { e.preventDefault(); closeTab(active); }
+  if (e.key === "Escape") { if (cScrim.classList.contains("open")) cScrim.classList.remove("open"); else if (dl.classList.contains("open")) { closeSearch(); q.blur(); } else $("#side").classList.remove("open"); }
+});
+
+// ---------- tabs ----------
+function openTab(id) {
+  S.touch(id);
+  if (id === "image-compressor") session ??= newSession();
+  if (id === "images-to-pdf" && !pdf) newPdf([]);
+  if (!tabs.includes(id)) tabs.push(id);
+  selectTab(id);
+}
+function selectTab(id) { const changed = id !== active; active = id; render(); if (changed) $("#body").scrollTop = 0; $("#body").focus({ preventScroll: true }); document.getElementById("tab-" + id)?.scrollIntoView({ inline: "nearest", block: "nearest" }); }
+function closeTab(id) {
+  const doClose = () => { const i = tabs.indexOf(id); tabs = tabs.filter((x) => x !== id); if (id === "image-compressor") session = null; if (id === "images-to-pdf") pdf = null; if (active === id) active = tabs[Math.max(0, i - 1)]; render(); };
+  if (id === "image-compressor" && session?.done.length && !session.saved) return confirmBox({ title: "Close Image Compressor?", body: `${session.done.length} compressed photos haven’t been saved or sent. Closing the tab removes them, and takes them off the shelf.`, keep: "Keep tab", go: "Close tab", then: doClose });
+  if (id === "images-to-pdf" && pdf?.status === "done") return confirmBox({ title: "Close Images to PDF?", body: "The PDF hasn’t been saved. Closing the tab discards it.", keep: "Keep tab", go: "Close tab", then: doClose });
+  doClose();
+}
+function newSession() { const s = new CompressorSession(); s.on(() => render()); return s; }
+function newPdf(items) { pdf = new PdfSession(items); pdf.on(() => render()); }
+function render() { keepFocus(document.getElementById("app"), () => { renderTabs(); renderShelf(); renderStatus(); renderBody(); }); }
+
+function renderTabs() {
+  const el = $("#tabs");
+  el.replaceChildren(...tabs.map((id) => {
+    const t = id === "start" ? null : U.catalog.byId.get(id);
+    const busy = (id === "image-compressor" && session?.phase === "working") || (id === "images-to-pdf" && pdf?.status === "working");
+    const b = h("button", { class: "tab", role: "tab", id: "tab-" + id, "aria-selected": String(active === id), "aria-controls": "body", onclick: () => selectTab(id) },
+      t ? icon(CAT_ICON[t.category], 14) : icon("home", 14), h("span", { class: "t" }, t ? t.name : "Start"), busy ? h("span", { class: "dot", "aria-label": "working" }) : null,
+      t ? h("span", { class: "x", role: "button", "aria-label": "Close " + t.name, tabindex: "-1", onclick: (e) => { e.stopPropagation(); closeTab(id); } }, icon("x", 12)) : null);
+    if (id === "images-to-pdf") dropTarget(b, (items) => { pdf.add(items); selectTab(id); toast(`Added ${items.length} photos to Images to PDF`); });
+    return b;
+  }), h("button", { class: "iconbtn newtab", "aria-label": "Open a tool in a new tab", onclick: openSearch }, icon("plus", 14)));
+  el.onkeydown = (e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = tabs.indexOf(active) + (e.key === "ArrowRight" ? 1 : -1); if (tabs[i]) { selectTab(tabs[i]); document.getElementById("tab-" + tabs[i]).focus(); } };
+}
+
+// ---------- shelf: files tools have made ----------
+const shelfItems = () => (session?.done ?? []).map((it) => ({ id: it.id, name: it.out.name, size: it.out.size, thumb: it.thumb, blob: it.out.blob, width: it.out.width, height: it.out.height }));
+function takeFromShelf(ids) { if (session) session.saved = true; const all = shelfItems(); return ids ? all.filter((x) => ids.includes(String(x.id))) : all; }
+function dropTarget(el, onItems) {
+  el.addEventListener("dragover", (e) => { if (e.dataTransfer.types.includes("text/x-utk-shelf")) { e.preventDefault(); el.classList.add(el.classList.contains("tab") ? "drop-ok" : "over"); } });
+  el.addEventListener("dragleave", () => el.classList.remove("drop-ok", "over"));
+  el.addEventListener("drop", (e) => { const raw = e.dataTransfer.getData("text/x-utk-shelf"); if (!raw) return; e.preventDefault(); el.classList.remove("drop-ok", "over"); onItems(takeFromShelf(raw.split(","))); });
+}
+function renderShelf() {
+  const items = shelfItems(), side = $("#side");
+  const head = h("div", { class: "drawer-head" }, h("h2", {}, "Shelf"), h("button", { class: "iconbtn", "aria-label": "Close shelf", onclick: () => side.classList.remove("open") }, icon("x", 16)));
+  const shelf = h("section", {}, h("h2", {}, "Shelf", h("span", { class: "n num" }, items.length || "")),
+    items.length ? h("div", { class: "shelf-group" },
+      h("header", {}, h("b", {}, "Image Compressor"), h("span", { style: "margin-left:auto" }, session.saved ? "sent" : "not saved")),
+      ...items.map((x) => h("div", { class: "shelf-item", draggable: "true", title: "Drag into a tab", ondragstart: (e) => { e.dataTransfer.setData("text/x-utk-shelf", String(x.id)); e.dataTransfer.effectAllowed = "copy"; e.currentTarget.classList.add("dragging"); }, ondragend: (e) => e.currentTarget.classList.remove("dragging") },
+        h("img", { src: x.thumb, alt: "" }), h("span", { class: "nm" }, x.name), h("span", { class: "sz num" }, U.fmtBytes(x.size)))),
+      h("button", { class: "send", onclick: chainPdf }, icon("send", 14), "Send all to Images to PDF"))
+      : h("p", { class: "shelf-empty" }, "Files your tools make land here. Drag them into any open tab, or send them on in one click."));
+  const pins = h("section", { class: "nav" }, h("h2", {}, "Pinned"), ...S.pins().map((id) => { const t = U.catalog.byId.get(id); return h("button", { onclick: () => { side.classList.remove("open"); openTab(id); } }, icon(CAT_ICON[t.category], 14), t.name, tabs.includes(id) ? h("span", { class: "c" }, "open") : null); }));
+  side.replaceChildren(head, shelf, pins);
+}
+
+// ---------- status bar: the job queue ----------
+function renderStatus() {
+  const jobs = [];
+  if (session && session.phase !== "empty") {
+    const s = session, ph = s.phase;
+    const txt = ph === "working" ? `compressing ${s.done.length + 1} of ${s.valid.length}` : ph === "done" ? `${s.done.length} done${s.saved ? "" : ", not saved"}` : ph === "loading" ? "reading files" : `${s.valid.length} waiting`;
+    const pct = s.valid.length ? s.done.length / s.valid.length : 0;
+    jobs.push(h("button", { class: "job", style: "border:0;background:none;padding:0;cursor:pointer;color:inherit", onclick: () => selectTab("image-compressor") }, h("b", {}, "Image Compressor"), txt, ph === "working" ? h("span", { class: "bar run" }, h("i", { style: `width:${Math.round(pct * 100)}%` })) : null));
+  }
+  if (pdf && pdf.items.length) jobs.push(h("button", { class: "job", style: "border:0;background:none;padding:0;cursor:pointer;color:inherit", onclick: () => selectTab("images-to-pdf") }, h("b", {}, "Images to PDF"), pdf.status === "working" ? `page ${pdf.page + 1} of ${pdf.items.length}` : pdf.status === "done" ? "PDF ready" : `${pdf.items.length} pages waiting`));
+  if (active === "images-to-pdf") jobs.reverse(); // the open tab's job first; a phone shows only that one
+  $("#status").replaceChildren(...(jobs.length ? jobs : [h("span", {}, "No jobs running")]),
+    h("span", { class: "rt" }, h("button", { class: "btn shelf-btn", onclick: () => $("#side").classList.add("open") }, icon("folder", 14), `Shelf · ${shelfItems().length}`), h("span", { class: "hide-sm" }, `${U.fmtInt(U.catalog.total)} tools · offline`)));
+}
+
+// ---------- tab bodies ----------
+function renderBody() {
+  const b = $("#body"); b.replaceChildren();
+  if (active === "start") return startTab(b);
+  const t = U.catalog.byId.get(active);
+  if (t.id === "image-compressor") return compressor(b, t);
+  if (t.id === "images-to-pdf") return pdfTab(b, t);
+  b.append(titleRow(t), h("p", {}, `${t.name} isn’t built in this prototype. Image Compressor and Images to PDF are.`), h("button", { class: "btn", onclick: () => openTab("image-compressor") }, "Open Image Compressor"));
+}
+const titleRow = (t, acts) => h("div", { class: "titlerow" }, h("div", {}, h("h1", {}, t.name), h("p", { class: "sub" }, U.ABOUT[t.id] ?? `${t.category} tool. Runs on this device.`)), acts?.length ? h("div", { class: "acts" }, ...acts) : null);
+function startTab(b) {
+  const c = U.catalog, rec = S.recents();
+  b.append(h("div", { class: "titlerow" }, h("div", {}, h("h1", {}, "Start"), h("p", { class: "sub" }, `Open several tools side by side. Files they make wait on the shelf. ${U.fmtInt(c.total)} tools, all on this PC.`))),
+    h("div", { class: "start" },
+      h("div", { class: "card" }, h("h2", {}, `${c.categories.length} groups`), h("table", { class: "gtable" }, h("tbody", {}, ...c.categories.map((g) => h("tr", {},
+        h("td", {}, h("a", { onclick: () => { openSearch(); q.value = g.name.split(" ")[0]; drawList(); } }, g.name)), h("td", { class: "n num" }, g.count),
+        h("td", { class: "ex" }, ...c.tools.filter((t) => t.category === g.name).slice(0, 3).flatMap((t, i) => [i ? ", " : "", h("a", { onclick: () => openTab(t.id), style: "color:inherit" }, t.name)]))))))),
+      h("div", { class: "card" }, h("h2", {}, "Recent"), ...(rec.length ? rec.slice(0, 8).map((r) => { const t = c.byId.get(r.id); return h("button", { class: "row", onclick: () => openTab(t.id) }, icon(CAT_ICON[t.category], 14), t.name, h("span", { class: "c" }, U.relTime(r.at))); }) : [h("p", { class: "empty" }, "Tools you open appear here. Press Ctrl K to find one.")]))));
+}
+
+function compressor(b, t) {
+  const s = session, ph = s.phase, busy = ph === "working", T = s.totals, est = s.estimateResult;
+  const readyN = s.valid.filter((i) => i.status === "ready").length;
+  const acts = ph === "empty" ? [] : [h("button", { class: "btn plain", disabled: busy, onclick: tryClear }, "Clear"), h("button", { class: "btn", disabled: busy, onclick: () => $("#picker").click() }, icon("plus", 14), "Add photos")];
+  b.append(titleRow(t, acts));
+  if (s.lastError) b.append(h("div", { class: "errbox" }, icon("alert", 16), s.lastError, h("button", { class: "btn", onclick: () => s.run() }, "Retry")));
+  if (ph === "empty") {
+    const z = h("div", { class: "dropzone", ondragover: (e) => { e.preventDefault(); z.classList.add("over"); }, ondragleave: () => z.classList.remove("over"), ondrop: (e) => { e.preventDefault(); z.classList.remove("over"); s.add(e.dataTransfer.files); } },
+      h("div", {}, h("h2", {}, "Drop photos into this tab"), h("p", {}, "JPG, PNG or WebP, any number. Results go to the shelf.")),
+      h("div", { class: "acts" }, h("button", { class: "btn primary", onclick: () => $("#picker").click() }, "Choose photos"), h("button", { class: "btn", onclick: () => s.addSamples() }, "Use sample files")));
+    return b.append(z);
+  }
+  const done = ph === "done", before = done ? T.before : est?.before, after = done ? T.after : est?.after;
+  const qOut = h("output", { for: "q1", class: "num" }, s.opts.quality);
+  b.append(
+    h("div", { class: "kpis" },
+      kpi("Photos", s.valid.length, s.errors.length ? `${s.errors.length} skipped` : "all readable"),
+      kpi("Before", before ? U.fmtBytes(before) : "—", "total"),
+      kpi(done ? "After" : "After (estimate)", after ? (done ? "" : "≈") + U.fmtBytes(after) : s.estimating ? "…" : "—", done ? "measured" : s.estimating ? "measuring…" : "from a test encode"),
+      kpi("Change", before && after ? U.fmtPct(before, after) : "—", done ? `${T.count} compressed` : "exact after compressing")),
+    h("div", { class: "toolbar" },
+      h("div", {}, h("label", { for: "q1" }, "Quality ", qOut), h("input", { type: "range", id: "q1", min: 30, max: 95, value: s.opts.quality, disabled: busy, oninput: (e) => (qOut.value = e.target.value), onchange: (e) => s.setOpt("quality", +e.target.value) })),
+      h("div", {}, h("span", { class: "lab" }, "Format"), h("div", { class: "seg", role: "group", "aria-label": "Format" }, ...["jpg", "webp", "png"].map((f) => h("button", { "aria-pressed": String(s.opts.format === f), disabled: busy, onclick: () => s.setOpt("format", f) }, f.toUpperCase())))),
+      h("div", {}, h("label", { for: "mw" }, "Longest side"), h("select", { id: "mw", disabled: busy, onchange: (e) => s.setOpt("maxWidth", +e.target.value) }, ...[[0, "Original"], [3840, "3840 px"], [2560, "2560 px"], [1920, "1920 px"], [1280, "1280 px"]].map(([v, l]) => h("option", { value: v, selected: s.opts.maxWidth === v }, l)))),
+      h("div", { class: "go" }, busy ? h("span", { class: "status", "aria-live": "polite" }, `Compressing ${s.done.length + 1} of ${s.valid.length}`) : null,
+        busy ? h("button", { class: "btn", onclick: () => s.cancel() }, "Cancel") : h("button", { class: "btn primary", disabled: !readyN || ph === "loading", onclick: () => s.run() }, readyN ? `Compress ${readyN} image${readyN > 1 ? "s" : ""}` : done ? "All compressed" : "Compress"))),
+    h("table", {}, h("thead", {}, h("tr", {}, h("th", { style: "width:56px" }, h("span", { class: "sr" }, "Preview")), h("th", {}, "File"), h("th", { class: "hide-sm" }, "Size"), h("th", { class: "r" }, "Result"), h("th", { class: "r hide-sm" }, "Change"), h("th", { style: "width:40px" }, h("span", { class: "sr" }, "Remove")))),
+      h("tbody", {}, ...s.items.map((it) => {
+        const rm = h("button", { class: "iconbtn", "aria-label": "Remove " + it.name, disabled: busy, onclick: () => s.remove(it.id) }, icon("x", 14));
+        if (it.status === "error") return h("tr", {}, h("td", {}, h("div", { class: "thumb", style: "display:grid;place-items:center;color:var(--negative)" }, icon("alert", 14))), h("td", {}, h("div", { class: "nm" }, it.name), h("div", { class: "errtext" }, it.error)), h("td", { class: "dim num hide-sm" }, U.fmtBytes(it.size)), h("td", { class: "r" }, h("span", { class: "pill neg" }, "Skipped")), h("td", { class: "r dim hide-sm" }, "—"), h("td", {}, rm));
+        const out = it.out, loading = it.status === "loading", working = it.status === "working";
+        return h("tr", {},
+          h("td", {}, loading ? h("div", { class: "thumb" }) : h("img", { class: "thumb", src: it.thumb, alt: "" })),
+          h("td", {}, h("div", { class: "nm" }, it.name), h("div", { class: "dim num", style: "font-size:12px" }, loading ? "Reading…" : out ? `${out.width} × ${out.height}` : `${it.width} × ${it.height}`)),
+          h("td", { class: "num hide-sm" }, U.fmtBytes(it.size)),
+          h("td", { class: "r num" }, out ? U.fmtBytes(out.size) : working ? "Working" : h("span", { class: "dim" }, loading ? "" : "Waiting"), h("span", { class: "bar" + (working ? " run" : ""), "aria-hidden": "true" }, h("i", { style: `width:${Math.round((out ? out.size / it.size : working ? it.progress : 0) * 100)}%` }))),
+          h("td", { class: "r num hide-sm" }, out ? U.fmtPct(it.size, out.size) : h("span", { class: "dim" }, "—")),
+          h("td", {}, rm));
+      }))),
+    h("div", { class: "foot" },
+      h("button", { class: "btn", disabled: !s.canExport, onclick: () => { s.saveAll(); toast(`Saved ${s.done.length} photos to Downloads`); render(); } }, icon("save", 14), "Save all"),
+      h("button", { class: "btn", disabled: !s.canExport, onclick: async () => { await s.saveZip(); toast("Saved a ZIP to Downloads"); render(); } }, icon("zip", 14), "Save as ZIP"),
+      !s.canExport ? h("span", { class: "why" }, busy ? "Saving unlocks when the batch finishes." : "Compress first. Results then land on the shelf.") : h("span", { class: "why" }, "Results are on the shelf. Drag them into any tab."),
+      h("div", { class: "sendto" }, h("span", {}, "Send to"),
+        h("button", { class: "btn", "aria-label": "Send to Images to PDF", disabled: !s.canExport, onclick: chainPdf }, icon("pdf", 14), "Images to PDF"),
+        h("button", { class: "btn", "aria-label": "Send to ZIP Creator", disabled: !s.canExport, onclick: async () => { await s.saveZip(); toast("ZIP Creator saved compressed-images.zip"); render(); } }, icon("zip", 14), "ZIP Creator"))));
+}
+const kpi = (lab, v, cap) => h("div", { class: "kpi" }, h("div", { class: "lab" }, lab), h("div", { class: "v num" }, v), h("div", { class: "cap" }, cap));
+function tryClear() {
+  if (session.clear() === "confirm") confirmBox({ title: `Clear ${session.done.length} compressed photos?`, body: "They haven’t been saved or sent anywhere. Clearing removes them from this batch and from the shelf.", keep: "Keep them", go: "Clear batch", then: () => { session.clear(true); toast("Batch cleared"); } });
+}
+$("#picker").onchange = (e) => { session.add(e.target.files); e.target.value = ""; };
+
+function chainPdf() {
+  const items = takeFromShelf();
+  if (!pdf) newPdf(items); else pdf.add(items);
+  $("#side").classList.remove("open");
+  if (!tabs.includes("images-to-pdf")) tabs.push("images-to-pdf");
+  S.touch("images-to-pdf"); selectTab("images-to-pdf"); toast(`Sent ${items.length} photos to Images to PDF. Image Compressor stays open in its tab.`);
+}
+function pdfTab(b, t) {
+  const p = pdf, busy = p.status === "working", done = p.status === "done";
+  b.append(titleRow(t));
+  dropTarget(b, (items) => { p.add(items); toast(`Added ${items.length} photos`); });
+  if (!p.items.length) return b.append(h("div", { class: "dropzone" }, h("div", {}, h("h2", {}, "Drag photos here from the shelf"), h("p", {}, "Or compress photos in Image Compressor and choose Send to → Images to PDF.")), h("div", { class: "acts" }, h("button", { class: "btn", onclick: () => openTab("image-compressor") }, "Open Image Compressor"))));
+  b.append(
+    h("div", { class: "kpis" }, kpi("Pages", p.items.length, "one photo per page"), kpi("Page size", p.pages === "a4" ? "A4" : "Fit", p.pages === "a4" ? "210 × 297 mm" : "page fits photo"), kpi("PDF", done ? U.fmtBytes(p.pdf.size) : "—", busy ? `adding page ${p.page + 1} of ${p.items.length}` : done ? "ready to save" : "not made yet"), kpi("Source", "Shelf", "from Image Compressor")),
+    h("div", { class: "toolbar" },
+      h("div", {}, h("span", { class: "lab" }, "Page size"), h("div", { class: "seg", role: "group", "aria-label": "Page size" }, ...[["a4", "A4"], ["fit", "Fit to photo"]].map(([v, l]) => h("button", { "aria-pressed": String(p.pages === v), disabled: busy, onclick: () => p.setPages(v) }, l)))),
+      h("div", { class: "go" }, p.error ? h("span", { class: "errtext" }, "Couldn’t build the PDF: " + p.error) : null,
+        busy ? h("button", { class: "btn", onclick: () => p.cancel() }, "Cancel") : h("button", { class: "btn primary", disabled: done, onclick: () => p.run() }, done ? "PDF ready" : "Make PDF"))),
+    h("div", { class: "pages" }, ...p.items.map((it, i) => h("div", { class: "pg" + (p.pages === "a4" && it.width > it.height ? " l" : "") }, h("div", { class: "paper" }, h("img", { src: it.thumb, alt: it.name })),
+      h("div", { class: "meta" }, h("span", { class: "num" }, `Page ${i + 1}`), h("button", { class: "iconbtn", "aria-label": "Move earlier", disabled: busy || !i, onclick: () => p.move(it.key, -1) }, icon("back", 14)), h("button", { class: "iconbtn", "aria-label": "Remove page", disabled: busy, onclick: () => p.remove(it.key) }, icon("x", 14)))))),
+    h("div", { class: "foot" }, h("button", { class: "btn", disabled: !done, onclick: () => { p.save(); toast("Saved the PDF to Downloads"); } }, icon("save", 14), "Save PDF"), !done ? h("span", { class: "why" }, "Make the PDF first, then save it.") : null));
+}
+
+// swipe between tabs on a phone
+let sx = null;
+$("#body").addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
+$("#body").addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) < 70) return; const i = tabs.indexOf(active) + (dx < 0 ? 1 : -1); if (tabs[i]) selectTab(tabs[i]); });
+
+async function boot() {
+  try { await U.loadCatalog(); } catch (e) { $("#body").replaceChildren(h("div", { class: "errbox" }, e.message, h("button", { class: "btn", onclick: boot }, "Retry"))); return; }
+  render();
+}
+boot();
+</script>
+</body>
+</html>

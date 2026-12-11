@@ -1,0 +1,1166 @@
+[
+ {
+  "id": "pdf-editor",
+  "name": "PDF Editor",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-studio",
+  "name": "PDF Studio",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "merge-pdf",
+  "name": "Merge PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "invoice-generator",
+  "name": "Invoice Generator",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "receipt-generator",
+  "name": "Receipt Generator",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "unlock-pdf",
+  "name": "Unlock PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-viewer",
+  "name": "PDF Viewer",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "compress-pdf",
+  "name": "Compress PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "split-pdf",
+  "name": "Split PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-pages",
+  "name": "Extract Pages",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "delete-pages",
+  "name": "Delete Pages",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "reorder-pages",
+  "name": "Reorder Pages",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rotate-pages",
+  "name": "Rotate Pages",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "duplicate-pages",
+  "name": "Duplicate Pages",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "reverse-pages",
+  "name": "Reverse Pages",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "page-organizer",
+  "name": "Page Organizer",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-annotator",
+  "name": "PDF Annotator",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sign-pdf",
+  "name": "Sign PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-text",
+  "name": "PDF to Text",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-metadata",
+  "name": "PDF Metadata",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-pdf-metadata",
+  "name": "Remove PDF Metadata",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-size-analyzer",
+  "name": "PDF Size Analyzer",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-watermark",
+  "name": "Add Watermark",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-pdf-watermark",
+  "name": "Remove PDF Watermark",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-page-numbers",
+  "name": "Add Page Numbers",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-screenshot",
+  "name": "PDF Screenshot",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-pages-by-range",
+  "name": "Remove Pages by Range",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "compare-pdfs",
+  "name": "Compare PDFs",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "redact-pdf-secure",
+  "name": "Redact PDF (secure)",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-header-and-footer",
+  "name": "PDF Header & Footer",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-date-to-pdf",
+  "name": "Add Date to PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bates-numbering",
+  "name": "Bates Numbering",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "flatten-pdf-form",
+  "name": "Flatten PDF Form",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-structure-inspector",
+  "name": "PDF Structure Inspector",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-page-counter",
+  "name": "PDF Page Counter",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-page-size-and-orientation",
+  "name": "PDF Page Size & Orientation",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-version-checker",
+  "name": "PDF Version Checker",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-font-inspector",
+  "name": "PDF Font Inspector",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-attachment-extractor",
+  "name": "PDF Attachment Extractor",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-color-space-inspector",
+  "name": "PDF Color Space Inspector",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "text-to-pdf",
+  "name": "Text to PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "markdown-to-pdf",
+  "name": "Markdown to PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "word-to-pdf",
+  "name": "Word to PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "powerpoint-to-pdf",
+  "name": "PowerPoint to PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "excel-to-pdf",
+  "name": "Excel to PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "html-to-pdf",
+  "name": "HTML to PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-word-counter",
+  "name": "PDF Word Counter",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-html",
+  "name": "PDF to HTML",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-presentation-mode",
+  "name": "PDF Presentation Mode",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-webp",
+  "name": "PDF to WebP",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-jpg",
+  "name": "PDF to JPG",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-png",
+  "name": "PDF to PNG",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-odd-or-even-pages",
+  "name": "Extract Odd or Even Pages",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "protect-pdf",
+  "name": "Protect PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "change-pdf-password",
+  "name": "Change PDF Password",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "restrict-pdf-permissions",
+  "name": "Restrict PDF Permissions",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "n-up-pdf-pages-per-sheet",
+  "name": "N-up PDF (Pages per Sheet)",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-booklet-maker",
+  "name": "PDF Booklet Maker",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "crop-pdf",
+  "name": "Crop PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "resize-pdf-pages",
+  "name": "Resize PDF Pages",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-margins-to-pdf",
+  "name": "Add Margins to PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "merge-front-and-back-scans",
+  "name": "Merge Front & Back Scans",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "latex-editor",
+  "name": "LaTeX Editor",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "quote-estimate-generator",
+  "name": "Quote / Estimate Generator",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "simple-bill-generator",
+  "name": "Simple Bill Generator",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "purchase-order-generator",
+  "name": "Purchase Order Generator",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-contact-sheet-page-thumbnails",
+  "name": "PDF Contact Sheet (page thumbnails)",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-word",
+  "name": "PDF to Word",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-excel-tables",
+  "name": "PDF to Excel (tables)",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-powerpoint",
+  "name": "PDF to PowerPoint",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-markdown",
+  "name": "PDF to Markdown",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-form-filler",
+  "name": "PDF Form Filler",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-form-builder",
+  "name": "PDF Form Builder",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "grayscale-pdf",
+  "name": "Grayscale PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "repair-pdf",
+  "name": "Repair PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-bookmarks-editor",
+  "name": "PDF Bookmarks Editor",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "search-across-pdfs",
+  "name": "Search Across PDFs",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-highlights-export",
+  "name": "PDF Highlights Export",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-dark-mode-invert",
+  "name": "PDF Dark Mode (invert)",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-letterhead-overlay-pdf",
+  "name": "Add Letterhead / Overlay PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "insert-pages-blank-or-from-pdf",
+  "name": "Insert Pages (blank or from PDF)",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "split-pdf-by-bookmarks-or-size",
+  "name": "Split PDF by Bookmarks or Size",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-pdf-annotations",
+  "name": "Remove PDF Annotations",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-link-extractor",
+  "name": "PDF Link Extractor",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-table-to-csv",
+  "name": "PDF Table to CSV",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-mail-merge-csv-pdfs",
+  "name": "PDF Mail Merge (CSV → PDFs)",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "epub-reader",
+  "name": "EPUB Reader",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "epub-to-pdf",
+  "name": "EPUB to PDF",
+  "category": "PDF",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "certificate-bulk-generator-csv",
+  "name": "Certificate Bulk Generator (CSV)",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rent-receipt-generator-hra",
+  "name": "Rent Receipt Generator (HRA)",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "offer-and-experience-letter-generator",
+  "name": "Offer & Experience Letter Generator",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "delivery-challan-generator",
+  "name": "Delivery Challan Generator",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "business-name-generator",
+  "name": "Business Name Generator",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pandl-statement-builder",
+  "name": "P&L Statement Builder",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "coupon-code-generator",
+  "name": "Coupon Code Generator",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "label-sheet-maker",
+  "name": "Label Sheet Maker",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "price-tag-maker",
+  "name": "Price Tag Maker",
+  "category": "Business",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ }
+]

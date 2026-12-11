@@ -1,0 +1,950 @@
+[
+ {
+  "id": "csv-studio",
+  "name": "CSV Studio",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-formatter",
+  "name": "JSON Formatter",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "mock-data-generator",
+  "name": "Mock Data Generator",
+  "category": "Data",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "file-inspector",
+  "name": "File Inspector",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "zip-extractor",
+  "name": "ZIP Extractor",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-studio",
+  "name": "JSON Studio",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-analyzer",
+  "name": "CSV Analyzer",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-cleaner",
+  "name": "CSV Cleaner",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-charts",
+  "name": "CSV Charts",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "duplicate-row-finder",
+  "name": "Duplicate Row Finder",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "missing-value-analyzer",
+  "name": "Missing Value Analyzer",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "column-splitter",
+  "name": "Column Splitter",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "column-merger",
+  "name": "Column Merger",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sort-and-filter-data",
+  "name": "Sort & Filter Data",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-to-json",
+  "name": "CSV to JSON",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-csv",
+  "name": "JSON to CSV",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-validator",
+  "name": "JSON Validator",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-viewer",
+  "name": "JSON Viewer",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-schema-generator",
+  "name": "JSON Schema Generator",
+  "category": "Data",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-diff",
+  "name": "JSON Diff",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tsv-to-csv",
+  "name": "TSV to CSV",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-to-tsv",
+  "name": "CSV to TSV",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-delimiter-converter",
+  "name": "CSV Delimiter Converter",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-validator",
+  "name": "CSV Validator",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-formatter",
+  "name": "CSV Formatter",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "statistics-calculator",
+  "name": "Statistics Calculator",
+  "category": "Data",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "standard-deviation-calculator",
+  "name": "Standard Deviation Calculator",
+  "category": "Data",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "percentile-calculator",
+  "name": "Percentile Calculator",
+  "category": "Data",
+  "template": "calculator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "yaml-json",
+  "name": "YAML ⇄ JSON",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-minifier",
+  "name": "JSON Minifier",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-sort-keys",
+  "name": "JSON Sort Keys",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-flatten",
+  "name": "JSON Flatten",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-unflatten",
+  "name": "JSON Unflatten",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-escape",
+  "name": "JSON Escape",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-unescape",
+  "name": "JSON Unescape",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "jsonpath-tester",
+  "name": "JSONPath Tester",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-typescript",
+  "name": "JSON to TypeScript",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-to-sql-insert",
+  "name": "CSV to SQL INSERT",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "json-to-sql-insert",
+  "name": "JSON to SQL INSERT",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "mock-csv-generator",
+  "name": "Mock CSV Generator",
+  "category": "Data",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "file-type-detector",
+  "name": "File Type Detector",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "file-size-analyzer",
+  "name": "File Size Analyzer",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "batch-rename",
+  "name": "Batch Rename",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "duplicate-file-finder",
+  "name": "Duplicate File Finder",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "file-compare",
+  "name": "File Compare",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "folder-overview",
+  "name": "Folder Overview",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "archive-browser",
+  "name": "Archive Browser",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "encrypt-file",
+  "name": "Encrypt File",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "decrypt-file",
+  "name": "Decrypt File",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "excel-viewer",
+  "name": "Excel Viewer",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "excel-to-csv",
+  "name": "Excel to CSV",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-to-excel",
+  "name": "CSV to Excel",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "excel-json",
+  "name": "Excel ↔ JSON",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "merge-csv-files",
+  "name": "Merge CSV Files",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "split-csv-file",
+  "name": "Split CSV File",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-join-vlookup",
+  "name": "CSV Join (VLOOKUP)",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pivot-table",
+  "name": "Pivot Table",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "csv-column-editor",
+  "name": "CSV Column Editor",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "data-anonymizer-mask-pii",
+  "name": "Data Anonymizer (mask PII)",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "chart-maker",
+  "name": "Chart Maker",
+  "category": "Data",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "query-csv-with-sql",
+  "name": "Query CSV with SQL",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sqlite-viewer",
+  "name": "SQLite Viewer",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "parquet-viewer",
+  "name": "Parquet Viewer",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "xml-to-csv",
+  "name": "XML to CSV",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "vcard-vcf-csv",
+  "name": "vCard (VCF) ↔ CSV",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ics-to-csv",
+  "name": "ICS to CSV",
+  "category": "Data",
+  "template": "converter",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sample-and-shuffle-rows",
+  "name": "Sample & Shuffle Rows",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "fuzzy-match-and-dedupe",
+  "name": "Fuzzy Match & Dedupe",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "frequency-table-and-histogram",
+  "name": "Frequency Table & Histogram",
+  "category": "Data",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rar-extractor",
+  "name": "RAR Extractor",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "7z-extractor",
+  "name": "7z Extractor",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tar-gz-extractor",
+  "name": "TAR / GZ Extractor",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tar-gz-creator",
+  "name": "TAR.GZ Creator",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "encrypted-zip-aes",
+  "name": "Encrypted ZIP (AES)",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "file-splitter-and-joiner",
+  "name": "File Splitter & Joiner",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "wi-fi-file-transfer-pc-phone-qr",
+  "name": "Wi-Fi File Transfer (PC ↔ phone, QR)",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "docx-viewer",
+  "name": "DOCX Viewer",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pptx-viewer",
+  "name": "PPTX Viewer",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "office-metadata-remover",
+  "name": "Office Metadata Remover",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ }
+]

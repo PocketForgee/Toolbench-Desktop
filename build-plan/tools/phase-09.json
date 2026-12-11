@@ -1,0 +1,715 @@
+[
+ {
+  "id": "markdown-editor",
+  "name": "Markdown Editor",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "html-css-js-playground",
+  "name": "HTML / CSS / JS Playground",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-playground",
+  "name": "CSS Playground",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "javascript-playground",
+  "name": "JavaScript Playground",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "study-timetable-maker",
+  "name": "Study Timetable Maker",
+  "category": "Student",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "quiz-maker-mcq",
+  "name": "Quiz Maker (MCQ)",
+  "category": "Student",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "50-30-20-budget-planner",
+  "name": "50/30/20 Budget Planner",
+  "category": "Finance",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "monthly-budget-tracker",
+  "name": "Monthly Budget Tracker",
+  "category": "Finance",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "subscription-cost-tracker",
+  "name": "Subscription Cost Tracker",
+  "category": "Finance",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "printable-calendar-maker",
+  "name": "Printable Calendar Maker",
+  "category": "Productivity",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "notes-markdown-local",
+  "name": "Notes (Markdown, local)",
+  "category": "Productivity",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "to-do-list",
+  "name": "To-Do List",
+  "category": "Productivity",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "kanban-board",
+  "name": "Kanban Board",
+  "category": "Productivity",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "daily-planner",
+  "name": "Daily Planner",
+  "category": "Productivity",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "goal-and-okr-tracker",
+  "name": "Goal & OKR Tracker",
+  "category": "Productivity",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "mind-map",
+  "name": "Mind Map",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "flowchart-maker",
+  "name": "Flowchart Maker",
+  "category": "Productivity",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "whiteboard-sketchpad",
+  "name": "Whiteboard / Sketchpad",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "journal",
+  "name": "Journal",
+  "category": "Productivity",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gantt-chart-maker",
+  "name": "Gantt Chart Maker",
+  "category": "Productivity",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "checklist-maker",
+  "name": "Checklist Maker",
+  "category": "Productivity",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "period-tracker-local",
+  "name": "Period Tracker (local)",
+  "category": "Health",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "workout-log",
+  "name": "Workout Log",
+  "category": "Health",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "blood-pressure-log",
+  "name": "Blood Pressure Log",
+  "category": "Health",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "blood-sugar-log",
+  "name": "Blood Sugar Log",
+  "category": "Health",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "weight-log-with-chart",
+  "name": "Weight Log with Chart",
+  "category": "Health",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "medicine-schedule-planner",
+  "name": "Medicine Schedule Planner",
+  "category": "Health",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "room-area-planner",
+  "name": "Room Area Planner",
+  "category": "Home & DIY",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "nutrition-label-maker",
+  "name": "Nutrition Label Maker",
+  "category": "Kitchen",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "recipe-card-maker",
+  "name": "Recipe Card Maker",
+  "category": "Kitchen",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "party-food-quantity-planner",
+  "name": "Party Food Quantity Planner",
+  "category": "Kitchen",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "travel-budget-planner",
+  "name": "Travel Budget Planner",
+  "category": "Travel",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "compass",
+  "name": "Compass",
+  "category": "Travel",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "android"
+  ]
+ },
+ {
+  "id": "bubble-level",
+  "name": "Bubble Level",
+  "category": "Travel",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "android"
+  ]
+ },
+ {
+  "id": "gps-speedometer",
+  "name": "GPS Speedometer",
+  "category": "Travel",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "android"
+  ]
+ },
+ {
+  "id": "cover-letter-builder",
+  "name": "Cover Letter Builder",
+  "category": "Text & writing",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "teleprompter",
+  "name": "Teleprompter",
+  "category": "Text & writing",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "mermaid-diagram-editor",
+  "name": "Mermaid Diagram Editor",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "flexbox-playground",
+  "name": "Flexbox Playground",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cubic-bezier-editor",
+  "name": "Cubic Bezier Editor",
+  "category": "Developer",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "logo-maker-text-icon",
+  "name": "Logo Maker (text + icon)",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "business-card-maker",
+  "name": "Business Card Maker",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "letterhead-maker",
+  "name": "Letterhead Maker",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "certificate-maker",
+  "name": "Certificate Maker",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "invitation-card-maker",
+  "name": "Invitation Card Maker",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "flyer-and-poster-maker",
+  "name": "Flyer & Poster Maker",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "id-card-maker",
+  "name": "ID Card Maker",
+  "category": "Design",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "svg-path-editor",
+  "name": "SVG Path Editor",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "password-vault-local-encrypted",
+  "name": "Password Vault (local, encrypted)",
+  "category": "Security",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "content-calendar-planner",
+  "name": "Content Calendar Planner",
+  "category": "Social",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "cash-book-ledger",
+  "name": "Cash Book / Ledger",
+  "category": "Business",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "stock-and-inventory-tracker",
+  "name": "Stock & Inventory Tracker",
+  "category": "Business",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "flashlight-and-sos",
+  "name": "Flashlight & SOS",
+  "category": "Device",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "android"
+  ]
+ },
+ {
+  "id": "magnifier",
+  "name": "Magnifier",
+  "category": "Device",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "android"
+  ]
+ },
+ {
+  "id": "dead-pixel-and-screen-test",
+  "name": "Dead Pixel & Screen Test",
+  "category": "Device",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "click-speed-test-cps",
+  "name": "Click Speed Test (CPS)",
+  "category": "Device",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "touchscreen-test",
+  "name": "Touchscreen Test",
+  "category": "Device",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "android"
+  ]
+ },
+ {
+  "id": "sensor-viewer",
+  "name": "Sensor Viewer",
+  "category": "Device",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "android"
+  ]
+ },
+ {
+  "id": "device-and-battery-info",
+  "name": "Device & Battery Info",
+  "category": "Device",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "display-refresh-rate-test",
+  "name": "Display Refresh Rate Test",
+  "category": "Device",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ }
+]

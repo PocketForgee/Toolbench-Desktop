@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "./design/tokens.css";
+
+/* Utilities come from the tokens only: Tailwind's own palette is switched off, so no raw hex. */
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-side: var(--side);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-ink3: var(--ink3);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-outline: var(--outline);
+  --color-accent: var(--accent);
+  --color-hl: var(--hl);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --color-p-lavender: var(--p-lavender);
+  --color-p-sage: var(--p-sage);
+  --color-p-blue: var(--p-blue);
+  --color-p-peach: var(--p-peach);
+  --color-p-amber: var(--p-amber);
+  --color-p-rose: var(--p-rose);
+  --color-btn-bg: var(--btn-bg);
+  --color-btn-fg: var(--btn-fg);
+  --color-transparent: transparent;
+  --font-sans: var(--font);
+  --font-hand: var(--hand);
+  --ease-sketch: var(--ease);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 24px;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}

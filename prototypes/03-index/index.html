@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Index · Ultimate Tool Kit prototype 3</title>
+<meta name="claude:search" content="Index prototype of Ultimate Tool Kit: an editorial home with a serif greeting, count tiles and the whole 1,000-tool catalogue as a printed index that filters as you type. A tool opens in a split view beside the index; Image Compressor and Images to PDF work on real photos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<!--
+  Style: Editorial greeting (seed 219635343). Centred 1100px column on a 12-column grid (77px columns, 16px gutters).
+  Face: the greeting is set from the data ("997 of 1,000 tools work without the internet"), and the surface is a
+  blue-grey (#f4f6f8) one step toward a workbench's steel, with the page white kept.
+  Signature: the whole catalogue as one printed index, 1,000 names in columns, which stays beside the tool you open.
+  Screen question (home): "Where is the tool I need?"  (tool): "How much smaller is my batch?"
+-->
+<style>
+:root{
+  --ground:#fff;--surface:#f4f6f8;--raised:#fff;--border:#e6e9ec;--rule:#eceff2;--control:#d5d9dd;
+  --text:#1f201d;--muted:#5f6163;--accent:#1b6e66;--negative:#b42318;
+  --pill-positive-bg:#dcfae5;--pill-positive-ink:#04250e;--pill-negative-bg:#fdecea;--pill-negative-ink:#7a1d14;--pill-neutral-bg:#eceff2;--pill-neutral-ink:#3d3d3a;
+  --radius-card:22px;--radius-control:999px;--gap:16px;--pad:20px;--ctl:38px;
+  --font:"Instrument Sans",Inter,system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;--ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--text);font:400 14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num,td,.fig{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.col{width:min(1100px,calc(100% - 48px));margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap)}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:span 6}.s9{grid-column:span 9}.s12{grid-column:span 12}
+
+/* header strip: product mark + name + find */
+.mast{display:flex;align-items:center;gap:10px;padding:28px 0 0}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;border:0;background:none;padding:0;cursor:pointer}
+.mast .find{margin-left:auto}
+.iconbtn{width:34px;height:34px;display:inline-grid;place-items:center;border:0;background:none;color:var(--muted);border-radius:999px;cursor:pointer}
+.iconbtn:hover{background:var(--surface);color:var(--text)}
+.iconbtn:disabled{opacity:.4;cursor:not-allowed}
+
+/* greeting */
+.greet{margin:56px 0 0}
+.greet h1{font:400 48px/1.08 var(--serif);letter-spacing:-.01em;margin:0}
+.greet p{color:var(--muted);margin:10px 0 0}
+.tiles{margin-top:44px}
+.tile{background:var(--surface);border-radius:var(--radius-card);padding:16px 18px;min-height:118px;display:flex;flex-direction:column}
+.tile .lab{color:var(--muted)}
+.tile .fig{font-size:32px;line-height:1.2;margin-top:6px}
+.tile .cap{color:var(--muted);font-size:12px;margin-top:auto}
+.tile .fig .from{color:var(--muted)}
+
+/* panels */
+.panel{background:var(--surface);border-radius:var(--radius-card);padding:var(--pad)}
+.panel h2{font-size:14px;font-weight:600;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--pill-neutral-bg);color:var(--pill-neutral-ink);font-size:12px;font-weight:400}
+.side .row{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;background:var(--raised);border:1px solid var(--border);width:100%;cursor:pointer;text-align:left}
+.side .row + .row{margin-top:8px}
+.side .row .c{margin-left:auto;color:var(--muted);font-size:12px}
+.side .row:hover{border-color:#c9ced3}
+.side .panel + .panel{margin-top:var(--gap)}
+.side .empty{color:var(--muted);margin:0}
+.section-gap{margin-top:var(--gap)}
+
+/* the index */
+.filter{display:flex;align-items:center;gap:8px;height:42px;padding:0 6px 0 16px;background:var(--raised);border:1px solid var(--control);border-radius:999px}
+.filter:focus-within{border-color:var(--accent)}
+.filter input{flex:1;border:0;outline:none;background:none;height:100%;min-width:0}
+.filter kbd{font:12px var(--font);color:var(--muted);background:var(--surface);border-radius:999px;padding:2px 10px}
+.ihead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ihead .filter{flex:1}
+.seg{display:inline-flex;background:var(--raised);border:1px solid var(--border);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;height:30px;padding:0 14px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--text);color:#fff}
+.seg button:disabled{cursor:not-allowed}
+.best{background:var(--raised);border:1px solid var(--border);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.best .opt{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;cursor:pointer}
+.best .opt[aria-selected="true"]{background:#e9f2f1}
+.best .opt .c{margin-left:auto;color:var(--muted);font-size:12px}
+.best .opt mark{background:none;color:var(--accent);font-weight:600}
+.best .none{padding:12px 14px;color:var(--muted);margin:0}
+.best .hint{padding:8px 14px;color:var(--muted);font-size:12px;border-top:1px solid var(--rule);margin:0}
+.index{columns:3;column-gap:28px}
+.index.tight{columns:1}
+.grp{break-inside:avoid-column;margin:0 0 18px}
+.grp h3{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+.grp h3 span{color:var(--muted);font-weight:400;font-size:12px}
+.grp ul{list-style:none;margin:0;padding:0}
+.grp li button{border:0;background:none;padding:1px 0;cursor:pointer;text-align:left;line-height:1.5;color:var(--text);width:100%;font-size:13px}
+.grp li button:hover{color:var(--accent);text-decoration:underline}
+.grp li button[aria-current="page"]{color:var(--accent);font-weight:600}
+.grp li .reg{color:var(--muted);font-size:11px;margin-left:4px}
+.rail{display:none}
+.letters{display:flex;flex-wrap:wrap;gap:2px;margin:-4px 0 12px}
+.letters a{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:12px}
+.letters a:hover{background:var(--raised);color:var(--text)}
+.count-line{color:var(--muted);font-size:12px;margin:0 0 12px}
+
+/* split view */
+.split{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap);margin-top:28px;align-items:start}
+.split > .ix{grid-column:span 3;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:16px}
+.split > .ix .ihead{flex-direction:column;align-items:stretch}
+.split > .ix .ihead .filter{flex:none}
+.g9{display:grid;grid-template-columns:repeat(9,1fr);gap:var(--gap)}
+.g9 .s6{grid-column:span 6}.g9 .s3{grid-column:span 3}
+.g9 .main{grid-row:span 2}.g9 .save{grid-column:7 / span 3}
+.split > .tool{grid-column:span 9}
+.tool h1{font-size:24px;font-weight:500;margin:0;line-height:1.25}
+.tool .sub{color:var(--muted);margin:4px 0 0}
+.thead{display:flex;align-items:flex-end;gap:12px;margin-bottom:var(--gap)}
+.thead .acts{margin-left:auto;display:flex;gap:8px}
+.crumb{color:var(--muted);font-size:12px;margin-bottom:6px}
+.crumb button{border:0;background:none;padding:0;color:var(--muted);cursor:pointer;font-size:12px}.crumb button:hover{color:var(--text);text-decoration:underline}
+.btn{height:var(--ctl);padding:0 16px;border-radius:999px;border:1px solid var(--control);background:var(--raised);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background .12s,border-color .12s,transform .08s}
+.btn:hover{border-color:#a9afb5}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn.primary:hover{background:#3a3b37}
+.btn.plain{border-color:transparent;background:none}.btn.plain:hover{background:var(--surface)}
+.btn.danger{color:var(--negative)}
+.btn[disabled],.btn.primary[disabled]{background:#eef0f2;border-color:#eef0f2;color:#6b6e71;cursor:not-allowed}
+.btn.wide{width:100%}
+.opts label,.opts .lab{display:flex;justify-content:space-between;color:var(--muted);margin:0 0 6px}
+.opts .block + .block{margin-top:18px}
+.opts input[type=range]{width:100%;accent-color:var(--text)}
+.opts select{width:100%;height:var(--ctl);border:1px solid var(--control);border-radius:999px;background:var(--raised);padding:0 14px}
+.opts .seg{display:flex}.opts .seg button{flex:1}
+.opts .why{color:var(--muted);font-size:12px;margin:8px 0 0}
+.opts hr{border:0;height:1px;background:var(--border);margin:20px 0}
+.opts .stack{display:grid;gap:8px}
+.sendrow{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--raised);width:100%;cursor:pointer;text-align:left}
+.sendrow .c{margin-left:auto;color:var(--muted);font-size:12px}
+.sendrow:disabled{color:#6b6e71;cursor:not-allowed;background:#eef0f2;border-color:#eef0f2}
+.files{display:grid;gap:8px}
+.file{display:grid;grid-template-columns:56px 1fr auto 36px;align-items:center;gap:14px;min-height:63px;padding:8px 10px 8px 8px;background:var(--raised);border:1px solid var(--border);border-radius:14px}
+.file img,.file .ph{width:56px;height:44px;border-radius:8px;object-fit:cover;display:block;background:var(--surface)}
+.file .ph{display:grid;place-items:center;color:var(--negative)}
+.file .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file .meta{color:var(--muted);font-size:12px}
+.file .meta.err{color:var(--pill-negative-ink)}
+.file .sz{text-align:right;white-space:nowrap}
+.file .sz .ch{color:var(--muted);font-size:12px}
+.meter{height:4px;border-radius:999px;background:var(--rule);margin-top:6px;overflow:hidden;width:120px;margin-left:auto}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .25s var(--ease)}
+.meter.run i{background:var(--text)}
+.skel{background:var(--surface)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px}
+.pill.neg{background:var(--pill-negative-bg);color:var(--pill-negative-ink)}
+.drop{border:1.5px dashed var(--control);border-radius:var(--radius-card);padding:44px 28px;background:var(--raised);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:#f1f7f6}
+.drop h2{font-size:18px;font-weight:500;margin:0 0 4px}
+.drop p{color:var(--muted);margin:0 0 18px}
+.drop .acts{display:flex;gap:8px;flex-wrap:wrap}
+.errbox{padding:12px 16px;border-radius:14px;background:var(--pill-negative-bg);color:var(--pill-negative-ink);display:flex;gap:10px;align-items:center;margin-bottom:var(--gap)}
+.errbox .btn{margin-left:auto}
+
+/* pdf pages */
+.pages{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.pg{background:var(--raised);border:1px solid var(--border);border-radius:14px;padding:10px}
+.pg .paper{aspect-ratio:1/1.414;background:var(--surface);border-radius:6px;display:grid;place-items:center;overflow:hidden}
+.pg.l .paper{aspect-ratio:1.414/1}
+.pg img{max-width:84%;max-height:84%;display:block}
+.pg .meta{display:flex;align-items:center;margin-top:6px;color:var(--muted);font-size:12px}
+.pg .meta span{margin-right:auto}
+
+.scrim{position:fixed;inset:0;background:rgba(31,32,29,.3);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.scrim.open{display:flex;animation:fade .14s var(--ease)}
+.dialog{width:460px;max-width:100%;background:var(--raised);border-radius:var(--radius-card);padding:24px;box-shadow:0 18px 44px rgba(0,0,0,.16);animation:rise .16s var(--ease)}
+.dialog h2{font-size:18px;font-weight:500;margin:0 0 8px}
+.dialog p{color:var(--muted);margin:0 0 20px}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 18px;border-radius:999px;display:none;z-index:30}
+.toast.show{display:block;animation:rise .16s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+footer{color:var(--muted);font-size:12px;padding:40px 0 48px}
+
+@media (max-width:1000px){
+  .s3.side,.s9.main{grid-column:span 12}
+  .g9 .s6.main,.g9 .s3.side,.g9 .save{grid-column:span 9}
+  .split > .ix{display:none}
+  .split > .tool{grid-column:span 12}
+  .index{columns:2}
+}
+@media (max-width:700px){
+  .col{width:calc(100% - 32px)}
+  .mast{position:sticky;top:0;z-index:5;background:var(--ground);height:52px;padding:0}
+  .greet{margin-top:20px}.greet h1{font-size:28px}
+  .tiles{margin-top:20px}
+  .tiles .s3{grid-column:span 6}
+  .tile{min-height:96px;padding:14px}.tile .fig{font-size:24px}
+  .s6,.s4{grid-column:span 12}
+  .panel{padding:16px}
+  .index{columns:1}
+  .grp li button{padding:10px 0;font-size:15px;border-bottom:1px solid var(--rule)}
+  .grp h3{position:sticky;top:52px;background:var(--surface);padding:8px 0;margin:0;z-index:2}
+  .rail{display:flex;flex-direction:column;position:fixed;right:2px;top:110px;bottom:24px;justify-content:space-between;z-index:6}
+  .rail a{font-size:11px;color:var(--muted);text-decoration:none;width:22px;text-align:center;line-height:1}
+  .letters{display:none}
+  .ihead{flex-wrap:wrap}
+  .ihead .filter{flex:1 1 100%}
+  #ixPanel{margin-right:18px}
+  .g9 .side{order:-1}.g9 .save{order:1}.g9 .main{grid-row:auto}
+  .rail[hidden]{display:none}
+  .thead{flex-wrap:wrap}.thead .acts{margin-left:0}
+  .file{grid-template-columns:48px 1fr auto 40px;gap:10px}
+  .file img,.file .ph{width:48px;height:40px}
+  .meter{width:64px}
+  .pages{grid-template-columns:repeat(2,1fr)}
+  .tool-tiles{grid-template-columns:repeat(3,1fr)!important;gap:8px}.tool-tiles .s3{grid-column:span 1}.tool-tiles .tile{min-height:84px;padding:12px}.tool-tiles .tile .fig{font-size:18px}.tool-tiles .tile .cap{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="col">
+  <header class="mast">
+    <button class="brand" id="brand" aria-label="Ultimate Tool Kit, home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 6V4h6v2"/><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 12h18"/><path d="M11 11h2v3h-2z"/></svg>Ultimate Tool Kit</button>
+    <button class="iconbtn find" id="findBtn" aria-label="Find a tool" aria-keyshortcuts="Control+K"></button>
+  </header>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div class="scrim" id="cScrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="cT" aria-describedby="cD">
+  <h2 id="cT"></h2><p id="cD">They haven’t been saved or sent anywhere. Clearing removes them from this batch.</p>
+  <div class="acts"><button class="btn" id="cNo">Keep them</button><button class="btn danger" id="cYes">Clear batch</button></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="picker" multiple accept="image/jpeg,image/png,image/webp" hidden>
+
+<script src="../shared/engine.js"></script>
+<script src="../shared/flow.js"></script>
+<script>
+const { h, icon, CAT_ICON, listKeys, keepFocus, CompressorSession, PdfSession } = UTKFlow;
+const U = UTK, S = U.store("index");
+const $ = (s) => document.querySelector(s), main = $("#main");
+const phone = matchMedia("(max-width:700px)");
+let view = { name: "home" }, session = null, pdf = null, query = "", mode = phone.matches ? "az" : "groups";
+$("#findBtn").append(icon("search", 18));
+const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); };
+
+// ---------- the printed index: built once, filtered in place ----------
+let ixPanel, ixFilter, ixBest, ixBody, ixCount, ixLetters, railEl, bestState = { i: 0, rows: [] };
+function buildIndex() {
+  const c = U.catalog;
+  ixFilter = h("input", { id: "flt", placeholder: "Find a tool", "aria-label": "Find a tool", autocomplete: "off", role: "combobox", "aria-controls": "best", "aria-expanded": "false" });
+  ixBest = h("div", { class: "best", id: "best", role: "listbox", hidden: true });
+  ixBody = h("div", { class: "index" });
+  ixCount = h("p", { class: "count-line num", "aria-live": "polite" });
+  ixLetters = h("nav", { class: "letters", "aria-label": "Jump to letter" });
+  railEl = h("nav", { class: "rail", "aria-label": "Jump to letter" });
+  const segBtns = [["groups", "Groups"], ["az", "A–Z"]].map(([m, l]) => h("button", { "aria-pressed": String(mode === m), onclick: () => { mode = m; segBtns.forEach((b, k) => b.setAttribute("aria-pressed", String(["groups", "az"][k] === m))); fillIndex(); applyFilter(); railEl.hidden = mode !== "az"; } }, l));
+  ixPanel = h("section", { class: "panel", id: "ixPanel", "aria-label": "All tools" },
+    h("div", { class: "ihead" }, h("label", { class: "filter" }, icon("search", 16), ixFilter, h("kbd", {}, "Ctrl K")), h("div", { class: "seg", role: "group", "aria-label": "Order" }, ...segBtns)),
+    ixBest, ixCount, ixLetters, ixBody);
+  ixFilter.addEventListener("input", () => { query = ixFilter.value; applyFilter(); });
+  ixFilter.addEventListener("keydown", listKeys(() => bestState.rows.length, () => bestState.i, setBest, (i) => openTool(bestState.rows[i].tool.id)));
+  fillIndex();
+}
+function toolBtn(t) { return h("li", { "data-id": t.id }, h("button", { onclick: () => openTool(t.id), "aria-current": view.id === t.id ? "page" : null }, t.name, t.region ? h("span", { class: "reg" }, t.region) : null)); }
+function fillIndex() {
+  const c = U.catalog;
+  ixBody.replaceChildren(); ixLetters.replaceChildren(); railEl.replaceChildren();
+  if (mode === "groups") {
+    for (const g of c.categories) ixBody.append(h("div", { class: "grp", id: "g-" + g.name.replace(/\W+/g, "") }, h("h3", {}, g.name, h("span", { class: "num" }, g.count)), h("ul", {}, ...c.tools.filter((t) => t.category === g.name).map(toolBtn))));
+  } else {
+    const by = new Map();
+    for (const t of [...c.tools].sort((a, b) => a.name.localeCompare(b.name))) { const L = /[a-z]/i.test(t.name[0]) ? t.name[0].toUpperCase() : "#"; if (!by.has(L)) by.set(L, []); by.get(L).push(t); }
+    for (const [L, ts] of by) {
+      ixBody.append(h("div", { class: "grp", id: "L-" + (L === "#" ? "num" : L) }, h("h3", {}, L, h("span", { class: "num" }, ts.length)), h("ul", {}, ...ts.map(toolBtn))));
+      const jump = (e) => { e.preventDefault(); document.getElementById("L-" + (L === "#" ? "num" : L))?.scrollIntoView({ block: "start" }); };
+      ixLetters.append(h("a", { href: "#L-" + L, onclick: jump }, L));
+      railEl.append(h("a", { href: "#L-" + L, onclick: jump, "aria-label": "Jump to " + L }, L));
+    }
+  }
+  ixLetters.hidden = mode !== "az";
+}
+function marked(name, q) {
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean), out = h("span", {});
+  name.split(/(\s+)/).forEach((w) => { const t = terms.find((x) => w.toLowerCase().startsWith(x)); t ? out.append(h("mark", {}, w.slice(0, t.length)), w.slice(t.length)) : out.append(w); });
+  return out;
+}
+function setBest(i) { bestState.i = i; ixBest.querySelectorAll(".opt").forEach((o, k) => o.setAttribute("aria-selected", String(k === i))); ixFilter.setAttribute("aria-activedescendant", "best-" + i); }
+function applyFilter() {
+  const q = query.trim(), c = U.catalog;
+  if (ixFilter.value !== query) ixFilter.value = query;
+  if (!q) {
+    ixBest.hidden = true; ixFilter.setAttribute("aria-expanded", "false"); bestState.rows = [];
+    ixBody.querySelectorAll("li").forEach((li) => (li.hidden = false)); ixBody.querySelectorAll(".grp").forEach((g) => (g.hidden = false));
+    ixCount.textContent = `${U.fmtInt(c.total)} tools`;
+    return;
+  }
+  const hits = U.search(q, { limit: 120 }), ids = new Set(hits.map((r) => r.tool.id));
+  bestState = { i: 0, rows: hits.slice(0, 5) };
+  ixBest.hidden = false; ixFilter.setAttribute("aria-expanded", "true");
+  ixBest.replaceChildren(...(hits.length ? bestState.rows.map((r, i) => h("div", { class: "opt", role: "option", id: "best-" + i, "aria-selected": String(i === 0), onclick: () => openTool(r.tool.id), onmousemove: () => setBest(i) }, icon(CAT_ICON[r.tool.category], 16), marked(r.tool.name, q), h("span", { class: "c" }, r.tool.category)))
+    : [h("p", { class: "none" }, `Nothing in the index matches “${q}”. Try one word, like “resize”, “merge” or “loan”.`)]),
+    hits.length ? h("p", { class: "hint" }, "↑ ↓ to choose, Enter to open. The index below shows every match.") : "");
+  ixBody.querySelectorAll("li").forEach((li) => (li.hidden = !ids.has(li.dataset.id)));
+  ixBody.querySelectorAll(".grp").forEach((g) => (g.hidden = !g.querySelector("li:not([hidden])")));
+  ixCount.textContent = `${hits.length} of ${U.fmtInt(c.total)} tools match`;
+}
+function markCurrent() { ixBody.querySelectorAll("li button").forEach((b) => b.parentElement.dataset.id === view.id ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); }
+
+function focusFind() {
+  if (phone.matches && view.name !== "home") go({ name: "home" });
+  ixFilter.focus(); ixFilter.select();
+  if (phone.matches) ixPanel.scrollIntoView({ block: "start" });
+}
+$("#findBtn").onclick = focusFind;
+$("#brand").onclick = () => go({ name: "home" });
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); focusFind(); }
+  if (e.key === "Escape") {
+    if (cScrim.classList.contains("open")) cScrim.classList.remove("open");
+    else if (document.activeElement === ixFilter && query) { query = ""; applyFilter(); }
+  }
+});
+
+function go(v) { view = v; render(); window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+function openTool(id) {
+  S.touch(id);
+  if (id === "image-compressor") session ??= newSession();
+  query = ""; go({ name: "tool", id });
+}
+function newSession() { const s = new CompressorSession(); s.on(() => { if (view.id === "image-compressor") render(); }); return s; }
+function render() {
+  keepFocus(main, () => {
+    if (view.name === "home") renderHome();
+    else { renderSplit(); }
+    applyFilter(); markCurrent();
+  });
+}
+
+// ---------- home ----------
+function renderHome() {
+  const c = U.catalog, offline = c.tools.filter((t) => !t.online).length, rec = S.recents(), pins = S.pins();
+  const hour = new Date().getHours(), part = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const today = rec.filter((r) => Date.now() - r.at < 864e5).length;
+  ixBody.classList.remove("tight"); ixPanel.classList.add("panel"); splitEl = null;
+  main.replaceChildren(
+    h("section", { class: "greet" }, h("h1", {}, `${part}. ${U.fmtInt(offline)} of ${U.fmtInt(c.total)} tools work without the internet.`),
+      h("p", {}, new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + " · Windows · files stay on this PC")),
+    h("div", { class: "grid tiles" },
+      tile("Tools", U.fmtInt(c.total), `${c.categories.length} groups`),
+      tile("Work offline", U.fmtInt(offline), `${c.total - offline} need the network`),
+      tile("Opened today", today, today ? "on this device" : "Ready when you are"),
+      tile("Pinned", pins.length, "Pin any tool from its page")),
+    h("div", { class: "grid section-gap" },
+      h("div", { class: "s9 main" }, ixPanel),
+      h("aside", { class: "s3 side" },
+        h("section", { class: "panel" }, h("h2", {}, "Pinned", h("span", { class: "chip num" }, pins.length)),
+          ...pins.map((id) => { const t = c.byId.get(id); return h("button", { class: "row", onclick: () => openTool(id) }, icon(CAT_ICON[t.category], 16), t.name); })),
+        h("section", { class: "panel" }, h("h2", {}, "Recent", h("span", { class: "chip num" }, rec.length)),
+          rec.length ? rec.slice(0, 6).map((r) => { const t = c.byId.get(r.id); return h("button", { class: "row", onclick: () => openTool(t.id) }, t.name, h("span", { class: "c" }, U.relTime(r.at))); }) : h("p", { class: "empty" }, "Tools you open appear here.")))),
+    railEl,
+    h("footer", {}, "Every tool runs on this device. Sample photos are credited in the prototype index."));
+}
+const tile = (lab, fig, cap) => h("div", { class: "s3 tile" }, h("span", { class: "lab" }, lab), h("span", { class: "fig num" }, fig), h("span", { class: "cap" }, cap));
+
+// ---------- split view: index stays on the left ----------
+// the split shell persists between renders so the index keeps its scroll position
+let splitEl = null, toolEl = null, lastTool = null;
+function renderSplit() {
+  const t = U.catalog.byId.get(view.id);
+  if (!splitEl) {
+    ixBody.classList.add("tight"); ixPanel.classList.remove("panel");
+    toolEl = h("section", { class: "tool" });
+    splitEl = h("div", { class: "split" }, h("div", { class: "ix panel" }, ixPanel), toolEl);
+    main.replaceChildren(splitEl);
+  }
+  const tool = toolEl; tool.replaceChildren();
+  const moved = lastTool !== t.id; lastTool = t.id;
+  if (t.id === "image-compressor") renderCompressor(tool, t);
+  else if (t.id === "images-to-pdf") renderPdf(tool, t);
+  else renderOther(tool, t);
+  if (moved) requestAnimationFrame(() => ixBody.querySelector('li button[aria-current="page"]')?.scrollIntoView({ block: "nearest" }));
+}
+function thead(t, acts) {
+  const pinned = S.pins().includes(t.id);
+  return h("div", { class: "thead" },
+    h("div", {}, h("div", { class: "crumb" }, h("button", { onclick: () => go({ name: "home" }) }, "Index"), " / " + t.category), h("h1", {}, t.name), h("p", { class: "sub" }, U.ABOUT[t.id] ?? `${t.category} tool. Runs on this device.`)),
+    h("div", { class: "acts" }, ...(acts ?? []), h("button", { class: "iconbtn", "aria-label": pinned ? "Unpin " + t.name : "Pin " + t.name, "aria-pressed": String(pinned), onclick: () => { S.togglePin(t.id); render(); } }, icon(pinned ? "pin" : "star", 16))));
+}
+function renderOther(el, t) {
+  el.append(thead(t), h("div", { class: "panel" }, h("p", { style: "margin:0 0 14px" }, `${t.name} isn’t built in this prototype. Image Compressor and Images to PDF are.`), h("button", { class: "btn", onclick: () => openTool("image-compressor") }, "Open Image Compressor")));
+}
+
+// ---------- Image Compressor ----------
+function renderCompressor(el, t) {
+  const s = session, ph = s.phase, busy = ph === "working", T = s.totals, est = s.estimateResult;
+  const readyN = s.valid.filter((i) => i.status === "ready").length, skipped = s.errors.length;
+  const acts = ph === "empty" ? [] : [h("button", { class: "btn plain", disabled: busy, onclick: tryClear }, "Clear"), h("button", { class: "btn", disabled: busy, onclick: () => $("#picker").click() }, icon("plus", 14), "Add photos")];
+  el.append(thead(t, acts));
+  if (s.lastError) el.append(h("div", { class: "errbox" }, icon("alert", 16), s.lastError, h("button", { class: "btn", onclick: () => s.run() }, "Retry")));
+  if (ph === "empty") {
+    const z = h("div", { class: "drop", ondragover: (e) => { e.preventDefault(); z.classList.add("over"); }, ondragleave: () => z.classList.remove("over"), ondrop: (e) => { e.preventDefault(); z.classList.remove("over"); s.add(e.dataTransfer.files); } },
+      h("h2", {}, "Drop photos here"), h("p", {}, "JPG, PNG or WebP. Any number, any size. Nothing is uploaded."),
+      h("div", { class: "acts" }, h("button", { class: "btn primary", onclick: () => $("#picker").click() }, "Choose photos"), h("button", { class: "btn", onclick: () => s.addSamples() }, "Use sample files")));
+    el.append(z); return;
+  }
+  const done = ph === "done";
+  const before = done ? T.before : est?.before, after = done ? T.after : est?.after;
+  el.append(
+    h("div", { class: "g9 tool-tiles", style: "margin-bottom:var(--gap)" },
+      tile("Before", before ? U.fmtBytes(before) : "—", "Total of the photos"),
+      tile(done ? "After" : "Estimate", after ? (done ? "" : "≈") + U.fmtBytes(after) : s.estimating ? "…" : "—", done ? "Measured" : s.estimating ? "Measuring…" : "From a quick test encode"),
+      tile("Change", before && after ? U.fmtPct(before, after) : "—", done ? `${T.count} compressed` : "Compress for the exact figure")),
+    h("div", { class: "g9" }, h("div", { class: "s6 main" }, h("div", { class: "panel" }, h("h2", {}, "Batch", h("span", { class: "chip num" }, `${s.valid.length} photos`), skipped ? h("span", { class: "chip num" }, `${skipped} skipped`) : null), h("div", { class: "files" }, ...s.items.map((it) => fileRow(it, busy))))),
+      h("aside", { class: "s3 side" }, options(s, busy, readyN)), h("aside", { class: "s3 side save" }, savePanel(s))));
+}
+function fileRow(it, busy) {
+  const rm = h("button", { class: "iconbtn", "aria-label": "Remove " + it.name, disabled: busy, onclick: () => session.remove(it.id) }, icon("x", 14));
+  if (it.status === "error") return h("div", { class: "file" }, h("div", { class: "ph" }, icon("alert", 16)), h("div", { style: "min-width:0" }, h("div", { class: "nm" }, it.name), h("div", { class: "meta err" }, it.error)), h("span", { class: "pill neg" }, "Skipped"), rm);
+  const out = it.out, loading = it.status === "loading", working = it.status === "working";
+  const pct = out ? out.size / it.size : working ? it.progress : 0;
+  return h("div", { class: "file" },
+    loading ? h("div", { class: "ph skel", "aria-hidden": "true" }) : h("img", { src: it.thumb, alt: "" }),
+    h("div", { style: "min-width:0" }, h("div", { class: "nm" }, it.name), h("div", { class: "meta num" }, loading ? "Reading…" : out ? `${out.width} × ${out.height}` : `${it.width} × ${it.height}`)),
+    h("div", { class: "sz num" }, out ? h("span", {}, U.fmtBytes(it.size) + " → ", h("b", { style: "font-weight:600" }, U.fmtBytes(out.size))) : h("span", {}, U.fmtBytes(it.size)),
+      h("div", { class: "ch" }, out ? U.fmtPct(it.size, out.size) : working ? "Working…" : loading ? "" : "Waiting"),
+      h("div", { class: "meter" + (working ? " run" : ""), "aria-hidden": "true" }, h("i", { style: `width:${Math.round(pct * 100)}%` }))),
+    rm);
+}
+function options(s, busy, readyN) {
+  const qOut = h("span", { class: "num" }, s.opts.quality), ok = s.canExport;
+  return h("section", { class: "panel opts" }, h("h2", {}, "Options"),
+    h("div", { class: "block" }, h("label", { for: "q1" }, "Quality", qOut), h("input", { type: "range", id: "q1", min: 30, max: 95, value: s.opts.quality, disabled: busy, oninput: (e) => (qOut.textContent = e.target.value), onchange: (e) => s.setOpt("quality", +e.target.value) })),
+    h("div", { class: "block" }, h("span", { class: "lab" }, "Format"), h("div", { class: "seg", role: "group", "aria-label": "Format" }, ...["jpg", "webp", "png"].map((f) => h("button", { "aria-pressed": String(s.opts.format === f), disabled: busy, onclick: () => s.setOpt("format", f) }, f.toUpperCase())))),
+    h("div", { class: "block" }, h("label", { for: "mw" }, "Longest side"), h("select", { id: "mw", disabled: busy, onchange: (e) => s.setOpt("maxWidth", +e.target.value) }, ...[[0, "Original"], [3840, "3840 px"], [2560, "2560 px"], [1920, "1920 px"], [1280, "1280 px"]].map(([v, l]) => h("option", { value: v, selected: s.opts.maxWidth === v }, l)))),
+    h("div", { class: "block" }, busy ? h("button", { class: "btn wide", onclick: () => s.cancel() }, "Cancel")
+      : h("button", { class: "btn primary wide", disabled: !readyN || s.phase === "loading", onclick: () => s.run() }, readyN ? `Compress ${readyN} image${readyN > 1 ? "s" : ""}` : s.phase === "done" ? "All compressed" : "Compress"),
+      busy ? h("p", { class: "why", "aria-live": "polite" }, `Compressing ${s.done.length + 1} of ${s.valid.length}`) : null));
+}
+function savePanel(s) {
+  const ok = s.canExport;
+  return h("section", { class: "panel opts" }, h("h2", {}, "Save and send"),
+    h("div", { class: "stack" }, h("button", { class: "btn wide", disabled: !ok, onclick: () => { s.saveAll(); toast(`Saved ${s.done.length} photos to Downloads`); } }, icon("save", 14), "Save all"),
+      h("button", { class: "btn wide", disabled: !ok, onclick: async () => { await s.saveZip(); toast("Saved a ZIP to Downloads"); } }, icon("zip", 14), "Save as ZIP")),
+    !ok ? h("p", { class: "why" }, "Compress first, then save or send.") : null,
+    h("hr"),
+    h("span", { class: "lab", style: "display:block;color:var(--muted);margin-bottom:8px" }, "Send to"),
+    h("div", { class: "stack" }, h("button", { class: "sendrow", "aria-label": "Send to Images to PDF", disabled: !ok, onclick: chainPdf }, icon("pdf", 16), "Images to PDF", h("span", { class: "c" }, "PDF")),
+      h("button", { class: "sendrow", "aria-label": "Send to ZIP Creator", disabled: !ok, onclick: async () => { await s.saveZip(); toast("ZIP Creator saved compressed-images.zip"); } }, icon("zip", 16), "ZIP Creator", h("span", { class: "c" }, "ZIP"))));
+}
+const cScrim = $("#cScrim");
+function tryClear() { if (session.clear() === "confirm") { $("#cT").textContent = `Clear ${session.done.length} compressed photos?`; cScrim.classList.add("open"); $("#cNo").focus(); } }
+$("#cNo").onclick = () => cScrim.classList.remove("open");
+$("#cYes").onclick = () => { session.clear(true); cScrim.classList.remove("open"); toast("Batch cleared"); };
+$("#picker").onchange = (e) => { session.add(e.target.files); e.target.value = ""; };
+
+// ---------- Images to PDF ----------
+function chainPdf() {
+  pdf = new PdfSession(session.outputs()); pdf.on(() => { if (view.id === "images-to-pdf") render(); });
+  S.touch("images-to-pdf"); go({ name: "tool", id: "images-to-pdf" }); toast(`Sent ${pdf.items.length} photos to Images to PDF`);
+}
+function renderPdf(el, t) {
+  el.append(thead(t));
+  if (!pdf?.items.length) { el.append(h("div", { class: "drop" }, h("h2", {}, "No photos yet"), h("p", {}, "Compress photos first, then choose Send to → Images to PDF."), h("div", { class: "acts" }, h("button", { class: "btn", onclick: () => openTool("image-compressor") }, "Open Image Compressor")))); return; }
+  const p = pdf, busy = p.status === "working", done = p.status === "done";
+  el.append(
+    h("div", { class: "g9 tool-tiles", style: "margin-bottom:var(--gap)" },
+      tile("Pages", p.items.length, "One photo per page"),
+      tile("Page size", p.pages === "a4" ? "A4" : "Fit", p.pages === "a4" ? "210 × 297 mm" : "Each page fits its photo"),
+      tile("PDF", done ? U.fmtBytes(p.pdf.size) : "—", busy ? `Adding page ${p.page + 1} of ${p.items.length}` : done ? "Ready to save" : "Not made yet"),
+    ),
+    h("div", { class: "g9" },
+      h("div", { class: "s6 main" }, h("div", { class: "panel" }, h("h2", {}, "Pages"), h("div", { class: "pages" }, ...p.items.map((it, i) => h("div", { class: "pg" + (p.pages === "a4" && it.width > it.height ? " l" : "") }, h("div", { class: "paper" }, h("img", { src: it.thumb, alt: it.name })),
+        h("div", { class: "meta" }, h("span", { class: "num" }, `Page ${i + 1}`), h("button", { class: "iconbtn", "aria-label": "Move earlier", disabled: busy || !i, onclick: () => p.move(it.key, -1) }, icon("back", 14)), h("button", { class: "iconbtn", "aria-label": "Remove page", disabled: busy, onclick: () => p.remove(it.key) }, icon("x", 14)))))))),
+      h("aside", { class: "s3 side" }, h("section", { class: "panel opts" }, h("h2", {}, "Options"),
+        h("div", { class: "block" }, h("span", { class: "lab" }, "Page size"), h("div", { class: "seg", role: "group", "aria-label": "Page size" }, ...[["a4", "A4"], ["fit", "Fit to photo"]].map(([v, l]) => h("button", { "aria-pressed": String(p.pages === v), disabled: busy, onclick: () => p.setPages(v) }, l)))),
+        p.error ? h("p", { class: "why", style: "color:var(--negative)" }, "Couldn’t build the PDF: " + p.error) : null,
+        h("div", { class: "block" }, busy ? h("button", { class: "btn wide", onclick: () => p.cancel() }, "Cancel") : h("button", { class: "btn primary wide", disabled: done, onclick: () => p.run() }, done ? "PDF ready" : "Make PDF")),
+        h("hr"), h("button", { class: "btn wide", disabled: !done, onclick: () => { p.save(); toast("Saved the PDF to Downloads"); } }, icon("save", 14), "Save PDF"),
+        !done ? h("p", { class: "why" }, "Make the PDF first, then save it.") : null))));
+}
+
+async function boot() {
+  try { await U.loadCatalog(); } catch (e) { main.replaceChildren(h("div", { class: "errbox", style: "margin-top:40px" }, e.message, h("button", { class: "btn", onclick: boot }, "Retry"))); return; }
+  buildIndex(); render();
+  // the jump rail only shows while the index itself is on screen
+  new IntersectionObserver(([e]) => (railEl.hidden = !e.isIntersecting || mode !== "az" || !!query.trim())).observe(ixBody);
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Decisions
+
+Locked decisions, newest first. Change one only when the user says so, and add a new line instead of rewriting the old one.
+
+| Date | Decision | Detail in |
+|---|---|---|
+| 2026-12-11 | Progress lives in `context/`; ticks only through `tools/progress.mjs`; project knowledge graph with graphify | `context/README.md` |
+| 2026-12-11 | Build in 10 phases, Android first; Windows after. One phase at a time, each ends at a user-approved gate | `build-plan/README.md` |
+| 2026-12-11 | Definition of Done per tool: ≥3 examples (normal, edge, invalid), reference cross-check, 200-input fuzz, all UI states, a11y, perf, offline, Send to | `build-plan/00-RULES.md` |
+| 2026-12-11 | UI/UX locked: "Sketchbook" (jellykit layout and Inter, AtmosSketch paper, ink and pastels). Light mode is the default; options Light, Dark, System | `DESIGN.md` |
+| 2026-12-11 | Stack locked: Tauri 2, React 19 + TS strict + Vite + Tailwind v4, Rust engine crate, SQLite via rusqlite | `build-plan/00-RULES.md` |
+| 2026-12-11 | Android: minSdk 26, targetSdk 35, arm64-v8a + x86_64, NDK r27+, JDK 21, 16 KB pages, no INTERNET permission by default | `build-plan/00-RULES.md` |
+| 2026-12-11 | FFmpeg 7 LGPL-only, shared, minimal build; no x264/x265, no rubberband; H.264 via MediaCodec / Media Foundation | `build-plan/PHASE-08.md` |
+| 2026-12-11 | Budgets: Android download ≤ 32 MB; startup JS ≤ 200 KB gzip; tool chunk ≤ 150 KB gzip; cold start < 1 s Android, < 400 ms Windows | `build-plan/00-RULES.md` |
+| 2026-12-11 | 1,000 tools in v1: 551 jellykit parity + 449 new; 991 on Android, 9 Windows-only | `prototypes/shared/catalog.json` |
+| 2026-12-11 | No AI tools. Audience global, India included; regional tools carry `region` | plan |
+| 2026-12-11 | Our own name, look and copy; jellykit is a coverage checklist only | plan |
+| 2026-12-12 | Toolchain on `D:\dev` (Rust, JDK 21, MSVC Build Tools, Gradle cache, pnpm store, AVD, emulator image); Android SDK stays on C: | user ("install on the D drive") |
+| 2026-12-12 | targetSdk **36**, not 35: Play requires API 36 for new apps from 31 Aug 2026. compileSdk 37 (Tauri template) | phase 1, needs user OK |
+| 2026-12-12 | Release manifest strips INTERNET and ACCESS_NETWORK_STATE; debug keeps INTERNET for `tauri android dev` | phase 1 |
+| 2026-12-12 | Android plugin hand-written (`tauri plugin new` needs a TTY); crate `tauri-plugin-toolkit` in `android-plugin/`, Kotlin package `com.ultimatetoolkit.toolkit` | phase 1 |
+| 2026-12-12 | React Compiler through Babel (`@rolldown/plugin-babel` + `reactCompilerPreset`); the native oxc compiler is still experimental | phase 1 |
+| 2026-12-12 | Tailwind palette switched off (`--color-*: initial`): utilities exist only for DESIGN.md tokens | phase 1 |
+| 2026-12-12 | Emulator: API 35 Google APIs **16 KB page** x86_64 image (`D:\dev\sysimg`, started with `-sysdir`); the SDK's API 35 and 37.1 images were incomplete | phase 1 |
+| standing | The user uploads to the Play Store; Claude never publishes alone. Commits carry no Claude attribution | `build-plan/00-RULES.md` |

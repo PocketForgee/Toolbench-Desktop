@@ -1,0 +1,158 @@
+{
+  "prototypes/shared/engine.js": {
+    "mtime": 1797004828.0801976,
+    "seen": 1797013087.3608074,
+    "ast_hash": "127bd144f9db3272baaa2405f4bd7d7f",
+    "semantic_hash": "127bd144f9db3272baaa2405f4bd7d7f"
+  },
+  "prototypes/shared/flow.js": {
+    "mtime": 1797006319.0212674,
+    "seen": 1797013087.3608074,
+    "ast_hash": "8bae607a891b4aeeffa7921d950b6f9b",
+    "semantic_hash": "8bae607a891b4aeeffa7921d950b6f9b"
+  },
+  "tools/build-catalog.mjs": {
+    "mtime": 1797002061.7406898,
+    "seen": 1797013087.3608074,
+    "ast_hash": "710b38272e0d864259d4b6aaaa6e3031",
+    "semantic_hash": "710b38272e0d864259d4b6aaaa6e3031"
+  },
+  "tools/flow-test.mjs": {
+    "mtime": 1797003905.3047302,
+    "seen": 1797013087.3608074,
+    "ast_hash": "da9cf9d6d5fd4b66d07b1ba1e2f13381",
+    "semantic_hash": "da9cf9d6d5fd4b66d07b1ba1e2f13381"
+  },
+  "tools/plan-phases.mjs": {
+    "mtime": 1797012517.8963993,
+    "seen": 1797013087.3608074,
+    "ast_hash": "02691c7b48c7fefb62a1b427d79a2640",
+    "semantic_hash": "02691c7b48c7fefb62a1b427d79a2640"
+  },
+  "tools/progress.mjs": {
+    "mtime": 1797012502.5961094,
+    "seen": 1797013087.3608074,
+    "ast_hash": "82d481434160ea1ad8f2514f27d418ed",
+    "semantic_hash": "82d481434160ea1ad8f2514f27d418ed"
+  },
+  "DESIGN.md": {
+    "mtime": 1797006878.479769,
+    "seen": 1797013087.3608074,
+    "ast_hash": "43f603fd794f251cc01c742191d84ed4",
+    "semantic_hash": "43f603fd794f251cc01c742191d84ed4"
+  },
+  "build-plan/00-RULES.md": {
+    "mtime": 1797012584.8513465,
+    "seen": 1797013087.3608074,
+    "ast_hash": "c045e16f6e1440f7d564b3b9fcd0458b",
+    "semantic_hash": "c045e16f6e1440f7d564b3b9fcd0458b"
+  },
+  "build-plan/PHASE-01.md": {
+    "mtime": 1797012591.5996218,
+    "seen": 1797013087.3608074,
+    "ast_hash": "f2a93b2290ff459a684c4f0d6010fc90",
+    "semantic_hash": "f2a93b2290ff459a684c4f0d6010fc90"
+  },
+  "build-plan/PHASE-02.md": {
+    "mtime": 1797012591.6067114,
+    "seen": 1797013087.3608074,
+    "ast_hash": "533608f95a187e6327b3a7386d417fcb",
+    "semantic_hash": "533608f95a187e6327b3a7386d417fcb"
+  },
+  "build-plan/PHASE-03.md": {
+    "mtime": 1797012591.6122558,
+    "seen": 1797013087.3608074,
+    "ast_hash": "0a343d10bd8198e3bc4bfb2b546c2391",
+    "semantic_hash": "0a343d10bd8198e3bc4bfb2b546c2391"
+  },
+  "build-plan/PHASE-04.md": {
+    "mtime": 1797012591.6187816,
+    "seen": 1797013087.3608074,
+    "ast_hash": "f946cf3b19f5751bcf260d51140e7431",
+    "semantic_hash": "f946cf3b19f5751bcf260d51140e7431"
+  },
+  "build-plan/PHASE-05.md": {
+    "mtime": 1797012591.6245182,
+    "seen": 1797013087.3608074,
+    "ast_hash": "abefd43224f587c663b6ef1cd2e1d3dd",
+    "semantic_hash": "abefd43224f587c663b6ef1cd2e1d3dd"
+  },
+  "build-plan/PHASE-06.md": {
+    "mtime": 1797012591.629976,
+    "seen": 1797013087.3608074,
+    "ast_hash": "75b27f1b9a9d7b77c9b9d8ad1388e839",
+    "semantic_hash": "75b27f1b9a9d7b77c9b9d8ad1388e839"
+  },
+  "build-plan/PHASE-07.md": {
+    "mtime": 1797012591.6359522,
+    "seen": 1797013087.3608074,
+    "ast_hash": "7f6ec41eaa7dd7962363e1b1d7df954d",
+    "semantic_hash": "7f6ec41eaa7dd7962363e1b1d7df954d"
+  },
+  "build-plan/PHASE-08.md": {
+    "mtime": 1797012591.6409533,
+    "seen": 1797013087.3608074,
+    "ast_hash": "76bbb8f1c7a1957dbe1aa91c7f899612",
+    "semantic_hash": "76bbb8f1c7a1957dbe1aa91c7f899612"
+  },
+  "build-plan/PHASE-09.md": {
+    "mtime": 1797012591.6468146,
+    "seen": 1797013087.3608074,
+    "ast_hash": "600d8a4b196eac152009dd885890e905",
+    "semantic_hash": "600d8a4b196eac152009dd885890e905"
+  },
+  "build-plan/PHASE-10.md": {
+    "mtime": 1797012591.6533625,
+    "seen": 1797013087.3608074,
+    "ast_hash": "8dce609f5253d8d0df8041741b80415b",
+    "semantic_hash": "8dce609f5253d8d0df8041741b80415b"
+  },
+  "build-plan/README.md": {
+    "mtime": 1797012575.7265143,
+    "seen": 1797013087.3608074,
+    "ast_hash": "6eabaed9769d316f22b0c1dfa9b09669",
+    "semantic_hash": "6eabaed9769d316f22b0c1dfa9b09669"
+  },
+  "context/DECISIONS.md": {
+    "mtime": 1797012556.6338203,
+    "seen": 1797013087.3608074,
+    "ast_hash": "2b4689f0573428a8b3df69551d19683a",
+    "semantic_hash": "2b4689f0573428a8b3df69551d19683a"
+  },
+  "context/LOG.md": {
+    "mtime": 1797012557.9493227,
+    "seen": 1797013087.3608074,
+    "ast_hash": "78952d7b6c942398e99af4fefc6fb0d4",
+    "semantic_hash": "78952d7b6c942398e99af4fefc6fb0d4"
+  },
+  "context/PROGRESS.md": {
+    "mtime": 1797012574.781848,
+    "seen": 1797013087.3608074,
+    "ast_hash": "678ce08e1f2e82ab501df113d81c5810",
+    "semantic_hash": "678ce08e1f2e82ab501df113d81c5810"
+  },
+  "context/README.md": {
+    "mtime": 1797012554.4154973,
+    "seen": 1797013087.3608074,
+    "ast_hash": "f19e1d31000e75ffb003c2610f8effad",
+    "semantic_hash": "f19e1d31000e75ffb003c2610f8effad"
+  },
+  "docs/TOOLS-new.md": {
+    "mtime": 1797002029.1689332,
+    "seen": 1797013087.3608074,
+    "ast_hash": "5ac549e0c647408f9bf1e269a376ffd8",
+    "semantic_hash": "5ac549e0c647408f9bf1e269a376ffd8"
+  },
+  "prototypes/07-android/index.html": {
+    "mtime": 1797006529.239425,
+    "seen": 1797013087.3608074,
+    "ast_hash": "9c429cd2d6079ac3fdf1e2ea3d13063e",
+    "semantic_hash": "9c429cd2d6079ac3fdf1e2ea3d13063e"
+  },
+  "prototypes/index.html": {
+    "mtime": 1797004828.081704,
+    "seen": 1797013087.3608074,
+    "ast_hash": "a86c00afd602dc684c3c92c2075fe566",
+    "semantic_hash": "a86c00afd602dc684c3c92c2075fe566"
+  }
+}

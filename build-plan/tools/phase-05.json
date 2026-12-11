@@ -1,0 +1,1574 @@
+[
+ {
+  "id": "photo-editor",
+  "name": "Photo Editor",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "screenshot-studio",
+  "name": "Screenshot Studio",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "social-image-maker",
+  "name": "Social Image Maker",
+  "category": "Social",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-converter",
+  "name": "Image Converter",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-resizer",
+  "name": "Image Resizer",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-cropper",
+  "name": "Image Cropper",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-rotator",
+  "name": "Image Rotator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-metadata",
+  "name": "Image Metadata",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-metadata",
+  "name": "Remove Metadata",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-optimizer",
+  "name": "Image Optimizer",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "batch-resize",
+  "name": "Batch Resize",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "batch-converter",
+  "name": "Batch Converter",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "batch-compressor",
+  "name": "Batch Compressor",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "blur-and-redact",
+  "name": "Blur & Redact",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pixelate",
+  "name": "Pixelate",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-splitter",
+  "name": "Image Splitter",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-combiner",
+  "name": "Image Combiner",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "contact-sheet",
+  "name": "Contact Sheet",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "color-extractor",
+  "name": "Color Extractor",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "palette-from-image",
+  "name": "Palette from Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-dimensions",
+  "name": "Image Dimensions",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-compare",
+  "name": "Image Compare",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-watermark",
+  "name": "Image Watermark",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-watermark-from-image",
+  "name": "Remove Watermark from Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-filters",
+  "name": "Image Filters",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-effects",
+  "name": "Image Effects",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "grayscale-image",
+  "name": "Grayscale Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sepia-filter",
+  "name": "Sepia Filter",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "invert-colors",
+  "name": "Invert Colors",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "duotone-effect",
+  "name": "Duotone Effect",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "posterize-image",
+  "name": "Posterize Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "black-and-white-threshold",
+  "name": "Black & White Threshold",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "emboss-effect",
+  "name": "Emboss Effect",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "edge-detection",
+  "name": "Edge Detection",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "photo-to-pencil-sketch",
+  "name": "Photo to Pencil Sketch",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "halftone-generator",
+  "name": "Halftone Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pixelate-image",
+  "name": "Pixelate Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "colorize-image",
+  "name": "Colorize Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "vignette",
+  "name": "Vignette",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "film-grain",
+  "name": "Film Grain",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "blur-image",
+  "name": "Blur Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sharpen-image",
+  "name": "Sharpen Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gamma-correction",
+  "name": "Gamma Correction",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "hue-shift",
+  "name": "Hue Shift",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "solarize",
+  "name": "Solarize",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "color-blindness-check-image",
+  "name": "Color Blindness Check (Image)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-viewer",
+  "name": "Image Viewer",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rotate-flip-and-crop-batch",
+  "name": "Rotate, Flip & Crop (Batch)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-flipper",
+  "name": "Image Flipper",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "batch-rotate",
+  "name": "Batch Rotate",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "batch-crop-to-ratio",
+  "name": "Batch Crop to Ratio",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-border-and-frame",
+  "name": "Add Border & Frame",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "rounded-corners",
+  "name": "Rounded Corners",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "circle-crop",
+  "name": "Circle Crop",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "stitch-screenshots-vertical",
+  "name": "Stitch Screenshots (Vertical)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "stitch-images-side-by-side",
+  "name": "Stitch Images (Side by Side)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "browser-mockup",
+  "name": "Browser Mockup",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "macos-window-frame",
+  "name": "macOS Window Frame",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "windows-window-frame",
+  "name": "Windows Window Frame",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "phone-mockup",
+  "name": "Phone Mockup",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "laptop-mockup",
+  "name": "Laptop Mockup",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "jpg-to-png",
+  "name": "JPG to PNG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "png-to-jpg",
+  "name": "PNG to JPG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "jpg-to-webp",
+  "name": "JPG to WebP",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "png-to-webp",
+  "name": "PNG to WebP",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "webp-to-jpg",
+  "name": "WebP to JPG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "webp-to-png",
+  "name": "WebP to PNG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "avif-to-jpg",
+  "name": "AVIF to JPG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "avif-to-png",
+  "name": "AVIF to PNG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "bmp-to-png",
+  "name": "BMP to PNG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gif-to-png",
+  "name": "GIF to PNG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gif-maker",
+  "name": "GIF Maker",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "favicon-generator",
+  "name": "Favicon Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "letter-emoji-favicon",
+  "name": "Letter / Emoji Favicon",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-to-ico",
+  "name": "Image to ICO",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "app-icon-generator",
+  "name": "App Icon Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-solid-background",
+  "name": "Remove Solid Background",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "remove-white-background",
+  "name": "Remove White Background",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "signature-extractor",
+  "name": "Signature Extractor",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "green-screen-remover",
+  "name": "Green Screen Remover",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "meme-generator",
+  "name": "Meme Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-caption-to-image",
+  "name": "Add Caption to Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "add-text-to-image",
+  "name": "Add Text to Image",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-to-ascii-art",
+  "name": "Image to ASCII Art",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "sprite-sheet-generator",
+  "name": "Sprite Sheet Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "placeholder-image-generator",
+  "name": "Placeholder Image Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-to-base64",
+  "name": "Image to Base64",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "batch-image-processor",
+  "name": "Batch Image Processor",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "images-to-pdf",
+  "name": "Images to PDF",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pdf-to-images",
+  "name": "PDF to Images",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "extract-pdf-images",
+  "name": "Extract PDF Images",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "svg-to-png",
+  "name": "SVG to PNG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "color-blindness-simulator",
+  "name": "Color Blindness Simulator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "background-generator",
+  "name": "Background Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "mesh-gradient-generator",
+  "name": "Mesh Gradient Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pattern-generator",
+  "name": "Pattern Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "noise-texture-generator",
+  "name": "Noise Texture Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "css-pattern-generator",
+  "name": "CSS Pattern Generator",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "gif-frame-extractor",
+  "name": "GIF Frame Extractor",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "webcam-photo",
+  "name": "Webcam Photo",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "profile-picture-maker",
+  "name": "Profile Picture Maker",
+  "category": "Social",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "collage-maker",
+  "name": "Collage Maker",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "screenshot-annotator-arrows-numbered-steps",
+  "name": "Screenshot Annotator (arrows, numbered steps)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "photo-date-stamp",
+  "name": "Photo Date Stamp",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "passport-and-id-photo-maker-print-sheet",
+  "name": "Passport & ID Photo Maker (print sheet)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "exam-form-photo-and-signature-resizer",
+  "name": "Exam Form Photo & Signature Resizer",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": "IN",
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "compress-image-to-target-size-20-50-100-kb",
+  "name": "Compress Image to Target Size (20/50/100 KB)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "heic-to-jpg",
+  "name": "HEIC to JPG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "heic-to-png",
+  "name": "HEIC to PNG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "tiff-converter",
+  "name": "TIFF Converter",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-to-avif",
+  "name": "Image to AVIF",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "ico-to-png",
+  "name": "ICO to PNG",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-to-svg-trace",
+  "name": "Image to SVG (Trace)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-dpi-changer",
+  "name": "Image DPI Changer",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "batch-watermark",
+  "name": "Batch Watermark",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "seamless-tile-maker",
+  "name": "Seamless Tile Maker",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "photo-mosaic",
+  "name": "Photo Mosaic",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "instagram-grid-splitter",
+  "name": "Instagram Grid Splitter",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "panorama-carousel-splitter",
+  "name": "Panorama Carousel Splitter",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-histogram",
+  "name": "Image Histogram",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "document-scanner-camera-pdf",
+  "name": "Document Scanner (camera → PDF)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-denoise",
+  "name": "Image Denoise",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "auto-enhance",
+  "name": "Auto Enhance",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "lut-color-grade-cube",
+  "name": "LUT Color Grade (.cube)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "batch-exif-date-editor",
+  "name": "Batch EXIF Date Editor",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "pixel-art-converter",
+  "name": "Pixel Art Converter",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "color-replace",
+  "name": "Color Replace",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "image-perspective-fix",
+  "name": "Image Perspective Fix",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "photo-print-layout-4x6-a4-sheets",
+  "name": "Photo Print Layout (4x6 / A4 sheets)",
+  "category": "Images",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "youtube-embed-code-generator",
+  "name": "YouTube Embed Code Generator",
+  "category": "Social",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ },
+ {
+  "id": "link-in-bio-page-builder",
+  "name": "Link-in-Bio Page Builder",
+  "category": "Social",
+  "template": "generator",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows",
+   "android"
+  ]
+ }
+]

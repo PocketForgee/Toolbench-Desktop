@@ -1,0 +1,45 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Ultimate Tool Kit
+target/
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/.gradle/
+*.jks
+*.keystore
+keystore.properties
+.env*
+.shots/
+.taste-skill/
+.taste-skill-p*.txt
+prototypes/.shots/
+graphify-out/cache/
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+reports/
+.claude/settings.local.json
+
+out/

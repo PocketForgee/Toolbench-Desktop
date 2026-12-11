@@ -1,0 +1,127 @@
+/* Locked tokens: a copy of DESIGN.md §15. Change only with the user's approval. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/inter-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/inter-latin-ext-opsz-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("./fonts/caveat-latin-600-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("./fonts/caveat-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --paper: #f7f2e8;
+  --side: #f1ebdf;
+  --card: #fffdf8;
+  --raised: #efe8da;
+  --ink: #2b2838;
+  --ink2: #575166;
+  --ink3: #6e6878;
+  --line: rgba(43, 40, 56, 0.1);
+  --line2: rgba(43, 40, 56, 0.16);
+  --outline: rgba(43, 40, 56, 0.86);
+  --shadow: rgba(43, 40, 56, 0.13);
+  --accent: #4a6f96;
+  --hl: #b7cfe6;
+  --ok: #3f6b3f;
+  --bad: #b4473a;
+  --p-lavender: #c9bce6;
+  --p-sage: #bbd2ae;
+  --p-blue: #b7cfe6;
+  --p-peach: #f2c2ac;
+  --p-amber: #edcb8a;
+  --p-rose: #ebc0c9;
+  --btn-bg: #2b2838;
+  --btn-fg: #fffdf8;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: "Inter", system-ui, sans-serif;
+  --hand: "Caveat", cursive;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #161a2e;
+  --side: #12162a;
+  --card: #1d2238;
+  --raised: #262c47;
+  --ink: #ece7f5;
+  --ink2: #bdb8d0;
+  --ink3: #a29eb8;
+  --line: rgba(236, 231, 245, 0.09);
+  --line2: rgba(236, 231, 245, 0.15);
+  --outline: rgba(236, 231, 245, 0.62);
+  --shadow: rgba(0, 0, 0, 0.45);
+  --accent: #bbd2ec;
+  --hl: #34466a;
+  --ok: #b8d8aa;
+  --bad: #e89384;
+  --p-lavender: #b3a2e0;
+  --p-sage: #a2c192;
+  --p-blue: #9bbadb;
+  --p-peach: #e8ae95;
+  --p-amber: #e2be72;
+  --p-rose: #dda7b3;
+  --btn-bg: #ece7f5;
+  --btn-fg: #161a2e;
+  color-scheme: dark;
+}
+
+/* The signature (DESIGN.md §5.1): pressable things and the drop area only. */
+.ink {
+  border: 2px solid var(--outline);
+  border-radius: 12px 14px 11px 15px / 14px 11px 15px 12px;
+  box-shadow: 3px 4px 0 var(--shadow);
+  transition:
+    transform 0.12s var(--ease),
+    box-shadow 0.12s var(--ease);
+}
+.ink:active {
+  transform: translate(3px, 4px);
+  box-shadow: 0 0 0 var(--shadow);
+}
+.ink.sm {
+  box-shadow: 2px 3px 0 var(--shadow);
+}
+.ink.sm:active {
+  transform: translate(2px, 3px);
+}
+.ink.lg {
+  border-radius: 22px 28px 20px 30px / 28px 20px 30px 22px;
+  box-shadow: 5px 6px 0 var(--shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink {
+    transition: none;
+  }
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool Kit · Android screens</title>
+<meta name="claude:search" content="Ultimate Tool Kit Android screens gallery, sketchbook direction">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F7F2E8;--card:#FFFDF8;--ink:#2B2838;--ink2:#575166;--ink3:#6E6878;--line2:rgba(43,40,56,.16);--outline:rgba(43,40,56,.86);--shadow:rgba(43,40,56,.13);--accent:#4A6F96;--hl:#B7CFE6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/22px "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);font-weight:500;text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+header{max-width:1440px;margin:0 auto;padding:48px 32px 8px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 40px}
+h1{margin:0;font-weight:600;font-size:44px;line-height:1.05;letter-spacing:-.03em}
+h1 .m{position:relative;z-index:0;white-space:nowrap}
+h1 .m::before{content:"";position:absolute;z-index:-1;left:-.08em;right:-.1em;top:.52em;bottom:.02em;background:var(--hl);border-radius:6px 14px 8px 12px/10px 6px 12px 8px;transform:rotate(-1deg)}
+header p{margin:12px 0 0;max-width:620px;color:var(--ink2);font-size:17px;line-height:26px}
+.open{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:2px solid var(--ink);border-radius:12px 14px 11px 15px/14px 11px 15px 12px;background:var(--ink);color:var(--card);text-decoration:none;box-shadow:3px 4px 0 var(--shadow);transition:transform .12s,box-shadow .12s}
+.open:active{transform:translate(3px,4px);box-shadow:none}
+.grid{max-width:1440px;margin:0 auto;padding:32px 32px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:48px 32px;list-style:none}
+figure{margin:0}
+.dev{position:relative;width:272px;height:579px;margin:0 auto;padding:10px;border:2px solid var(--outline);border-radius:36px 40px 34px 42px/40px 34px 42px 36px;background:var(--card);box-shadow:5px 6px 0 var(--shadow)}
+.scr{width:248px;height:551px;overflow:hidden;border-radius:26px;border:1px solid var(--line2);background:var(--paper)}
+.scr iframe{width:412px;height:915px;border:0;transform:scale(.602);transform-origin:0 0;display:block}
+figcaption{max-width:272px;margin:16px auto 0}
+figcaption b{display:block;font-weight:600;font-size:16px}
+figcaption span{color:var(--ink2);font-size:14px;line-height:20px}
+figcaption a{font-size:14px}
+footer{max-width:1440px;margin:0 auto;padding:0 32px 48px;color:var(--ink3);font-size:13px}
+@media (max-width:640px){header{padding:32px 16px 0}h1{font-size:34px}.grid{padding:24px 16px 64px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Tool Kit for <span class="m">Android</span></h1>
+    <p>Eleven screens from one working prototype. Every frame is live: tap inside it, or open the app at full size. Photos are compressed and the PDF is built for real, on this device.</p>
+  </div>
+  <a class="open" href="app.html#home">Open the app full size</a>
+</header>
+<ul class="grid" id="grid"></ul>
+<footer>Sample photos are from the open collections credited on the prototype chooser page. Fonts: Inter and Caveat (SIL Open Font License).</footer>
+<script>
+const SCREENS = [
+  ["Home", "Search, open a file, pinned tools, recent and groups", "#home"],
+  ["Open with", "A shared or picked file lists the tools that open it", "?demo=sheet#home"],
+  ["Browse", "All 21 groups with counts", "#browse"],
+  ["Group", "Images: search inside, pin with the star", "#group/Images"],
+  ["Search", "Results across all 1,000 tools", "?still=1#search/pdf"],
+  ["Image Compressor: set up", "Photos read, one file skipped, live size estimate", "?demo=ready#tool/image-compressor"],
+  ["Image Compressor: done", "Before and after, save, or send to the next tool", "?demo=done#tool/image-compressor"],
+  ["Images to PDF", "Chained from the compressor, PDF made", "?demo=pdf#tool/images-to-pdf"],
+  ["Library", "Recent, pinned and pipelines", "?demo=recent#library"],
+  ["Settings", "Theme, your data and what the app does", "#settings"],
+  ["Home, dark", "AtmosSketch's night paper", "?theme=dark#home"],
+];
+const grid = document.getElementById("grid");
+for (const [title, what, q] of SCREENS) {
+  const li = document.createElement("li");
+  li.innerHTML = `<figure><div class="dev"><div class="scr"><iframe loading="lazy" title="${title}" src="app.html${q}"></iframe></div></div>
+    <figcaption><b>${title}</b><span>${what}</span> <a href="app.html${q}">Open</a></figcaption></figure>`;
+  grid.append(li);
+}
+</script>
+</body>
+</html>

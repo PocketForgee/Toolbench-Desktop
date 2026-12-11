@@ -1,0 +1,101 @@
+[
+ {
+  "id": "clipboard-history",
+  "name": "Clipboard History",
+  "category": "Productivity",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows"
+  ]
+ },
+ {
+  "id": "sticky-notes",
+  "name": "Sticky Notes",
+  "category": "Productivity",
+  "template": "tracker",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows"
+  ]
+ },
+ {
+  "id": "screen-eyedropper",
+  "name": "Screen Eyedropper",
+  "category": "Design",
+  "template": "text",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows"
+  ]
+ },
+ {
+  "id": "disk-space-analyzer",
+  "name": "Disk Space Analyzer",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows"
+  ]
+ },
+ {
+  "id": "large-file-finder",
+  "name": "Large File Finder",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows"
+  ]
+ },
+ {
+  "id": "empty-folder-finder",
+  "name": "Empty Folder Finder",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows"
+  ]
+ },
+ {
+  "id": "bulk-file-organizer",
+  "name": "Bulk File Organizer",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows"
+  ]
+ },
+ {
+  "id": "photo-organizer-by-date",
+  "name": "Photo Organizer by Date",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows"
+  ]
+ },
+ {
+  "id": "folder-compare",
+  "name": "Folder Compare",
+  "category": "Files",
+  "template": "file",
+  "online": false,
+  "region": null,
+  "platforms": [
+   "windows"
+  ]
+ }
+]

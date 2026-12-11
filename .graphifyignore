@@ -1,0 +1,20 @@
+# Kept out of the knowledge graph: screenshots, binaries, vendored code, generated lists
+.shots/
+.taste-skill/
+.taste-skill-p*.txt
+prototypes/.shots/
+prototypes/shared/shots/
+prototypes/shared/samples/
+prototypes/shared/vendor/
+prototypes/shared/catalog.json
+build-plan/tools/
+tools/parity.json
+context/TOOLS.md
+context/status.json
+.claude/
+graphify-out/
+prototypes/01-workbench/
+prototypes/02-command/
+prototypes/03-index/
+prototypes/04-studio-tabs/
+prototypes/05-pocket/
