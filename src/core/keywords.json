@@ -31,6 +31,29 @@
   "binary to text",
   "mime"
  ],
+ "camelcase": [
+  "camelcase",
+  "camel case",
+  "variable name",
+  "identifier",
+  "javascript naming"
+ ],
+ "case-converter": [
+  "case converter",
+  "change case",
+  "upper lower",
+  "title case",
+  "camelcase",
+  "snake case",
+  "capitalize"
+ ],
+ "constant-case": [
+  "constant case",
+  "screaming snake",
+  "upper snake",
+  "env variable",
+  "macro"
+ ],
  "css-formatter": [
   "css",
   "format",
@@ -65,6 +88,13 @@
   "compose.yaml",
   "container",
   "convert"
+ ],
+ "dot-case": [
+  "dot case",
+  "dot.case",
+  "config key",
+  "property path",
+  "namespace"
  ],
  "emi-calculator": [
   "emi",
@@ -314,6 +344,13 @@
   "token generator",
   "bearer token"
  ],
+ "kebab-case": [
+  "kebab case",
+  "kebab-case",
+  "css class",
+  "url",
+  "dash case"
+ ],
  "key-pair-generator": [
   "key pair",
   "public key",
@@ -333,12 +370,26 @@
   "indentation",
   "dos2unix"
  ],
+ "line-numbers": [
+  "line numbers",
+  "number lines",
+  "numbered list",
+  "add numbers",
+  "remove line numbers"
+ ],
  "lorem-ipsum": [
   "lorem ipsum",
   "placeholder text",
   "dummy text",
   "filler text",
   "mock copy"
+ ],
+ "lowercase": [
+  "lowercase",
+  "lower case",
+  "small letters",
+  "convert to lower",
+  "caps off"
  ],
  "markdown-formatter": [
   "markdown",
@@ -394,6 +445,13 @@
   "convert",
   "number base"
  ],
+ "pascalcase": [
+  "pascalcase",
+  "pascal case",
+  "class name",
+  "upper camel case",
+  "identifier"
+ ],
  "passphrase-generator": [
   "passphrase",
   "diceware",
@@ -409,6 +467,13 @@
   "secure",
   "strong",
   "login"
+ ],
+ "path-case": [
+  "path case",
+  "path/case",
+  "folder path",
+  "route",
+  "slash case"
  ],
  "pin-generator": [
   "pin",
@@ -496,6 +561,34 @@
   "pattern",
   "regexp"
  ],
+ "remove-duplicate-lines": [
+  "remove duplicates",
+  "dedupe",
+  "unique lines",
+  "duplicate lines",
+  "distinct"
+ ],
+ "remove-empty-lines": [
+  "remove empty lines",
+  "blank lines",
+  "delete blank lines",
+  "compact text",
+  "line breaks"
+ ],
+ "remove-extra-spaces": [
+  "extra spaces",
+  "double spaces",
+  "multiple spaces",
+  "clean text",
+  "normalize spaces"
+ ],
+ "reverse-lines": [
+  "reverse lines",
+  "flip order",
+  "upside down list",
+  "reverse text",
+  "backwards"
+ ],
  "rot13": [
   "rot13",
   "rot47",
@@ -523,6 +616,21 @@
   "encryption key",
   "env"
  ],
+ "sentence-case": [
+  "sentence case",
+  "capitalize first letter",
+  "normal case",
+  "fix caps lock",
+  "lowercase sentence"
+ ],
+ "shuffle-lines": [
+  "shuffle lines",
+  "randomize list",
+  "random order",
+  "pick random",
+  "draw names",
+  "raffle"
+ ],
  "slug-generator": [
   "slug",
   "url slug",
@@ -530,6 +638,21 @@
   "seo url",
   "kebab",
   "friendly url"
+ ],
+ "snake-case": [
+  "snake case",
+  "snake_case",
+  "underscore",
+  "python naming",
+  "database column"
+ ],
+ "sort-lines": [
+  "sort lines",
+  "alphabetical order",
+  "sort list",
+  "a to z",
+  "natural sort",
+  "order"
  ],
  "sql-formatter": [
   "sql",
@@ -645,6 +768,13 @@
   "milliseconds",
   "convert"
  ],
+ "title-case": [
+  "title case",
+  "headline case",
+  "capitalize words",
+  "chicago style",
+  "ap style"
+ ],
  "toml-json": [
   "toml",
   "json",
@@ -652,6 +782,14 @@
   "cargo.toml",
   "pyproject",
   "config"
+ ],
+ "trim-whitespace": [
+  "trim",
+  "whitespace",
+  "leading spaces",
+  "trailing spaces",
+  "strip spaces",
+  "indent"
  ],
  "typescript-to-javascript": [
   "typescript",
@@ -709,6 +847,13 @@
   "now",
   "current time",
   "seconds since 1970"
+ ],
+ "uppercase": [
+  "uppercase",
+  "upper case",
+  "capital letters",
+  "all caps",
+  "caps lock"
  ],
  "url-decoder": [
   "url",
