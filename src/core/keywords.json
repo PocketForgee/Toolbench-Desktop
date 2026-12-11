@@ -8,6 +8,22 @@
   "google authenticator",
   "otpauth"
  ],
+ "8px-grid-calculator": [
+  "8px grid",
+  "spacing scale",
+  "4px grid",
+  "baseline grid",
+  "design spacing",
+  "snap to grid"
+ ],
+ "ascii-table": [
+  "ascii table",
+  "ascii codes",
+  "character codes",
+  "control characters",
+  "char to hex",
+  "ascii chart"
+ ],
  "base32-encode-decode": [
   "base32",
   "rfc 4648",
@@ -85,12 +101,36 @@
   "bytes",
   "tweet length"
  ],
+ "chmod-calculator": [
+  "chmod",
+  "file permissions",
+  "755",
+  "unix permissions",
+  "rwx",
+  "octal permissions",
+  "setuid"
+ ],
  "constant-case": [
   "constant case",
   "screaming snake",
   "upper snake",
   "env variable",
   "macro"
+ ],
+ "cron-expression-helper": [
+  "cron",
+  "crontab",
+  "cron expression",
+  "cron schedule",
+  "next run",
+  "cron to english"
+ ],
+ "css-clamp-generator": [
+  "css clamp",
+  "fluid typography",
+  "responsive font size",
+  "clamp generator",
+  "fluid spacing"
  ],
  "css-formatter": [
   "css",
@@ -256,6 +296,14 @@
   "branch naming convention",
   "jira branch"
  ],
+ "git-command-reference": [
+  "git commands",
+  "git cheat sheet",
+  "undo commit",
+  "git reset",
+  "git rebase",
+  "git stash"
+ ],
  "github-url-parser": [
   "github url",
   "repo url",
@@ -263,6 +311,21 @@
   "raw github",
   "github api url",
   "ssh clone"
+ ],
+ "gitignore-generator": [
+  ".gitignore",
+  "gitignore template",
+  "ignore node_modules",
+  "git ignore file",
+  "gitignore python"
+ ],
+ "golden-ratio-calculator": [
+  "golden ratio",
+  "phi",
+  "1.618",
+  "golden section",
+  "layout proportions",
+  "type scale"
  ],
  "graphql-formatter": [
   "graphql",
@@ -361,6 +424,14 @@
   "strip comments",
   "smaller"
  ],
+ "http-headers-reference": [
+  "http headers",
+  "request headers",
+  "response headers",
+  "cors headers",
+  "cache-control",
+  "security headers"
+ ],
  "http-status-codes": [
   "http",
   "status code",
@@ -369,6 +440,14 @@
   "response code",
   "error code",
   "redirect"
+ ],
+ "iban-validator": [
+  "iban",
+  "iban check",
+  "bank account number",
+  "sepa",
+  "validate iban",
+  "iban format"
  ],
  "image-compressor": [
   "compress",
@@ -400,6 +479,29 @@
   "binary",
   "reverse dns",
   "ip to number"
+ ],
+ "ip-range-to-cidr": [
+  "ip range to cidr",
+  "cidr to range",
+  "firewall rules",
+  "ip block",
+  "allowlist range"
+ ],
+ "ipv6-calculator": [
+  "ipv6 subnet",
+  "ipv6 calculator",
+  "ipv6 prefix",
+  "ipv6 range",
+  "ip6.arpa",
+  "expand ipv6"
+ ],
+ "isbn-validator-and-converter": [
+  "isbn",
+  "isbn 10 to 13",
+  "isbn 13 to 10",
+  "book number",
+  "isbn check digit",
+  "ean 13"
  ],
  "italic-text-generator": [
   "italic text",
@@ -605,6 +707,14 @@
   "convert to lower",
   "caps off"
  ],
+ "luhn-card-number-checker": [
+  "luhn",
+  "credit card validator",
+  "card number check",
+  "check digit",
+  "imei check",
+  "mod 10"
+ ],
  "markdown-formatter": [
   "markdown",
   "md",
@@ -628,6 +738,14 @@
   "readme toc",
   "heading links",
   "github anchors"
+ ],
+ "mime-type-lookup": [
+  "mime type",
+  "content type",
+  "file extension",
+  "media type",
+  "mime lookup",
+  "application/octet-stream"
  ],
  "mock-json-generator": [
   "mock data",
@@ -733,6 +851,14 @@
   "international domain",
   "homograph",
   "idna"
+ ],
+ "px-rem-em-converter": [
+  "px to rem",
+  "rem to px",
+  "em to px",
+  "css units",
+  "font size converter",
+  "pt to px"
  ],
  "query-string-builder": [
   "build query string",
@@ -966,6 +1092,14 @@
   "python naming",
   "database column"
  ],
+ "snowflake-and-objectid-decoder": [
+  "snowflake id",
+  "discord id timestamp",
+  "tweet id date",
+  "mongodb objectid",
+  "objectid timestamp",
+  "id to date"
+ ],
  "social-character-counter": [
   "character limit",
   "tweet length",
@@ -1043,6 +1177,23 @@
   "remove tags",
   "clean",
   "extract text"
+ ],
+ "subnet-cidr-calculator": [
+  "subnet calculator",
+  "cidr",
+  "netmask",
+  "ip range",
+  "broadcast address",
+  "usable hosts",
+  "wildcard mask"
+ ],
+ "subnet-splitter": [
+  "split subnet",
+  "subnetting",
+  "divide network",
+  "vlsm",
+  "cidr split",
+  "subnet planner"
  ],
  "svg-to-jsx": [
   "svg",
@@ -1303,6 +1454,14 @@
   "uuid v4",
   "uuid v7",
   "random id"
+ ],
+ "viewport-unit-calculator": [
+  "vw to px",
+  "px to vw",
+  "viewport units",
+  "vh calculator",
+  "vmin vmax",
+  "responsive css"
  ],
  "whatsapp-click-to-chat-link": [
   "whatsapp link",

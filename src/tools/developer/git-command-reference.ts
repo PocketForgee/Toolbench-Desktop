@@ -1,0 +1,73 @@
+import { referenceTool } from "../_lib/reference";
+
+// [task, command, note]
+const G: [string, string, string][] = [
+  ["Start", "git init", "New repository in this folder"],
+  ["Start", "git clone <url> [folder]", "Copy a repository; --depth 1 for just the latest"],
+  ["Start", 'git config --global user.name "Name"', "Set the name on your commits (user.email too)"],
+  ["Look", "git status -sb", "What changed, short form with branch"],
+  ["Look", "git diff", "Unstaged changes; --staged for staged ones"],
+  ["Look", "git log --oneline --graph --all", "History as a compact graph"],
+  ["Look", "git log -p -- <file>", "Every change to one file"],
+  ["Look", "git show <commit>", "One commit's message and changes"],
+  ["Look", "git blame <file>", "Who last changed each line"],
+  ["Look", 'git log -S "text"', "Commits that added or removed some text"],
+  ["Save", "git add <file>", "Stage a file; git add -p to pick parts"],
+  ["Save", 'git commit -m "message"', "Commit what's staged"],
+  ["Save", "git commit --amend", "Change the last commit (only if not pushed)"],
+  ["Save", 'git stash push -m "note"', "Put changes aside; git stash pop to bring back"],
+  ["Save", "git stash list", "Stashes you have"],
+  ["Branch", "git switch -c <branch>", "Create a branch and move to it"],
+  ["Branch", "git switch <branch>", "Move to a branch"],
+  ["Branch", "git branch -d <branch>", "Delete a merged branch; -D forces"],
+  ["Branch", "git branch -m <new-name>", "Rename the current branch"],
+  ["Branch", "git merge <branch>", "Bring a branch's commits into this one"],
+  ["Branch", "git rebase <branch>", "Replay your commits on top of another branch"],
+  ["Branch", "git cherry-pick <commit>", "Copy one commit onto this branch"],
+  ["Remote", "git remote -v", "Where push and pull go"],
+  ["Remote", "git fetch --prune", "Get remote changes, drop deleted branches"],
+  ["Remote", "git pull --rebase", "Fetch and replay your commits on top"],
+  ["Remote", "git push -u origin <branch>", "Push a new branch and track it"],
+  ["Remote", "git push --force-with-lease", "Force push, but not over someone else's new work"],
+  ["Undo", "git restore <file>", "Throw away unstaged changes to a file"],
+  ["Undo", "git restore --staged <file>", "Unstage, keeping the changes"],
+  ["Undo", "git reset --soft HEAD~1", "Undo the last commit, keep its changes staged"],
+  ["Undo", "git reset --hard HEAD~1", "Undo the last commit and its changes (careful)"],
+  ["Undo", "git revert <commit>", "New commit that undoes an old one (safe after pushing)"],
+  ["Undo", "git reflog", 'Every place HEAD has been: finds "lost" commits'],
+  ["Undo", "git clean -nd", "List untracked files; -fd deletes them"],
+  ["Tag", 'git tag -a v1.2.0 -m "v1.2.0"', "Annotated tag for a release"],
+  ["Tag", "git push --tags", "Send tags to the remote"],
+  ["Find", "git bisect start / good / bad", "Binary-search the commit that broke something"],
+  ["Find", 'git grep "text"', "Search tracked files"],
+  ["Tidy", "git rebase -i HEAD~3", "Squash, reorder or reword the last 3 commits"],
+  ["Tidy", "git commit --fixup <commit>", "Mark a fix for an earlier commit; rebase --autosquash folds it in"],
+  ["Tidy", "git gc", "Pack and clean up the repository"],
+  ["Work", "git worktree add ../hotfix <branch>", "Second working folder for another branch"],
+  ["Work", "git submodule update --init --recursive", "Fetch submodules after cloning"],
+  ["Work", 'git lfs track "*.psd"', "Store large files with Git LFS"],
+];
+
+export default referenceTool({
+  id: "git-command-reference",
+  name: "Git Command Reference",
+  keywords: ["git commands", "git cheat sheet", "undo commit", "git reset", "git rebase", "git stash"],
+  about:
+    "The git commands people look up most, grouped by job (look, save, branch, undo…). Type what you want to do: undo, stash, rename branch.",
+  head: ["Job", "Command", "What it does"],
+  rows: G,
+  examples: [
+    {
+      name: "undo",
+      input: "undo commit",
+      expect: (s) => s.includes("git reset --soft HEAD~1") && s.includes("git revert <commit>"),
+    },
+    {
+      name: "edge: rename a branch",
+      input: "rename",
+      expect:
+        "Job     Command                   What it does\nBranch  git branch -m <new-name>  Rename the current branch",
+    },
+    { name: "edge: everything", input: "", expect: (s) => s.split("\n").length === 45 },
+  ],
+});

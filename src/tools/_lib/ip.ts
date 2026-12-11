@@ -106,3 +106,42 @@ export function kindV6(n: bigint): string {
   if (top(3) === 1n) return "Global unicast";
   return "Reserved";
 }
+
+// ---------- IPv4 networks ----------
+export type Net4 = { addr: number; prefix: number; network: number; broadcast: number; mask: number };
+
+/** "10.1.2.3/24", "10.1.2.3 255.255.255.0" or a bare address (/32). */
+export function parseCidr4(text: string): Net4 {
+  const s = text.trim();
+  const m = /^(\S+?)\s*(?:\/\s*(\d{1,2})|\s+(\d{1,3}(?:\.\d{1,3}){3}))?$/.exec(s);
+  if (!m) throw new ToolError(`“${s.slice(0, 45)}” isn't an address with a prefix, like 192.168.1.0/24.`);
+  const addr = parseV4(m[1]!);
+  let prefix = 32;
+  if (m[2] !== undefined) {
+    prefix = Number(m[2]);
+    if (prefix > 32) throw new ToolError("The prefix after / must be 0–32.");
+  } else if (m[3]) {
+    const mask = parseV4(m[3]);
+    const inv = ~mask >>> 0;
+    if ((inv & (inv + 1)) !== 0) throw new ToolError(`${m[3]} isn't a valid netmask: its 1 bits must come first.`);
+    prefix = 32 - Math.log2(inv + 1);
+  }
+  const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+  const network = (addr & mask) >>> 0;
+  return { addr, prefix, network, broadcast: (network | (~mask >>> 0)) >>> 0, mask };
+}
+
+/** The fewest CIDR blocks covering lo..hi exactly. Plain arithmetic: bit operators break past 2^31. */
+export function rangeToCidrs(lo: number, hi: number): string[] {
+  const out: string[] = [];
+  let cur = lo;
+  while (cur <= hi) {
+    // Largest block aligned at cur that doesn't pass hi.
+    let size = 1;
+    while (size < 2 ** 32 && cur % (size * 2) === 0) size *= 2;
+    while (cur + size - 1 > hi) size /= 2;
+    out.push(`${formatV4(cur)}/${32 - Math.log2(size)}`);
+    cur += size;
+  }
+  return out;
+}

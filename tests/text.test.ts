@@ -8,6 +8,9 @@ import { flip, plain, STYLES, stylize, type StyleId } from "../src/tools/_lib/fa
 import { open, seal } from "../src/tools/_lib/seal";
 import braille from "../src/tools/text/braille-translator";
 import nodeSemver from "semver";
+import { parseV4, rangeToCidrs } from "../src/tools/_lib/ip";
+import chmod from "../src/tools/developer/chmod-calculator";
+import isbn from "../src/tools/developer/isbn-validator-and-converter";
 import {
   compare as compareV,
   parse as parseV,
@@ -235,6 +238,54 @@ describe("semver ranges match npm's node-semver", () => {
       fc.property(ver, ver, (a, b) => {
         expect(compareV(parseV(a), parseV(b))).toBe(nodeSemver.compare(a, b));
       }),
+    );
+  });
+});
+
+describe("network and ID tools", () => {
+  it("range to CIDR covers the range exactly with aligned blocks", () => {
+    const ip = fc.integer({ min: 0, max: 2 ** 32 - 1 });
+    fc.assert(
+      fc.property(ip, ip, (a, b) => {
+        const [lo, hi] = a <= b ? [a, b] : [b, a];
+        let cur = lo;
+        for (const c of rangeToCidrs(lo, hi)) {
+          const [addr, p] = c.split("/");
+          const size = 2 ** (32 - Number(p));
+          expect(parseV4(addr!)).toBe(cur);
+          expect(cur % size).toBe(0);
+          cur += size;
+        }
+        expect(cur).toBe(hi + 1);
+      }),
+    );
+  });
+
+  it("chmod octal survives the trip through symbolic", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 0, max: 0o7777 }), async (bits) => {
+        const oct = bits.toString(8).padStart(3, "0");
+        const a = await chmod.run(oct, {}, ctx);
+        const b = await chmod.run(a[1]!.value, {}, ctx);
+        expect(b[0]!.value.padStart(4, "0")).toBe(oct.padStart(4, "0"));
+      }),
+    );
+  });
+
+  it("ISBN-10 → 13 → 10 gives the same number", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.string({ unit: fc.constantFrom(..."0123456789"), minLength: 9, maxLength: 9 }),
+        async (d9) => {
+          const s = [...d9].reduce((x, c, i) => x + Number(c) * (10 - i), 0);
+          const r = (11 - (s % 11)) % 11;
+          const isbn10 = d9 + (r === 10 ? "X" : String(r));
+          const a = await isbn.run(isbn10, {}, ctx);
+          expect(a[0]!.value).toBe("Correct");
+          const b = await isbn.run(a[1]!.value, {}, ctx);
+          expect(b[2]!.value).toBe(isbn10);
+        },
+      ),
     );
   });
 });
