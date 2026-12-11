@@ -32,6 +32,12 @@ class FdArgs {
 }
 
 @InvokeArg
+class ShareArgs {
+    lateinit var text: String
+    var title: String? = null
+}
+
+@InvokeArg
 class SaveArgs {
     lateinit var name: String
     lateinit var mime: String
@@ -135,6 +141,23 @@ class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
             invoke.resolve(ret)
         } catch (e: Exception) {
             invoke.reject("Couldn't save to Downloads.", e)
+        }
+    }
+
+    /** Android share sheet with plain text. The web view keeps it under the binder limit. */
+    @Command
+    fun shareText(invoke: Invoke) {
+        val args = invoke.parseArgs(ShareArgs::class.java)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, args.text)
+            args.title?.let { putExtra(Intent.EXTRA_SUBJECT, it) }
+        }
+        try {
+            activity.startActivity(Intent.createChooser(send, args.title))
+            invoke.resolve()
+        } catch (e: Exception) {
+            invoke.reject("Couldn't open the share sheet.", e)
         }
     }
 

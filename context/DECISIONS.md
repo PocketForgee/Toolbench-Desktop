@@ -28,4 +28,5 @@ Locked decisions, newest first. Change one only when the user says so, and add a
 | 2026-12-12 | Photo metadata: EXIF orientation is applied to pixels and **all** metadata is dropped on re-encode (plan said strip GPS only). No `kamadak-exif`: `image` 0.25 reads orientation | phase 2 |
 | 2026-12-12 | mozjpeg built without nasm: NEON SIMD on arm64, plain C on x86_64. libdeflate (via oxipng) needs `/std:c11` on MSVC, set in `.cargo/config.toml` | phase 2 |
 | 2026-12-12 | File tools' examples name the `cargo test` cases that prove them; the JS example runner skips `file` and `studio` templates | phase 2 |
+| 2026-12-12 | APK growth to 10.29 MB in phase 2 (image engine, ZIP, SQLite) approved by the user | phase 2 |
 | standing | The user uploads to the Play Store; Claude never publishes alone. Commits carry no Claude attribution | `build-plan/00-RULES.md` |

@@ -60,6 +60,19 @@ export async function saveFiles(files: { path: string; name: string; mime: strin
   return saved;
 }
 
+/** Text of a picked file (≤ 10 MB, UTF-8). */
+export async function readTextFile(f: PickedFile): Promise<string> {
+  if (!inTauri()) return browserFiles.get(f.uri)!.text();
+  return invoke<string>("read_text", { src: { name: f.name, fd: await openFd(f.uri) } });
+}
+
+/** The Android share sheet; the browser's Web Share where it exists. */
+export async function shareText(text: string, title: string) {
+  if (inTauri()) return invoke("plugin:toolkit|share_text", { text, title });
+  if (navigator.share) return navigator.share({ text, title });
+  throw new Error("Sharing isn't available here. Copy the result instead.");
+}
+
 // ---------- browser fallback (vite dev only; heavy tools need the app) ----------
 export const browserFiles = new Map<string, File>();
 

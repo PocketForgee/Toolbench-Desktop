@@ -32,6 +32,8 @@ export type TemplateName = "text" | "calculator" | "converter" | "generator" | "
 
 /** One row of src/core/catalog.json. */
 export interface CatalogTool {
+  /** From the built ToolDef; absent until the tool is built. */
+  keywords?: string[];
   id: string;
   name: string;
   category: Category;

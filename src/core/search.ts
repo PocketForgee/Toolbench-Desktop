@@ -27,7 +27,7 @@ export const SYNONYMS: Record<string, string> = {
   jpeg: "jpg",
 };
 
-export function score(tool: Pick<CatalogTool, "id" | "name" | "category">, q: string[]): number {
+export function score(tool: Pick<CatalogTool, "id" | "name" | "category" | "keywords">, q: string[]): number {
   const name = tool.name.toLowerCase();
   const words = name.split(/[^a-z0-9]+/).filter(Boolean);
   let total = 0;
@@ -40,6 +40,8 @@ export function score(tool: Pick<CatalogTool, "id" | "name" | "category">, q: st
       s = 55; // compress → compressor
     else if (words.some((w) => w.startsWith(term))) s = 45;
     else if (name.includes(term)) s = 25;
+    else if (tool.keywords?.some((k) => k === term || k.split(/[^a-z0-9]+/).includes(term))) s = 35;
+    else if (tool.keywords?.some((k) => k.startsWith(term))) s = 20;
     else if (tool.category.toLowerCase().startsWith(term)) s = 12;
     else {
       // subsequence match ("imgcmp" → image compressor)
@@ -54,7 +56,7 @@ export function score(tool: Pick<CatalogTool, "id" | "name" | "category">, q: st
   return total - name.length * 0.3 + (PINNED.includes(tool.id) ? 10 : 0);
 }
 
-export function search<T extends Pick<CatalogTool, "id" | "name" | "category">>(
+export function search<T extends Pick<CatalogTool, "id" | "name" | "category" | "keywords">>(
   pool: T[],
   query: string,
   limit = 50,

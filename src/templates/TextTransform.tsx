@@ -1,41 +1,79 @@
-// Text in → text or figures out, live as you type (PHASE-02 step 5).
-import { useDeferredValue, useEffect, useId, useState } from "react";
+// Text in → text or figures out, live as you type (PHASE-02 step 5, PHASE-03 rules):
+// paste, Open file or Send to in; Copy, Save, Share or Send to out; 150 ms debounce; a Worker above 1 MB.
+import { useId, useState } from "react";
+import { pickFiles, readTextFile, shareText } from "../core/files";
+import { fmtInt } from "../core/format";
+import { BIG, useLiveRun } from "../core/liverun";
 import { takeHandoff } from "../core/pipeline";
 import type { Stat } from "../core/types";
 import { ActionBar } from "../shell/frame";
-import { Button, Card, Section } from "../ui/kit";
-import { About, copyText, errorText, lightCtx, Options, saveText, SendTo, type AnyDef } from "./common";
+import { toast } from "../ui/feedback";
+import { Button, Card, ChainLine, Section } from "../ui/kit";
+import { byId } from "../core/catalog";
+import { About, copyText, errorText, Options, saveText, SendTo, type AnyDef } from "./common";
+
+/** Share sheets travel through a binder transaction (about 1 MB); keep well under it. */
+const SHARE_MAX = 400_000;
+/** Longer results are shown cut; Copy, Save and Send to still get all of it. */
+const SHOW_MAX = 200_000;
 
 export function TextTransform({ def }: { def: AnyDef }) {
   const id = useId();
-  const [text, setText] = useState(() => {
-    const h = takeHandoff(def.id);
-    return typeof h?.value === "string" ? h.value : "";
-  });
+  const [h] = useState(() => takeHandoff(def.id));
+  const [text, setText] = useState(() => (typeof h?.value === "string" ? h.value : ""));
+  const [from, setFrom] = useState(h?.from ? byId.get(h.from)?.name : undefined);
   const [opts, setOpts] = useState(def.options?.defaults ?? {});
-  const [out, setOut] = useState<string | Stat[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const input = useDeferredValue(text);
-
-  useEffect(() => {
-    let live = true;
-    def.run(input, opts, lightCtx()).then(
-      (o: string | Stat[]) => live && (setOut(o), setErr(null)),
-      (e: unknown) => live && (setOut(null), setErr(errorText(e))),
-    );
-    return () => {
-      live = false;
-    };
-  }, [def, input, opts]);
-
+  const { out, err, busy } = useLiveRun<string | Stat[]>(def, text, opts);
   const isText = typeof out === "string";
+  const hasText = isText && out !== "";
+
+  const open = async () => {
+    const [f] = await pickFiles(["text/*", "application/json", "application/xml", "application/javascript"], false);
+    if (!f) return;
+    try {
+      setText(await readTextFile(f));
+      setFrom(f.name);
+    } catch (e) {
+      toast("Couldn't open the file", errorText(e));
+    }
+  };
+  const share = async () => {
+    if (!isText) return;
+    if (out.length > SHARE_MAX) return toast("Too long to share as text", "Save it as a file instead");
+    try {
+      await shareText(out, def.name);
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) toast("Couldn't share", errorText(e));
+    }
+  };
+
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: isText && out ? 200 : undefined }}>
+      <main className="main screen" style={{ paddingBottom: hasText ? 200 : undefined }}>
         <About def={def} />
-        <label htmlFor={id} className="vh">
-          Text
-        </label>
+        {from && <ChainLine from={from} what={`${fmtInt(text.length)} characters`} />}
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", margin: "0 4px 8px" }}>
+          <label htmlFor={id} style={{ fontWeight: 500 }}>
+            Text
+          </label>
+          <span style={{ display: "flex", gap: 16 }}>
+            <button type="button" className="lnk" onClick={open}>
+              Open file
+            </button>
+            {text && (
+              <button
+                type="button"
+                className="lnk"
+                onClick={() => {
+                  setText("");
+                  setFrom(undefined);
+                }}
+              >
+                Clear
+              </button>
+            )}
+          </span>
+        </div>
         <textarea
           id={id}
           className="field"
@@ -43,10 +81,17 @@ export function TextTransform({ def }: { def: AnyDef }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           spellCheck={false}
+          aria-invalid={!!err}
+          aria-describedby={err ? `${id}-err` : undefined}
         />
-        {err && (
-          <p className="err-inline" role="alert">
-            {err}
+        {err != null && (
+          <p className="err-inline" role="alert" id={`${id}-err`}>
+            {errorText(err)}
+          </p>
+        )}
+        {busy && (
+          <p className="err-inline" role="status" style={{ color: "var(--ink2)" }}>
+            Working on {fmtInt(text.length)} characters…
           </p>
         )}
         {def.options && (
@@ -66,12 +111,12 @@ export function TextTransform({ def }: { def: AnyDef }) {
             </div>
           </Section>
         )}
-        {isText && out && (
+        {hasText && (
           <>
-            <Section title="Result">
+            <Section title="Result" right={<small className="num">{fmtInt(out.length)} characters</small>}>
               <Card>
-                <div className="out" role="status" aria-live="polite">
-                  {out}
+                <div className="out" role="status" aria-live={out.length > BIG ? "off" : "polite"}>
+                  {out.length > SHOW_MAX ? out.slice(0, SHOW_MAX) + "\n…" : out}
                 </div>
               </Card>
             </Section>
@@ -79,10 +124,13 @@ export function TextTransform({ def }: { def: AnyDef }) {
           </>
         )}
       </main>
-      {isText && out && (
+      {hasText && (
         <ActionBar>
-          <Button onClick={() => saveText(`${def.id}.txt`, out)} icon="save">
+          <Button icon="save" onClick={() => saveText(`${def.id}.txt`, out)}>
             Save
+          </Button>
+          <Button icon="send" onClick={share}>
+            Share
           </Button>
           <Button variant="primary" grow onClick={() => copyText(out)}>
             Copy

@@ -1,0 +1,250 @@
+{
+ "base32-encode-decode": [
+  "base32",
+  "rfc 4648",
+  "encode",
+  "decode",
+  "totp secret",
+  "2fa"
+ ],
+ "base64-decoder": [
+  "base64",
+  "decode",
+  "atob",
+  "data uri",
+  "url-safe"
+ ],
+ "base64-encoder": [
+  "base64",
+  "encode",
+  "btoa",
+  "data uri",
+  "binary to text",
+  "mime"
+ ],
+ "emi-calculator": [
+  "emi",
+  "loan",
+  "instalment",
+  "installment",
+  "home loan",
+  "car loan",
+  "mortgage",
+  "interest"
+ ],
+ "habit-tracker": [
+  "habit",
+  "streak",
+  "daily",
+  "routine",
+  "goal",
+  "tick",
+  "check in"
+ ],
+ "hex-decoder": [
+  "hex",
+  "hexadecimal",
+  "decode",
+  "bytes",
+  "base16",
+  "0x"
+ ],
+ "hex-encoder": [
+  "hex",
+  "hexadecimal",
+  "encode",
+  "bytes",
+  "utf-8",
+  "base16"
+ ],
+ "html-decoder": [
+  "html",
+  "decode",
+  "entities",
+  "unescape",
+  "nbsp",
+  "amp"
+ ],
+ "html-encoder": [
+  "html",
+  "encode",
+  "entities",
+  "escape",
+  "xss",
+  "ampersand",
+  "lt gt"
+ ],
+ "image-compressor": [
+  "compress",
+  "shrink",
+  "reduce",
+  "photo",
+  "jpg",
+  "png",
+  "webp",
+  "smaller",
+  "size",
+  "optimize"
+ ],
+ "jwt-decoder": [
+  "jwt",
+  "json web token",
+  "decode",
+  "bearer",
+  "claims",
+  "exp",
+  "oauth",
+  "id token"
+ ],
+ "morse-code-translator": [
+  "morse",
+  "dots dashes",
+  "sos",
+  "telegraph",
+  "itu",
+  "cw"
+ ],
+ "password-generator": [
+  "password",
+  "passphrase",
+  "random",
+  "secure",
+  "strong",
+  "login"
+ ],
+ "punycode-idn-converter": [
+  "punycode",
+  "idn",
+  "xn--",
+  "domain",
+  "international domain",
+  "homograph",
+  "idna"
+ ],
+ "regex-escape": [
+  "regex",
+  "escape",
+  "regular expression",
+  "literal",
+  "special characters",
+  "regexp"
+ ],
+ "rot13": [
+  "rot13",
+  "rot47",
+  "caesar",
+  "cipher",
+  "spoiler",
+  "obfuscate"
+ ],
+ "string-literal-escaper-java-python-c": [
+  "escape",
+  "string literal",
+  "java",
+  "python",
+  "c",
+  "json",
+  "javascript",
+  "quotes",
+  "backslash",
+  "unescape"
+ ],
+ "text-ascii-codes": [
+  "ascii",
+  "char code",
+  "decimal",
+  "character codes",
+  "charcodeat",
+  "codes to text"
+ ],
+ "text-binary": [
+  "binary",
+  "bits",
+  "01",
+  "text to binary",
+  "binary to text",
+  "bytes"
+ ],
+ "text-octal": [
+  "octal",
+  "base 8",
+  "text to octal",
+  "octal to text",
+  "bytes"
+ ],
+ "text-unicode-code-points": [
+  "unicode",
+  "code point",
+  "u+",
+  "codepoint",
+  "hex",
+  "character"
+ ],
+ "unicode-character-inspector": [
+  "unicode",
+  "character",
+  "code point",
+  "utf-8",
+  "utf-16",
+  "invisible",
+  "zero width",
+  "what character"
+ ],
+ "unicode-escape-converter": [
+  "unicode",
+  "escape",
+  "\\u",
+  "unescape",
+  "java",
+  "json",
+  "python",
+  "surrogate"
+ ],
+ "unit-converter": [
+  "convert",
+  "units",
+  "length",
+  "weight",
+  "temperature",
+  "volume",
+  "area",
+  "speed",
+  "metric",
+  "imperial"
+ ],
+ "url-decoder": [
+  "url",
+  "decode",
+  "percent",
+  "unescape",
+  "uri",
+  "decodeuricomponent"
+ ],
+ "url-encoder": [
+  "url",
+  "encode",
+  "percent",
+  "escape",
+  "uri",
+  "query string",
+  "encodeuricomponent"
+ ],
+ "word-counter": [
+  "count",
+  "words",
+  "characters",
+  "letters",
+  "reading time",
+  "essay",
+  "length"
+ ],
+ "zip-creator": [
+  "zip",
+  "archive",
+  "compress",
+  "pack",
+  "bundle",
+  "folder",
+  "files"
+ ]
+}

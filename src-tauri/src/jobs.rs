@@ -300,6 +300,25 @@ pub fn write_text_fd(app: AppHandle, fd: i32, text: String) -> Result<(), String
     f.write_all(text.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| e.to_string())
 }
 
+/// Text from a picked file, for the text tools' Open file. Up to 10 MB; must be UTF-8.
+#[tauri::command]
+pub async fn read_text(app: AppHandle, src: Src) -> Result<String, String> {
+    const MAX: u64 = 10 * 1024 * 1024;
+    let cache = cache(&app)?;
+    tauri::async_runtime::spawn_blocking(move || -> Result<String, Error> {
+        let mut bytes = Vec::new();
+        open(&src, &cache)?.take(MAX + 1).read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX {
+            return Err(Error::User("This file is over 10 MB. Text tools take up to 10 MB.".into()));
+        }
+        let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes).to_vec();
+        String::from_utf8(bytes).map_err(|_| Error::User("This file isn't UTF-8 text.".into()))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())
+}
+
 /// Outputs nobody saved are dropped at start-up.
 pub fn clear_cache(app: &AppHandle) {
     if let Ok(c) = cache(app) {
