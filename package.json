@@ -20,6 +20,10 @@
     "@tauri-apps/api": "^2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "sql-formatter": "15.10.0",
+    "sucrase": "3.35.1",
+    "terser": "5.51.4",
+    "yaml": "2.9.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -41,7 +45,7 @@
     "globals": "^17.15.0",
     "happy-dom": "^21.0.4",
     "playwright-core": "^1.66.0",
-    "prettier": "^3.10.2",
+    "prettier": "3.10.2",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",

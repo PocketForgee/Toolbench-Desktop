@@ -22,6 +22,24 @@
   "binary to text",
   "mime"
  ],
+ "css-formatter": [
+  "css",
+  "format",
+  "beautify",
+  "pretty print",
+  "scss",
+  "less",
+  "stylesheet",
+  "prettier"
+ ],
+ "css-minifier": [
+  "css",
+  "minify",
+  "compress",
+  "stylesheet",
+  "smaller",
+  "strip comments"
+ ],
  "emi-calculator": [
   "emi",
   "loan",
@@ -31,6 +49,16 @@
   "car loan",
   "mortgage",
   "interest"
+ ],
+ "graphql-formatter": [
+  "graphql",
+  "gql",
+  "format",
+  "query",
+  "schema",
+  "sdl",
+  "beautify",
+  "prettier"
  ],
  "habit-tracker": [
   "habit",
@@ -74,6 +102,32 @@
   "ampersand",
   "lt gt"
  ],
+ "html-formatter": [
+  "html",
+  "format",
+  "beautify",
+  "pretty print",
+  "indent",
+  "markup",
+  "prettier"
+ ],
+ "html-minifier": [
+  "html",
+  "minify",
+  "compress",
+  "whitespace",
+  "strip comments",
+  "smaller"
+ ],
+ "http-status-codes": [
+  "http",
+  "status code",
+  "404",
+  "500",
+  "response code",
+  "error code",
+  "redirect"
+ ],
  "image-compressor": [
   "compress",
   "shrink",
@@ -86,6 +140,25 @@
   "size",
   "optimize"
  ],
+ "javascript-beautifier": [
+  "javascript",
+  "js",
+  "beautify",
+  "format",
+  "pretty print",
+  "unminify",
+  "jsx",
+  "prettier"
+ ],
+ "javascript-minifier": [
+  "javascript",
+  "js",
+  "minify",
+  "uglify",
+  "terser",
+  "compress",
+  "smaller"
+ ],
  "jwt-decoder": [
   "jwt",
   "json web token",
@@ -95,6 +168,16 @@
   "exp",
   "oauth",
   "id token"
+ ],
+ "markdown-formatter": [
+  "markdown",
+  "md",
+  "format",
+  "tidy",
+  "readme",
+  "lint",
+  "prettier",
+  "tables"
  ],
  "morse-code-translator": [
   "morse",
@@ -129,6 +212,43 @@
   "special characters",
   "regexp"
  ],
+ "regex-match-extractor": [
+  "regex",
+  "extract",
+  "matches",
+  "grep",
+  "capture group",
+  "pull out",
+  "regexp"
+ ],
+ "regex-patterns": [
+  "regex",
+  "patterns",
+  "cheat sheet",
+  "email regex",
+  "url regex",
+  "phone regex",
+  "library",
+  "common"
+ ],
+ "regex-splitter": [
+  "regex",
+  "split",
+  "delimiter",
+  "separate",
+  "tokenize",
+  "explode",
+  "regexp"
+ ],
+ "regex-tester": [
+  "regex",
+  "regular expression",
+  "test",
+  "match",
+  "groups",
+  "pattern",
+  "regexp"
+ ],
  "rot13": [
   "rot13",
   "rot47",
@@ -136,6 +256,24 @@
   "cipher",
   "spoiler",
   "obfuscate"
+ ],
+ "sql-formatter": [
+  "sql",
+  "format",
+  "beautify",
+  "pretty print",
+  "query",
+  "postgres",
+  "mysql",
+  "indent"
+ ],
+ "sql-minifier": [
+  "sql",
+  "minify",
+  "compress",
+  "one line",
+  "strip comments",
+  "query"
  ],
  "string-literal-escaper-java-python-c": [
   "escape",
@@ -148,6 +286,14 @@
   "quotes",
   "backslash",
   "unescape"
+ ],
+ "strip-html-tags": [
+  "html",
+  "strip tags",
+  "plain text",
+  "remove tags",
+  "clean",
+  "extract text"
  ],
  "text-ascii-codes": [
   "ascii",
@@ -179,6 +325,15 @@
   "codepoint",
   "hex",
   "character"
+ ],
+ "typescript-to-javascript": [
+  "typescript",
+  "ts",
+  "tsx",
+  "javascript",
+  "strip types",
+  "transpile",
+  "sucrase"
  ],
  "unicode-character-inspector": [
   "unicode",
@@ -237,6 +392,34 @@
   "reading time",
   "essay",
   "length"
+ ],
+ "xml-formatter": [
+  "xml",
+  "format",
+  "pretty print",
+  "beautify",
+  "indent",
+  "svg",
+  "rss",
+  "pom"
+ ],
+ "xml-validator": [
+  "xml",
+  "validate",
+  "well-formed",
+  "check",
+  "lint",
+  "syntax"
+ ],
+ "yaml-formatter": [
+  "yaml",
+  "yml",
+  "format",
+  "validate",
+  "indent",
+  "lint",
+  "kubernetes",
+  "compose"
  ],
  "zip-creator": [
   "zip",

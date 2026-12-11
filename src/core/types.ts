@@ -52,6 +52,7 @@ export type OptionField = { when?: (opts: Record<string, unknown>) => boolean } 
   | { key: string; label: string; type: "toggle"; hint?: string }
   | { key: string; label: string; type: "number"; min?: number; max?: number; step?: number; unit?: string }
   | { key: string; label: string; type: "select"; choices: [value: string, label: string][] }
+  | { key: string; label: string; type: "text"; placeholder?: string; hint?: string }
 );
 
 export type OptionSchema<Opt> = { fields: OptionField[]; defaults: Opt };
@@ -84,6 +85,8 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   platforms: Platform[];
   online?: boolean;
   region?: Region;
+  /** Always run off the main thread with a time limit (user regexes can backtrack for ever). */
+  worker?: boolean;
   run(input: I, opts: Opt, ctx: RunContext): Promise<O>;
   examples: Example<I, O, Opt>[];
   about: string;

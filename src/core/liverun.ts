@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { ToolError, type RunContext, type ToolDef } from "./types";
 
 export const BIG = 1_000_000;
+/** A worker run longer than this is stopped: almost always a regex backtracking without end. */
+const LIMIT_MS = 4000;
 const ctx = (): RunContext => ({
   signal: new AbortController().signal,
   progress: () => {},
@@ -12,24 +14,46 @@ const ctx = (): RunContext => ({
 
 function inWorker(id: string, input: unknown, opts: object) {
   const w = new Worker(new URL("../workers/tool.worker.ts", import.meta.url), { type: "module" });
+  let timer = 0;
   const done = new Promise<unknown>((resolve, reject) => {
+    timer = window.setTimeout(() => {
+      w.terminate();
+      reject(
+        new ToolError(
+          "This took over 4 seconds and was stopped. A pattern like (a+)+ can run for ever; try a simpler one.",
+        ),
+      );
+    }, LIMIT_MS);
     w.onmessage = (e: MessageEvent<{ ok: boolean; out?: unknown; tool?: boolean; message?: string }>) => {
       w.terminate();
+      clearTimeout(timer);
       if (e.data.ok) resolve(e.data.out);
       else reject(e.data.tool ? new ToolError(e.data.message!) : new Error(e.data.message));
     };
     w.onerror = (e) => {
       w.terminate();
+      clearTimeout(timer);
       reject(new Error(e.message));
     };
   });
   w.postMessage({ id, input, opts });
-  return { done, stop: () => w.terminate() };
+  return {
+    done,
+    stop: () => {
+      clearTimeout(timer);
+      w.terminate();
+    },
+  };
 }
 
 const size = (v: unknown) => (typeof v === "string" ? v.length : 0);
 
-export function useLiveRun<O>(def: Pick<ToolDef, "id" | "run">, input: unknown, opts: object, key: unknown = 0) {
+export function useLiveRun<O>(
+  def: Pick<ToolDef, "id" | "run" | "worker">,
+  input: unknown,
+  opts: object,
+  key: unknown = 0,
+) {
   const [state, setState] = useState<{ out: O | null; err: unknown; busy: boolean }>({
     out: null,
     err: null,
@@ -38,10 +62,10 @@ export function useLiveRun<O>(def: Pick<ToolDef, "id" | "run">, input: unknown, 
   useEffect(() => {
     let live = true;
     let stop = () => {};
-    const big = size(input) > BIG;
+    const big = size(input) > BIG || def.worker === true;
     const t = setTimeout(
       () => {
-        if (big) setState((s) => ({ ...s, busy: true }));
+        if (size(input) > BIG) setState((s) => ({ ...s, busy: true }));
         let p: Promise<unknown>;
         if (big) {
           const job = inWorker(def.id, input, opts);

@@ -118,6 +118,31 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
         </select>
       </div>
     );
+  if (f.type === "text")
+    return (
+      <div className="opt">
+        <label className="opt-h" htmlFor={id}>
+          {f.label}
+        </label>
+        <input
+          id={id}
+          className="field mono"
+          value={String(v ?? "")}
+          placeholder={f.placeholder}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          onChange={(e) => set(e.target.value)}
+          disabled={locked}
+          aria-describedby={f.hint ? `${id}-h` : undefined}
+        />
+        {f.hint && (
+          <small id={`${id}-h`} style={{ color: "var(--ink2)", display: "block", marginTop: 4 }}>
+            {f.hint}
+          </small>
+        )}
+      </div>
+    );
   return (
     <NumberField f={f as Extract<OptionField, { type: "number" }>} v={v as number} set={set} locked={locked} id={id} />
   );
