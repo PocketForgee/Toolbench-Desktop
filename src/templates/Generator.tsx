@@ -26,7 +26,17 @@ export function Generator({ def }: { def: AnyDef }) {
       <main className="main screen" style={{ paddingBottom: 200 }}>
         <About def={def} />
         <Card>
-          <div className="out mono" role="status" aria-live="polite" style={{ fontSize: 20, lineHeight: "30px" }}>
+          <div
+            className="out mono"
+            role="status"
+            aria-live="polite"
+            // Short results (a PIN, one UUID) read large; keys and JSON need the normal size.
+            style={
+              out && out.length > 120
+                ? { fontSize: 13, lineHeight: "20px", wordBreak: "break-all" }
+                : { fontSize: 20, lineHeight: "30px" }
+            }
+          >
             {out ?? " "}
           </div>
         </Card>

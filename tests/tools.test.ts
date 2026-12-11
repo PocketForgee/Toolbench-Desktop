@@ -70,5 +70,5 @@ describe.each(defs)("%s", (file, def) => {
       }),
       { numRuns: 200 },
     );
-  });
+  }, 60_000); // key generators make 200 real RSA keys
 });

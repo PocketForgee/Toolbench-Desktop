@@ -1,4 +1,13 @@
 {
+ "2fa-code-generator-totp": [
+  "2fa",
+  "totp",
+  "otp",
+  "authenticator",
+  "one-time password",
+  "google authenticator",
+  "otpauth"
+ ],
  "base32-encode-decode": [
   "base32",
   "rfc 4648",
@@ -86,6 +95,18 @@
   "tick",
   "check in"
  ],
+ "hash-generator": [
+  "hash",
+  "md5",
+  "sha1",
+  "sha256",
+  "sha512",
+  "sha3",
+  "blake3",
+  "crc32",
+  "checksum",
+  "digest"
+ ],
  "hex-decoder": [
   "hex",
   "hexadecimal",
@@ -101,6 +122,14 @@
   "bytes",
   "utf-8",
   "base16"
+ ],
+ "hmac-generator": [
+  "hmac",
+  "hmac-sha256",
+  "signature",
+  "webhook signature",
+  "message authentication",
+  "keyed hash"
  ],
  "html-decoder": [
   "html",
@@ -277,6 +306,24 @@
   "oauth",
   "id token"
  ],
+ "jwt-generator-signer": [
+  "jwt",
+  "json web token",
+  "sign jwt",
+  "hs256",
+  "token generator",
+  "bearer token"
+ ],
+ "key-pair-generator": [
+  "key pair",
+  "public key",
+  "private key",
+  "ecdsa",
+  "ed25519",
+  "x25519",
+  "jwk",
+  "pem"
+ ],
  "line-endings-and-tabs-converter": [
   "line endings",
   "crlf",
@@ -285,6 +332,13 @@
   "tabs to spaces",
   "indentation",
   "dos2unix"
+ ],
+ "lorem-ipsum": [
+  "lorem ipsum",
+  "placeholder text",
+  "dummy text",
+  "filler text",
+  "mock copy"
  ],
  "markdown-formatter": [
   "markdown",
@@ -296,6 +350,15 @@
   "prettier",
   "tables"
  ],
+ "mock-json-generator": [
+  "mock data",
+  "fake data",
+  "test data",
+  "json generator",
+  "dummy json",
+  "seed data",
+  "faker"
+ ],
  "morse-code-translator": [
   "morse",
   "dots dashes",
@@ -303,6 +366,14 @@
   "telegraph",
   "itu",
   "cw"
+ ],
+ "nano-id-generator": [
+  "nanoid",
+  "nano id",
+  "short id",
+  "url-safe id",
+  "random id",
+  "unique"
  ],
  "ndjson-json-lines-converter": [
   "ndjson",
@@ -323,6 +394,14 @@
   "convert",
   "number base"
  ],
+ "passphrase-generator": [
+  "passphrase",
+  "diceware",
+  "memorable password",
+  "eff wordlist",
+  "random words",
+  "xkcd"
+ ],
  "password-generator": [
   "password",
   "passphrase",
@@ -330,6 +409,14 @@
   "secure",
   "strong",
   "login"
+ ],
+ "pin-generator": [
+  "pin",
+  "pin code",
+  "random pin",
+  "4 digit",
+  "6 digit",
+  "passcode"
  ],
  "punycode-idn-converter": [
   "punycode",
@@ -339,6 +426,30 @@
   "international domain",
   "homograph",
   "idna"
+ ],
+ "random-base64-key-generator": [
+  "base64 key",
+  "random key",
+  "api key",
+  "secret",
+  "random bytes",
+  "token"
+ ],
+ "random-hex-generator": [
+  "random hex",
+  "hex string",
+  "random bytes",
+  "token",
+  "nonce",
+  "salt"
+ ],
+ "random-string-generator": [
+  "random string",
+  "random text",
+  "random characters",
+  "token",
+  "test data",
+  "alphanumeric"
  ],
  "regex-escape": [
   "regex",
@@ -393,6 +504,33 @@
   "spoiler",
   "obfuscate"
  ],
+ "rsa-key-generator": [
+  "rsa",
+  "rsa key",
+  "private key",
+  "public key",
+  "pem",
+  "pkcs8",
+  "pkcs1",
+  "openssl genrsa"
+ ],
+ "secret-key-generator": [
+  "secret key",
+  "app key",
+  "jwt secret",
+  "django secret",
+  "laravel app_key",
+  "encryption key",
+  "env"
+ ],
+ "slug-generator": [
+  "slug",
+  "url slug",
+  "permalink",
+  "seo url",
+  "kebab",
+  "friendly url"
+ ],
  "sql-formatter": [
   "sql",
   "format",
@@ -403,6 +541,14 @@
   "mysql",
   "indent"
  ],
+ "sql-in-clause-generator": [
+  "sql in",
+  "in clause",
+  "where in",
+  "list to sql",
+  "quote values",
+  "ids to sql"
+ ],
  "sql-minifier": [
   "sql",
   "minify",
@@ -410,6 +556,15 @@
   "one line",
   "strip comments",
   "query"
+ ],
+ "ssh-key-generator": [
+  "ssh key",
+  "ssh-keygen",
+  "ed25519",
+  "id_rsa",
+  "authorized_keys",
+  "github ssh",
+  "openssh"
  ],
  "string-literal-escaper-java-python-c": [
   "escape",
@@ -507,6 +662,14 @@
   "transpile",
   "sucrase"
  ],
+ "ulid-generator": [
+  "ulid",
+  "sortable id",
+  "unique id",
+  "lexicographic",
+  "timestamp id",
+  "crockford"
+ ],
  "unicode-character-inspector": [
   "unicode",
   "character",
@@ -563,6 +726,14 @@
   "uri",
   "query string",
   "encodeuricomponent"
+ ],
+ "uuid-generator": [
+  "uuid",
+  "guid",
+  "unique id",
+  "uuid v4",
+  "uuid v7",
+  "random id"
  ],
  "word-counter": [
   "count",

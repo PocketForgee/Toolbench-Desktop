@@ -1,4 +1,5 @@
 import { ToolError, type ToolDef } from "../../core/types";
+import { randomIndex, shuffle } from "../_lib/random";
 
 const SETS = {
   upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
@@ -10,15 +11,6 @@ const LOOKALIKE = /[Il1O0o|]/g;
 
 type Opt = { length: number; upper: boolean; lower: boolean; digits: boolean; symbols: boolean; plain: boolean };
 
-/** Unbiased index in [0, n): rejection sampling over 32-bit values. */
-function randomIndex(n: number) {
-  const limit = Math.floor(0x100000000 / n) * n;
-  const buf = new Uint32Array(1);
-  do crypto.getRandomValues(buf);
-  while (buf[0]! >= limit);
-  return buf[0]! % n;
-}
-
 export function generate(o: Opt) {
   if (!Number.isInteger(o.length) || o.length < 4 || o.length > 128) throw new ToolError("Length must be 4 to 128.");
   const pools = (Object.keys(SETS) as (keyof typeof SETS)[])
@@ -29,11 +21,7 @@ export function generate(o: Opt) {
   // One from each chosen kind, the rest from all, then shuffle (Fisher–Yates).
   const chars = pools.map((p) => p[randomIndex(p.length)]!);
   while (chars.length < o.length) chars.push(all[randomIndex(all.length)]!);
-  for (let i = chars.length - 1; i > 0; i--) {
-    const j = randomIndex(i + 1);
-    [chars[i], chars[j]] = [chars[j]!, chars[i]!];
-  }
-  return chars.join("");
+  return shuffle(chars).join("");
 }
 
 const def: ToolDef<null, string, Opt> = {
