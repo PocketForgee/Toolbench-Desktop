@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import type { RunContext, ToolDef } from "../src/core/types";
 import { CASES, convert, words, type Case } from "../src/tools/_lib/case";
+import { diff } from "../src/tools/_lib/diff";
 
 const mods = import.meta.glob<{ default: ToolDef<string, string, Record<string, unknown>> }>("../src/tools/text/*.ts", {
   eager: true,
@@ -110,6 +111,29 @@ describe("line tools", () => {
       fc.asyncProperty(fc.array(fc.stringMatching(/^\S{1,8}$/), { maxLength: 30 }), async (ls) => {
         const out = await run("shuffle-lines", ls.join("\n"));
         expect(out ? out.split("\n").sort() : []).toEqual([...ls].sort());
+      }),
+      { numRuns: 200 },
+    );
+  });
+});
+
+describe("diff (Myers)", () => {
+  const lcs = (a: string[], b: string[]) => {
+    const t = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+    for (let i = 1; i <= a.length; i++)
+      for (let j = 1; j <= b.length; j++)
+        t[i]![j] = a[i - 1] === b[j - 1] ? t[i - 1]![j - 1]! + 1 : Math.max(t[i - 1]![j]!, t[i]![j - 1]!);
+    return t[a.length]![b.length]!;
+  };
+  const seq = fc.array(fc.constantFrom("a", "b", "c", "d"), { maxLength: 25 });
+
+  it("rebuilds both sides and keeps the longest common part", () => {
+    fc.assert(
+      fc.property(seq, seq, (a, b) => {
+        const ops = diff(a, b);
+        expect(ops.filter((o) => o.t !== "+").map((o) => o.v)).toEqual(a);
+        expect(ops.filter((o) => o.t !== "-").map((o) => o.v)).toEqual(b);
+        expect(ops.filter((o) => o.t === "=").length).toBe(lcs(a, b));
       }),
       { numRuns: 200 },
     );

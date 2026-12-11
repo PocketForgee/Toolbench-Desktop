@@ -52,7 +52,7 @@ export type OptionField = { when?: (opts: Record<string, unknown>) => boolean } 
   | { key: string; label: string; type: "toggle"; hint?: string }
   | { key: string; label: string; type: "number"; min?: number; max?: number; step?: number; unit?: string }
   | { key: string; label: string; type: "select"; choices: [value: string, label: string][] }
-  | { key: string; label: string; type: "text"; placeholder?: string; hint?: string }
+  | { key: string; label: string; type: "text"; placeholder?: string; hint?: string; multiline?: boolean }
 );
 
 export type OptionSchema<Opt> = { fields: OptionField[]; defaults: Opt };

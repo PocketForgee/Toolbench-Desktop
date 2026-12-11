@@ -1,5 +1,6 @@
 import { fmtInt } from "../../core/format";
 import type { Stat, ToolDef } from "../../core/types";
+import { sentenceList } from "../_lib/textstats";
 
 // Reading 238 wpm: Brysbaert (2019), "How many words do we read per minute?", silent reading of English non-fiction.
 // Speaking 130 wpm: a typical presentation pace (NCVS guidance, 125–150 wpm).
@@ -8,9 +9,8 @@ const SPEAK_WPM = 130;
 
 const words = new Intl.Segmenter("en", { granularity: "word" });
 const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
-const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
 
-const minutes = (n: number, wpm: number) => {
+export const minutes = (n: number, wpm: number) => {
   if (!n) return "0 min";
   const s = Math.round((n / wpm) * 60);
   return s < 60 ? `${s} s` : `${Math.round(s / 60)} min`;
@@ -25,8 +25,7 @@ export function count(text: string) {
     chars++;
     if (!/^\s+$/u.test(segment)) noSpace++;
   }
-  let sent = 0;
-  for (const { segment } of sentences.segment(text)) if (/[\p{L}\p{N}]/u.test(segment)) sent++;
+  const sent = sentenceList(text).length;
   const paras = text.split(/\n\s*\n/).filter((p) => /[\p{L}\p{N}]/u.test(p)).length;
   return { words: w, chars, noSpace, sentences: sent, paragraphs: paras };
 }

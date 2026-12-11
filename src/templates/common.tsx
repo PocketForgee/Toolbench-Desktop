@@ -124,18 +124,32 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
         <label className="opt-h" htmlFor={id}>
           {f.label}
         </label>
-        <input
-          id={id}
-          className="field mono"
-          value={String(v ?? "")}
-          placeholder={f.placeholder}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          onChange={(e) => set(e.target.value)}
-          disabled={locked}
-          aria-describedby={f.hint ? `${id}-h` : undefined}
-        />
+        {f.multiline ? (
+          // A second text to work on (Text Diff's changed version, for one).
+          <textarea
+            id={id}
+            className="field"
+            value={String(v ?? "")}
+            placeholder={f.placeholder}
+            spellCheck={false}
+            onChange={(e) => set(e.target.value)}
+            disabled={locked}
+            aria-describedby={f.hint ? `${id}-h` : undefined}
+          />
+        ) : (
+          <input
+            id={id}
+            className="field mono"
+            value={String(v ?? "")}
+            placeholder={f.placeholder}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            onChange={(e) => set(e.target.value)}
+            disabled={locked}
+            aria-describedby={f.hint ? `${id}-h` : undefined}
+          />
+        )}
         {f.hint && (
           <small id={`${id}-h`} style={{ color: "var(--ink2)", display: "block", marginTop: 4 }}>
             {f.hint}

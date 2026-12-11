@@ -47,6 +47,14 @@
   "snake case",
   "capitalize"
  ],
+ "character-counter": [
+  "character count",
+  "letter count",
+  "char limit",
+  "count characters",
+  "bytes",
+  "tweet length"
+ ],
  "constant-case": [
   "constant case",
   "screaming snake",
@@ -96,6 +104,14 @@
   "property path",
   "namespace"
  ],
+ "duplicate-word-finder": [
+  "duplicate words",
+  "repeated words",
+  "the the",
+  "double words",
+  "proofread",
+  "typo finder"
+ ],
  "emi-calculator": [
   "emi",
   "loan",
@@ -105,6 +121,56 @@
   "car loan",
   "mortgage",
   "interest"
+ ],
+ "extract-emails": [
+  "extract emails",
+  "find email addresses",
+  "email extractor",
+  "email list",
+  "harvest emails"
+ ],
+ "extract-hashtags": [
+  "extract hashtags",
+  "find hashtags",
+  "hashtag list",
+  "instagram tags",
+  "tag extractor"
+ ],
+ "extract-mentions": [
+  "extract mentions",
+  "find usernames",
+  "at mentions",
+  "handles",
+  "tagged users"
+ ],
+ "extract-numbers": [
+  "extract numbers",
+  "find numbers",
+  "number extractor",
+  "get digits",
+  "pull figures"
+ ],
+ "extract-phone-numbers": [
+  "extract phone numbers",
+  "find phone numbers",
+  "phone extractor",
+  "contact numbers",
+  "mobile numbers"
+ ],
+ "extract-urls": [
+  "extract urls",
+  "find links",
+  "get links",
+  "url extractor",
+  "link grabber"
+ ],
+ "find-and-replace": [
+  "find and replace",
+  "search replace",
+  "replace text",
+  "substitute",
+  "regex replace",
+  "bulk replace"
  ],
  "graphql-formatter": [
   "graphql",
@@ -361,6 +427,21 @@
   "jwk",
   "pem"
  ],
+ "keyword-density-checker": [
+  "keyword density",
+  "seo keywords",
+  "keyword count",
+  "phrase frequency",
+  "keyword stuffing"
+ ],
+ "line-counter": [
+  "line count",
+  "count lines",
+  "lines of code",
+  "loc",
+  "blank lines",
+  "longest line"
+ ],
  "line-endings-and-tabs-converter": [
   "line endings",
   "crlf",
@@ -445,6 +526,12 @@
   "convert",
   "number base"
  ],
+ "paragraph-counter": [
+  "paragraph count",
+  "count paragraphs",
+  "paragraph length",
+  "essay structure"
+ ],
  "pascalcase": [
   "pascalcase",
   "pascal case",
@@ -516,6 +603,23 @@
   "test data",
   "alphanumeric"
  ],
+ "readability-score-flesch": [
+  "readability",
+  "flesch",
+  "flesch-kincaid",
+  "grade level",
+  "reading ease",
+  "gunning fog",
+  "smog"
+ ],
+ "reading-time": [
+  "reading time",
+  "read time",
+  "minutes to read",
+  "speaking time",
+  "speech length",
+  "words per minute"
+ ],
  "regex-escape": [
   "regex",
   "escape",
@@ -582,6 +686,14 @@
   "clean text",
   "normalize spaces"
  ],
+ "repeated-phrase-finder": [
+  "repeated phrases",
+  "repetition",
+  "overused phrases",
+  "phrase frequency",
+  "n-grams",
+  "editing"
+ ],
  "reverse-lines": [
   "reverse lines",
   "flip order",
@@ -622,6 +734,13 @@
   "normal case",
   "fix caps lock",
   "lowercase sentence"
+ ],
+ "sentence-counter": [
+  "sentence count",
+  "count sentences",
+  "sentence length",
+  "average sentence",
+  "long sentences"
  ],
  "shuffle-lines": [
   "shuffle lines",
@@ -718,6 +837,22 @@
   "classname",
   "convert"
  ],
+ "syllable-counter": [
+  "syllable count",
+  "syllables",
+  "haiku",
+  "poem meter",
+  "count syllables",
+  "5-7-5"
+ ],
+ "text-analyzer": [
+  "text analysis",
+  "text statistics",
+  "vocabulary",
+  "lexical density",
+  "writing stats",
+  "analyze text"
+ ],
  "text-ascii-codes": [
   "ascii",
   "char code",
@@ -733,6 +868,14 @@
   "text to binary",
   "binary to text",
   "bytes"
+ ],
+ "text-diff": [
+  "diff",
+  "compare text",
+  "text compare",
+  "differences",
+  "what changed",
+  "unified diff"
  ],
  "text-encoding-converter-utf-8-latin-1-utf-16": [
   "encoding",
@@ -888,6 +1031,14 @@
   "reading time",
   "essay",
   "length"
+ ],
+ "word-frequency-counter": [
+  "word frequency",
+  "most used words",
+  "word count list",
+  "frequent words",
+  "concordance",
+  "overused words"
  ],
  "xml-formatter": [
   "xml",
