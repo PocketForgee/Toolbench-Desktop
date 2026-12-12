@@ -6,6 +6,7 @@ pub mod db;
 pub mod font;
 pub mod image;
 pub mod info;
+pub mod layout;
 pub mod meta;
 pub mod ops;
 mod ops2;

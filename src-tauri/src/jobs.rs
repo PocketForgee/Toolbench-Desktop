@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use engine::{archive, font, image, info, meta, ops, stego, Error};
+use engine::{archive, font, image, info, layout, meta, ops, stego, Error};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
@@ -207,6 +207,104 @@ pub async fn run_job(
                     text: Some(text),
                 })
             }
+            "image-compose" | "image-gif" => {
+                let p: ops::Pipeline = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+                let name = opts.get("name").and_then(|v| v.as_str()).unwrap_or("combined").to_string();
+                let total = inputs.len();
+                let mut files: Vec<Option<Result<File, Error>>> = inputs.into_iter().map(|(_, f)| Some(f)).collect();
+                let mut load = |i: usize| -> Result<Vec<u8>, Error> {
+                    if cancel.load(Ordering::Relaxed) {
+                        return Err(Error::Cancelled);
+                    }
+                    let b = files[i].take().ok_or_else(|| Error::Engine("file read twice".into()))?.and_then(read_all)?;
+                    let _ = on_progress.send(Progress { index: i, done: i + 1, total, error: None });
+                    Ok(b)
+                };
+                let (bytes, ext, mime) = if tool == "image-gif" {
+                    let side = opts.get("side").and_then(|v| v.as_u64()).unwrap_or(480) as u32;
+                    let delay = opts.get("delay").and_then(|v| v.as_u64()).unwrap_or(500) as u32;
+                    let looped = opts.get("loop").and_then(|v| v.as_bool()).unwrap_or(true);
+                    (layout::gif(total, &mut load, side, delay, looped)?, "gif", "image/gif")
+                } else {
+                    let c: layout::Compose = serde_json::from_value(opts.get("layout").cloned().unwrap_or_default()).map_err(|e| Error::Engine(e.to_string()))?;
+                    let o = ops::finish(layout::compose(total, &mut load, &c)?, None, &p)?;
+                    (o.bytes, o.format.ext(), o.format.mime())
+                };
+                one_output(&dir, &format!("{name}.{ext}"), &bytes, mime, None)
+            }
+            "image-split" => {
+                let p: ops::Pipeline = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+                let mode = opts.get("mode").and_then(|v| v.as_str()).unwrap_or("grid").to_string();
+                let rows = opts.get("rows").and_then(|v| v.as_u64()).unwrap_or(1) as u32;
+                let cols = opts.get("cols").and_then(|v| v.as_u64()).unwrap_or(3) as u32;
+                let total = inputs.len();
+                let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+                let mut seen = HashSet::new();
+                for (i, (name, file)) in inputs.into_iter().enumerate() {
+                    if cancel.load(Ordering::Relaxed) {
+                        return Err(Error::Cancelled);
+                    }
+                    let r = (|| -> Result<Vec<Part>, Error> {
+                        let b = file.and_then(read_all)?;
+                        let mut parts = Vec::new();
+                        if mode == "frames" {
+                            let frames = layout::gif_frames(&b, 500)?;
+                            let w = frames.len().to_string().len();
+                            for (k, (f, ms)) in frames.into_iter().enumerate() {
+                                let o = ops::finish(f, None, &p)?;
+                                parts.push((format!("{}-frame{:0w$}-{ms}ms.{}", stem(&name), k + 1, o.format.ext()), o.bytes, o.format.mime()));
+                            }
+                        } else {
+                            // The pipeline's steps (a crop to the right shape) run first, then the cut.
+                            let img = ops::apply_ops(image::decode(&b)?.to_rgba8(), &p.ops)?;
+                            let fmt = ops::Pipeline { ops: vec![], ..p.clone() };
+                            let tiles = layout::split(&img, rows, cols)?;
+                            let n = tiles.len();
+                            for (k, t) in tiles.into_iter().enumerate() {
+                                let o = ops::finish(t, ops::source_format(&b), &fmt)?;
+                                // Instagram posts the last tile first, so number them in posting order too.
+                                let post = n - k;
+                                parts.push((format!("{}-{:02}-post{post}.{}", stem(&name), k + 1, o.format.ext()), o.bytes, o.format.mime()));
+                            }
+                        }
+                        Ok(parts)
+                    })();
+                    match r {
+                        Ok(parts) => {
+                            for (n, bytes, mime) in parts {
+                                let n = archive::unique_name(&n, &mut seen);
+                                let path = dir.join(&n);
+                                std::fs::write(&path, &bytes)?;
+                                out.outputs.push(OutFile { index: i, path: path.to_string_lossy().into(), name: n, size: bytes.len() as u64, mime: mime.into() });
+                            }
+                            let _ = on_progress.send(Progress { index: i, done: i + 1, total, error: None });
+                        }
+                        Err(e) => {
+                            let _ = on_progress.send(Progress { index: i, done: i + 1, total, error: Some(e.to_string()) });
+                            out.errors.push((i, e.to_string()));
+                        }
+                    }
+                }
+                Ok(out)
+            }
+            "image-icons" => {
+                // opts.set: [[path in the zip, size]], opts.ico: sizes for favicon.ico, opts.extra: [[path, text]].
+                let set: Vec<(String, u32)> = serde_json::from_value(opts.get("set").cloned().unwrap_or_default()).map_err(|e| Error::Engine(e.to_string()))?;
+                let ico: Vec<u32> = serde_json::from_value(opts.get("ico").cloned().unwrap_or_default()).unwrap_or_default();
+                let extra: Vec<(String, String)> = serde_json::from_value(opts.get("extra").cloned().unwrap_or_default()).unwrap_or_default();
+                let round = opts.get("round").and_then(|v| v.as_bool()).unwrap_or(false);
+                let zip_name = opts.get("name").and_then(|v| v.as_str()).unwrap_or("icons").to_string();
+                let (_, file) = inputs.into_iter().next().ok_or_else(|| Error::User("Pick a picture.".into()))?;
+                let b = file.and_then(read_all)?;
+                let mut files = layout::icons(&b, &set, round)?;
+                if !ico.is_empty() {
+                    files.insert(0, ("favicon.ico".into(), layout::multi_ico(&b, &ico)?));
+                }
+                files.extend(extra.into_iter().map(|(n, t)| (n, t.into_bytes())));
+                let z = layout::zip_tree(&files)?;
+                let _ = on_progress.send(Progress { index: 0, done: 1, total: 1, error: None });
+                one_output(&dir, &format!("{zip_name}.zip"), &z, "application/zip", opts.get("note").and_then(|v| v.as_str()).map(String::from))
+            }
             "exif-remover" => {
                 let keep_icc = opts.get("keepIcc").and_then(|v| v.as_bool()).unwrap_or(true);
                 each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
@@ -246,6 +344,19 @@ pub async fn run_job(
     .and_then(|r| r.map_err(|e| e.to_string()));
     jobs.0.lock().unwrap().remove(&id);
     result
+}
+
+/// One file a job made: name, bytes, MIME type.
+type Part = (String, Vec<u8>, &'static str);
+
+fn one_output(dir: &Path, name: &str, bytes: &[u8], mime: &str, text: Option<String>) -> Result<JobResult, Error> {
+    let path = dir.join(name);
+    std::fs::write(&path, bytes)?;
+    Ok(JobResult {
+        outputs: vec![OutFile { index: 0, path: path.to_string_lossy().into(), name: name.into(), size: bytes.len() as u64, mime: mime.into() }],
+        errors: vec![],
+        text,
+    })
 }
 
 /// One output per input, in parallel: `work(name, bytes)` returns (output name, bytes, mime).

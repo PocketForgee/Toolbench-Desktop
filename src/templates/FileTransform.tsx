@@ -294,6 +294,11 @@ export function FileTransform({ def }: { def: AnyDef }) {
                 {st.result.text}
               </div>
             </Card>
+            {t.count > 0 && (
+              <Button className="mt-2" onClick={() => copyText(st.result!.text!)}>
+                Copy
+              </Button>
+            )}
           </Section>
         )}
         <Section
@@ -393,7 +398,9 @@ export function FileTransform({ def }: { def: AnyDef }) {
             </Button>
           ) : (
             <Button variant="primary" grow icon="save" onClick={save}>
-              {spec.many ? "Save ZIP" : `Save ${plural(spec, t.count)}`}
+              {spec.many
+                ? `Save ${(st.result?.outputs[0]?.name.split(".").pop() ?? "file").toUpperCase()}`
+                : `Save ${plural(spec, t.count)}`}
             </Button>
           )}
         </ActionBar>

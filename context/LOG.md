@@ -179,3 +179,17 @@ One entry per working session, newest at the bottom: what was built, what was de
 - **Fuzz fixes, found by this batch's full runs:**
   - Semver: npm collapses a range to `*` when any `||` set is "any" (`>=0.x`), so `0.2.0-rc.2` doesn't match `>0.2.0-alpha || >=0.x`. Ours now matches npm.
   - Pros and cons crashed on a U+2028 line separator: four `.*` parsers now use the `s` flag.
+- **Batch 17, layouts, splits and icon sets (17):** new `crates/engine/src/layout.rs`, built around four jobs.
+  - **Engine.**
+    - `compose`: stitch, grid (and a collage that fills a set frame, with the short last row widened), mosaic, and print sheet at real mm sizes with 300 dpi and cut lines. Each photo is loaded and shrunk one at a time, so 400 photos never sit in memory at full size.
+    - `gif` (animated), `split`, `gif_frames`, `icons` (with `*_round` circles), `multi_ico` (one .ico holding 16/32/48), and `zip_tree` (keeps folders).
+    - `ops::finish` and `ops::apply_ops` were split out of `run` so the other jobs encode the same way.
+    - Jobs: `image-compose`, `image-gif`, `image-split` (grid, or GIF frames) and `image-icons` (one ZIP, plus a note).
+  - **TS helpers:** `composeTool` and `splitTool`.
+  - **Tools:**
+    - stitch vertical and side by side, combiner, contact sheet, collage, sprite sheet, photo mosaic, GIF maker;
+    - print layout (4×6/5×7/A4/Letter, turns the page if more fit) and passport/ID sheets (6 sizes; the text says to check the office's rules);
+    - splitter, Instagram grid (3:4/4:5/1:1, names carry the posting order), panorama carousel, GIF frames;
+    - favicon set (ico, PNGs, apple-touch, manifest, head.html) and app icons (Android mipmaps square and round, Play 512, iOS 20–1024, web);
+    - exam form photo/signature resizer (presets; the text says to check your notice).
+  - **FileTransform:** found text now has a Copy button when files also came out, and one-output tools say "Save PNG", "Save ZIP" and so on.

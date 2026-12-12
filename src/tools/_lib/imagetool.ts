@@ -148,3 +148,55 @@ export function perFile(text: string): [string, string[]][] {
       return [name, rest.filter((l) => l.trim() !== "")];
     });
 }
+
+/** Many photos in, one picture out (engine `layout::compose`): stitches, grids, sheets, mosaics. */
+export function composeTool<Opt extends object>(
+  m: Omit<Meta<Opt>, "ops" | "job" | "encode"> & {
+    layout: (o: Opt) => object;
+    encode: (o: Opt) => Encode;
+    out: string;
+  },
+): ToolDef<FileJob, FileResult, Opt> {
+  return imageTool<Opt>({
+    ...m,
+    file: { many: true, noun: ["photo", "photos"], hint: "Pick the photos in the order you want them.", ...m.file },
+    job: {
+      tool: "image-compose",
+      opts: (o) => ({ ops: [], quality: 85, ...m.encode(o), layout: m.layout(o), name: m.out }),
+    },
+  });
+}
+
+/** One photo in, many pieces out (engine `layout::split`), after optional steps such as a crop to shape. */
+export function splitTool<Opt extends object>(
+  m: Omit<Meta<Opt>, "job" | "encode"> & {
+    grid: (o: Opt) => { rows: number; cols: number };
+    encode?: (o: Opt) => Encode;
+  },
+): ToolDef<FileJob, FileResult, Opt> {
+  return imageTool<Opt>({
+    ...m,
+    job: {
+      tool: "image-split",
+      opts: (o) => ({
+        ops: m.ops?.(o) ?? [],
+        quality: 92,
+        format: "same",
+        ...m.encode?.(o),
+        mode: "grid",
+        ...m.grid(o),
+      }),
+    },
+  });
+}
+
+export const OUT_FIELD: OptionField = {
+  key: "format",
+  label: "Save as",
+  type: "segmented",
+  choices: [
+    ["jpg", "JPG"],
+    ["png", "PNG"],
+    ["webp", "WebP"],
+  ],
+};

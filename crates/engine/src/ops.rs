@@ -279,6 +279,31 @@ pub fn run(bytes: &[u8], p: &Pipeline) -> Result<Output, Error> {
             return Err(user("The result would be too large (over 67 megapixels)."));
         }
     }
+    finish(img, input, p)
+}
+
+/// The steps on an already decoded picture (for jobs that cut or lay out afterwards).
+pub fn apply_ops(mut img: RgbaImage, ops: &[Op]) -> Result<RgbaImage, Error> {
+    for op in ops {
+        img = apply(img, op)?;
+        if img.width() as u64 * img.height() as u64 > MAX_PIXELS {
+            return Err(user("The result would be too large (over 67 megapixels)."));
+        }
+    }
+    Ok(img)
+}
+
+pub fn source_format(bytes: &[u8]) -> Option<ImageFormat> {
+    image::guess_format(bytes).ok()
+}
+
+/// Encodes a finished picture as the pipeline says (format, quality, background, DPI, size target).
+/// `input` is the source format, for `same`; None means PNG.
+pub fn finish(
+    mut img: RgbaImage,
+    input: Option<ImageFormat>,
+    p: &Pipeline,
+) -> Result<Output, Error> {
     let format = match p.format {
         OutFormat::Same => match input {
             Some(ImageFormat::Jpeg) => Format::Jpg,

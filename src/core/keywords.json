@@ -93,6 +93,12 @@
   "jumble solver",
   "wordle helper"
  ],
+ "app-icon-generator": [
+  "app icon generator",
+  "android launcher icons",
+  "ios app icon sizes",
+  "play store icon 512"
+ ],
  "area-converter": [
   "area converter",
   "sq ft to sq m",
@@ -572,6 +578,12 @@
   "french press ratio",
   "espresso ratio"
  ],
+ "collage-maker": [
+  "photo collage",
+  "collage maker",
+  "photo grid for instagram",
+  "picture collage"
+ ],
  "color-blindness-check-image": [
   "check chart for color blindness",
   "colour blind accessibility check",
@@ -686,6 +698,12 @@
   "share contact",
   "vcf qr",
   "add to contacts qr"
+ ],
+ "contact-sheet": [
+  "contact sheet",
+  "thumbnail sheet",
+  "photo overview page",
+  "proof sheet"
  ],
  "contrast-checker": [
   "contrast checker",
@@ -1215,6 +1233,12 @@
   "study days left",
   "exam dates"
  ],
+ "exam-form-photo-and-signature-resizer": [
+  "exam photo resize",
+  "signature resize 20kb",
+  "photo for online form",
+  "ssc ibps photo size"
+ ],
  "exif-remover": [
   "remove exif",
   "remove location from photo",
@@ -1328,6 +1352,12 @@
   "normalize text",
   "unfancy",
   "searchable text"
+ ],
+ "favicon-generator": [
+  "favicon generator",
+  "website icon",
+  "favicon ico from png",
+  "apple touch icon"
  ],
  "fence-calculator": [
   "fence calculator",
@@ -1494,6 +1524,18 @@
   "greatest common divisor",
   "least common multiple",
   "highest common factor"
+ ],
+ "gif-frame-extractor": [
+  "extract gif frames",
+  "gif to images",
+  "split gif into frames",
+  "gif to png sequence"
+ ],
+ "gif-maker": [
+  "gif maker",
+  "photos to gif",
+  "animated gif from images",
+  "make a gif"
  ],
  "gif-to-png": [
   "gif to png",
@@ -1885,6 +1927,12 @@
   "ibw",
   "target weight"
  ],
+ "image-combiner": [
+  "combine images",
+  "merge photos into one",
+  "put pictures together",
+  "join images"
+ ],
  "image-compare": [
   "compare two images",
   "find differences between pictures",
@@ -1989,6 +2037,12 @@
   "straighten picture",
   "rotate by angle"
  ],
+ "image-splitter": [
+  "split image",
+  "cut image into pieces",
+  "image grid cutter",
+  "divide picture into tiles"
+ ],
  "image-to-ascii-art": [
   "ascii art from photo",
   "text art generator",
@@ -2030,6 +2084,12 @@
   "buttermilk substitute",
   "egg replacement",
   "cooking swaps"
+ ],
+ "instagram-grid-splitter": [
+  "instagram grid",
+  "split photo for instagram profile",
+  "giant square instagram",
+  "3x3 grid post"
  ],
  "instagram-post-1080-1080": [
   "instagram post size",
@@ -2891,6 +2951,12 @@
   "random palette",
   "css variables"
  ],
+ "panorama-carousel-splitter": [
+  "panorama carousel",
+  "seamless instagram carousel",
+  "split panorama into slides",
+  "swipeable panorama"
+ ],
  "paper-size-reference": [
   "paper sizes",
   "a4 size",
@@ -2927,6 +2993,12 @@
   "eff wordlist",
   "random words",
   "xkcd"
+ ],
+ "passport-and-id-photo-maker-print-sheet": [
+  "passport photo",
+  "passport size photo sheet",
+  "id photo print",
+  "visa photo 2x2"
  ],
  "password-breach-check-online-k-anonymity": [
   "have i been pwned",
@@ -3030,6 +3102,18 @@
   "tel link",
   "normalize numbers",
   "mobile number"
+ ],
+ "photo-mosaic": [
+  "photo mosaic",
+  "picture made of pictures",
+  "mosaic from photos",
+  "image mosaic maker"
+ ],
+ "photo-print-layout-4x6-a4-sheets": [
+  "print photos on a4",
+  "photo print layout",
+  "multiple photos on one page",
+  "wallet size prints"
  ],
  "photo-to-pencil-sketch": [
   "pencil sketch",
@@ -3951,6 +4035,12 @@
   "share bill",
   "itemised split"
  ],
+ "sprite-sheet-generator": [
+  "sprite sheet",
+  "texture atlas",
+  "game sprites in one image",
+  "css sprite"
+ ],
  "sql-formatter": [
   "sql",
   "format",
@@ -4040,6 +4130,18 @@
   "pedometer",
   "step length",
   "walking calories"
+ ],
+ "stitch-images-side-by-side": [
+  "images side by side",
+  "before and after photo",
+  "join photos horizontally",
+  "combine two pictures"
+ ],
+ "stitch-screenshots-vertical": [
+  "stitch screenshots",
+  "long screenshot",
+  "join screenshots vertically",
+  "combine chat screenshots"
  ],
  "stock-average-calculator": [
   "stock average",
