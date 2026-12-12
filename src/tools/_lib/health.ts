@@ -1,5 +1,6 @@
 // Shared by the health tools: body measurements in either unit system, and the estimate line every result carries.
-import { ToolError, type OptionField } from "../../core/types";
+import type { OptionField } from "../../core/types";
+import { num } from "./calc";
 
 export const est = (formula: string) => `${formula}. This is an estimate, not medical advice.`;
 
@@ -25,11 +26,6 @@ export const HEIGHT_FIELDS: OptionField[] = [
   { key: "inch", label: "and", type: "number", min: 0, max: 11.9, step: 0.5, unit: "in", when: (o) => !metric(o) },
 ];
 
-const num = (v: unknown, what: string, lo: number, hi: number) => {
-  if (typeof v !== "number" || !Number.isFinite(v) || v < lo || v > hi)
-    throw new ToolError(`${what} must be from ${lo} to ${hi}.`);
-  return v;
-};
 export const LB = 0.45359237;
 export const kgOf = (o: Partial<Body>) =>
   o.unit === "imperial" ? num(o.lb, "Weight", 2, 1100) * LB : num(o.kg, "Weight", 1, 500);

@@ -24,6 +24,14 @@
   "design spacing",
   "snap to grid"
  ],
+ "ac-size-btu-ton-calculator": [
+  "ac size",
+  "btu calculator",
+  "ac tonnage",
+  "what size air conditioner",
+  "1.5 ton ac",
+  "room ac"
+ ],
  "add-subtract-days": [
   "add days to date",
   "date after days",
@@ -126,6 +134,14 @@
   "binary to text",
   "mime"
  ],
+ "battery-life-calculator": [
+  "battery life",
+  "mah calculator",
+  "how long will battery last",
+  "runtime",
+  "duty cycle",
+  "power bank"
+ ],
  "bcrypt-and-argon2-hash-tool": [
   "bcrypt generator",
   "argon2 hash",
@@ -181,6 +197,14 @@
   "calm down",
   "anxiety breathing",
   "paced breathing"
+ ],
+ "brick-calculator": [
+  "brick calculator",
+  "how many bricks",
+  "bricks per square metre",
+  "brick wall",
+  "mortar",
+  "blockwork"
  ],
  "browser-info": [
   "browser info",
@@ -331,6 +355,14 @@
   "compounding",
   "future value",
   "monthly compounding"
+ ],
+ "concrete-calculator": [
+  "concrete calculator",
+  "cubic yards",
+  "concrete bags",
+  "slab volume",
+  "cement sand aggregate",
+  "m20 mix"
  ],
  "constant-case": [
   "constant case",
@@ -803,6 +835,14 @@
   "unfancy",
   "searchable text"
  ],
+ "fence-calculator": [
+  "fence calculator",
+  "fence posts",
+  "pickets",
+  "fence panels",
+  "post spacing",
+  "fence materials"
+ ],
  "fetch-code-generator": [
   "fetch code",
   "javascript fetch",
@@ -843,6 +883,14 @@
   "fd interest",
   "term deposit",
   "bank fd"
+ ],
+ "flooring-calculator": [
+  "flooring calculator",
+  "laminate",
+  "vinyl plank",
+  "hardwood floor",
+  "boxes of flooring",
+  "floor area"
  ],
  "font-converter-ttf-otf-woff-woff2": [
   "ttf to woff2",
@@ -988,6 +1036,14 @@
   "payment of gratuity act",
   "gratuity formula",
   "leaving job"
+ ],
+ "gravel-and-mulch-calculator": [
+  "gravel calculator",
+  "mulch calculator",
+  "cubic yards of mulch",
+  "tonnes of gravel",
+  "topsoil",
+  "landscaping"
  ],
  "group-expense-settle-up": [
   "split expenses",
@@ -1256,6 +1312,14 @@
   "workout timer",
   "round timer"
  ],
+ "inverter-ups-backup-calculator": [
+  "inverter backup",
+  "ups backup time",
+  "battery backup calculator",
+  "inverter battery",
+  "how long will inverter run",
+  "va rating"
+ ],
  "invisible-character-detector": [
   "invisible characters",
   "zero width space",
@@ -1495,6 +1559,14 @@
   "marla to sq ft",
   "guntha to acre",
   "land converter"
+ ],
+ "led-resistor-calculator": [
+  "led resistor",
+  "current limiting resistor",
+  "led series resistor",
+  "resistor for led",
+  "ohms law led",
+  "forward voltage"
  ],
  "length-converter": [
   "length converter",
@@ -1864,6 +1936,14 @@
   "cycle calculator",
   "trying to conceive"
  ],
+ "paint-calculator": [
+  "paint calculator",
+  "how much paint",
+  "litres of paint",
+  "gallons of paint",
+  "wall paint",
+  "room painting"
+ ],
  "palette-generator": [
   "color palette",
   "color scheme",
@@ -2230,6 +2310,14 @@
   "n-grams",
   "editing"
  ],
+ "resistor-color-code": [
+  "resistor color code",
+  "resistor colour code",
+  "resistor bands",
+  "resistor value",
+  "4 band resistor",
+  "5 band resistor"
+ ],
  "responsive-font-calculator": [
   "fluid typography",
   "css clamp",
@@ -2512,6 +2600,14 @@
   "pinterest size",
   "image for whatsapp dp"
  ],
+ "solar-panel-sizing": [
+  "solar panel calculator",
+  "how many solar panels",
+  "solar system size",
+  "kw solar",
+  "peak sun hours",
+  "off grid battery"
+ ],
  "sort-lines": [
   "sort lines",
   "alphabetical order",
@@ -2602,6 +2698,14 @@
   "authorized_keys",
   "github ssh",
   "openssh"
+ ],
+ "stair-calculator": [
+  "stair calculator",
+  "riser height",
+  "tread depth",
+  "stringer length",
+  "staircase",
+  "steps"
  ],
  "steganography-hide-text-in-image": [
   "steganography",
@@ -2863,6 +2967,14 @@
   "threads post",
   "bluesky thread",
   "long post splitter"
+ ],
+ "tile-calculator": [
+  "tile calculator",
+  "how many tiles",
+  "floor tiles",
+  "wall tiles",
+  "grout gap",
+  "tiles per box"
  ],
  "time-calculator": [
   "time calculator",
@@ -3130,6 +3242,14 @@
   "gallon to litre",
   "cubic feet to litres"
  ],
+ "wallpaper-calculator": [
+  "wallpaper calculator",
+  "how many rolls",
+  "wallpaper rolls",
+  "pattern repeat",
+  "wall covering",
+  "drops per roll"
+ ],
  "water-intake-calculator": [
   "water intake",
   "how much water",
@@ -3137,6 +3257,14 @@
   "daily water",
   "litres of water",
   "glasses of water"
+ ],
+ "water-tank-volume": [
+  "water tank volume",
+  "tank capacity",
+  "litres in tank",
+  "cylinder volume",
+  "overhead tank",
+  "sump capacity"
  ],
  "web-app-manifest-generator": [
   "manifest.json",
@@ -3192,6 +3320,14 @@
   "visible spaces",
   "line endings",
   "crlf"
+ ],
+ "wire-gauge-and-voltage-drop-calculator": [
+  "voltage drop",
+  "wire gauge",
+  "cable size",
+  "awg to mm2",
+  "cable length",
+  "wire size calculator"
  ],
  "word-counter": [
   "count",
