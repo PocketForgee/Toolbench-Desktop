@@ -182,6 +182,14 @@
   "instagram bold",
   "unicode bold"
  ],
+ "bookmark-manager": [
+  "bookmark manager",
+  "save links",
+  "reading list",
+  "link organizer",
+  "import bookmarks",
+  "favorites"
+ ],
  "border-radius": [
   "border-radius",
   "rounded corners",
@@ -646,6 +654,14 @@
   "convert decimal",
   "approximate fraction"
  ],
+ "decision-matrix": [
+  "decision matrix",
+  "weighted scoring",
+  "pugh matrix",
+  "compare options",
+  "decision making",
+  "prioritization matrix"
+ ],
  "decrypt-text": [
   "decrypt text",
   "unlock text",
@@ -741,6 +757,14 @@
   "shift length",
   "work hours",
   "overnight"
+ ],
+ "eisenhower-matrix": [
+  "eisenhower matrix",
+  "urgent important",
+  "priority matrix",
+  "prioritize tasks",
+  "do schedule delegate delete",
+  "task triage"
  ],
  "email-header-analyzer": [
   "email headers",
@@ -1383,6 +1407,14 @@
   "copy svg icon",
   "free icons"
  ],
+ "ics-event-creator": [
+  "ics file",
+  "calendar invite",
+  "ical event",
+  "add to calendar",
+  "ics generator",
+  "calendar file"
+ ],
  "ideal-weight-calculator": [
   "ideal weight",
   "ideal body weight",
@@ -1931,6 +1963,22 @@
   "internal temperature",
   "meat thermometer"
  ],
+ "meeting-cost-calculator": [
+  "meeting cost",
+  "cost of a meeting",
+  "meeting calculator",
+  "salary cost of meetings",
+  "recurring meeting cost",
+  "meeting roi"
+ ],
+ "meeting-time-planner-multi-time-zone": [
+  "meeting planner",
+  "time zone meeting",
+  "best time to meet",
+  "world time overlap",
+  "schedule across time zones",
+  "working hours overlap"
+ ],
  "meta-tag-generator": [
   "meta tags",
   "open graph",
@@ -2332,6 +2380,14 @@
   "solve for x",
   "inverse proportion"
  ],
+ "pros-and-cons-list": [
+  "pros and cons",
+  "pros cons list",
+  "weigh a decision",
+  "should i",
+  "benjamin franklin method",
+  "decision helper"
+ ],
  "punycode-idn-converter": [
   "punycode",
   "idn",
@@ -2395,6 +2451,14 @@
   "token",
   "test data",
   "alphanumeric"
+ ],
+ "random-team-generator": [
+  "random team generator",
+  "split into groups",
+  "team picker",
+  "random groups",
+  "group maker",
+  "pair generator"
  ],
  "ratio-calculator": [
   "ratio",
@@ -3224,6 +3288,14 @@
   "3d text",
   "long shadow"
  ],
+ "text-snippet-library": [
+  "text snippets",
+  "canned responses",
+  "saved replies",
+  "text expander",
+  "clipboard snippets",
+  "quick text"
+ ],
  "text-template-filler-mail-merge": [
   "mail merge",
   "fill template",
@@ -3263,6 +3335,14 @@
   "wall tiles",
   "grout gap",
   "tiles per box"
+ ],
+ "time-blocker": [
+  "time blocking",
+  "day schedule",
+  "plan my day",
+  "timeboxing",
+  "daily timetable",
+  "task schedule"
  ],
  "time-calculator": [
   "time calculator",

@@ -70,3 +70,56 @@ export function parseOffset(s: unknown): number {
 }
 export const hhmm = (ms: number, offsetMin: number) =>
   new Date(ms + offsetMin * 60000 + 30000).toISOString().slice(11, 16);
+
+/** Minutes east of UTC in an IANA zone at a moment; a ToolError for an unknown zone. */
+export function zoneOffset(ms: number, tz: string): number {
+  let f: Intl.DateTimeFormat;
+  try {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+  } catch {
+    throw new ToolError(
+      `"${String(tz).slice(0, 40)}" isn't a time zone. Use a name like Asia/Kolkata or Europe/London.`,
+    );
+  }
+  const p = Object.fromEntries(f.formatToParts(ms).map((x) => [x.type, x.value]));
+  const asUtc = Date.UTC(+p.year!, +p.month! - 1, +p.day!, +p.hour! % 24, +p.minute!, +p.second!);
+  return Math.round((asUtc - Math.floor(ms / 1000) * 1000) / 60000);
+}
+
+/** A wall-clock time in an IANA zone → UTC ms (for a time skipped by a clock change, the later reading). */
+export function zonedToUtc(dayUtc: number, minutes: number, tz: string): number {
+  const wall = dayUtc + minutes * 60000;
+  let t = wall - zoneOffset(wall, tz) * 60000;
+  t = wall - zoneOffset(t, tz) * 60000;
+  return t;
+}
+
+/** "90", "45m", "1h", "1h30", "1:30", "2.5h" → minutes. */
+export function minutesIn(s: unknown): number | null {
+  const t = String(s ?? "")
+    .trim()
+    .toLowerCase();
+  let m = /^(\d+):([0-5]\d)$/.exec(t);
+  if (m) return +m[1]! * 60 + +m[2]!;
+  m = /^(?:(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+)\s*m?(?:in(?:utes?|s)?)?)?$/.exec(t);
+  if (m && (m[1] || m[2])) return Math.round((m[1] ? +m[1] * 60 : 0) + (m[2] ? +m[2] : 0));
+  return null;
+}
+
+/** "09:30" → minutes after midnight. */
+export function clockIn(s: unknown, field = "time"): number {
+  const m = /^\s*([01]?\d|2[0-3]):([0-5]\d)\s*$/.exec(String(s ?? ""));
+  if (!m) throw new ToolError(`Write the ${field} as HH:MM, like 09:30.`);
+  return +m[1]! * 60 + +m[2]!;
+}
+export const clockOut = (min: number) =>
+  `${String(Math.floor((((min % 1440) + 1440) % 1440) / 60)).padStart(2, "0")}:${String(((min % 60) + 60) % 60).padStart(2, "0")}`;

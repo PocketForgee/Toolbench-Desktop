@@ -11,6 +11,7 @@ import {
   Options,
   Preview,
   previewOf,
+  saveText,
   SendTo,
   type AnyDef,
 } from "./common";
@@ -73,6 +74,11 @@ export function Generator({ def }: { def: AnyDef }) {
             <Button icon="flow" onClick={() => setRound((r) => r + 1)}>
               Again
             </Button>
+            {def.save && (
+              <Button disabled={!out} onClick={() => out && void saveText(def.save!.name, out, def.save!.mime)}>
+                Save
+              </Button>
+            )}
             <Button variant="primary" grow disabled={!out} onClick={() => out && copyText(out)}>
               Copy
             </Button>
