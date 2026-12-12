@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use engine::{archive, font, image, meta, stego, Error};
+use engine::{archive, font, image, meta, ops, stego, Error};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
@@ -144,6 +144,15 @@ pub async fn run_job(
                 each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
                     let out = image::canvas(&b, &o)?;
                     Ok((format!("{}-{}x{}.{}", stem(name), o.width, o.height, o.format.ext()), out, o.format.mime()))
+                })
+            }
+            "image-ops" => {
+                let p: ops::Pipeline = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+                let suffix = opts.get("suffix").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                // shortcut: a missed size target still saves the smallest try; the UI shows each file's size.
+                each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
+                    let o = ops::run(&b, &p)?;
+                    Ok((format!("{}{suffix}.{}", stem(name), o.format.ext()), o.bytes, o.format.mime()))
                 })
             }
             "exif-remover" => {

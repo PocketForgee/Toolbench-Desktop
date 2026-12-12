@@ -9,8 +9,9 @@ use zip::{CompressionMethod, ZipWriter};
 use crate::Error;
 
 const STORED_EXTS: &[&str] = &[
-    "jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "avif", "mp4", "mov", "webm", "mkv", "mp3", "m4a", "aac", "ogg",
-    "opus", "flac", "zip", "7z", "rar", "gz", "tgz", "xz", "zst", "bz2", "docx", "xlsx", "pptx", "epub", "apk",
+    "jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "avif", "mp4", "mov", "webm", "mkv",
+    "mp3", "m4a", "aac", "ogg", "opus", "flac", "zip", "7z", "rar", "gz", "tgz", "xz", "zst",
+    "bz2", "docx", "xlsx", "pptx", "epub", "apk",
 ];
 
 /// A name that is safe inside a ZIP and unique within it: "a.jpg", "a (2).jpg", ...
@@ -21,9 +22,19 @@ pub fn unique_name(name: &str, seen: &mut HashSet<String>) -> String {
         .next()
         .unwrap_or(name)
         .chars()
-        .map(|c| if c.is_control() || "<>:\"|?*".contains(c) { '_' } else { c })
+        .map(|c| {
+            if c.is_control() || "<>:\"|?*".contains(c) {
+                '_'
+            } else {
+                c
+            }
+        })
         .collect();
-    let base = if base.trim().is_empty() || base == "." || base == ".." { "file".to_string() } else { base };
+    let base = if base.trim().is_empty() || base == "." || base == ".." {
+        "file".to_string()
+    } else {
+        base
+    };
     let (stem, ext) = match base.rfind('.') {
         Some(i) if i > 0 => (&base[..i], &base[i..]),
         _ => (base.as_str(), ""),
@@ -57,8 +68,11 @@ pub fn zip_files<W: Write + Seek, R: Read>(
     for (i, f) in files.into_iter().enumerate() {
         let (name, mut reader) = f?;
         let name = unique_name(&name, &mut seen);
-        let opts = SimpleFileOptions::default().compression_method(method_for(&name)).large_file(false);
-        zip.start_file(name, opts).map_err(|e| Error::Engine(e.to_string()))?;
+        let opts = SimpleFileOptions::default()
+            .compression_method(method_for(&name))
+            .large_file(false);
+        zip.start_file(name, opts)
+            .map_err(|e| Error::Engine(e.to_string()))?;
         std::io::copy(&mut reader, &mut zip)?;
         if !step(i) {
             return Err(Error::Cancelled);
@@ -86,23 +100,43 @@ mod tests {
     #[test]
     fn zip_round_trips_and_stores_photos() {
         let files = vec![
-            Ok(("notes.txt".to_string(), Cursor::new(b"hello hello hello hello".to_vec()))),
-            Ok(("photo.jpg".to_string(), Cursor::new(vec![0xFF, 0xD8, 1, 2, 3]))),
+            Ok((
+                "notes.txt".to_string(),
+                Cursor::new(b"hello hello hello hello".to_vec()),
+            )),
+            Ok((
+                "photo.jpg".to_string(),
+                Cursor::new(vec![0xFF, 0xD8, 1, 2, 3]),
+            )),
             Ok(("notes.txt".to_string(), Cursor::new(b"second".to_vec()))),
         ];
-        let out = zip_files(Cursor::new(Vec::new()), files, |_| true).unwrap().into_inner();
+        let out = zip_files(Cursor::new(Vec::new()), files, |_| true)
+            .unwrap()
+            .into_inner();
         let mut z = zip::ZipArchive::new(Cursor::new(out)).unwrap();
         assert_eq!(z.len(), 3);
         let mut s = String::new();
-        z.by_name("notes (2).txt").unwrap().read_to_string(&mut s).unwrap();
+        z.by_name("notes (2).txt")
+            .unwrap()
+            .read_to_string(&mut s)
+            .unwrap();
         assert_eq!(s, "second");
-        assert_eq!(z.by_name("photo.jpg").unwrap().compression(), CompressionMethod::Stored);
-        assert_eq!(z.by_name("notes.txt").unwrap().compression(), CompressionMethod::Deflated);
+        assert_eq!(
+            z.by_name("photo.jpg").unwrap().compression(),
+            CompressionMethod::Stored
+        );
+        assert_eq!(
+            z.by_name("notes.txt").unwrap().compression(),
+            CompressionMethod::Deflated
+        );
     }
 
     #[test]
     fn cancel_stops_the_zip() {
         let files = vec![Ok(("a.txt".to_string(), Cursor::new(vec![1u8])))];
-        assert!(matches!(zip_files(Cursor::new(Vec::new()), files, |_| false), Err(Error::Cancelled)));
+        assert!(matches!(
+            zip_files(Cursor::new(Vec::new()), files, |_| false),
+            Err(Error::Cancelled)
+        ));
     }
 }

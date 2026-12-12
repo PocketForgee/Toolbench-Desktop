@@ -12,13 +12,19 @@ fn bad(what: &str) -> Error {
     Error::User(format!("This font is damaged ({what})."))
 }
 fn u16_at(b: &[u8], o: usize) -> Result<u16, Error> {
-    b.get(o..o + 2).map(|x| u16::from_be_bytes([x[0], x[1]])).ok_or_else(|| bad("cut short"))
+    b.get(o..o + 2)
+        .map(|x| u16::from_be_bytes([x[0], x[1]]))
+        .ok_or_else(|| bad("cut short"))
 }
 fn u32_at(b: &[u8], o: usize) -> Result<u32, Error> {
-    b.get(o..o + 4).map(|x| u32::from_be_bytes([x[0], x[1], x[2], x[3]])).ok_or_else(|| bad("cut short"))
+    b.get(o..o + 4)
+        .map(|x| u32::from_be_bytes([x[0], x[1], x[2], x[3]]))
+        .ok_or_else(|| bad("cut short"))
 }
 fn tag_at(b: &[u8], o: usize) -> Result<[u8; 4], Error> {
-    b.get(o..o + 4).map(|x| [x[0], x[1], x[2], x[3]]).ok_or_else(|| bad("cut short"))
+    b.get(o..o + 4)
+        .map(|x| [x[0], x[1], x[2], x[3]])
+        .ok_or_else(|| bad("cut short"))
 }
 fn pad4(n: usize) -> usize {
     (n + 3) & !3
@@ -42,9 +48,13 @@ pub fn kind(b: &[u8]) -> Result<Kind, Error> {
     match b.get(..4) {
         Some(b"wOFF") => Ok(Kind::Woff),
         Some(b"wOF2") => Ok(Kind::Woff2),
-        Some(b"ttcf") => Err(Error::User("This is a font collection (TTC). Pick a single TTF or OTF.".into())),
+        Some(b"ttcf") => Err(Error::User(
+            "This is a font collection (TTC). Pick a single TTF or OTF.".into(),
+        )),
         Some([0, 1, 0, 0]) | Some(b"OTTO") | Some(b"true") => Ok(Kind::Sfnt),
-        _ => Err(Error::User("Not a font. Pick TTF, OTF, WOFF or WOFF2.".into())),
+        _ => Err(Error::User(
+            "Not a font. Pick TTF, OTF, WOFF or WOFF2.".into(),
+        )),
     }
 }
 
@@ -56,7 +66,9 @@ pub fn read_sfnt(b: &[u8]) -> Result<(u32, Vec<Table>), Error> {
     for i in 0..n {
         let e = 12 + i * 16;
         let (off, len) = (u32_at(b, e + 8)? as usize, u32_at(b, e + 12)? as usize);
-        let data = b.get(off..off + len).ok_or_else(|| bad("a table runs past the end"))?;
+        let data = b
+            .get(off..off + len)
+            .ok_or_else(|| bad("a table runs past the end"))?;
         out.push((tag_at(b, e)?, data.to_vec()));
     }
     Ok((flavor, out))
@@ -106,11 +118,20 @@ pub fn woff_decode(b: &[u8]) -> Result<(u32, Vec<Table>), Error> {
     let mut out = Vec::with_capacity(n);
     for i in 0..n {
         let e = 44 + i * 20;
-        let (off, comp, orig) = (u32_at(b, e + 4)? as usize, u32_at(b, e + 8)? as usize, u32_at(b, e + 12)? as usize);
-        let raw = b.get(off..off + comp).ok_or_else(|| bad("a WOFF table runs past the end"))?;
+        let (off, comp, orig) = (
+            u32_at(b, e + 4)? as usize,
+            u32_at(b, e + 8)? as usize,
+            u32_at(b, e + 12)? as usize,
+        );
+        let raw = b
+            .get(off..off + comp)
+            .ok_or_else(|| bad("a WOFF table runs past the end"))?;
         let data = if comp < orig {
             let mut v = Vec::with_capacity(orig);
-            flate2::read::ZlibDecoder::new(raw).take(orig as u64 + 1).read_to_end(&mut v).map_err(|_| bad("a WOFF table won't unpack"))?;
+            flate2::read::ZlibDecoder::new(raw)
+                .take(orig as u64 + 1)
+                .read_to_end(&mut v)
+                .map_err(|_| bad("a WOFF table won't unpack"))?;
             if v.len() != orig {
                 return Err(bad("a WOFF table has the wrong size"));
             }
@@ -133,9 +154,18 @@ pub fn woff_encode(flavor: u32, mut tables: Vec<Table>) -> Vec<u8> {
         let mut z = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::best());
         let _ = z.write_all(t);
         let z = z.finish().unwrap_or_default();
-        let body = if !z.is_empty() && z.len() < t.len() { &z } else { t };
+        let body = if !z.is_empty() && z.len() < t.len() {
+            &z
+        } else {
+            t
+        };
         dir.extend_from_slice(tag);
-        for v in [(base + data.len()) as u32, body.len() as u32, t.len() as u32, checksum(t)] {
+        for v in [
+            (base + data.len()) as u32,
+            body.len() as u32,
+            t.len() as u32,
+            checksum(t),
+        ] {
             dir.extend_from_slice(&v.to_be_bytes());
         }
         data.extend_from_slice(body);
@@ -157,10 +187,13 @@ pub fn woff_encode(flavor: u32, mut tables: Vec<Table>) -> Vec<u8> {
 
 // ---------- WOFF2 ----------
 const KNOWN: [&[u8; 4]; 63] = [
-    b"cmap", b"head", b"hhea", b"hmtx", b"maxp", b"name", b"OS/2", b"post", b"cvt ", b"fpgm", b"glyf", b"loca", b"prep", b"CFF ", b"VORG", b"EBDT",
-    b"EBLC", b"gasp", b"hdmx", b"kern", b"LTSH", b"PCLT", b"VDMX", b"vhea", b"vmtx", b"BASE", b"GDEF", b"GPOS", b"GSUB", b"EBSC", b"JSTF", b"MATH",
-    b"CBDT", b"CBLC", b"COLR", b"CPAL", b"SVG ", b"sbix", b"acnt", b"avar", b"bdat", b"bloc", b"bsln", b"cvar", b"fdsc", b"feat", b"fmtx", b"fvar",
-    b"gvar", b"hsty", b"just", b"lcar", b"mort", b"morx", b"opbd", b"prop", b"trak", b"Zapf", b"Silf", b"Glat", b"Gloc", b"Feat", b"Sill",
+    b"cmap", b"head", b"hhea", b"hmtx", b"maxp", b"name", b"OS/2", b"post", b"cvt ", b"fpgm",
+    b"glyf", b"loca", b"prep", b"CFF ", b"VORG", b"EBDT", b"EBLC", b"gasp", b"hdmx", b"kern",
+    b"LTSH", b"PCLT", b"VDMX", b"vhea", b"vmtx", b"BASE", b"GDEF", b"GPOS", b"GSUB", b"EBSC",
+    b"JSTF", b"MATH", b"CBDT", b"CBLC", b"COLR", b"CPAL", b"SVG ", b"sbix", b"acnt", b"avar",
+    b"bdat", b"bloc", b"bsln", b"cvar", b"fdsc", b"feat", b"fmtx", b"fvar", b"gvar", b"hsty",
+    b"just", b"lcar", b"mort", b"morx", b"opbd", b"prop", b"trak", b"Zapf", b"Silf", b"Glat",
+    b"Gloc", b"Feat", b"Sill",
 ];
 
 struct Cur<'a> {
@@ -169,7 +202,10 @@ struct Cur<'a> {
 }
 impl<'a> Cur<'a> {
     fn u8(&mut self) -> Result<u8, Error> {
-        let v = *self.b.get(self.p).ok_or_else(|| bad("WOFF2 data ends early"))?;
+        let v = *self
+            .b
+            .get(self.p)
+            .ok_or_else(|| bad("WOFF2 data ends early"))?;
         self.p += 1;
         Ok(v)
     }
@@ -187,7 +223,10 @@ impl<'a> Cur<'a> {
         Ok(v)
     }
     fn take(&mut self, n: usize) -> Result<&'a [u8], Error> {
-        let v = self.b.get(self.p..self.p + n).ok_or_else(|| bad("WOFF2 data ends early"))?;
+        let v = self
+            .b
+            .get(self.p..self.p + n)
+            .ok_or_else(|| bad("WOFF2 data ends early"))?;
         self.p += n;
         Ok(v)
     }
@@ -239,7 +278,9 @@ pub fn woff2_decode(b: &[u8]) -> Result<(u32, Vec<Table>), Error> {
     let mut c = Cur { b, p: 4 };
     let flavor = c.u32()?;
     if flavor == u32::from_be_bytes(*b"ttcf") {
-        return Err(Error::User("WOFF2 font collections aren't supported. Pick a single font.".into()));
+        return Err(Error::User(
+            "WOFF2 font collections aren't supported. Pick a single font.".into(),
+        ));
     }
     c.u32()?;
     let n = c.u16()? as usize;
@@ -250,12 +291,29 @@ pub fn woff2_decode(b: &[u8]) -> Result<(u32, Vec<Table>), Error> {
     let mut dir = Vec::with_capacity(n);
     for _ in 0..n {
         let flags = c.u8()?;
-        let tag = if flags & 0x3F == 63 { tag_at(b, c.p).inspect(|_| c.p += 4)? } else { *KNOWN[(flags & 0x3F) as usize] };
+        let tag = if flags & 0x3F == 63 {
+            tag_at(b, c.p).inspect(|_| c.p += 4)?
+        } else {
+            *KNOWN[(flags & 0x3F) as usize]
+        };
         let version = flags >> 6;
         let orig = c.base128()? as usize;
-        let transformed = if &tag == b"glyf" || &tag == b"loca" { version == 0 } else { version != 0 };
-        let len = if transformed { c.base128()? as usize } else { orig };
-        dir.push(Woff2Entry { tag, version, orig, len });
+        let transformed = if &tag == b"glyf" || &tag == b"loca" {
+            version == 0
+        } else {
+            version != 0
+        };
+        let len = if transformed {
+            c.base128()? as usize
+        } else {
+            orig
+        };
+        dir.push(Woff2Entry {
+            tag,
+            version,
+            orig,
+            len,
+        });
     }
     let total: usize = dir.iter().map(|e| e.len).sum();
     if total > 256 << 20 {
@@ -263,7 +321,10 @@ pub fn woff2_decode(b: &[u8]) -> Result<(u32, Vec<Table>), Error> {
     }
     let packed = c.take(comp_size)?;
     let mut data = Vec::with_capacity(total);
-    brotli::Decompressor::new(packed, 4096).take(total as u64 + 1).read_to_end(&mut data).map_err(|_| bad("the WOFF2 data won't unpack"))?;
+    brotli::Decompressor::new(packed, 4096)
+        .take(total as u64 + 1)
+        .read_to_end(&mut data)
+        .map_err(|_| bad("the WOFF2 data won't unpack"))?;
     if data.len() != total {
         return Err(bad("the WOFF2 tables have the wrong size"));
     }
@@ -289,7 +350,10 @@ pub fn woff2_decode(b: &[u8]) -> Result<(u32, Vec<Table>), Error> {
         if &e.tag == b"hmtx" && e.version == 1 {
             let mins = x_mins.as_ref().ok_or_else(|| bad("hmtx needs glyf"))?;
             let hhea = find(b"hhea").ok_or_else(|| bad("no hhea"))?.1;
-            tables.push((*b"hmtx", rebuild_hmtx(d, u16_at(hhea, 34)? as usize, mins, e.orig)?));
+            tables.push((
+                *b"hmtx",
+                rebuild_hmtx(d, u16_at(hhea, 34)? as usize, mins, e.orig)?,
+            ));
             continue;
         }
         tables.push((e.tag, d.to_vec()));
@@ -307,16 +371,33 @@ fn rebuild_glyf(t: &[u8]) -> Result<Glyf, Error> {
     let options = h.u16()?;
     let num = h.u16()? as usize;
     let long = h.u16()? != 0;
-    let sizes: Vec<usize> = (0..7).map(|_| h.u32().map(|v| v as usize)).collect::<Result<_, _>>()?;
+    let sizes: Vec<usize> = (0..7)
+        .map(|_| h.u32().map(|v| v as usize))
+        .collect::<Result<_, _>>()?;
     let mut streams = Vec::with_capacity(7);
     let mut p = h.p;
     for s in &sizes {
-        streams.push(t.get(p..p + s).ok_or_else(|| bad("glyf streams run past the end"))?);
+        streams.push(
+            t.get(p..p + s)
+                .ok_or_else(|| bad("glyf streams run past the end"))?,
+        );
         p += s;
     }
-    let overlap = if options & 1 != 0 { Some(t.get(p..p + num.div_ceil(8)).ok_or_else(|| bad("cut short"))?) } else { None };
-    let [n_contour, n_points, flags, glyphs, composites, bbox, instr] = [0, 1, 2, 3, 4, 5, 6].map(|i| Cur { b: streams[i], p: 0 });
-    let (mut n_contour, mut n_points, mut flags, mut glyphs, mut composites, mut bbox, mut instr) = (n_contour, n_points, flags, glyphs, composites, bbox, instr);
+    let overlap = if options & 1 != 0 {
+        Some(
+            t.get(p..p + num.div_ceil(8))
+                .ok_or_else(|| bad("cut short"))?,
+        )
+    } else {
+        None
+    };
+    let [n_contour, n_points, flags, glyphs, composites, bbox, instr] =
+        [0, 1, 2, 3, 4, 5, 6].map(|i| Cur {
+            b: streams[i],
+            p: 0,
+        });
+    let (mut n_contour, mut n_points, mut flags, mut glyphs, mut composites, mut bbox, mut instr) =
+        (n_contour, n_points, flags, glyphs, composites, bbox, instr);
     let bitmap_len = num.div_ceil(32) * 4;
     let bitmap = bbox.take(bitmap_len)?;
     let mut glyf = Vec::new();
@@ -356,16 +437,28 @@ fn rebuild_glyf(t: &[u8]) -> Result<Glyf, Error> {
                     (s(f, (((f - 10) & 14) << 7) + glyphs.u8()? as i32), 0)
                 } else if f < 84 {
                     let (b0, b1) = (f - 20, glyphs.u8()? as i32);
-                    (s(f, 1 + (b0 & 0x30) + (b1 >> 4)), s(f >> 1, 1 + ((b0 & 0x0C) << 2) + (b1 & 0x0F)))
+                    (
+                        s(f, 1 + (b0 & 0x30) + (b1 >> 4)),
+                        s(f >> 1, 1 + ((b0 & 0x0C) << 2) + (b1 & 0x0F)),
+                    )
                 } else if f < 120 {
                     let (b0, d) = (f - 84, glyphs.take(2)?);
-                    (s(f, 1 + ((b0 / 12) << 8) + d[0] as i32), s(f >> 1, 1 + (((b0 % 12) >> 2) << 8) + d[1] as i32))
+                    (
+                        s(f, 1 + ((b0 / 12) << 8) + d[0] as i32),
+                        s(f >> 1, 1 + (((b0 % 12) >> 2) << 8) + d[1] as i32),
+                    )
                 } else if f < 124 {
                     let d = glyphs.take(3)?;
-                    (s(f, ((d[0] as i32) << 4) + (d[1] as i32 >> 4)), s(f >> 1, ((d[1] as i32 & 0x0F) << 8) + d[2] as i32))
+                    (
+                        s(f, ((d[0] as i32) << 4) + (d[1] as i32 >> 4)),
+                        s(f >> 1, ((d[1] as i32 & 0x0F) << 8) + d[2] as i32),
+                    )
                 } else {
                     let d = glyphs.take(4)?;
-                    (s(f, ((d[0] as i32) << 8) + d[1] as i32), s(f >> 1, ((d[2] as i32) << 8) + d[3] as i32))
+                    (
+                        s(f, ((d[0] as i32) << 8) + d[1] as i32),
+                        s(f >> 1, ((d[2] as i32) << 8) + d[3] as i32),
+                    )
                 };
                 x += dx;
                 y += dy;
@@ -434,7 +527,15 @@ fn rebuild_glyf(t: &[u8]) -> Result<Glyf, Error> {
             loop {
                 let f = composites.u16()?;
                 let mut n = 4 + if f & 1 != 0 { 4 } else { 2 };
-                n += if f & 8 != 0 { 2 } else if f & 0x40 != 0 { 4 } else if f & 0x80 != 0 { 8 } else { 0 };
+                n += if f & 8 != 0 {
+                    2
+                } else if f & 0x40 != 0 {
+                    4
+                } else if f & 0x80 != 0 {
+                    8
+                } else {
+                    0
+                };
                 composites.p -= 2;
                 glyf.extend_from_slice(composites.take(n)?);
                 has_instr |= f & 0x100 != 0;
@@ -471,7 +572,13 @@ fn rebuild_hmtx(t: &[u8], n_h: usize, mins: &[i16], orig: usize) -> Result<Vec<u
     let mut c = Cur { b: t, p: 0 };
     let flags = c.u8()?;
     let adv: Vec<u16> = (0..n_h).map(|_| c.u16()).collect::<Result<_, _>>()?;
-    let lsb = |c: &mut Cur, i: usize, absent: bool| -> Result<i16, Error> { if absent { Ok(mins.get(i).copied().unwrap_or(0)) } else { c.i16() } };
+    let lsb = |c: &mut Cur, i: usize, absent: bool| -> Result<i16, Error> {
+        if absent {
+            Ok(mins.get(i).copied().unwrap_or(0))
+        } else {
+            c.i16()
+        }
+    };
     let mut out = Vec::with_capacity(orig);
     let mut lsbs = Vec::new();
     for i in 0..n_h {
@@ -492,7 +599,11 @@ pub fn woff2_encode(flavor: u32, mut tables: Vec<Table>) -> Result<Vec<u8>, Erro
     let mut dir = Vec::new();
     let mut data = Vec::new();
     for (tag, t) in &tables {
-        let null = if tag == b"glyf" || tag == b"loca" { 3 << 6 } else { 0 };
+        let null = if tag == b"glyf" || tag == b"loca" {
+            3 << 6
+        } else {
+            0
+        };
         match KNOWN.iter().position(|k| *k == tag) {
             Some(i) => dir.push(i as u8 | null),
             None => {
@@ -509,7 +620,12 @@ pub fn woff2_encode(flavor: u32, mut tables: Vec<Table>) -> Result<Vec<u8>, Erro
         let mut w = brotli::CompressorWriter::with_params(
             &mut packed,
             4096,
-            &brotli::enc::BrotliEncoderParams { quality, lgwin: 22, mode: brotli::enc::backward_references::BrotliEncoderMode::BROTLI_MODE_FONT, ..Default::default() },
+            &brotli::enc::BrotliEncoderParams {
+                quality,
+                lgwin: 22,
+                mode: brotli::enc::backward_references::BrotliEncoderMode::BROTLI_MODE_FONT,
+                ..Default::default()
+            },
         );
         w.write_all(&data)?;
     }
@@ -551,7 +667,14 @@ pub fn convert(b: &[u8], to: Target) -> Result<(Vec<u8>, &'static str), Error> {
         return Err(bad("no head table"));
     }
     Ok(match to {
-        Target::Sfnt => (write_sfnt(flavor, tables), if flavor == u32::from_be_bytes(*b"OTTO") { "otf" } else { "ttf" }),
+        Target::Sfnt => (
+            write_sfnt(flavor, tables),
+            if flavor == u32::from_be_bytes(*b"OTTO") {
+                "otf"
+            } else {
+                "ttf"
+            },
+        ),
         Target::Woff => (woff_encode(flavor, tables), "woff"),
         Target::Woff2 => (woff2_encode(flavor, tables)?, "woff2"),
     })
@@ -570,8 +693,16 @@ mod tests {
         let (head, maxp, loca, glyf) = (get(b"head"), get(b"maxp"), get(b"loca"), get(b"glyf"));
         let long = u16_at(head, 50).unwrap() == 1;
         let n = u16_at(maxp, 4).unwrap() as usize;
-        let off = |i: usize| if long { u32_at(loca, i * 4).unwrap() as usize } else { u16_at(loca, i * 2).unwrap() as usize * 2 };
-        let (fx0, fy0, fx1, fy1) = [36, 38, 40, 42].map(|o| u16_at(head, o).unwrap() as i16).into();
+        let off = |i: usize| {
+            if long {
+                u32_at(loca, i * 4).unwrap() as usize
+            } else {
+                u16_at(loca, i * 2).unwrap() as usize * 2
+            }
+        };
+        let (fx0, fy0, fx1, fy1) = [36, 38, 40, 42]
+            .map(|o| u16_at(head, o).unwrap() as i16)
+            .into();
         let mut drawn = 0;
         for i in 0..n {
             let (s, e) = (off(i), off(i + 1));
@@ -581,7 +712,10 @@ mod tests {
             }
             drawn += 1;
             let [x0, y0, x1, y1] = [2, 4, 6, 8].map(|k| u16_at(glyf, s + k).unwrap() as i16);
-            assert!(x0 <= x1 && y0 <= y1 && x0 >= fx0 && y0 >= fy0 && x1 <= fx1 && y1 <= fy1, "glyph {i} box");
+            assert!(
+                x0 <= x1 && y0 <= y1 && x0 >= fx0 && y0 >= fy0 && x1 <= fx1 && y1 <= fy1,
+                "glyph {i} box"
+            );
         }
         assert!(drawn > 50);
     }
@@ -605,16 +739,30 @@ mod tests {
             t2.sort_by_key(|t| t.0);
             let mut t1 = tables;
             t1.sort_by_key(|t| t.0);
-            assert_eq!(t1.iter().map(|t| t.0).collect::<Vec<_>>(), t2.iter().map(|t| t.0).collect::<Vec<_>>());
+            assert_eq!(
+                t1.iter().map(|t| t.0).collect::<Vec<_>>(),
+                t2.iter().map(|t| t.0).collect::<Vec<_>>()
+            );
             let woff2 = convert(&ttf, Target::Woff2).unwrap().0;
-            assert!(woff2.len() < ttf.len() / 2, "WOFF2 {} vs TTF {}", woff2.len(), ttf.len());
+            assert!(
+                woff2.len() < ttf.len() / 2,
+                "WOFF2 {} vs TTF {}",
+                woff2.len(),
+                ttf.len()
+            );
         }
     }
 
     #[test]
     fn junk_and_collections_are_refused() {
-        assert!(matches!(convert(b"hello world!", Target::Woff), Err(Error::User(_))));
-        assert!(matches!(convert(b"ttcf\0\0\0\0", Target::Woff), Err(Error::User(_))));
+        assert!(matches!(
+            convert(b"hello world!", Target::Woff),
+            Err(Error::User(_))
+        ));
+        assert!(matches!(
+            convert(b"ttcf\0\0\0\0", Target::Woff),
+            Err(Error::User(_))
+        ));
         let mut cut = CAVEAT[..200].to_vec();
         cut[8..12].copy_from_slice(&[0, 0, 0, 200]);
         assert!(convert(&cut, Target::Sfnt).is_err());

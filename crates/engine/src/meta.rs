@@ -13,15 +13,32 @@ fn orientation(tiff: &[u8]) -> Option<u16> {
         return None;
     }
     let le = &tiff[..2] == b"II";
-    let u16_at = |o: usize| tiff.get(o..o + 2).map(|x| if le { u16::from_le_bytes([x[0], x[1]]) } else { u16::from_be_bytes([x[0], x[1]]) });
-    let u32_at = |o: usize| tiff.get(o..o + 4).map(|x| if le { u32::from_le_bytes([x[0], x[1], x[2], x[3]]) } else { u32::from_be_bytes([x[0], x[1], x[2], x[3]]) });
+    let u16_at = |o: usize| {
+        tiff.get(o..o + 2).map(|x| {
+            if le {
+                u16::from_le_bytes([x[0], x[1]])
+            } else {
+                u16::from_be_bytes([x[0], x[1]])
+            }
+        })
+    };
+    let u32_at = |o: usize| {
+        tiff.get(o..o + 4).map(|x| {
+            if le {
+                u32::from_le_bytes([x[0], x[1], x[2], x[3]])
+            } else {
+                u32::from_be_bytes([x[0], x[1], x[2], x[3]])
+            }
+        })
+    };
     let ifd = u32_at(4)? as usize;
     let n = u16_at(ifd)? as usize;
-    (0..n).find_map(|k| {
-        let e = ifd + 2 + k * 12;
-        (u16_at(e)? == 0x0112).then(|| u16_at(e + 8)).flatten()
-    })
-    .filter(|v| (2..=8).contains(v))
+    (0..n)
+        .find_map(|k| {
+            let e = ifd + 2 + k * 12;
+            (u16_at(e)? == 0x0112).then(|| u16_at(e + 8)).flatten()
+        })
+        .filter(|v| (2..=8).contains(v))
 }
 
 fn orientation_app1(v: u16) -> Vec<u8> {
@@ -49,7 +66,11 @@ pub fn strip_jpeg(b: &[u8], keep_icc: bool) -> Result<Vec<u8>, Error> {
         if m == 0xDA {
             // Start of scan: the image data and everything after it is copied as is.
             if let Some(v) = orient {
-                let at = if out.len() > 2 && out[3] == 0xE0 { 2 + 2 + be16(&out, 4) } else { 2 };
+                let at = if out.len() > 2 && out[3] == 0xE0 {
+                    2 + 2 + be16(&out, 4)
+                } else {
+                    2
+                };
                 out.splice(at..at, orientation_app1(v));
             }
             out.extend_from_slice(&b[p..]);
@@ -95,7 +116,8 @@ pub fn strip_png(b: &[u8], keep_icc: bool) -> Result<Vec<u8>, Error> {
             return Err(Error::User("This PNG is damaged.".into()));
         }
         let kind = &b[p + 4..p + 8];
-        let drop = matches!(kind, b"tEXt" | b"iTXt" | b"zTXt" | b"eXIf" | b"tIME") || (!keep_icc && kind == b"iCCP");
+        let drop = matches!(kind, b"tEXt" | b"iTXt" | b"zTXt" | b"eXIf" | b"tIME")
+            || (!keep_icc && kind == b"iCCP");
         if !drop {
             out.extend_from_slice(&b[p..end]);
         }
@@ -153,7 +175,9 @@ mod tests {
 
     fn jpeg() -> Vec<u8> {
         let mut c = Cursor::new(Vec::new());
-        RgbImage::from_fn(16, 8, |x, y| Rgb([(x * 16) as u8, (y * 30) as u8, 90])).write_to(&mut c, ImageFormat::Jpeg).unwrap();
+        RgbImage::from_fn(16, 8, |x, y| Rgb([(x * 16) as u8, (y * 30) as u8, 90]))
+            .write_to(&mut c, ImageFormat::Jpeg)
+            .unwrap();
         c.into_inner()
     }
 
@@ -168,17 +192,25 @@ mod tests {
     fn jpeg_loses_gps_and_comments_but_keeps_pixels_and_orientation() {
         let src = jpeg();
         // EXIF with orientation 6 and a fake GPS pointer, plus a comment with a name in it.
-        let tiff: [u8; 38] = [b'M', b'M', 0, 42, 0, 0, 0, 8, 0, 2, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0x88, 0x25, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0];
+        let tiff: [u8; 38] = [
+            b'M', b'M', 0, 42, 0, 0, 0, 8, 0, 2, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0x88,
+            0x25, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
+        ];
         let mut app1 = vec![0xFF, 0xE1];
         app1.extend_from_slice(&((2 + 6 + tiff.len()) as u16).to_be_bytes());
         app1.extend_from_slice(b"Exif\0\0");
         app1.extend_from_slice(&tiff);
-        let com = [0xFF, 0xFE, 0, 12, b'A', b's', b'h', b'a', b' ', b'R', b'a', b'o', b'!', b'!'];
+        let com = [
+            0xFF, 0xFE, 0, 12, b'A', b's', b'h', b'a', b' ', b'R', b'a', b'o', b'!', b'!',
+        ];
         let tagged = insert_after_soi(&insert_after_soi(&src, &app1), &com);
         let out = strip(&tagged, true).unwrap().0;
         assert!(!out.windows(4).any(|w| w == b"Asha"));
         assert!(!out.windows(2).any(|w| w == [0x88, 0x25]));
-        assert_eq!(orientation(&out[out.windows(6).position(|w| w == b"Exif\0\0").unwrap() + 6..]), Some(6));
+        assert_eq!(
+            orientation(&out[out.windows(6).position(|w| w == b"Exif\0\0").unwrap() + 6..]),
+            Some(6)
+        );
         let a = image::load_from_memory(&src).unwrap().to_rgb8();
         let b = crate::image::decode(&out).unwrap().to_rgb8();
         // Same pixels, turned by the kept orientation (16×8 becomes 8×16).
@@ -191,7 +223,9 @@ mod tests {
     #[test]
     fn png_text_chunks_go() {
         let mut c = Cursor::new(Vec::new());
-        RgbImage::from_pixel(4, 4, Rgb([1, 2, 3])).write_to(&mut c, ImageFormat::Png).unwrap();
+        RgbImage::from_pixel(4, 4, Rgb([1, 2, 3]))
+            .write_to(&mut c, ImageFormat::Png)
+            .unwrap();
         let png = c.into_inner();
         let text = b"Author\0Asha";
         let mut chunk = (text.len() as u32).to_be_bytes().to_vec();
@@ -208,6 +242,9 @@ mod tests {
     #[test]
     fn junk_is_refused() {
         assert!(matches!(strip(b"hello", true), Err(Error::User(_))));
-        assert!(matches!(strip(&[0xFF, 0xD8, 0xFF], true), Err(Error::User(_))));
+        assert!(matches!(
+            strip(&[0xFF, 0xD8, 0xFF], true),
+            Err(Error::User(_))
+        ));
     }
 }

@@ -1,7 +1,7 @@
 //! App data in one SQLite file: recents, pins, settings, trackers, pipelines, presets.
 //! Owned by Rust so it survives WebView data resets and backs up as one file.
 
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use std::path::Path;
 
@@ -81,7 +81,10 @@ impl Db {
         c.execute_batch("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;")?;
         let v: i64 = c.query_row("PRAGMA user_version", [], |r| r.get(0))?;
         for (i, sql) in MIGRATIONS.iter().enumerate().skip(v as usize) {
-            c.execute_batch(&format!("BEGIN; {sql} PRAGMA user_version = {}; COMMIT;", i + 1))?;
+            c.execute_batch(&format!(
+                "BEGIN; {sql} PRAGMA user_version = {}; COMMIT;",
+                i + 1
+            ))?;
         }
         let db = Db(c);
         if db.setting("pins_init")?.is_none() {
@@ -92,7 +95,10 @@ impl Db {
 
     // ---------- recents ----------
     pub fn touch(&self, id: &str, at: i64) -> Result<(), Error> {
-        self.0.execute("INSERT OR REPLACE INTO recents (id, at) VALUES (?1, ?2)", params![id, at])?;
+        self.0.execute(
+            "INSERT OR REPLACE INTO recents (id, at) VALUES (?1, ?2)",
+            params![id, at],
+        )?;
         self.0.execute(
             "DELETE FROM recents WHERE id NOT IN (SELECT id FROM recents ORDER BY at DESC LIMIT ?1)",
             [RECENTS_MAX],
@@ -101,8 +107,16 @@ impl Db {
     }
 
     pub fn recents(&self) -> Result<Vec<Recent>, Error> {
-        let mut s = self.0.prepare("SELECT id, at FROM recents ORDER BY at DESC")?;
-        s.query_map([], |r| Ok(Recent { id: r.get(0)?, at: r.get(1)? }))?.collect()
+        let mut s = self
+            .0
+            .prepare("SELECT id, at FROM recents ORDER BY at DESC")?;
+        s.query_map([], |r| {
+            Ok(Recent {
+                id: r.get(0)?,
+                at: r.get(1)?,
+            })
+        })?
+        .collect()
     }
 
     pub fn clear_recents(&self) -> Result<(), Error> {
@@ -130,7 +144,10 @@ impl Db {
     pub fn reset_pins(&self) -> Result<(), Error> {
         self.0.execute("DELETE FROM pins", [])?;
         for (i, id) in DEFAULT_PINS.iter().enumerate() {
-            self.0.execute("INSERT INTO pins (id, pos) VALUES (?1, ?2)", params![id, i as i64])?;
+            self.0.execute(
+                "INSERT INTO pins (id, pos) VALUES (?1, ?2)",
+                params![id, i as i64],
+            )?;
         }
         self.set_setting("pins_init", "1")
     }
@@ -138,20 +155,33 @@ impl Db {
     // ---------- settings ----------
     pub fn setting(&self, key: &str) -> Result<Option<String>, Error> {
         self.0
-            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| r.get(0))
+            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| {
+                r.get(0)
+            })
             .optional()
     }
 
     pub fn set_setting(&self, key: &str, value: &str) -> Result<(), Error> {
         self.0
-            .execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)", [key, value])
+            .execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)",
+                [key, value],
+            )
             .map(|_| ())
     }
 
     // ---------- trackers ----------
     pub fn series(&self, tool: &str) -> Result<Vec<Series>, Error> {
-        let mut s = self.0.prepare("SELECT id, name FROM tracker_series WHERE tool = ?1 ORDER BY id")?;
-        s.query_map([tool], |r| Ok(Series { id: r.get(0)?, name: r.get(1)? }))?.collect()
+        let mut s = self
+            .0
+            .prepare("SELECT id, name FROM tracker_series WHERE tool = ?1 ORDER BY id")?;
+        s.query_map([tool], |r| {
+            Ok(Series {
+                id: r.get(0)?,
+                name: r.get(1)?,
+            })
+        })?
+        .collect()
     }
 
     pub fn add_series(&self, tool: &str, name: &str, at: i64) -> Result<i64, Error> {
@@ -163,7 +193,9 @@ impl Db {
     }
 
     pub fn remove_series(&self, id: i64) -> Result<(), Error> {
-        self.0.execute("DELETE FROM tracker_series WHERE id = ?1", [id]).map(|_| ())
+        self.0
+            .execute("DELETE FROM tracker_series WHERE id = ?1", [id])
+            .map(|_| ())
     }
 
     /// `value: None` deletes the entry for that day.
@@ -173,9 +205,10 @@ impl Db {
                 "INSERT OR REPLACE INTO tracker_entries (series, day, value) VALUES (?1, ?2, ?3)",
                 params![series, day, v],
             ),
-            None => self
-                .0
-                .execute("DELETE FROM tracker_entries WHERE series = ?1 AND day = ?2", params![series, day]),
+            None => self.0.execute(
+                "DELETE FROM tracker_entries WHERE series = ?1 AND day = ?2",
+                params![series, day],
+            ),
         }
         .map(|_| ())
     }
@@ -186,8 +219,14 @@ impl Db {
             "SELECT e.series, e.day, e.value FROM tracker_entries e JOIN tracker_series s ON s.id = e.series
              WHERE s.tool = ?1 AND e.day >= ?2 ORDER BY e.day",
         )?;
-        s.query_map([tool, from_day], |r| Ok(Entry { series: r.get(0)?, day: r.get(1)?, value: r.get(2)? }))?
-            .collect()
+        s.query_map([tool, from_day], |r| {
+            Ok(Entry {
+                series: r.get(0)?,
+                day: r.get(1)?,
+                value: r.get(2)?,
+            })
+        })?
+        .collect()
     }
 
     // ---------- pipelines ----------
@@ -199,17 +238,26 @@ impl Db {
              ON CONFLICT(steps) DO UPDATE SET uses = uses + 1, last = ?2",
             params![key, at],
         )?;
-        self.0.query_row("SELECT id, steps, uses, saved FROM pipelines WHERE steps = ?1", [key], row_pipeline)
+        self.0.query_row(
+            "SELECT id, steps, uses, saved FROM pipelines WHERE steps = ?1",
+            [key],
+            row_pipeline,
+        )
     }
 
     pub fn save_pipeline(&self, id: i64, saved: bool) -> Result<(), Error> {
         self.0
-            .execute("UPDATE pipelines SET saved = ?2 WHERE id = ?1", params![id, saved])
+            .execute(
+                "UPDATE pipelines SET saved = ?2 WHERE id = ?1",
+                params![id, saved],
+            )
             .map(|_| ())
     }
 
     pub fn pipelines(&self) -> Result<Vec<Pipeline>, Error> {
-        let mut s = self.0.prepare("SELECT id, steps, uses, saved FROM pipelines WHERE saved = 1 ORDER BY last DESC")?;
+        let mut s = self.0.prepare(
+            "SELECT id, steps, uses, saved FROM pipelines WHERE saved = 1 ORDER BY last DESC",
+        )?;
         s.query_map([], row_pipeline)?.collect()
     }
 
@@ -224,8 +272,11 @@ impl Db {
     }
 
     pub fn presets(&self, tool: &str) -> Result<Vec<(String, String)>, Error> {
-        let mut s = self.0.prepare("SELECT name, opts FROM presets WHERE tool = ?1 ORDER BY name")?;
-        s.query_map([tool], |r| Ok((r.get(0)?, r.get(1)?)))?.collect()
+        let mut s = self
+            .0
+            .prepare("SELECT name, opts FROM presets WHERE tool = ?1 ORDER BY name")?;
+        s.query_map([tool], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect()
     }
 }
 
@@ -286,9 +337,17 @@ mod tests {
         db.set_entry(s, "2026-12-11", Some(1.0)).unwrap();
         db.set_entry(s, "2026-12-11", None).unwrap();
         assert_eq!(db.entries("habit-tracker", "2026-12-01").unwrap().len(), 1);
-        assert!(db.entries("habit-tracker", "2026-12-11").unwrap().is_empty());
+        assert!(
+            db.entries("habit-tracker", "2026-12-11")
+                .unwrap()
+                .is_empty()
+        );
         db.remove_series(s).unwrap();
-        assert!(db.entries("habit-tracker", "2000-01-01").unwrap().is_empty());
+        assert!(
+            db.entries("habit-tracker", "2000-01-01")
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]

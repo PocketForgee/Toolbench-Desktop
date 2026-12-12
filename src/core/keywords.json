@@ -48,6 +48,12 @@
   "1.5 ton ac",
   "room ac"
  ],
+ "add-border-and-frame": [
+  "add border to photo",
+  "photo frame",
+  "white border",
+  "picture border"
+ ],
  "add-subtract-days": [
   "add days to date",
   "date after days",
@@ -119,6 +125,12 @@
   "attendance percentage",
   "how many classes can i miss"
  ],
+ "auto-enhance": [
+  "auto enhance",
+  "fix dull photo",
+  "one tap fix",
+  "auto levels"
+ ],
  "average-calculator": [
   "average",
   "mean",
@@ -174,6 +186,30 @@
   "binary to text",
   "mime"
  ],
+ "batch-converter": [
+  "batch convert images",
+  "bulk image converter",
+  "convert many photos",
+  "mass convert"
+ ],
+ "batch-crop-to-ratio": [
+  "crop to aspect ratio",
+  "batch crop",
+  "crop square",
+  "crop 16:9"
+ ],
+ "batch-resize": [
+  "batch resize",
+  "resize many photos",
+  "bulk resize images",
+  "shrink photos"
+ ],
+ "batch-rotate": [
+  "batch rotate",
+  "rotate many photos",
+  "turn photos sideways",
+  "fix sideways photos"
+ ],
  "battery-life-calculator": [
   "battery life",
   "mah calculator",
@@ -214,6 +250,18 @@
   "binomial calculator",
   "coin flip probability"
  ],
+ "black-and-white-threshold": [
+  "threshold",
+  "pure black and white",
+  "bitonal image",
+  "stencil effect"
+ ],
+ "blur-image": [
+  "blur image",
+  "gaussian blur",
+  "soften photo",
+  "blurry background"
+ ],
  "bmi-calculator": [
   "bmi",
   "body mass index",
@@ -221,6 +269,12 @@
   "overweight",
   "bmi chart",
   "weight for height"
+ ],
+ "bmp-to-png": [
+  "bmp to png",
+  "bitmap to png",
+  "convert bmp",
+  "shrink bmp"
  ],
  "body-fat-calculator-navy": [
   "body fat",
@@ -444,6 +498,12 @@
   "arc length",
   "sector area"
  ],
+ "circle-crop": [
+  "circle crop",
+  "round profile picture",
+  "crop to circle",
+  "circular avatar"
+ ],
  "citation-generator-apa": [
   "apa citation generator",
   "apa 7 reference",
@@ -500,6 +560,12 @@
   "french press ratio",
   "espresso ratio"
  ],
+ "color-blindness-simulator": [
+  "color blindness simulator",
+  "colour blind view",
+  "deuteranopia",
+  "protanopia"
+ ],
  "color-harmony-wheel": [
   "color wheel",
   "color harmony",
@@ -525,6 +591,18 @@
   "color code",
   "css color"
  ],
+ "color-replace": [
+  "replace color",
+  "change one colour",
+  "swap colours",
+  "recolor object"
+ ],
+ "colorize-image": [
+  "colorize",
+  "tint photo",
+  "colour overlay",
+  "monochrome tint"
+ ],
  "commission-calculator": [
   "commission calculator",
   "sales commission",
@@ -547,6 +625,12 @@
   "compounding",
   "future value",
   "monthly compounding"
+ ],
+ "compress-image-to-target-size-20-50-100-kb": [
+  "compress to 50 kb",
+  "reduce image to 20 kb",
+  "image under 100kb",
+  "target file size"
  ],
  "concrete-calculator": [
   "concrete calculator",
@@ -934,6 +1018,12 @@
   "ppi",
   "photo print quality"
  ],
+ "duotone-effect": [
+  "duotone",
+  "two tone image",
+  "two colour effect",
+  "duotone poster"
+ ],
  "duplicate-word-finder": [
   "duplicate words",
   "repeated words",
@@ -957,6 +1047,12 @@
   "product barcode",
   "retail barcode",
   "isbn barcode"
+ ],
+ "edge-detection": [
+  "edge detection",
+  "find edges",
+  "outline image",
+  "sobel filter"
  ],
  "eisenhower-matrix": [
   "eisenhower matrix",
@@ -989,6 +1085,12 @@
   "html signature",
   "signature template",
   "business signature"
+ ],
+ "emboss-effect": [
+  "emboss",
+  "relief effect",
+  "stamped metal look",
+  "3d emboss"
  ],
  "emergency-fund-calculator": [
   "emergency fund",
@@ -1228,6 +1330,12 @@
   "crc32",
   "blake3"
  ],
+ "film-grain": [
+  "film grain",
+  "add noise",
+  "analog film look",
+  "grainy photo"
+ ],
  "final-grade-needed": [
   "final grade calculator",
   "what do i need on my final",
@@ -1349,6 +1457,12 @@
   "fuel efficiency",
   "uk mpg vs us mpg"
  ],
+ "gamma-correction": [
+  "gamma correction",
+  "brighten shadows",
+  "midtone brightness",
+  "fix dark photo"
+ ],
  "gcd-and-lcm-calculator": [
   "gcd",
   "lcm",
@@ -1356,6 +1470,12 @@
   "greatest common divisor",
   "least common multiple",
   "highest common factor"
+ ],
+ "gif-to-png": [
+  "gif to png",
+  "convert gif",
+  "gif still",
+  "first frame of gif"
  ],
  "git-branch-name-generator": [
   "branch name",
@@ -1469,6 +1589,18 @@
   "topsoil",
   "landscaping"
  ],
+ "grayscale-image": [
+  "grayscale",
+  "black and white photo",
+  "remove color",
+  "monochrome"
+ ],
+ "green-screen-remover": [
+  "green screen",
+  "chroma key",
+  "remove green background",
+  "blue screen"
+ ],
  "group-expense-settle-up": [
   "split expenses",
   "settle up",
@@ -1493,6 +1625,12 @@
   "goal",
   "tick",
   "check in"
+ ],
+ "halftone-generator": [
+  "halftone",
+  "dot pattern effect",
+  "comic dots",
+  "newspaper print effect"
  ],
  "hash-generator": [
   "hash",
@@ -1670,6 +1808,12 @@
   "api request terminal",
   "http cli"
  ],
+ "hue-shift": [
+  "hue shift",
+  "change colors",
+  "rotate hue",
+  "recolor photo"
+ ],
  "iban-validator": [
   "iban",
   "iban check",
@@ -1677,6 +1821,12 @@
   "sepa",
   "validate iban",
   "iban format"
+ ],
+ "ico-to-png": [
+  "ico to png",
+  "icon to png",
+  "favicon to png",
+  "convert ico"
  ],
  "icon-library-browser-lucide-tabler-copy-svg": [
   "icons",
@@ -1722,6 +1872,66 @@
   "smaller",
   "size",
   "optimize"
+ ],
+ "image-converter": [
+  "image converter",
+  "convert image format",
+  "change picture format",
+  "photo format converter"
+ ],
+ "image-cropper": [
+  "crop image",
+  "trim photo edges",
+  "cut picture",
+  "crop borders"
+ ],
+ "image-denoise": [
+  "denoise",
+  "remove noise",
+  "grainy photo fix",
+  "noise reduction"
+ ],
+ "image-dpi-changer": [
+  "change dpi",
+  "300 dpi",
+  "image resolution for print",
+  "set ppi"
+ ],
+ "image-effects": [
+  "photo effects",
+  "art effects",
+  "artistic photo",
+  "pop art"
+ ],
+ "image-filters": [
+  "photo filters",
+  "one tap photo looks",
+  "vintage filter",
+  "noir filter"
+ ],
+ "image-flipper": [
+  "flip image",
+  "mirror photo",
+  "flip horizontally",
+  "mirror selfie"
+ ],
+ "image-resizer": [
+  "resize image",
+  "change image size",
+  "photo resizer",
+  "scale picture"
+ ],
+ "image-rotator": [
+  "rotate image",
+  "turn photo",
+  "straighten picture",
+  "rotate by angle"
+ ],
+ "image-to-ico": [
+  "image to ico",
+  "png to ico",
+  "make icon file",
+  "windows icon"
  ],
  "income-tax-calculator-india-old-vs-new-regime": [
   "income tax india",
@@ -1775,6 +1985,12 @@
   "emom",
   "workout timer",
   "round timer"
+ ],
+ "invert-colors": [
+  "invert colors",
+  "negative image",
+  "reverse colours",
+  "photo negative"
  ],
  "inverter-ups-backup-calculator": [
   "inverter backup",
@@ -1859,6 +2075,18 @@
   "terser",
   "compress",
   "smaller"
+ ],
+ "jpg-to-png": [
+  "jpg to png",
+  "jpeg to png",
+  "convert jpg",
+  "lossless png"
+ ],
+ "jpg-to-webp": [
+  "jpg to webp",
+  "jpeg to webp",
+  "webp converter",
+  "smaller images for web"
  ],
  "json-schema-validator": [
   "json schema",
@@ -2716,6 +2944,12 @@
   "normalize numbers",
   "mobile number"
  ],
+ "photo-to-pencil-sketch": [
+  "pencil sketch",
+  "photo to drawing",
+  "sketch effect",
+  "line drawing from photo"
+ ],
  "pin-generator": [
   "pin",
   "pin code",
@@ -2724,6 +2958,18 @@
   "6 digit",
   "passcode"
  ],
+ "pixel-art-converter": [
+  "pixel art",
+  "8 bit photo",
+  "retro game look",
+  "pixelate with palette"
+ ],
+ "pixelate-image": [
+  "pixelate",
+  "mosaic effect",
+  "blocky image",
+  "pixel blur"
+ ],
  "pizza-and-bread-dough-calculator": [
   "pizza dough calculator",
   "bakers percentage",
@@ -2731,6 +2977,18 @@
   "neapolitan pizza",
   "bread dough calculator",
   "how much flour"
+ ],
+ "png-to-jpg": [
+  "png to jpg",
+  "png to jpeg",
+  "convert png",
+  "smaller than png"
+ ],
+ "png-to-webp": [
+  "png to webp",
+  "transparent webp",
+  "webp converter",
+  "compress png"
  ],
  "polynomial-root-finder": [
   "polynomial root finder",
@@ -2747,6 +3005,12 @@
   "work timer",
   "study timer",
   "25 minute timer"
+ ],
+ "posterize-image": [
+  "posterize",
+  "reduce colours",
+  "poster effect",
+  "flat colour photo"
  ],
  "power-converter": [
   "power converter",
@@ -3087,6 +3351,18 @@
   "clean text",
   "normalize spaces"
  ],
+ "remove-solid-background": [
+  "remove background",
+  "transparent background",
+  "remove backdrop colour",
+  "cut out product"
+ ],
+ "remove-white-background": [
+  "remove white background",
+  "white to transparent",
+  "transparent logo",
+  "delete white"
+ ],
  "rent-vs-buy": [
   "rent vs buy",
   "should i buy a house",
@@ -3204,6 +3480,18 @@
   "cipher",
   "spoiler",
   "obfuscate"
+ ],
+ "rotate-flip-and-crop-batch": [
+  "rotate flip crop",
+  "batch rotate and crop",
+  "fix photo orientation",
+  "crop many photos"
+ ],
+ "rounded-corners": [
+  "rounded corners",
+  "round image corners",
+  "rounded rectangle photo",
+  "soft corners"
  ],
  "rsa-key-generator": [
   "rsa",
@@ -3340,6 +3628,12 @@
   "average sentence",
   "long sentences"
  ],
+ "sepia-filter": [
+  "sepia",
+  "old photo effect",
+  "vintage brown tone",
+  "antique photo"
+ ],
  "shadow-generator": [
   "box-shadow",
   "css shadow",
@@ -3347,6 +3641,12 @@
   "layered shadow",
   "smooth shadow",
   "elevation"
+ ],
+ "sharpen-image": [
+  "sharpen",
+  "unsharp mask",
+  "crisp photo",
+  "enhance detail"
  ],
  "shift-scheduler": [
   "shift scheduler",
@@ -3371,6 +3671,12 @@
   "pick random",
   "draw names",
   "raffle"
+ ],
+ "signature-extractor": [
+  "signature extractor",
+  "transparent signature",
+  "sign on paper to png",
+  "digital signature image"
  ],
  "significant-figures-calculator": [
   "significant figures",
@@ -3479,6 +3785,12 @@
   "kw solar",
   "peak sun hours",
   "off grid battery"
+ ],
+ "solarize": [
+  "solarize",
+  "sabattier effect",
+  "psychedelic photo",
+  "partial negative"
  ],
  "sort-lines": [
   "sort lines",
@@ -3896,6 +4208,12 @@
   "bluesky thread",
   "long post splitter"
  ],
+ "tiff-converter": [
+  "tiff converter",
+  "tif to jpg",
+  "convert to tiff",
+  "tiff to png"
+ ],
  "tile-calculator": [
   "tile calculator",
   "how many tiles",
@@ -4258,6 +4576,12 @@
   "vmin vmax",
   "responsive css"
  ],
+ "vignette": [
+  "vignette",
+  "dark corners",
+  "fade edges",
+  "photo vignette"
+ ],
  "volume-converter": [
   "volume converter",
   "litres to gallons",
@@ -4297,6 +4621,18 @@
   "add to home screen",
   "installable app",
   "app icons"
+ ],
+ "webp-to-jpg": [
+  "webp to jpg",
+  "webp to jpeg",
+  "open webp",
+  "convert webp"
+ ],
+ "webp-to-png": [
+  "webp to png",
+  "convert webp",
+  "webp transparent png",
+  "open webp"
  ],
  "websocket-client": [
   "websocket tester",

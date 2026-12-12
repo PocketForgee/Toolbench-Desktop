@@ -3,7 +3,9 @@
 
 use std::io::Cursor;
 
-use fast_image_resize::{images::Image as FirImage, FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer};
+use fast_image_resize::{
+    FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer, images::Image as FirImage,
+};
 use image::{DynamicImage, ImageDecoder, ImageReader, Limits, RgbImage, RgbaImage};
 use serde::{Deserialize, Serialize};
 
@@ -15,6 +17,10 @@ pub enum Format {
     Jpg,
     Webp,
     Png,
+    Bmp,
+    Gif,
+    Ico,
+    Tiff,
 }
 
 impl Format {
@@ -23,6 +29,10 @@ impl Format {
             Format::Jpg => "jpg",
             Format::Webp => "webp",
             Format::Png => "png",
+            Format::Bmp => "bmp",
+            Format::Gif => "gif",
+            Format::Ico => "ico",
+            Format::Tiff => "tiff",
         }
     }
     pub fn mime(self) -> &'static str {
@@ -30,6 +40,10 @@ impl Format {
             Format::Jpg => "image/jpeg",
             Format::Webp => "image/webp",
             Format::Png => "image/png",
+            Format::Bmp => "image/bmp",
+            Format::Gif => "image/gif",
+            Format::Ico => "image/x-icon",
+            Format::Tiff => "image/tiff",
         }
     }
 }
@@ -59,10 +73,15 @@ pub fn decode(bytes: &[u8]) -> Result<DynamicImage, Error> {
     limits.max_alloc = Some(MAX_ALLOC);
     reader.limits(limits);
     if reader.format().is_none() {
-        return Err(Error::User("This isn't a photo Tool Kit can open. Try JPG, PNG or WebP.".into()));
+        return Err(Error::User(
+            "This isn't a picture Tool Kit can open. Try JPG, PNG, WebP, GIF, BMP, TIFF or ICO."
+                .into(),
+        ));
     }
     let mut decoder = reader.into_decoder().map_err(decode_err)?;
-    let orientation = decoder.orientation().unwrap_or(image::metadata::Orientation::NoTransforms);
+    let orientation = decoder
+        .orientation()
+        .unwrap_or(image::metadata::Orientation::NoTransforms);
     let mut img = DynamicImage::from_decoder(decoder).map_err(decode_err)?;
     img.apply_orientation(orientation);
     Ok(img)
@@ -70,8 +89,12 @@ pub fn decode(bytes: &[u8]) -> Result<DynamicImage, Error> {
 
 fn decode_err(e: image::ImageError) -> Error {
     match e {
-        image::ImageError::Limits(_) => Error::User("This photo is too large. The longest side must be 16,384 pixels or less.".into()),
-        image::ImageError::Unsupported(_) => Error::User("This photo's format isn't supported. Try JPG, PNG or WebP.".into()),
+        image::ImageError::Limits(_) => Error::User(
+            "This photo is too large. The longest side must be 16,384 pixels or less.".into(),
+        ),
+        image::ImageError::Unsupported(_) => {
+            Error::User("This photo's format isn't supported. Try JPG, PNG or WebP.".into())
+        }
         _ => Error::User("This photo is damaged or not a photo.".into()),
     }
 }
@@ -83,7 +106,10 @@ pub fn fit(w: u32, h: u32, max_side: u32) -> (u32, u32) {
         return (w, h);
     }
     let s = max_side as f64 / long as f64;
-    (((w as f64 * s).round() as u32).max(1), ((h as f64 * s).round() as u32).max(1))
+    (
+        ((w as f64 * s).round() as u32).max(1),
+        ((h as f64 * s).round() as u32).max(1),
+    )
 }
 
 /// Pixels ready for an encoder: RGB when the output has no alpha (JPEG, or an opaque photo), else RGBA.
@@ -104,10 +130,15 @@ fn prepare(img: &DynamicImage, format: Format, w: u32, h: u32) -> Result<Pixels,
     let data = if (w, h) == (img.width(), img.height()) {
         src
     } else {
-        let src = FirImage::from_vec_u8(img.width(), img.height(), src, pt).map_err(|e| Error::Engine(e.to_string()))?;
+        let src = FirImage::from_vec_u8(img.width(), img.height(), src, pt)
+            .map_err(|e| Error::Engine(e.to_string()))?;
         let mut dst = FirImage::new(w, h, pt);
         Resizer::new()
-            .resize(&src, &mut dst, &ResizeOptions::new().resize_alg(ResizeAlg::Convolution(FilterType::Lanczos3)))
+            .resize(
+                &src,
+                &mut dst,
+                &ResizeOptions::new().resize_alg(ResizeAlg::Convolution(FilterType::Lanczos3)),
+            )
             .map_err(|e| Error::Engine(e.to_string()))?;
         dst.into_vec()
     };
@@ -133,21 +164,135 @@ fn flatten_on_white(rgba: RgbaImage) -> RgbImage {
 }
 
 fn encode(px: &Pixels, format: Format, quality: u8, png_level: u8) -> Result<Vec<u8>, Error> {
+    match px {
+        Pixels::Rgb(img) => encode_raw(
+            img.as_raw(),
+            img.width(),
+            img.height(),
+            false,
+            format,
+            quality,
+            png_level,
+        ),
+        Pixels::Rgba(img) => encode_raw(
+            img.as_raw(),
+            img.width(),
+            img.height(),
+            true,
+            format,
+            quality,
+            png_level,
+        ),
+    }
+}
+
+/// Raw RGB or RGBA bytes to a file. JPEG and BMP need RGB.
+fn encode_raw(
+    data: &[u8],
+    w: u32,
+    h: u32,
+    alpha: bool,
+    format: Format,
+    quality: u8,
+    png_level: u8,
+) -> Result<Vec<u8>, Error> {
     let q = quality.clamp(1, 100);
-    match (format, px) {
-        (Format::Jpg, Pixels::Rgb(img)) => encode_jpeg(img, q),
-        (Format::Jpg, Pixels::Rgba(_)) => unreachable!("JPEG pixels are always RGB"),
-        (Format::Webp, Pixels::Rgb(img)) => Ok(webp::Encoder::from_rgb(img, img.width(), img.height()).encode(q as f32).to_vec()),
-        (Format::Webp, Pixels::Rgba(img)) => Ok(webp::Encoder::from_rgba(img, img.width(), img.height()).encode(q as f32).to_vec()),
-        (Format::Png, px) => {
-            let (w, h, color, data) = match px {
-                Pixels::Rgb(i) => (i.width(), i.height(), oxipng::ColorType::RGB { transparent_color: None }, i.as_raw().clone()),
-                Pixels::Rgba(i) => (i.width(), i.height(), oxipng::ColorType::RGBA, i.as_raw().clone()),
+    let ec = if alpha {
+        image::ExtendedColorType::Rgba8
+    } else {
+        image::ExtendedColorType::Rgb8
+    };
+    match format {
+        Format::Jpg => {
+            assert!(!alpha, "JPEG pixels are always RGB");
+            encode_jpeg(
+                &RgbImage::from_raw(w, h, data.to_vec())
+                    .ok_or_else(|| Error::Engine("bad JPEG buffer".into()))?,
+                q,
+            )
+        }
+        Format::Webp if alpha => Ok(webp::Encoder::from_rgba(data, w, h)
+            .encode(q as f32)
+            .to_vec()),
+        Format::Webp => Ok(webp::Encoder::from_rgb(data, w, h)
+            .encode(q as f32)
+            .to_vec()),
+        Format::Png => {
+            let color = if alpha {
+                oxipng::ColorType::RGBA
+            } else {
+                oxipng::ColorType::RGB {
+                    transparent_color: None,
+                }
             };
-            let raw = oxipng::RawImage::new(w, h, color, oxipng::BitDepth::Eight, data).map_err(|e| Error::Engine(e.to_string()))?;
-            raw.create_optimized_png(&oxipng::Options::from_preset(png_level)).map_err(|e| Error::Engine(e.to_string()))
+            let raw = oxipng::RawImage::new(w, h, color, oxipng::BitDepth::Eight, data.to_vec())
+                .map_err(|e| Error::Engine(e.to_string()))?;
+            raw.create_optimized_png(&oxipng::Options::from_preset(png_level))
+                .map_err(|e| Error::Engine(e.to_string()))
+        }
+        Format::Bmp | Format::Gif | Format::Ico | Format::Tiff => {
+            let f = match format {
+                Format::Bmp => image::ImageFormat::Bmp,
+                Format::Gif => image::ImageFormat::Gif,
+                Format::Ico => image::ImageFormat::Ico,
+                _ => image::ImageFormat::Tiff,
+            };
+            let mut out = Cursor::new(Vec::new());
+            image::write_buffer_with_format(&mut out, data, w, h, ec, f)
+                .map_err(|e| Error::Engine(e.to_string()))?;
+            Ok(out.into_inner())
         }
     }
+}
+
+/// An edited RGBA picture to a file: flattened onto `bg` when the format has no transparency or none is used.
+pub(crate) fn encode_rgba(
+    img: &RgbaImage,
+    format: Format,
+    quality: u8,
+    bg: &str,
+) -> Result<Vec<u8>, Error> {
+    let opaque = img.pixels().all(|p| p[3] == 255);
+    let alpha_ok = matches!(
+        format,
+        Format::Png | Format::Webp | Format::Gif | Format::Ico | Format::Tiff
+    );
+    if alpha_ok && (!opaque || matches!(format, Format::Gif | Format::Ico)) {
+        return encode_raw(
+            img.as_raw(),
+            img.width(),
+            img.height(),
+            true,
+            format,
+            quality,
+            2,
+        );
+    }
+    let [r, g, b] = hex_rgb(bg);
+    let mut rgb = Vec::with_capacity((img.width() * img.height() * 3) as usize);
+    for p in img.pixels() {
+        let a = p[3] as u32;
+        for (c, bgc) in [r, g, b].into_iter().enumerate() {
+            rgb.push(((p[c] as u32 * a + bgc as u32 * (255 - a) + 127) / 255) as u8);
+        }
+    }
+    encode_raw(&rgb, img.width(), img.height(), false, format, quality, 2)
+}
+
+/// Lanczos3 resize of an RGBA picture, optionally of a crop box (source pixels).
+pub(crate) fn resize_lanczos(
+    src: &RgbaImage,
+    crop: Option<(f64, f64, f64, f64)>,
+    w: u32,
+    h: u32,
+) -> Result<RgbaImage, Error> {
+    resize_rgba(
+        src,
+        crop,
+        w,
+        h,
+        ResizeAlg::Convolution(FilterType::Lanczos3),
+    )
 }
 
 fn encode_jpeg(img: &RgbImage, q: u8) -> Result<Vec<u8>, Error> {
@@ -161,8 +306,11 @@ fn encode_jpeg(img: &RgbImage, q: u8) -> Result<Vec<u8>, Error> {
     c.set_quality(q as f32);
     c.set_progressive_mode();
     c.set_optimize_scans(true);
-    let mut c = c.start_compress(Vec::new()).map_err(|e| Error::Engine(e.to_string()))?;
-    c.write_scanlines(img.as_raw()).map_err(|e| Error::Engine(e.to_string()))?;
+    let mut c = c
+        .start_compress(Vec::new())
+        .map_err(|e| Error::Engine(e.to_string()))?;
+    c.write_scanlines(img.as_raw())
+        .map_err(|e| Error::Engine(e.to_string()))?;
     c.finish().map_err(|e| Error::Engine(e.to_string()))
 }
 
@@ -217,22 +365,40 @@ pub struct CanvasOpts {
     pub quality: u8,
 }
 
-fn hex_rgb(s: &str) -> [u8; 3] {
+pub(crate) fn hex_rgb(s: &str) -> [u8; 3] {
     let h = s.trim().trim_start_matches('#');
-    let v = u32::from_str_radix(h, 16).ok().filter(|_| h.len() == 6).unwrap_or(0xffffff);
+    let v = u32::from_str_radix(h, 16)
+        .ok()
+        .filter(|_| h.len() == 6)
+        .unwrap_or(0xffffff);
     [(v >> 16) as u8, (v >> 8) as u8, v as u8]
 }
 
 /// Resizes `src` (optionally a crop box of it, in source pixels) to w × h with Lanczos3.
-fn resize_rgba(src: &RgbaImage, crop: Option<(f64, f64, f64, f64)>, w: u32, h: u32, alg: ResizeAlg) -> Result<RgbaImage, Error> {
-    let from = FirImage::from_vec_u8(src.width(), src.height(), src.as_raw().clone(), PixelType::U8x4).map_err(|e| Error::Engine(e.to_string()))?;
+fn resize_rgba(
+    src: &RgbaImage,
+    crop: Option<(f64, f64, f64, f64)>,
+    w: u32,
+    h: u32,
+    alg: ResizeAlg,
+) -> Result<RgbaImage, Error> {
+    let from = FirImage::from_vec_u8(
+        src.width(),
+        src.height(),
+        src.as_raw().clone(),
+        PixelType::U8x4,
+    )
+    .map_err(|e| Error::Engine(e.to_string()))?;
     let mut dst = FirImage::new(w.max(1), h.max(1), PixelType::U8x4);
     let mut o = ResizeOptions::new().resize_alg(alg);
     if let Some((l, t, cw, ch)) = crop {
         o = o.crop(l, t, cw, ch);
     }
-    Resizer::new().resize(&from, &mut dst, &o).map_err(|e| Error::Engine(e.to_string()))?;
-    RgbaImage::from_raw(w.max(1), h.max(1), dst.into_vec()).ok_or_else(|| Error::Engine("resize produced the wrong size".into()))
+    Resizer::new()
+        .resize(&from, &mut dst, &o)
+        .map_err(|e| Error::Engine(e.to_string()))?;
+    RgbaImage::from_raw(w.max(1), h.max(1), dst.into_vec())
+        .ok_or_else(|| Error::Engine("resize produced the wrong size".into()))
 }
 
 /// A photo fitted to an exact frame (social posts, banners, thumbnails).
@@ -243,7 +409,11 @@ pub fn canvas(bytes: &[u8], o: &CanvasOpts) -> Result<Vec<u8>, Error> {
     let lanczos = ResizeAlg::Convolution(FilterType::Lanczos3);
     // The crop box with the frame's shape, placed by focus.
     let cover_box = || {
-        let (cw, ch) = if w / h > fw as f64 / fh as f64 { (h * fw as f64 / fh as f64, h) } else { (w, w * fh as f64 / fw as f64) };
+        let (cw, ch) = if w / h > fw as f64 / fh as f64 {
+            (h * fw as f64 / fh as f64, h)
+        } else {
+            (w, w * fh as f64 / fw as f64)
+        };
         let top = match o.focus {
             Focus::Top => 0.0,
             Focus::Center => (h - ch) / 2.0,
@@ -256,8 +426,20 @@ pub fn canvas(bytes: &[u8], o: &CanvasOpts) -> Result<Vec<u8>, Error> {
         FitMode::Contain | FitMode::Blur => {
             let mut bg = if o.mode == FitMode::Blur {
                 // Shrink hard, then stretch back: a soft blur for a fraction of a real blur's cost.
-                let small = resize_rgba(&src, Some(cover_box()), (fw / 24).max(2), (fh / 24).max(2), ResizeAlg::Convolution(FilterType::Box))?;
-                let mut b = resize_rgba(&small, None, fw, fh, ResizeAlg::Convolution(FilterType::CatmullRom))?;
+                let small = resize_rgba(
+                    &src,
+                    Some(cover_box()),
+                    (fw / 24).max(2),
+                    (fh / 24).max(2),
+                    ResizeAlg::Convolution(FilterType::Box),
+                )?;
+                let mut b = resize_rgba(
+                    &small,
+                    None,
+                    fw,
+                    fh,
+                    ResizeAlg::Convolution(FilterType::CatmullRom),
+                )?;
                 for p in b.pixels_mut() {
                     for c in 0..3 {
                         p[c] = (p[c] as u16 * 4 / 5) as u8;
@@ -270,7 +452,10 @@ pub fn canvas(bytes: &[u8], o: &CanvasOpts) -> Result<Vec<u8>, Error> {
                 RgbaImage::from_pixel(fw, fh, image::Rgba([r, g, b, 255]))
             };
             let s = (fw as f64 / w).min(fh as f64 / h);
-            let (iw, ih) = (((w * s).round() as u32).clamp(1, fw), ((h * s).round() as u32).clamp(1, fh));
+            let (iw, ih) = (
+                ((w * s).round() as u32).clamp(1, fw),
+                ((h * s).round() as u32).clamp(1, fh),
+            );
             let fg = resize_rgba(&src, None, iw, ih, lanczos)?;
             image::imageops::overlay(&mut bg, &fg, ((fw - iw) / 2) as i64, ((fh - ih) / 2) as i64);
             bg
@@ -285,7 +470,9 @@ pub fn canvas(bytes: &[u8], o: &CanvasOpts) -> Result<Vec<u8>, Error> {
                 rgb.push(((p[c] as u32 * a + bgc as u32 * (255 - a) + 127) / 255) as u8);
             }
         }
-        Pixels::Rgb(RgbImage::from_raw(fw, fh, rgb).ok_or_else(|| Error::Engine("bad canvas".into()))?)
+        Pixels::Rgb(
+            RgbImage::from_raw(fw, fh, rgb).ok_or_else(|| Error::Engine("bad canvas".into()))?,
+        )
     } else {
         Pixels::Rgba(out)
     };
@@ -306,7 +493,11 @@ pub fn probe(bytes: &[u8]) -> Result<Probe, Error> {
     let img = decode(bytes)?;
     let (tw, th) = fit(img.width(), img.height(), 104);
     let px = prepare(&img, Format::Jpg, tw, th)?;
-    Ok(Probe { width: img.width(), height: img.height(), thumb: encode(&px, Format::Jpg, 70, 1)? })
+    Ok(Probe {
+        width: img.width(),
+        height: img.height(),
+        thumb: encode(&px, Format::Jpg, 70, 1)?,
+    })
 }
 
 #[cfg(test)]
@@ -316,7 +507,13 @@ mod tests {
 
     /// A photo-like gradient with noise, so encoders have real work.
     fn sample(w: u32, h: u32) -> Vec<u8> {
-        let img = RgbImage::from_fn(w, h, |x, y| Rgb([(x * 255 / w) as u8, (y * 255 / h) as u8, ((x ^ y) % 255) as u8]));
+        let img = RgbImage::from_fn(w, h, |x, y| {
+            Rgb([
+                (x * 255 / w) as u8,
+                (y * 255 / h) as u8,
+                ((x ^ y) % 255) as u8,
+            ])
+        });
         let mut out = Cursor::new(Vec::new());
         img.write_to(&mut out, ImageFormat::Png).unwrap();
         out.into_inner()
@@ -335,7 +532,15 @@ mod tests {
     fn every_format_round_trips_at_the_right_size() {
         let src = sample(640, 480);
         for format in [Format::Jpg, Format::Webp, Format::Png] {
-            let out = compress(&src, &CompressOpts { quality: 75, format, max_side: 320 }).unwrap();
+            let out = compress(
+                &src,
+                &CompressOpts {
+                    quality: 75,
+                    format,
+                    max_side: 320,
+                },
+            )
+            .unwrap();
             let back = image::load_from_memory(&out).unwrap();
             assert_eq!((back.width(), back.height()), (320, 240), "{format:?}");
         }
@@ -344,11 +549,18 @@ mod tests {
     #[test]
     fn jpeg_is_smaller_than_the_png_source_and_estimate_is_close() {
         let src = sample(1200, 900);
-        let o = CompressOpts { quality: 70, format: Format::Jpg, max_side: 0 };
+        let o = CompressOpts {
+            quality: 70,
+            format: Format::Jpg,
+            max_side: 0,
+        };
         let real = compress(&src, &o).unwrap().len() as f64;
         assert!(real < src.len() as f64);
         let est = estimate(&src, &o).unwrap() as f64;
-        assert!(est / real > 0.4 && est / real < 2.5, "estimate {est} vs real {real}");
+        assert!(
+            est / real > 0.4 && est / real < 2.5,
+            "estimate {est} vs real {real}"
+        );
     }
 
     #[test]
@@ -356,12 +568,15 @@ mod tests {
         // A 4×2 JPEG tagged "rotate 90°" must come out 2×4.
         let jpeg = {
             let mut c = Cursor::new(Vec::new());
-            RgbImage::from_pixel(4, 2, Rgb([200, 10, 10])).write_to(&mut c, ImageFormat::Jpeg).unwrap();
+            RgbImage::from_pixel(4, 2, Rgb([200, 10, 10]))
+                .write_to(&mut c, ImageFormat::Jpeg)
+                .unwrap();
             c.into_inner()
         };
         // APP1 Exif, big-endian TIFF, one IFD entry: Orientation (0x0112) SHORT = 6.
         let tiff: [u8; 26] = [
-            b'M', b'M', 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0,
+            b'M', b'M', 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0,
+            0,
         ];
         let mut app1 = vec![0xFF, 0xE1];
         let len = (2 + 6 + tiff.len()) as u16;
@@ -380,7 +595,15 @@ mod tests {
         let img = RgbaImage::from_pixel(8, 8, Rgba([0, 0, 0, 0]));
         let mut c = Cursor::new(Vec::new());
         img.write_to(&mut c, ImageFormat::Png).unwrap();
-        let out = compress(&c.into_inner(), &CompressOpts { quality: 90, format: Format::Jpg, max_side: 0 }).unwrap();
+        let out = compress(
+            &c.into_inner(),
+            &CompressOpts {
+                quality: 90,
+                format: Format::Jpg,
+                max_side: 0,
+            },
+        )
+        .unwrap();
         let px = image::load_from_memory(&out).unwrap().to_rgb8();
         assert!(px.get_pixel(4, 4)[0] > 240);
     }
@@ -390,22 +613,56 @@ mod tests {
         let src = sample(900, 600);
         for mode in [FitMode::Cover, FitMode::Contain, FitMode::Blur] {
             for focus in [Focus::Top, Focus::Center, Focus::Bottom] {
-                let o = CanvasOpts { width: 1080, height: 1920, mode, focus, bg: "#112233".into(), format: Format::Jpg, quality: 85 };
+                let o = CanvasOpts {
+                    width: 1080,
+                    height: 1920,
+                    mode,
+                    focus,
+                    bg: "#112233".into(),
+                    format: Format::Jpg,
+                    quality: 85,
+                };
                 let back = image::load_from_memory(&canvas(&src, &o).unwrap()).unwrap();
-                assert_eq!((back.width(), back.height()), (1080, 1920), "{mode:?} {focus:?}");
+                assert_eq!(
+                    (back.width(), back.height()),
+                    (1080, 1920),
+                    "{mode:?} {focus:?}"
+                );
             }
         }
         // Contain on a solid color leaves bands of that color above and below a wide photo.
-        let o = CanvasOpts { width: 400, height: 400, mode: FitMode::Contain, focus: Focus::Center, bg: "#ff0000".into(), format: Format::Png, quality: 90 };
-        let px = image::load_from_memory(&canvas(&src, &o).unwrap()).unwrap().to_rgb8();
+        let o = CanvasOpts {
+            width: 400,
+            height: 400,
+            mode: FitMode::Contain,
+            focus: Focus::Center,
+            bg: "#ff0000".into(),
+            format: Format::Png,
+            quality: 90,
+        };
+        let px = image::load_from_memory(&canvas(&src, &o).unwrap())
+            .unwrap()
+            .to_rgb8();
         assert_eq!(px.get_pixel(200, 5).0, [255, 0, 0]);
     }
 
     #[test]
     fn junk_and_huge_inputs_are_user_errors() {
-        assert!(matches!(compress(b"not a photo", &CompressOpts { quality: 80, format: Format::Jpg, max_side: 0 }), Err(Error::User(_))));
+        assert!(matches!(
+            compress(
+                b"not a photo",
+                &CompressOpts {
+                    quality: 80,
+                    format: Format::Jpg,
+                    max_side: 0
+                }
+            ),
+            Err(Error::User(_))
+        ));
         // A PNG header claiming 100,000 × 100,000.
-        let mut png = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, b'I', b'H', b'D', b'R'];
+        let mut png = vec![
+            0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, b'I', b'H', b'D', b'R',
+        ];
         png.extend_from_slice(&100_000u32.to_be_bytes());
         png.extend_from_slice(&100_000u32.to_be_bytes());
         png.extend_from_slice(&[8, 2, 0, 0, 0, 0, 0, 0, 0]);
