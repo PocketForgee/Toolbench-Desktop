@@ -111,6 +111,14 @@
   "react api call",
   "node request"
  ],
+ "baking-pan-size-converter": [
+  "baking pan converter",
+  "cake tin size",
+  "pan size substitution",
+  "9x13 to round",
+  "scale cake recipe",
+  "tin conversion"
+ ],
  "base32-encode-decode": [
   "base32",
   "rfc 4648",
@@ -340,6 +348,14 @@
   "code snippet image",
   "pretty code picture"
  ],
+ "coffee-ratio-calculator": [
+  "coffee ratio",
+  "coffee to water ratio",
+  "how much coffee",
+  "pour over ratio",
+  "french press ratio",
+  "espresso ratio"
+ ],
  "color-harmony-wheel": [
   "color wheel",
   "color harmony",
@@ -427,6 +443,14 @@
   "butter grams",
   "tablespoon to grams",
   "baking conversion"
+ ],
+ "coordinate-converter-dd-dms-utm": [
+  "coordinate converter",
+  "dms to decimal",
+  "decimal to dms",
+  "utm converter",
+  "lat long converter",
+  "gps coordinates"
  ],
  "countdown-timer": [
   "countdown timer",
@@ -662,6 +686,14 @@
   "extra discount",
   "price after discount"
  ],
+ "distance-between-coordinates": [
+  "distance between coordinates",
+  "gps distance",
+  "lat long distance",
+  "haversine",
+  "great circle distance",
+  "bearing between points"
+ ],
  "dns-lookup-online-doh": [
   "dns lookup",
   "mx record",
@@ -808,6 +840,14 @@
   "epf maturity",
   "employee provident fund",
   "pf balance"
+ ],
+ "ev-charging-cost-and-time": [
+  "ev charging cost",
+  "electric car charging time",
+  "kwh cost",
+  "charge time calculator",
+  "ev range added",
+  "home charger"
  ],
  "exif-remover": [
   "remove exif",
@@ -1378,6 +1418,14 @@
   "value of money",
   "price rise"
  ],
+ "ingredient-substitution-guide": [
+  "ingredient substitution",
+  "baking substitutes",
+  "what can i use instead",
+  "buttermilk substitute",
+  "egg replacement",
+  "cooking swaps"
+ ],
  "instagram-post-1080-1080": [
   "instagram post size",
   "instagram square",
@@ -1867,6 +1915,22 @@
   "keystone pricing",
   "selling price from cost"
  ],
+ "meal-planner-grocery-list": [
+  "meal planner",
+  "grocery list",
+  "weekly menu",
+  "shopping list from recipes",
+  "meal prep",
+  "menu planner"
+ ],
+ "meat-cooking-time-and-temp": [
+  "roasting time",
+  "meat temperature",
+  "how long to roast",
+  "chicken cooking time",
+  "internal temperature",
+  "meat thermometer"
+ ],
  "meta-tag-generator": [
   "meta tags",
   "open graph",
@@ -1900,6 +1964,14 @@
   "a mod n",
   "modulus",
   "negative modulo"
+ ],
+ "moon-phase-calendar": [
+  "moon phase",
+  "lunar calendar",
+  "full moon dates",
+  "new moon",
+  "moon calendar",
+  "amavasya purnima"
  ],
  "morse-code-translator": [
   "morse",
@@ -2040,6 +2112,14 @@
   "cycle calculator",
   "trying to conceive"
  ],
+ "packing-list-generator": [
+  "packing list",
+  "travel checklist",
+  "what to pack",
+  "vacation packing",
+  "luggage checklist",
+  "trip essentials"
+ ],
  "packing-slip": [
   "packing slip",
   "packing list",
@@ -2171,6 +2251,14 @@
   "4 digit",
   "6 digit",
   "passcode"
+ ],
+ "pizza-and-bread-dough-calculator": [
+  "pizza dough calculator",
+  "bakers percentage",
+  "dough hydration",
+  "neapolitan pizza",
+  "bread dough calculator",
+  "how much flour"
  ],
  "pomodoro-timer": [
   "pomodoro",
@@ -2340,6 +2428,14 @@
   "speaking time",
   "speech length",
   "words per minute"
+ ],
+ "recipe-scaler": [
+  "recipe scaler",
+  "scale recipe",
+  "double a recipe",
+  "halve recipe",
+  "change servings",
+  "recipe converter"
  ],
  "recurring-deposit-rd-calculator": [
   "rd calculator",
@@ -2589,6 +2685,14 @@
   "faq schema",
   "breadcrumb schema"
  ],
+ "schengen-90-180-day-counter": [
+  "schengen calculator",
+  "90 180 rule",
+  "schengen days left",
+  "europe visa days",
+  "short stay calculator",
+  "days in schengen"
+ ],
  "scientific-calculator": [
   "scientific calculator",
   "calculator",
@@ -2792,6 +2896,14 @@
   "m/s to km/h",
   "speed units"
  ],
+ "speed-distance-time": [
+  "speed distance time",
+  "average speed",
+  "travel time calculator",
+  "how long to drive",
+  "distance from speed",
+  "eta"
+ ],
  "spell-checker-offline-dictionaries": [
   "spell check",
   "spelling mistakes",
@@ -2957,6 +3069,14 @@
   "vlsm",
   "cidr split",
   "subnet planner"
+ ],
+ "sunrise-and-sunset-times": [
+  "sunrise time",
+  "sunset time",
+  "day length",
+  "golden hour",
+  "civil twilight",
+  "solar noon"
  ],
  "svg-inspector": [
   "svg inspector",
@@ -3185,6 +3305,14 @@
   "restaurant tip",
   "service charge"
  ],
+ "tire-size-calculator": [
+  "tire size calculator",
+  "tyre size comparison",
+  "wheel diameter",
+  "speedometer error",
+  "plus sizing",
+  "tire sidewall"
+ ],
  "title-case": [
   "title case",
   "headline case",
@@ -3216,6 +3344,14 @@
   "trailing spaces",
   "strip spaces",
   "indent"
+ ],
+ "trip-cost-calculator": [
+  "trip cost",
+  "fuel cost calculator",
+  "road trip cost",
+  "petrol cost for trip",
+  "cost per person",
+  "gas money"
  ],
  "type-scale": [
   "type scale",

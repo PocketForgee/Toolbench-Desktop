@@ -55,3 +55,18 @@ export function addMonths(t: number, n: number) {
 export const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 export const ymdText = ({ y, m, d }: { y: number; m: number; d: number }) =>
   [y && plural(y, "year"), m && plural(m, "month"), (d || (!y && !m)) && plural(d, "day")].filter(Boolean).join(", ");
+
+/** "+05:30", "5.5", "-4", "UTC+1", "GMT-3:30" → minutes east of UTC. */
+export function parseOffset(s: unknown): number {
+  const t = String(s ?? "")
+    .trim()
+    .replace(/^(utc|gmt)\s*/i, "");
+  if (t === "" || t === "Z" || t === "0") return 0;
+  const m = /^([+-−])?(\d{1,2})(?::?(\d{2})|\.(\d+))?$/.exec(t);
+  if (!m) throw new ToolError(`Write the UTC offset like +05:30 or -4 ("${t.slice(0, 12)}").`);
+  const mins = +m[2]! * 60 + (m[3] ? +m[3] : m[4] ? Math.round(Number(`0.${m[4]}`) * 60) : 0);
+  if (mins > 14 * 60 || (m[3] && +m[3] >= 60)) throw new ToolError("UTC offsets run from −12:00 to +14:00.");
+  return m[1] === "-" || m[1] === "−" ? -mins : mins;
+}
+export const hhmm = (ms: number, offsetMin: number) =>
+  new Date(ms + offsetMin * 60000 + 30000).toISOString().slice(11, 16);
