@@ -3,6 +3,9 @@
 
     <!-- AndroidTV support -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
+    <!-- QR Code Scanner and other camera tools: asked for only when the camera is first used -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application
         android:icon="@mipmap/ic_launcher"

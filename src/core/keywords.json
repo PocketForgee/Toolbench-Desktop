@@ -119,6 +119,14 @@
   "scale cake recipe",
   "tin conversion"
  ],
+ "barcode-generator": [
+  "barcode generator",
+  "code 128",
+  "code 39",
+  "make barcode",
+  "barcode maker",
+  "label barcode"
+ ],
  "base32-encode-decode": [
   "base32",
   "rfc 4648",
@@ -419,6 +427,14 @@
   "env variable",
   "macro"
  ],
+ "contact-qr-code-vcard": [
+  "vcard qr code",
+  "contact qr",
+  "business card qr",
+  "share contact",
+  "vcf qr",
+  "add to contacts qr"
+ ],
  "contrast-checker": [
   "contrast checker",
   "wcag",
@@ -459,6 +475,14 @@
   "utm converter",
   "lat long converter",
   "gps coordinates"
+ ],
+ "countdown": [
+  "countdown",
+  "days until",
+  "how many days until",
+  "countdown to date",
+  "time left",
+  "event countdown"
  ],
  "countdown-timer": [
   "countdown timer",
@@ -686,6 +710,14 @@
   "romanize hindi",
   "hinglish"
  ],
+ "dice-roller-and-coin-flip": [
+  "dice roller",
+  "roll dice",
+  "coin flip",
+  "heads or tails",
+  "d20 roller",
+  "rpg dice"
+ ],
  "diff-checker": [
   "diff checker",
   "compare files",
@@ -758,6 +790,14 @@
   "work hours",
   "overnight"
  ],
+ "ean-13-barcode": [
+  "ean 13",
+  "ean barcode",
+  "gtin 13",
+  "product barcode",
+  "retail barcode",
+  "isbn barcode"
+ ],
  "eisenhower-matrix": [
   "eisenhower matrix",
   "urgent important",
@@ -765,6 +805,14 @@
   "prioritize tasks",
   "do schedule delegate delete",
   "task triage"
+ ],
+ "electricity-cost-calculator": [
+  "electricity cost calculator",
+  "electricity bill calculator",
+  "power consumption",
+  "kwh cost",
+  "appliance energy use",
+  "units per month"
  ],
  "email-header-analyzer": [
   "email headers",
@@ -1101,6 +1149,14 @@
   "how much to charge",
   "billable hours"
  ],
+ "fuel-cost-calculator": [
+  "fuel cost calculator",
+  "petrol cost per month",
+  "commute cost",
+  "gas cost per mile",
+  "diesel cost",
+  "cost per km"
+ ],
  "fuel-economy-converter-mpg-kmpl-l-100km": [
   "mpg to kmpl",
   "l/100km to mpg",
@@ -1154,6 +1210,14 @@
   "glass card",
   "blur background",
   "css glass"
+ ],
+ "gold-purity-and-value-karat": [
+  "gold value calculator",
+  "22k gold price",
+  "karat calculator",
+  "gold purity",
+  "hallmark 916",
+  "jewellery price"
  ],
  "golden-ratio-calculator": [
   "golden ratio",
@@ -1281,6 +1345,14 @@
   "file signature",
   "magic bytes",
   "xxd"
+ ],
+ "hijri-gregorian-converter": [
+  "hijri converter",
+  "islamic date",
+  "hijri to gregorian",
+  "gregorian to hijri",
+  "umm al qura",
+  "ramadan date"
  ],
  "hmac-generator": [
   "hmac",
@@ -1537,6 +1609,14 @@
   "book number",
   "isbn check digit",
   "ean 13"
+ ],
+ "iso-8601-formatter": [
+  "iso 8601",
+  "date format converter",
+  "rfc 3339",
+  "rfc 2822 date",
+  "timestamp format",
+  "week date"
  ],
  "italic-text-generator": [
   "italic text",
@@ -1988,6 +2068,14 @@
   "social preview",
   "html head"
  ],
+ "metronome": [
+  "metronome",
+  "bpm",
+  "click track",
+  "tap tempo",
+  "practice tempo",
+  "beat keeper"
+ ],
  "mime-type-lookup": [
   "mime type",
   "content type",
@@ -2191,6 +2279,14 @@
   "triadic",
   "random palette",
   "css variables"
+ ],
+ "paper-size-reference": [
+  "paper sizes",
+  "a4 size",
+  "a4 in inches",
+  "letter vs a4",
+  "a4 pixels 300 dpi",
+  "envelope sizes"
  ],
  "paragraph-counter": [
   "paragraph count",
@@ -2405,6 +2501,22 @@
   "font size converter",
   "pt to px"
  ],
+ "qr-code-generator": [
+  "qr code generator",
+  "make qr code",
+  "qr for link",
+  "qr code maker",
+  "url to qr",
+  "text to qr"
+ ],
+ "qr-code-scanner": [
+  "qr scanner",
+  "scan qr code",
+  "qr reader",
+  "read qr from image",
+  "qr code from screenshot",
+  "wifi qr scan"
+ ],
  "quadratic-equation-solver": [
   "quadratic equation",
   "ax2+bx+c",
@@ -2436,6 +2548,14 @@
   "random bytes",
   "token"
  ],
+ "random-color-generator": [
+  "random color",
+  "random colour generator",
+  "color picker random",
+  "random hex color",
+  "pastel colors",
+  "color inspiration"
+ ],
  "random-hex-generator": [
   "random hex",
   "hex string",
@@ -2443,6 +2563,30 @@
   "token",
   "nonce",
   "salt"
+ ],
+ "random-name-generator": [
+  "random name generator",
+  "fake name",
+  "baby name ideas",
+  "character name",
+  "placeholder names",
+  "test data names"
+ ],
+ "random-number-generator": [
+  "random number generator",
+  "rng",
+  "pick a number",
+  "random number between",
+  "lottery numbers",
+  "random integer"
+ ],
+ "random-picker": [
+  "random picker",
+  "pick randomly",
+  "random choice",
+  "decide for me",
+  "spin the wheel",
+  "raffle draw"
  ],
  "random-string-generator": [
   "random string",
@@ -2562,6 +2706,14 @@
   "regex diagram",
   "regexper"
  ],
+ "relative-time": [
+  "relative time",
+  "time ago",
+  "how long ago",
+  "how long until",
+  "humanize date",
+  "from now"
+ ],
  "remove-duplicate-lines": [
   "remove duplicates",
   "dedupe",
@@ -2605,6 +2757,14 @@
   "resistor value",
   "4 band resistor",
   "5 band resistor"
+ ],
+ "resolution-calculator": [
+  "resolution calculator",
+  "aspect ratio calculator",
+  "ppi calculator",
+  "megapixels",
+  "resize keep aspect ratio",
+  "pixels to print size"
  ],
  "responsive-font-calculator": [
   "fluid typography",
@@ -3352,6 +3512,14 @@
   "subtract time",
   "hh:mm:ss"
  ],
+ "time-zone-converter": [
+  "time zone converter",
+  "convert time zones",
+  "ist to est",
+  "utc converter",
+  "what time is it in",
+  "meeting time converter"
+ ],
  "timesheet-to-invoice": [
   "timesheet to invoice",
   "hourly invoice",
@@ -3416,6 +3584,14 @@
   "cargo.toml",
   "pyproject",
   "config"
+ ],
+ "tone-generator": [
+  "tone generator",
+  "frequency generator",
+  "sine wave",
+  "test tone",
+  "hearing test",
+  "hz generator"
  ],
  "trim-whitespace": [
   "trim",
@@ -3521,6 +3697,14 @@
   "now",
   "current time",
   "seconds since 1970"
+ ],
+ "upc-a-barcode": [
+  "upc barcode",
+  "upc a",
+  "gtin 12",
+  "product barcode",
+  "us retail barcode",
+  "upc check digit"
  ],
  "uppercase": [
   "uppercase",
@@ -3674,6 +3858,14 @@
   "websocket online",
   "test websocket"
  ],
+ "week-number": [
+  "week number",
+  "iso week",
+  "what week is it",
+  "calendar week",
+  "kw number",
+  "week of year"
+ ],
  "weight-converter": [
   "weight converter",
   "kg to lbs",
@@ -3705,6 +3897,14 @@
   "strikethrough whatsapp",
   "chatgpt to whatsapp"
  ],
+ "white-pink-brown-noise": [
+  "white noise",
+  "pink noise",
+  "brown noise",
+  "sleep sounds",
+  "focus noise",
+  "noise generator"
+ ],
  "whitespace-visualizer": [
   "show whitespace",
   "tabs vs spaces",
@@ -3712,6 +3912,14 @@
   "visible spaces",
   "line endings",
   "crlf"
+ ],
+ "wi-fi-qr-code": [
+  "wifi qr code",
+  "share wifi password",
+  "wi-fi qr",
+  "guest wifi card",
+  "join network qr",
+  "wifi password qr"
  ],
  "wire-gauge-and-voltage-drop-calculator": [
   "voltage drop",
@@ -3745,6 +3953,14 @@
   "exclude weekends",
   "holidays",
   "workdays"
+ ],
+ "world-clock": [
+  "world clock",
+  "time in other countries",
+  "city times",
+  "time zones now",
+  "international clock",
+  "what time is it in"
  ],
  "x-twitter-header-1500-500": [
   "twitter header size",

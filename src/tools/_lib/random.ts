@@ -38,3 +38,17 @@ export const count = (v: unknown) => int(v, 1, 100, 1);
 
 /** Bits of entropy in n independent picks from k choices. */
 export const bits = (n: number, k: number) => Math.floor(n * Math.log2(k));
+
+/** A whole number in [lo, hi] (both safe integers), uniform: 32-bit draws when the range fits, else 53-bit. */
+export function randomBetween(lo: number, hi: number) {
+  const n = hi - lo + 1;
+  if (n <= 0x100000000) return lo + randomIndex(n);
+  const limit = Math.floor(2 ** 53 / n) * n;
+  const b = new Uint32Array(2);
+  let x: number;
+  do {
+    crypto.getRandomValues(b);
+    x = (b[0]! & 0x1fffff) * 0x100000000 + b[1]!;
+  } while (x >= limit);
+  return lo + (x % n);
+}
