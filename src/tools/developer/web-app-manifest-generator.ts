@@ -24,7 +24,7 @@ const def: ToolDef<null, string, Opt> = {
   io: { in: "none", out: "json" },
   platforms: ["windows", "android"],
   about:
-    "Writes manifest.webmanifest for an installable web app (PWA): names, start page, display mode, colours and the 192 and 512 px icons Chrome needs, plus a maskable icon for Android.",
+    "Writes manifest.webmanifest for an installable web app (PWA): names, start page, display mode, colors and the 192 and 512 px icons Chrome needs, plus a maskable icon for Android.",
   options: {
     defaults: {
       name: "Ultimate Tool Kit",
@@ -69,8 +69,8 @@ const def: ToolDef<null, string, Opt> = {
           ["landscape", "Landscape"],
         ],
       },
-      { key: "theme", label: "Theme colour (title bar)", type: "text", placeholder: "#2b2838" },
-      { key: "background", label: "Background colour (splash screen)", type: "text", placeholder: "#ffffff" },
+      { key: "theme", label: "Theme color (title bar)", type: "text", placeholder: "#2b2838" },
+      { key: "background", label: "Background color (splash screen)", type: "text", placeholder: "#ffffff" },
       {
         key: "icon",
         label: "Icon files start with",
@@ -90,7 +90,7 @@ const def: ToolDef<null, string, Opt> = {
       ["theme", "theme"],
       ["background", "background"],
     ] as const)
-      if (!HEX.test(str(o[k]))) throw new ToolError(`Write the ${label} colour as hex, like #1a73e8.`);
+      if (!HEX.test(str(o[k]))) throw new ToolError(`Write the ${label} color as hex, like #1a73e8.`);
     const start = str(o.startUrl) || "/";
     if (/\s/.test(start)) throw new ToolError("The start page can't contain spaces.");
     const icon = str(o.icon).replace(/\.png$/i, "");
@@ -151,7 +151,7 @@ const def: ToolDef<null, string, Opt> = {
       },
     },
     { name: "invalid: a long name and no short name", input: null, opts: { shortName: "" }, error: "short name" },
-    { name: "invalid: colour by name", input: null, opts: { theme: "blue" }, error: "as hex" },
+    { name: "invalid: color by name", input: null, opts: { theme: "blue" }, error: "as hex" },
   ],
 };
 export default def;

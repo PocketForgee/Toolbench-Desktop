@@ -8,6 +8,17 @@ import { emit, model, SAMPLE, type Lang } from "../src/tools/_lib/jsontypes";
 import { compressV6, formatV4, parseV4, parseV6 } from "../src/tools/_lib/ip";
 import { parseCurl, reqFromOpts, toCurl } from "../src/tools/_lib/http";
 import { parseCsv } from "../src/tools/_lib/csv";
+import {
+  contrast,
+  fromOklab,
+  hex,
+  hslText,
+  oklchText,
+  parseColor,
+  ratio,
+  rgbText,
+  toOklab,
+} from "../src/tools/_lib/color";
 import { formatPhone } from "../src/tools/developer/phone-number-formatter";
 import { parseAreas } from "../src/tools/developer/css-grid-generator";
 import { parseBase } from "../src/tools/developer/number-base-converter";
@@ -278,5 +289,70 @@ describe("batch 9: generators and parsers", () => {
     expect(parseAreas("a a b\na a b\nc c c")).toHaveLength(3);
     expect(() => parseAreas("a b a")).toThrow("one rectangle");
     expect(() => parseAreas("a b\nc")).toThrow("has 1 cell;");
+  });
+});
+
+describe("colors", () => {
+  const rgb = fc.record({
+    r: fc.integer({ min: 0, max: 255 }),
+    g: fc.integer({ min: 0, max: 255 }),
+    b: fc.integer({ min: 0, max: 255 }),
+  });
+  const near = (x: { r: number; g: number; b: number }, y: { r: number; g: number; b: number }, tol: number) =>
+    Math.abs(x.r - y.r) <= tol && Math.abs(x.g - y.g) <= tol && Math.abs(x.b - y.b) <= tol;
+
+  it("hex, rgb(), hsl() and oklch() text read back to the same color (fast-check)", () => {
+    fc.assert(
+      fc.property(rgb, (c) => {
+        const col = { ...c, a: 1 };
+        expect(hex(parseColor(hex(col)))).toBe(hex(col));
+        expect(parseColor(rgbText(col))).toEqual(col);
+        // hsl() prints whole numbers: half a degree and half a percent can move a channel ~5 steps.
+        expect(near(parseColor(hslText(col)), col, 5)).toBe(true);
+        expect(near(parseColor(oklchText(col)), col, 2)).toBe(true);
+        const o = toOklab(col);
+        expect(near(fromOklab(o.L, o.a, o.b), col, 0.01)).toBe(true);
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
+  it("contrast is symmetric and between 1 and 21 (fast-check)", () => {
+    fc.assert(
+      fc.property(rgb, rgb, (x, y) => {
+        const [a, b] = [
+          { ...x, a: 1 },
+          { ...y, a: 1 },
+        ];
+        expect(contrast(a, b)).toBeCloseTo(contrast(b, a), 12);
+        expect(contrast(a, b)).toBeGreaterThanOrEqual(1);
+        expect(contrast(a, b)).toBeLessThanOrEqual(21.0000001);
+      }),
+    );
+  });
+
+  it("matches known WCAG values", () => {
+    const w = parseColor("#fff");
+    expect(ratio(contrast(parseColor("#000"), w))).toBe("21.00:1");
+    expect(ratio(contrast(parseColor("#767676"), w))).toBe("4.54:1");
+    expect(ratio(contrast(parseColor("#777777"), w))).toBe("4.47:1");
+  });
+
+  it.each([
+    ["#F00", "#ff0000"],
+    ["ff0000", "#ff0000"],
+    ["rgba(255, 0, 0, .5)", "#ff000080"],
+    ["rgb(100% 0% 0% / 50%)", "#ff000080"],
+    ["hsl(120deg 100% 50%)", "#00ff00"],
+    ["hsla(240, 100%, 50%, 1)", "#0000ff"],
+    ["hsl(0.5turn 100% 50%)", "#00ffff"],
+    ["hwb(0 0% 0%)", "#ff0000"],
+    ["hwb(0 50% 50%)", "#808080"],
+    ["oklch(62.8% 0.2577 29.23)", "#ff0000"],
+    ["oklab(0.628 0.2249 0.1258)", "#ff0000"],
+    ["RebeccaPurple", "#663399"],
+    ["transparent", "#00000000"],
+  ])("reads %s", (css, want) => {
+    expect(hex(parseColor(css))).toBe(want);
   });
 });

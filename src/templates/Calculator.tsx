@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { CalcResult } from "../core/types";
 import { Card, Section } from "../ui/kit";
-import { About, errorText, lightCtx, Options, type AnyDef } from "./common";
+import { About, errorText, lightCtx, Options, Preview, previewOf, type AnyDef } from "./common";
 
 export function Calculator({ def }: { def: AnyDef }) {
   const [opts, setOpts] = useState(def.options?.defaults ?? {});
@@ -41,6 +41,7 @@ export function Calculator({ def }: { def: AnyDef }) {
           </p>
         )}
       </Card>
+      {out && <Preview boxes={previewOf(def, out, opts)} />}
       {def.options && (
         <Section title="Numbers">
           <Options fields={def.options.fields} value={opts} onChange={setOpts} />

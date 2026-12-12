@@ -6,7 +6,7 @@ import { byId } from "../core/catalog";
 import { createDocument, openFd } from "../core/files";
 import { inTauri } from "../core/ipc";
 import { consumersOf, savePipeline, sendTo } from "../core/pipeline";
-import type { IO, OptionField, RunContext, ToolDef } from "../core/types";
+import type { IO, OptionField, PreviewBox, RunContext, ToolDef } from "../core/types";
 import { ToolError } from "../core/types";
 import { CAT_ICON } from "../design/icons";
 import { toast } from "../ui/feedback";
@@ -118,6 +118,43 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
         </select>
       </div>
     );
+  if (f.type === "color") {
+    const text = String(v ?? "");
+    // The native picker speaks #rrggbb only; other notations keep the text and show black.
+    const hex = /^#[0-9a-f]{6}$/i.test(text)
+      ? text
+      : /^#[0-9a-f]{3}$/i.test(text)
+        ? `#${[...text.slice(1)].map((c) => c + c).join("")}`
+        : "#000000";
+    return (
+      <div className="opt">
+        <label className="opt-h" htmlFor={id}>
+          {f.label}
+        </label>
+        <div style={{ display: "flex", gap: 8 }}>
+          <input
+            type="color"
+            aria-label={`${f.label}: pick`}
+            value={hex.toLowerCase()}
+            onChange={(e) => set(e.target.value)}
+            disabled={locked}
+            style={{ width: 56, minHeight: 48, padding: 0, border: "none", background: "none" }}
+          />
+          <input
+            id={id}
+            className="field mono"
+            style={{ flex: 1 }}
+            value={text}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            onChange={(e) => set(e.target.value)}
+            disabled={locked}
+          />
+        </div>
+      </div>
+    );
+  }
   if (f.type === "text")
     return (
       <div className="opt">
@@ -279,4 +316,38 @@ export function SendTo({
       </Card>
     </Section>
   );
+}
+
+/** Swatches and samples a design tool draws from its result. */
+export function Preview({ boxes }: { boxes: PreviewBox[] }) {
+  if (!boxes.length) return null;
+  return (
+    <Card>
+      <div role="group" aria-label="Preview" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {boxes.map((b, i) => (
+          <figure key={i} style={{ flex: "1 1 56px", minWidth: 56, margin: 0 }}>
+            <div style={{ borderRadius: 12, ...(b.backdrop ? { padding: 24, ...b.backdrop } : {}) }}>
+              <div style={{ minHeight: 96, borderRadius: 8, display: "grid", placeItems: "center", ...b.style }}>
+                {b.text}
+              </div>
+            </div>
+            {b.label && (
+              <figcaption className="mono" style={{ fontSize: 12, marginTop: 4, color: "var(--ink2)" }}>
+                {b.label}
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/** A tool's preview, or none when it can't draw this result. */
+export function previewOf(def: AnyDef, out: unknown, opts: unknown): PreviewBox[] {
+  try {
+    return def.preview?.(out, opts) ?? [];
+  } catch {
+    return [];
+  }
 }

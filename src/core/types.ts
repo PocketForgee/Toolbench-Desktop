@@ -53,6 +53,8 @@ export type OptionField = { when?: (opts: Record<string, unknown>) => boolean } 
   | { key: string; label: string; type: "number"; min?: number; max?: number; step?: number; unit?: string }
   | { key: string; label: string; type: "select"; choices: [value: string, label: string][] }
   | { key: string; label: string; type: "text"; placeholder?: string; hint?: string; multiline?: boolean }
+  /** Any CSS colour as text, with a native picker beside it. */
+  | { key: string; label: string; type: "color" }
 );
 
 export type OptionSchema<Opt> = { fields: OptionField[]; defaults: Opt };
@@ -88,6 +90,8 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   /** Always run off the main thread with a time limit (user regexes can backtrack for ever). */
   worker?: boolean;
   run(input: I, opts: Opt, ctx: RunContext): Promise<O>;
+  /** Generator and calculator: swatches or samples drawn from the result (design tools). */
+  preview?(out: O, opts: Opt): PreviewBox[];
   examples: Example<I, O, Opt>[];
   about: string;
   /** Template data that is not an option. Converter: the unit groups. */
@@ -140,6 +144,14 @@ export interface FileResult {
   outputs: (FileRef & { index: number; path: string })[];
   /** [input index, message] for inputs that failed; the rest finished. */
   errors: [number, string][];
+}
+
+/** One sample box: CSS for the box (camelCase keys), an optional caption, text inside, and a backdrop behind it. */
+export interface PreviewBox {
+  style: Record<string, string>;
+  label?: string;
+  text?: string;
+  backdrop?: Record<string, string>;
 }
 
 /** Text tools may return text, or figures shown as a grid. */

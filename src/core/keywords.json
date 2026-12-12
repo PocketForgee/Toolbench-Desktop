@@ -24,6 +24,14 @@
   "char to hex",
   "ascii chart"
  ],
+ "aspect-ratio-calculator": [
+  "aspect ratio",
+  "16:9",
+  "resize keeping ratio",
+  "image dimensions",
+  "video size",
+  "ratio calculator"
+ ],
  "axios-code-generator": [
   "axios",
   "axios post",
@@ -62,6 +70,14 @@
   "linkedin bold",
   "instagram bold",
   "unicode bold"
+ ],
+ "border-radius": [
+  "border-radius",
+  "rounded corners",
+  "css corners",
+  "pill button",
+  "radius shorthand",
+  "rounded box"
  ],
  "braille-translator": [
   "braille",
@@ -118,12 +134,46 @@
   "octal permissions",
   "setuid"
  ],
+ "color-harmony-wheel": [
+  "color wheel",
+  "color harmony",
+  "complementary",
+  "triadic",
+  "analogous",
+  "split complementary"
+ ],
+ "color-mixer": [
+  "color mixer",
+  "mix colors",
+  "blend colors",
+  "color-mix",
+  "average color",
+  "midpoint color"
+ ],
+ "color-picker": [
+  "color picker",
+  "hex to rgb",
+  "rgb to hex",
+  "hsl",
+  "oklch",
+  "color code",
+  "css color"
+ ],
  "constant-case": [
   "constant case",
   "screaming snake",
   "upper snake",
   "env variable",
   "macro"
+ ],
+ "contrast-checker": [
+  "contrast checker",
+  "wcag",
+  "color contrast",
+  "accessibility",
+  "aa aaa",
+  "contrast ratio",
+  "a11y"
  ],
  "conventional-commit-builder": [
   "conventional commits",
@@ -140,6 +190,22 @@
   "cron schedule",
   "next run",
   "cron to english"
+ ],
+ "css-blob-generator": [
+  "css blob",
+  "organic shape",
+  "border-radius blob",
+  "morphing blob",
+  "blob shape",
+  "random shape"
+ ],
+ "css-button-generator": [
+  "css button",
+  "button style",
+  "hover effect",
+  "focus ring",
+  "button generator",
+  "cta button"
  ],
  "css-clamp-generator": [
   "css clamp",
@@ -175,6 +241,14 @@
   "spinner css",
   "animation shorthand"
  ],
+ "css-loader-spinner-generator": [
+  "css spinner",
+  "loading animation",
+  "css loader",
+  "loading dots",
+  "spinner css",
+  "progress indicator"
+ ],
  "css-minifier": [
   "css",
   "minify",
@@ -182,6 +256,14 @@
   "stylesheet",
   "smaller",
   "strip comments"
+ ],
+ "css-noise-generator": [
+  "noise texture",
+  "grain",
+  "css noise",
+  "film grain",
+  "svg turbulence",
+  "background texture"
  ],
  "curl-converter": [
   "curl",
@@ -385,6 +467,14 @@
   "git ignore file",
   "gitignore python"
  ],
+ "glassmorphism-generator": [
+  "glassmorphism",
+  "frosted glass",
+  "backdrop-filter",
+  "glass card",
+  "blur background",
+  "css glass"
+ ],
  "golden-ratio-calculator": [
   "golden ratio",
   "phi",
@@ -392,6 +482,14 @@
   "golden section",
   "layout proportions",
   "type scale"
+ ],
+ "gradient-generator": [
+  "css gradient",
+  "linear-gradient",
+  "radial gradient",
+  "conic gradient",
+  "background gradient",
+  "oklch gradient"
  ],
  "graphql-formatter": [
   "graphql",
@@ -888,6 +986,22 @@
   "logs",
   "stream"
  ],
+ "neo-brutalism-generator": [
+  "neo brutalism",
+  "neubrutalism",
+  "brutalist button",
+  "hard shadow",
+  "thick border",
+  "bold ui"
+ ],
+ "neumorphism-generator": [
+  "neumorphism",
+  "soft ui",
+  "neumorphic",
+  "inset shadow",
+  "embossed button",
+  "css soft shadow"
+ ],
  "number-base-converter": [
   "binary",
   "hex",
@@ -897,6 +1011,14 @@
   "radix",
   "convert",
   "number base"
+ ],
+ "palette-generator": [
+  "color palette",
+  "color scheme",
+  "complementary colors",
+  "triadic",
+  "random palette",
+  "css variables"
  ],
  "paragraph-counter": [
   "paragraph count",
@@ -1179,6 +1301,14 @@
   "average sentence",
   "long sentences"
  ],
+ "shadow-generator": [
+  "box-shadow",
+  "css shadow",
+  "drop shadow",
+  "layered shadow",
+  "smooth shadow",
+  "elevation"
+ ],
  "shuffle-lines": [
   "shuffle lines",
   "randomize list",
@@ -1345,6 +1475,14 @@
   "classname",
   "convert"
  ],
+ "svg-wave-generator": [
+  "svg wave",
+  "wave divider",
+  "section divider",
+  "wavy background",
+  "layered waves",
+  "svg shape"
+ ],
  "syllable-counter": [
   "syllable count",
   "syllables",
@@ -1352,6 +1490,14 @@
   "poem meter",
   "count syllables",
   "5-7-5"
+ ],
+ "tailwind-color-scale-generator": [
+  "tailwind colors",
+  "color scale",
+  "50 to 950",
+  "tailwind theme",
+  "brand palette",
+  "design tokens"
  ],
  "text-analyzer": [
   "text analysis",
@@ -1419,6 +1565,14 @@
   "anonymize",
   "black out"
  ],
+ "text-shadow-generator": [
+  "text-shadow",
+  "css text shadow",
+  "outline text",
+  "glow text",
+  "3d text",
+  "long shadow"
+ ],
  "text-unicode-code-points": [
   "unicode",
   "code point",
@@ -1443,6 +1597,14 @@
   "date",
   "milliseconds",
   "convert"
+ ],
+ "tint-and-shade-generator": [
+  "tints and shades",
+  "lighter darker color",
+  "color shades",
+  "tint generator",
+  "shade generator",
+  "color steps"
  ],
  "title-case": [
   "title case",

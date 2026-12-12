@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { ActionBar } from "../shell/frame";
 import { Button, Card, Section } from "../ui/kit";
-import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
+import { About, copyText, errorText, lightCtx, Options, Preview, previewOf, SendTo, type AnyDef } from "./common";
 
 export function Generator({ def }: { def: AnyDef }) {
   const [opts, setOpts] = useState(def.options?.defaults ?? {});
@@ -40,6 +40,7 @@ export function Generator({ def }: { def: AnyDef }) {
             {out ?? " "}
           </div>
         </Card>
+        {out && <Preview boxes={previewOf(def, out, opts)} />}
         {err && (
           <p className="err-inline" role="alert">
             {err}
