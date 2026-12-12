@@ -321,32 +321,69 @@ export function SendTo({
 /** Swatches and samples a design tool draws from its result. */
 export function Preview({ boxes }: { boxes: PreviewBox[] }) {
   if (!boxes.length) return null;
+  const many = boxes.length > 24;
   return (
     <Card>
       <div role="group" aria-label="Preview" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        {boxes.map((b, i) => (
-          <figure key={i} style={{ flex: "1 1 56px", minWidth: 56, margin: 0 }}>
-            <div style={{ borderRadius: 12, ...(b.backdrop ? { padding: 24, ...b.backdrop } : {}) }}>
-              <div style={{ minHeight: 96, borderRadius: 8, display: "grid", placeItems: "center", ...b.style }}>
-                {b.text}
-              </div>
+        {boxes.map((b, i) => {
+          const inner = b.doc ? (
+            // Sandboxed with no permissions: the page can't run script or reach the app.
+            <iframe
+              sandbox=""
+              srcDoc={b.doc}
+              title={b.label ?? "Preview"}
+              style={{ width: "100%", minHeight: 320, border: 0, borderRadius: 8, background: "#fff", ...b.style }}
+            />
+          ) : (
+            <div
+              style={{ minHeight: many ? 56 : 96, borderRadius: 8, display: "grid", placeItems: "center", ...b.style }}
+            >
+              {b.src ? <img src={b.src} alt={b.label ?? ""} style={{ maxWidth: "100%", maxHeight: "100%" }} /> : b.text}
             </div>
-            {b.label && (
-              <figcaption className="mono" style={{ fontSize: 12, marginTop: 4, color: "var(--ink2)" }}>
-                {b.label}
-              </figcaption>
-            )}
-          </figure>
-        ))}
+          );
+          const body = (
+            <>
+              <div style={{ borderRadius: 12, ...(b.backdrop ? { padding: 24, ...b.backdrop } : {}) }}>{inner}</div>
+              {b.label && (
+                <figcaption
+                  className="mono"
+                  style={{ fontSize: 12, marginTop: 4, color: "var(--ink2)", overflowWrap: "anywhere" }}
+                >
+                  {b.label}
+                </figcaption>
+              )}
+            </>
+          );
+          return (
+            <figure
+              key={i}
+              style={{ flex: b.doc ? "1 1 100%" : many ? "0 0 72px" : "1 1 56px", minWidth: 56, margin: 0 }}
+            >
+              {b.copy ? (
+                <button
+                  type="button"
+                  className="lnk"
+                  style={{ display: "block", width: "100%", textAlign: "inherit" }}
+                  onClick={() => copyText(b.copy!)}
+                  aria-label={`${b.label ?? "Item"}. Tap to copy`}
+                >
+                  {body}
+                </button>
+              ) : (
+                body
+              )}
+            </figure>
+          );
+        })}
       </div>
     </Card>
   );
 }
 
 /** A tool's preview, or none when it can't draw this result. */
-export function previewOf(def: AnyDef, out: unknown, opts: unknown): PreviewBox[] {
+export function previewOf(def: AnyDef, out: unknown, opts: unknown, input: unknown = null): PreviewBox[] {
   try {
-    return def.preview?.(out, opts) ?? [];
+    return def.preview?.(out, opts, input) ?? [];
   } catch {
     return [];
   }

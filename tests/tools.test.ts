@@ -41,7 +41,7 @@ describe.each(defs)("%s", (file, def) => {
       return;
     }
     const out = await run;
-    if (def.preview) expect(Array.isArray(def.preview(out, opts))).toBe(true);
+    if (def.preview) expect(Array.isArray(def.preview(out, opts, ex.input))).toBe(true);
     if (typeof ex.expect === "function")
       expect((ex.expect as (o: unknown) => boolean)(out), JSON.stringify(out)).toBe(true);
     else if (typeof ex.expect === "number") expect(out as number).toBeCloseTo(ex.expect, 9);

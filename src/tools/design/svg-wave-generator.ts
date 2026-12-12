@@ -51,7 +51,8 @@ const def: ToolDef<null, string, Opt> = {
         const jitter = o.random === true ? 0.5 + randomIndex(101) / 100 : 1;
         // Back layers shift half a crest so the waves don't line up.
         const sign = (i + j) % 2 === 0 ? -1 : 1;
-        return [(W * i) / n, mid + sign * amp * jitter * (1 - j * 0.2)];
+        // Keep crests inside the box, so the curve's control points stay near it too.
+        return [(W * i) / n, Math.min(H - 16, Math.max(16, mid + sign * amp * jitter * (1 - j * 0.2)))];
       });
       if (top) pts.forEach((p) => (p[1] = H - p[1]));
       const close = top ? `L${W},0L0,0Z` : `L${W},${H}L0,${H}Z`;
@@ -96,7 +97,7 @@ const def: ToolDef<null, string, Opt> = {
       name: "edge: uneven crests stay inside the box",
       input: null,
       opts: { random: true, height: 100, waves: 10 },
-      expect: (s) => [...s.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].every((m) => Number(m[2]) >= -40 && Number(m[2]) <= 360),
+      expect: (s) => [...s.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].every((m) => Number(m[2]) >= -24 && Number(m[2]) <= 344),
     },
     { name: "invalid: bad color", input: null, opts: { color: "ocean" }, error: "isn't a color" },
   ],

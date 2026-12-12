@@ -98,6 +98,16 @@ const def: ToolDef<null, string, Opt> = {
       .filter(Boolean)
       .join("\n");
   },
+  preview: (out, o) =>
+    o.format === "text"
+      ? []
+      : [
+          {
+            style: { minHeight: "120px" },
+            label: "Preview",
+            doc: `<!DOCTYPE html><meta charset="utf-8"><body style="margin:16px;background:#fff">${out}</body>`,
+          },
+        ],
   examples: [
     {
       name: "an HTML signature",

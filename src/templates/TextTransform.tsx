@@ -10,7 +10,7 @@ import { ActionBar } from "../shell/frame";
 import { toast } from "../ui/feedback";
 import { Button, Card, ChainLine, Section } from "../ui/kit";
 import { byId } from "../core/catalog";
-import { About, copyText, errorText, Options, saveText, SendTo, type AnyDef } from "./common";
+import { About, copyText, errorText, Options, Preview, previewOf, saveText, SendTo, type AnyDef } from "./common";
 
 /** Share sheets travel through a binder transaction (about 1 MB); keep well under it. */
 const SHARE_MAX = 400_000;
@@ -125,6 +125,7 @@ export function TextTransform({ def }: { def: AnyDef }) {
                 </div>
               </Card>
             </Section>
+            <Preview boxes={previewOf(def, out, opts, text)} />
             <SendTo from={def.id} io={def.io.out} value={out} />
           </>
         )}

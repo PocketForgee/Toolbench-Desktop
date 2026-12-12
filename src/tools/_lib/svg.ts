@@ -19,3 +19,15 @@ export function smoothPath(pts: [number, number][]): string {
   }
   return d;
 }
+
+/** An SVG as an <img> source. Images never run the SVG's script. */
+export const svgSrc = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+/** A light/dark check pattern behind transparent images. */
+export const CHECKER = {
+  backgroundColor: "#ffffff",
+  backgroundImage:
+    "linear-gradient(45deg,#e5e5e5 25%,transparent 25%,transparent 75%,#e5e5e5 75%),linear-gradient(45deg,#e5e5e5 25%,transparent 25%,transparent 75%,#e5e5e5 75%)",
+  backgroundSize: "16px 16px",
+  backgroundPosition: "0 0,8px 8px",
+};

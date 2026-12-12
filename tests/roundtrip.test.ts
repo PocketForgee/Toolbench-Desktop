@@ -82,3 +82,91 @@ describe("round trips through the tools (200 runs each)", () => {
     );
   });
 });
+
+describe("batch 11: certificates, SVG paths and regex", () => {
+  it("a self-signed certificate reads back with its names, key and validity", async () => {
+    const { makeSelfSigned, decodeCert } = await import("../src/tools/security/certificate-pem-and-csr-tool");
+    for (const key of ["ec", "rsa2048"] as const) {
+      const now = new Date(Date.UTC(2026, 0, 1));
+      const c = await makeSelfSigned(["example.com", "10.0.0.5"], { key, org: "Ex", country: "IN", days: 30 }, now);
+      const lines = await decodeCert(c.der, now.getTime());
+      expect(lines).toContain("Subject: C=IN, O=Ex, CN=example.com");
+      expect(lines.find((l) => l.startsWith("Issuer:"))).toMatch(/self-signed/);
+      expect(lines).toContain("Names (SAN): DNS:example.com, IP:10.0.0.5");
+      expect(lines.find((l) => l.startsWith("Valid:"))).toMatch(/30 days left/);
+      expect(lines.find((l) => l.startsWith("Key:"))).toBe(key === "ec" ? "Key: EC P-256" : "Key: RSA 2048 bits");
+      // The signature verifies with the certificate's own public key.
+      const { readDer } = await import("../src/tools/_lib/asn1");
+      const cert = readDer(c.der);
+      const spki = cert.kids[0]!.kids[6]!.raw;
+      const alg =
+        key === "ec" ? { name: "ECDSA", namedCurve: "P-256" } : { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
+      const pub = await crypto.subtle.importKey("spki", new Uint8Array(spki), alg, false, ["verify"]);
+      let sig = cert.kids[2]!.v.subarray(1);
+      if (key === "ec") {
+        const rs = readDer(sig).kids.map((k) => {
+          const b = k.v[0] === 0 ? k.v.subarray(1) : k.v;
+          const o = new Uint8Array(32);
+          o.set(b, 32 - b.length);
+          return o;
+        });
+        sig = new Uint8Array([...rs[0]!, ...rs[1]!]);
+      }
+      const ok = await crypto.subtle.verify(
+        key === "ec" ? { name: "ECDSA", hash: "SHA-256" } : alg,
+        pub,
+        new Uint8Array(sig),
+        new Uint8Array(cert.kids[0]!.raw),
+      );
+      expect(ok).toBe(true);
+    }
+  });
+
+  it("minified path data keeps the same numbers", async () => {
+    const { minifyPath, pathTokens } = await import("../src/tools/design/svg-optimizer");
+    const nums = (d: string) =>
+      pathTokens(d)
+        .filter((t) => !/[a-z]/i.test(t))
+        .map(Number);
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.tuple(
+            fc.constantFrom("M", "l", "C", "a"),
+            fc.array(fc.integer({ min: -9999, max: 9999 }), { minLength: 7, maxLength: 7 }),
+          ),
+          { minLength: 1, maxLength: 12 },
+        ),
+        (cmds) => {
+          const d = cmds
+            .map(([c, n]) =>
+              c === "a"
+                ? `a${n[0]} ${n[1]} ${n[2]} ${Math.abs(n[3]!) % 2} ${Math.abs(n[4]!) % 2} ${n[5]} ${n[6]}`
+                : `${c}${n
+                    .slice(0, c === "C" ? 6 : 2)
+                    .map((x) => x / 100)
+                    .join(" ")}`,
+            )
+            .join(" ");
+          expect(nums(minifyPath(d, 2))).toEqual(nums(d));
+        },
+      ),
+      { numRuns: 500 },
+    );
+  });
+
+  it("the regex parser accepts what JavaScript accepts", async () => {
+    const { parseRegex, railroad } = await import("../src/tools/developer/regex-visualizer");
+    for (const src of [
+      "^a+?b{2,}$",
+      "(?<y>\\d{4})-(?<m>\\d\\d)",
+      "[^\\s\\]a-z-]+",
+      "(?:a|b|)*",
+      "\\u{1F600}\\x41\\p{L}",
+      "(?<=\\$)\\d+(?!px)",
+      "a{,2}",
+      "[\\d-x]",
+    ])
+      expect(railroad(parseRegex(src))).toMatch(/^<svg/);
+  });
+});

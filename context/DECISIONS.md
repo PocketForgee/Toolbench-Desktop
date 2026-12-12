@@ -30,4 +30,6 @@ Locked decisions, newest first. Change one only when the user says so, and add a
 | 2026-12-12 | File tools' examples name the `cargo test` cases that prove them; the JS example runner skips `file` and `studio` templates | phase 2 |
 | 2026-12-12 | APK growth to 10.29 MB in phase 2 (image engine, ZIP, SQLite) approved by the user | phase 2 |
 | 2026-12-12 | Release builds get the INTERNET permission for 4 online tools only: DNS Lookup (DoH), Password Breach Check (k-anonymity), HTTP Client, WebSocket Client. They call the network only when the user taps; every other tool stays offline | user ("yes we can do that") |
+| 2026-12-12 | Offline word data is English only and common-words sized: SCOWL 10–60 (79k words) for spelling and anagrams, CMU dictionary for rhymes. Bigger or other-language dictionaries stay optional downloads for later | phase 3 |
+| 2026-12-12 | Password strength uses zxcvbn core + language-common with our own word list; the 880 KB English name and Wikipedia lists are not bundled, and the English feedback text is written into the tool | phase 3 |
 | standing | The user uploads to the Play Store; Claude never publishes alone. Commits carry no Claude attribution | `build-plan/00-RULES.md` |

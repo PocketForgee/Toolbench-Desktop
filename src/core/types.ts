@@ -91,7 +91,7 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   worker?: boolean;
   run(input: I, opts: Opt, ctx: RunContext): Promise<O>;
   /** Generator and calculator: swatches or samples drawn from the result (design tools). */
-  preview?(out: O, opts: Opt): PreviewBox[];
+  preview?(out: O, opts: Opt, input: I): PreviewBox[];
   examples: Example<I, O, Opt>[];
   about: string;
   /** Template data that is not an option. Converter: the unit groups. */
@@ -152,6 +152,12 @@ export interface PreviewBox {
   label?: string;
   text?: string;
   backdrop?: Record<string, string>;
+  /** An HTML page shown in a sandboxed frame: no script, no same-origin access. */
+  doc?: string;
+  /** An image URL (data: or blob:), shown with <img> so SVG script can't run. */
+  src?: string;
+  /** Tapping the box copies this. */
+  copy?: string;
 }
 
 /** Text tools may return text, or figures shown as a grid. */

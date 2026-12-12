@@ -16,6 +16,14 @@
   "design spacing",
   "snap to grid"
  ],
+ "anagram-solver-and-word-unscrambler": [
+  "anagram solver",
+  "unscramble words",
+  "word finder",
+  "scrabble helper",
+  "jumble solver",
+  "wordle helper"
+ ],
  "ascii-table": [
   "ascii table",
   "ascii codes",
@@ -62,6 +70,14 @@
   "data uri",
   "binary to text",
   "mime"
+ ],
+ "bcrypt-and-argon2-hash-tool": [
+  "bcrypt generator",
+  "argon2 hash",
+  "password hash",
+  "verify bcrypt",
+  "argon2id",
+  "hash password"
  ],
  "bold-text-generator": [
   "bold text",
@@ -124,6 +140,14 @@
   "camelcase",
   "snake case",
   "capitalize"
+ ],
+ "certificate-pem-and-csr-tool": [
+  "ssl certificate decoder",
+  "csr generator",
+  "pem decoder",
+  "x509 viewer",
+  "self-signed certificate",
+  "check certificate expiry"
  ],
  "character-counter": [
   "character count",
@@ -378,6 +402,14 @@
   "mortgage",
   "interest"
  ],
+ "emoji-picker-and-search": [
+  "emoji search",
+  "find emoji",
+  "emoji keyboard",
+  "copy emoji",
+  "emoji list",
+  "emoji meaning"
+ ],
  "encrypt-text": [
   "encrypt text",
   "password protect text",
@@ -493,6 +525,14 @@
   "heading and body font",
   "typography pairs",
   "font ideas"
+ ],
+ "font-preview": [
+  "font preview",
+  "test fonts",
+  "compare fonts",
+  "font tester",
+  "type tester",
+  "installed fonts"
  ],
  "git-branch-name-generator": [
   "branch name",
@@ -693,6 +733,15 @@
   "sepa",
   "validate iban",
   "iban format"
+ ],
+ "icon-library-browser-lucide-tabler-copy-svg": [
+  "icons",
+  "svg icons",
+  "lucide icons",
+  "tabler icons",
+  "icon search",
+  "copy svg icon",
+  "free icons"
  ],
  "image-compressor": [
   "compress",
@@ -1018,6 +1067,14 @@
   "link checker list",
   "reference links"
  ],
+ "markdown-preview": [
+  "markdown preview",
+  "md viewer",
+  "readme preview",
+  "render markdown",
+  "markdown reader",
+  "github markdown"
+ ],
  "markdown-table-generator": [
   "markdown table",
   "csv to markdown",
@@ -1179,6 +1236,14 @@
   "strong",
   "login"
  ],
+ "password-strength-checker": [
+  "password strength",
+  "how strong is my password",
+  "zxcvbn",
+  "password checker",
+  "crack time",
+  "password meter"
+ ],
  "path-case": [
   "path case",
   "path/case",
@@ -1321,6 +1386,14 @@
   "pattern",
   "regexp"
  ],
+ "regex-visualizer": [
+  "regex visualizer",
+  "regex explained",
+  "railroad diagram",
+  "explain regular expression",
+  "regex diagram",
+  "regexper"
+ ],
  "remove-duplicate-lines": [
   "remove duplicates",
   "dedupe",
@@ -1364,6 +1437,14 @@
   "upside down list",
   "reverse text",
   "backwards"
+ ],
+ "rhyme-finder": [
+  "rhymes with",
+  "rhyming words",
+  "rhyme dictionary",
+  "song lyrics rhymes",
+  "poem rhymes",
+  "near rhymes"
  ],
  "robots-txt-generator": [
   "robots.txt",
@@ -1525,6 +1606,14 @@
   "design tokens spacing",
   "spacing system"
  ],
+ "spell-checker-offline-dictionaries": [
+  "spell check",
+  "spelling mistakes",
+  "typo finder",
+  "check spelling offline",
+  "misspelled words",
+  "proofread"
+ ],
  "sql-formatter": [
   "sql",
   "format",
@@ -1620,6 +1709,22 @@
   "cidr split",
   "subnet planner"
  ],
+ "svg-inspector": [
+  "svg inspector",
+  "svg info",
+  "svg colors",
+  "svg security check",
+  "svg elements",
+  "analyze svg"
+ ],
+ "svg-optimizer": [
+  "svg optimizer",
+  "minify svg",
+  "compress svg",
+  "svgo",
+  "clean svg",
+  "reduce svg size"
+ ],
  "svg-to-jsx": [
   "svg",
   "jsx",
@@ -1628,6 +1733,14 @@
   "icon",
   "classname",
   "convert"
+ ],
+ "svg-viewer": [
+  "svg viewer",
+  "view svg",
+  "open svg",
+  "svg preview",
+  "render svg",
+  "svg file"
  ],
  "svg-wave-generator": [
   "svg wave",
