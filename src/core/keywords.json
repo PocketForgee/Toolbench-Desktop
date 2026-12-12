@@ -95,6 +95,14 @@
   "video size",
   "ratio calculator"
  ],
+ "attendance-calculator-classes-needed-for-75": [
+  "attendance calculator",
+  "75 percent attendance",
+  "classes to attend",
+  "bunk calculator",
+  "attendance percentage",
+  "how many classes can i miss"
+ ],
  "average-calculator": [
   "average",
   "mean",
@@ -339,6 +347,22 @@
   "self-signed certificate",
   "check certificate expiry"
  ],
+ "cgpa-calculator": [
+  "cgpa calculator",
+  "cumulative gpa",
+  "sgpa to cgpa",
+  "overall gpa",
+  "semester wise cgpa",
+  "cgpa"
+ ],
+ "cgpa-to-percentage": [
+  "cgpa to percentage",
+  "percentage to cgpa",
+  "cbse cgpa",
+  "vtu percentage",
+  "convert cgpa",
+  "sgpa to percentage"
+ ],
  "character-counter": [
   "character count",
   "letter count",
@@ -346,6 +370,14 @@
   "count characters",
   "bytes",
   "tweet length"
+ ],
+ "chemical-equation-balancer": [
+  "balance chemical equation",
+  "equation balancer",
+  "chemistry balancer",
+  "stoichiometry",
+  "balance redox",
+  "chemical reaction"
  ],
  "chmod-calculator": [
   "chmod",
@@ -921,6 +953,14 @@
   "ev range added",
   "home charger"
  ],
+ "exam-countdown": [
+  "exam countdown",
+  "days until exam",
+  "exam timetable",
+  "board exam countdown",
+  "study days left",
+  "exam dates"
+ ],
  "exif-remover": [
   "remove exif",
   "remove location from photo",
@@ -1059,6 +1099,14 @@
   "file hash",
   "crc32",
   "blake3"
+ ],
+ "final-grade-needed": [
+  "final grade calculator",
+  "what do i need on my final",
+  "final exam score needed",
+  "grade needed",
+  "exam target",
+  "final exam calculator"
  ],
  "find-and-replace": [
   "find and replace",
@@ -1226,6 +1274,14 @@
   "golden section",
   "layout proportions",
   "type scale"
+ ],
+ "gpa-calculator": [
+  "gpa calculator",
+  "grade point average",
+  "sgpa calculator",
+  "semester gpa",
+  "college gpa",
+  "4.0 scale"
  ],
  "gradient-generator": [
   "css gradient",
@@ -1486,6 +1542,14 @@
   "add to calendar",
   "ics generator",
   "calendar file"
+ ],
+ "ideal-gas-law-calculator": [
+  "ideal gas law",
+  "pv nrt",
+  "gas pressure calculator",
+  "moles of gas",
+  "gas volume",
+  "gas temperature"
  ],
  "ideal-weight-calculator": [
   "ideal weight",
@@ -1800,6 +1864,14 @@
   "tags generator",
   "seo keywords"
  ],
+ "kinematics-solver-suvat": [
+  "suvat",
+  "kinematics calculator",
+  "equations of motion",
+  "displacement velocity acceleration",
+  "free fall calculator",
+  "physics motion"
+ ],
  "lakh-crore-million-billion": [
   "lakh to million",
   "crore to billion",
@@ -2101,6 +2173,22 @@
   "modulus",
   "negative modulo"
  ],
+ "molar-mass-calculator": [
+  "molar mass calculator",
+  "molecular weight",
+  "formula mass",
+  "grams to moles",
+  "percent composition",
+  "mole calculator"
+ ],
+ "molarity-and-dilution-calculator": [
+  "molarity calculator",
+  "dilution calculator",
+  "c1v1 c2v2",
+  "make a solution",
+  "mass to molarity",
+  "stock solution"
+ ],
  "moon-phase-calendar": [
   "moon phase",
   "lunar calendar",
@@ -2207,6 +2295,14 @@
   "million in words",
   "ordinal words",
   "write number"
+ ],
+ "ohm-s-law-calculator": [
+  "ohms law calculator",
+  "voltage current resistance",
+  "power calculator watts",
+  "v ir",
+  "resistor current",
+  "electrical calculator"
  ],
  "one-rep-max": [
   "one rep max",
@@ -2363,6 +2459,14 @@
   "growth percentage",
   "percentage difference"
  ],
+ "periodic-table": [
+  "periodic table",
+  "element lookup",
+  "atomic number",
+  "atomic mass",
+  "electron configuration",
+  "chemical elements"
+ ],
  "pgp-encrypt-decrypt": [
   "pgp encrypt",
   "gpg decrypt",
@@ -2378,6 +2482,14 @@
   "generate pgp",
   "public key private key",
   "ed25519 pgp"
+ ],
+ "ph-calculator": [
+  "ph calculator",
+  "poh",
+  "hydrogen ion concentration",
+  "weak acid ph",
+  "strong base ph",
+  "ka ph"
  ],
  "phone-number-formatter": [
   "phone number",
@@ -3670,6 +3782,14 @@
   "python",
   "surrogate"
  ],
+ "unit-circle": [
+  "unit circle",
+  "sin cos tan",
+  "trig values",
+  "radians to degrees",
+  "exact trig values",
+  "reference angle"
+ ],
  "unit-converter": [
   "convert",
   "units",
@@ -3880,6 +4000,14 @@
   "weights",
   "grade weighting",
   "weighted score"
+ ],
+ "weighted-grade-calculator": [
+  "weighted grade calculator",
+  "grade calculator",
+  "course grade",
+  "weighted average grade",
+  "class grade",
+  "category weights"
  ],
  "whatsapp-click-to-chat-link": [
   "whatsapp link",

@@ -40,6 +40,7 @@ const def: ToolDef<null, string, Opt> = {
     const lo = Math.ceil(num(o.min, "From", -1e12, 1e12) * k - 1e-9);
     const hi = Math.floor(num(o.max, "To", -1e12, 1e12) * k + 1e-9);
     if (hi < lo) throw new ToolError("“To” must be at least “From”.");
+    if (hi - lo >= 2 ** 53) throw new ToolError("That range is too wide: use fewer decimal places or a smaller range.");
     const n = num(o.n, "How many", 1, 10000);
     const span = hi - lo + 1;
     let vals: number[];
