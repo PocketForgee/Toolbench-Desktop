@@ -104,7 +104,9 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   /** The result is an SVG picture: offer Save PNG (at `scale`) and Save SVG. */
   image?: { name: string; scale?: number };
   /** Studio tools: their own screen, loaded when opened. */
-  studio?: () => Promise<{ default: import("react").ComponentType<{ def: ToolDef<never, never, never> }> }>;
+  studio?: () => Promise<{
+    default: import("react").ComponentType<{ def: ToolDef<unknown, unknown, Record<string, unknown>> }>;
+  }>;
   /** Template data that is not an option. Converter: the unit groups. */
   converter?: { groups: Record<string, { label: string; units: [id: string, label: string][] }> };
   /** File tools: what they accept and how the screen talks about it. */

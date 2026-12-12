@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11",
+  "generated": "2026-12-12",
   "total": 1000,
   "counts": {
     "Images": 128,
@@ -2612,7 +2612,7 @@
       "template": "text",
       "region": null,
       "platforms": ["windows", "android"],
-      "online": false,
+      "online": true,
       "source": "parity"
     },
     {
@@ -7952,7 +7952,7 @@
       "template": "text",
       "region": null,
       "platforms": ["windows", "android"],
-      "online": false,
+      "online": true,
       "source": "new"
     },
     {

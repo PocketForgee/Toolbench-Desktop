@@ -166,6 +166,14 @@
   "octal permissions",
   "setuid"
  ],
+ "code-to-image": [
+  "code screenshot",
+  "code to png",
+  "carbon alternative",
+  "share code image",
+  "code snippet image",
+  "pretty code picture"
+ ],
  "color-harmony-wheel": [
   "color wheel",
   "color harmony",
@@ -344,6 +352,15 @@
   "find differences",
   "line diff",
   "what changed"
+ ],
+ "dns-lookup-online-doh": [
+  "dns lookup",
+  "mx record",
+  "txt record",
+  "check dns",
+  "nslookup",
+  "dig online",
+  "dns over https"
  ],
  "docker-run-compose": [
   "docker",
@@ -751,6 +768,15 @@
   "html converter",
   "turndown"
  ],
+ "http-client": [
+  "http client",
+  "api tester",
+  "rest client",
+  "postman alternative",
+  "send http request",
+  "test api",
+  "curl online"
+ ],
  "http-headers-reference": [
   "http headers",
   "request headers",
@@ -1020,6 +1046,14 @@
   "jwk",
   "pem"
  ],
+ "keyboard-inspector": [
+  "keycode",
+  "javascript key code",
+  "event.key",
+  "keyboard event",
+  "key tester",
+  "which key"
+ ],
  "keyword-density-checker": [
   "keyword density",
   "seo keywords",
@@ -1261,6 +1295,14 @@
   "convert",
   "number base"
  ],
+ "open-graph-image-1200-630": [
+  "og image",
+  "open graph image",
+  "social preview image",
+  "link preview image",
+  "twitter card image",
+  "1200x630"
+ ],
  "openapi-swagger-viewer": [
   "openapi viewer",
   "swagger viewer",
@@ -1305,6 +1347,14 @@
   "eff wordlist",
   "random words",
   "xkcd"
+ ],
+ "password-breach-check-online-k-anonymity": [
+  "have i been pwned",
+  "password leaked",
+  "breached password",
+  "pwned passwords",
+  "is my password safe",
+  "data breach check"
  ],
  "password-generator": [
   "password",
@@ -1942,6 +1992,14 @@
   "personalize text",
   "csv to letters"
  ],
+ "text-to-speech": [
+  "text to speech",
+  "read aloud",
+  "tts",
+  "speak text",
+  "text to voice",
+  "read text out loud"
+ ],
  "text-unicode-code-points": [
   "unicode",
   "code point",
@@ -2167,6 +2225,14 @@
   "add to home screen",
   "installable app",
   "app icons"
+ ],
+ "websocket-client": [
+  "websocket tester",
+  "ws client",
+  "wss test",
+  "socket debugger",
+  "websocket online",
+  "test websocket"
  ],
  "whatsapp-click-to-chat-link": [
   "whatsapp link",

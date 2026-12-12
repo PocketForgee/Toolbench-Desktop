@@ -75,7 +75,8 @@ const slugify = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/
 const tools = [];
 const add = (name, cat, source) => {
   const platforms = /\(desktop\)/.test(name) ? ["windows"] : /\(Android\)/.test(name) ? ["android"] : ["windows", "android"];
-  const online = /\(online/.test(name);
+  // HTTP Client and WebSocket Client talk to servers the user names; approved as online tools.
+  const online = /\(online/.test(name) || /^(HTTP Client|WebSocket Client)$/.test(name);
   const clean = name.replace(/\s*\((desktop|Android)\)/, "");
   let category = cat;
   if (FINANCE_RE.test(clean) && (cat === "Utilities" || cat === "Business")) category = "Finance";
