@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Release has no network access at all, even if a library asks for it. The 3 online tools are decided in phase 10. -->
+<!-- Release keeps INTERNET for the 4 online tools the user approved (context/DECISIONS.md); network state stays off. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 </manifest>

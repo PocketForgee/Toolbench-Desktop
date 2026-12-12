@@ -8,7 +8,13 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.util.Base64
 import android.webkit.WebView
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import androidx.activity.result.ActivityResult
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
@@ -35,6 +41,25 @@ class FdArgs {
 class ShareArgs {
     lateinit var text: String
     var title: String? = null
+}
+
+@InvokeArg
+class HttpArgs {
+    lateinit var method: String
+    lateinit var url: String
+    var headers: Map<String, String> = mapOf()
+    /** Base64, so any bytes survive the bridge. */
+    var body: String? = null
+    var timeoutMs: Int = 30000
+    var followRedirects: Boolean = true
+}
+
+@InvokeArg
+class TtsArgs {
+    var text: String = ""
+    var voice: String? = null
+    var rate: Float = 1f
+    var pitch: Float = 1f
 }
 
 @InvokeArg
@@ -158,6 +183,155 @@ class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
             invoke.resolve()
         } catch (e: Exception) {
             invoke.reject("Couldn't open the share sheet.", e)
+        }
+    }
+
+    /**
+     * One HTTP request for the HTTP Client tool, made natively so it isn't limited by the web view's CORS.
+     * Runs only when the user taps Send. Bodies are base64 both ways; responses are cut at 10 MB.
+     */
+    @Command
+    fun http(invoke: Invoke) {
+        val args = invoke.parseArgs(HttpArgs::class.java)
+        Thread {
+            val started = System.nanoTime()
+            var conn: HttpURLConnection? = null
+            try {
+                val url = URL(args.url)
+                if (url.protocol != "http" && url.protocol != "https") return@Thread invoke.reject("Only http and https addresses work.")
+                conn = url.openConnection() as HttpURLConnection
+                conn.requestMethod = args.method
+                conn.connectTimeout = args.timeoutMs
+                conn.readTimeout = args.timeoutMs
+                conn.instanceFollowRedirects = args.followRedirects
+                args.headers.forEach { (k, v) -> conn.setRequestProperty(k, v) }
+                args.body?.let {
+                    conn.doOutput = true
+                    conn.outputStream.use { o -> o.write(Base64.decode(it, Base64.DEFAULT)) }
+                }
+                val status = conn.responseCode
+                val stream = if (status >= 400) conn.errorStream else conn.inputStream
+                val max = 10 * 1024 * 1024
+                val bytes = stream?.use { s ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(65536)
+                    var total = 0
+                    while (true) {
+                        val n = s.read(buf)
+                        if (n < 0 || total >= max) break
+                        out.write(buf, 0, minOf(n, max - total))
+                        total += n
+                    }
+                    out.toByteArray()
+                } ?: ByteArray(0)
+                val headers = JSObject()
+                conn.headerFields.forEach { (k, v) -> if (k != null) headers.put(k, v.joinToString(", ")) }
+                val ret = JSObject()
+                ret.put("status", status)
+                ret.put("statusText", conn.responseMessage ?: "")
+                ret.put("url", conn.url.toString())
+                ret.put("headers", headers)
+                ret.put("body", Base64.encodeToString(bytes, Base64.NO_WRAP))
+                ret.put("ms", (System.nanoTime() - started) / 1_000_000)
+                invoke.resolve(ret)
+            } catch (e: java.net.UnknownHostException) {
+                invoke.reject("Couldn't find that server. Check the address and your connection.")
+            } catch (e: java.net.SocketTimeoutException) {
+                invoke.reject("The server took too long to answer.")
+            } catch (e: Exception) {
+                invoke.reject("The request failed: ${e.message ?: e.javaClass.simpleName}")
+            } finally {
+                conn?.disconnect()
+            }
+        }.start()
+    }
+
+    // ---------- text to speech (the Android web view has no speechSynthesis) ----------
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private val ttsWaiting = mutableListOf<() -> Unit>()
+    private val ttsDone = mutableMapOf<String, Invoke>()
+
+    private fun withTts(invoke: Invoke, then: (TextToSpeech) -> Unit) {
+        val t = tts
+        if (t != null && ttsReady) return then(t)
+        ttsWaiting.add { tts?.let(then) ?: invoke.reject("This phone has no text-to-speech engine. Install Speech Services by Google.") }
+        if (t != null) return
+        tts = TextToSpeech(activity) { status ->
+            ttsReady = status == TextToSpeech.SUCCESS
+            if (!ttsReady) tts = null
+            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(id: String) {}
+                override fun onDone(id: String) { ttsDone.remove(id)?.let { finish(id, it) } }
+                @Deprecated("Deprecated in Java")
+                override fun onError(id: String) { ttsDone.remove(id)?.reject("Speech couldn't be made.") }
+            })
+            ttsWaiting.toList().forEach { it() }
+            ttsWaiting.clear()
+        }
+    }
+
+    private fun finish(id: String, invoke: Invoke) {
+        val ret = JSObject()
+        if (id.startsWith("save-")) ret.put("path", File(activity.cacheDir, "out/$id.wav").absolutePath)
+        invoke.resolve(ret)
+    }
+
+    private fun prepare(t: TextToSpeech, a: TtsArgs) {
+        a.voice?.let { name -> t.voices?.firstOrNull { it.name == name }?.let { t.voice = it } }
+        t.setSpeechRate(a.rate.coerceIn(0.25f, 4f))
+        t.setPitch(a.pitch.coerceIn(0.25f, 4f))
+    }
+
+    @Command
+    fun ttsVoices(invoke: Invoke) = withTts(invoke) { t ->
+        val list = JSArray()
+        t.voices?.sortedWith(compareBy({ it.locale.toLanguageTag() }, { it.name }))?.forEach { v ->
+            val o = JSObject()
+            o.put("name", v.name)
+            o.put("lang", v.locale.toLanguageTag())
+            o.put("label", v.locale.displayName)
+            o.put("online", v.isNetworkConnectionRequired)
+            o.put("default", v.name == t.defaultVoice?.name)
+            list.put(o)
+        }
+        val ret = JSObject()
+        ret.put("voices", list)
+        invoke.resolve(ret)
+    }
+
+    @Command
+    fun ttsSpeak(invoke: Invoke) {
+        val a = invoke.parseArgs(TtsArgs::class.java)
+        withTts(invoke) { t ->
+            prepare(t, a)
+            val id = "say-${System.nanoTime()}"
+            ttsDone[id] = invoke
+            t.speak(a.text, TextToSpeech.QUEUE_FLUSH, null, id)
+        }
+    }
+
+    @Command
+    fun ttsStop(invoke: Invoke) {
+        tts?.stop()
+        ttsDone.values.forEach { it.resolve() }
+        ttsDone.clear()
+        invoke.resolve()
+    }
+
+    /** Speech written to a WAV file in the app cache, for Save. */
+    @Command
+    fun ttsSave(invoke: Invoke) {
+        val a = invoke.parseArgs(TtsArgs::class.java)
+        withTts(invoke) { t ->
+            prepare(t, a)
+            val id = "save-${System.nanoTime()}"
+            val dir = File(activity.cacheDir, "out").apply { mkdirs() }
+            ttsDone[id] = invoke
+            if (t.synthesizeToFile(a.text, null, File(dir, "$id.wav"), id) != TextToSpeech.SUCCESS) {
+                ttsDone.remove(id)
+                invoke.reject("Speech couldn't be saved.")
+            }
         }
     }
 

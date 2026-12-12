@@ -1,6 +1,6 @@
 // Text in → text or figures out, live as you type (PHASE-02 step 5, PHASE-03 rules):
 // paste, Open file or Send to in; Copy, Save, Share or Send to out; 150 ms debounce; a Worker above 1 MB.
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { pickFiles, readTextFile, shareText } from "../core/files";
 import { fmtInt } from "../core/format";
 import { BIG, useLiveRun } from "../core/liverun";
@@ -10,7 +10,18 @@ import { ActionBar } from "../shell/frame";
 import { toast } from "../ui/feedback";
 import { Button, Card, ChainLine, Section } from "../ui/kit";
 import { byId } from "../core/catalog";
-import { About, copyText, errorText, Options, Preview, previewOf, saveText, SendTo, type AnyDef } from "./common";
+import {
+  About,
+  copyText,
+  errorText,
+  ImageSave,
+  Options,
+  Preview,
+  previewOf,
+  saveText,
+  SendTo,
+  type AnyDef,
+} from "./common";
 
 /** Share sheets travel through a binder transaction (about 1 MB); keep well under it. */
 const SHARE_MAX = 400_000;
@@ -23,7 +34,16 @@ export function TextTransform({ def }: { def: AnyDef }) {
   const [text, setText] = useState(() => (typeof h?.value === "string" ? h.value : ""));
   const [from, setFrom] = useState(h?.from ? byId.get(h.from)?.name : undefined);
   const [opts, setOpts] = useState(def.options?.defaults ?? {});
-  const { out, err, busy } = useLiveRun<string | Stat[]>(def, text, opts);
+  // Online tools run only on a tap: `sent` is what was sent, and a new tap is a new run.
+  const [sent, setSent] = useState<{ text: string; opts: object; n: number } | null>(null);
+  const manual = !!def.action;
+  const { out, err, busy } = useLiveRun<string | Stat[]>(
+    def,
+    manual ? sent?.text : text,
+    manual ? (sent?.opts ?? opts) : opts,
+    sent?.n ?? 0,
+  );
+  const go = () => setSent((s) => ({ text, opts, n: (s?.n ?? 0) + 1 }));
   const isText = typeof out === "string";
   const hasText = isText && out !== "";
 
@@ -77,7 +97,9 @@ export function TextTransform({ def }: { def: AnyDef }) {
         <textarea
           id={id}
           className="field"
-          placeholder="Type or paste text"
+          autoComplete={def.secret ? "off" : undefined}
+          style={def.secret ? ({ WebkitTextSecurity: "disc", minHeight: 64 } as CSSProperties) : undefined}
+          placeholder={def.secret ? "Type it here" : "Type or paste text"}
           value={text}
           onChange={(e) => setText(e.target.value)}
           spellCheck={false}
@@ -91,7 +113,7 @@ export function TextTransform({ def }: { def: AnyDef }) {
         )}
         {busy && (
           <p className="err-inline" role="status" style={{ color: "var(--ink2)" }}>
-            Working on {fmtInt(text.length)} characters…
+            {manual ? "Waiting for the answer…" : `Working on ${fmtInt(text.length)} characters…`}
           </p>
         )}
         {def.options && (
@@ -116,28 +138,52 @@ export function TextTransform({ def }: { def: AnyDef }) {
             </div>
           </Section>
         )}
-        {hasText && (
+        {hasText && !busy && (
           <>
-            <Section title="Result" right={<small className="num">{fmtInt(out.length)} characters</small>}>
-              <Card>
-                <div className="out" role="status" aria-live={out.length > BIG ? "off" : "polite"}>
-                  {out.length > SHOW_MAX ? out.slice(0, SHOW_MAX) + "\n…" : out}
-                </div>
-              </Card>
+            <Section
+              title="Result"
+              right={def.image ? undefined : <small className="num">{fmtInt(out.length)} characters</small>}
+            >
+              {!def.image && (
+                <Card>
+                  <div className="out" role="status" aria-live={out.length > BIG ? "off" : "polite"}>
+                    {out.length > SHOW_MAX ? out.slice(0, SHOW_MAX) + "\n…" : out}
+                  </div>
+                </Card>
+              )}
             </Section>
             <Preview boxes={previewOf(def, out, opts, text)} />
             <SendTo from={def.id} io={def.io.out} value={out} />
           </>
         )}
       </main>
-      {hasText && (
+      {manual && !hasText && (
         <ActionBar>
+          <Button variant="primary" grow disabled={!text.trim() || busy} onClick={go}>
+            {def.action}
+          </Button>
+        </ActionBar>
+      )}
+      {hasText && def.image && (
+        <ActionBar>
+          <ImageSave def={def} svg={out} />
+        </ActionBar>
+      )}
+      {hasText && !def.image && (
+        <ActionBar>
+          {manual && (
+            <Button disabled={!text.trim() || busy} onClick={go}>
+              {def.action}
+            </Button>
+          )}
           <Button icon="save" onClick={() => saveText(`${def.id}.txt`, out)}>
             Save
           </Button>
-          <Button icon="send" onClick={share}>
-            Share
-          </Button>
+          {!manual && (
+            <Button icon="send" onClick={share}>
+              Share
+            </Button>
+          )}
           <Button variant="primary" grow onClick={() => copyText(out)}>
             Copy
           </Button>

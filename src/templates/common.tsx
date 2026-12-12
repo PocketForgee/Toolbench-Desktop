@@ -3,14 +3,14 @@ import { useEffect, useId, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import { byId } from "../core/catalog";
-import { createDocument, openFd } from "../core/files";
+import { createDocument, downloadsUri, openFd } from "../core/files";
 import { inTauri } from "../core/ipc";
 import { consumersOf, savePipeline, sendTo } from "../core/pipeline";
 import type { IO, OptionField, PreviewBox, RunContext, ToolDef } from "../core/types";
 import { ToolError } from "../core/types";
 import { CAT_ICON } from "../design/icons";
 import { toast } from "../ui/feedback";
-import { Card, Chips, List, ListRow, Section, Segmented, Slider } from "../ui/kit";
+import { Button, Card, Chips, List, ListRow, Section, Segmented, Slider } from "../ui/kit";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyDef = ToolDef<any, any, any>;
@@ -261,6 +261,64 @@ export async function saveText(name: string, text: string, mime = "text/plain") 
   await invoke("write_text_fd", { fd: await openFd(uri, "w"), text });
   toast("Saved", name);
   return true;
+}
+
+/** Save bytes to Downloads (Android 10+), "Save as" before that, or a download in the browser. */
+export async function saveBytes(name: string, bytes: Uint8Array, mime: string) {
+  if (!inTauri()) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }));
+    a.download = name;
+    a.click();
+    return true;
+  }
+  let uri: string | null;
+  try {
+    uri = await downloadsUri(name, mime);
+  } catch (e) {
+    if (!String(e).includes("Android 10")) throw e;
+    uri = await createDocument(name, mime);
+  }
+  if (!uri) return false;
+  await invoke("write_bytes_fd", bytes, { headers: { fd: String(await openFd(uri, "w")) } });
+  toast("Saved", `${name} in Downloads`);
+  return true;
+}
+
+/** An SVG drawn at `scale` into a PNG. Drawn as an image, so only system fonts are used and no script runs. */
+export async function svgToPng(svg: string, scale = 1): Promise<Uint8Array> {
+  const img = new Image();
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  await img.decode();
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.naturalWidth * scale);
+  c.height = Math.round(img.naturalHeight * scale);
+  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
+  if (!blob) throw new ToolError("The picture couldn't be drawn.");
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/** Save PNG / Save SVG for tools whose result is an SVG picture. */
+export function ImageSave({ def, svg }: { def: AnyDef; svg: string }) {
+  const name = def.image!.name;
+  const png = async () => {
+    try {
+      await saveBytes(`${name}.png`, await svgToPng(svg, def.image!.scale ?? 1), "image/png");
+    } catch (e) {
+      toast("Couldn't save", errorText(e));
+    }
+  };
+  return (
+    <>
+      <Button icon="save" onClick={() => saveText(`${name}.svg`, svg, "image/svg+xml")}>
+        SVG
+      </Button>
+      <Button variant="primary" grow icon="save" onClick={png}>
+        Save PNG
+      </Button>
+    </>
+  );
 }
 
 /** Tools that take this output; tapping one hands the value over. Hidden when nothing fits. */

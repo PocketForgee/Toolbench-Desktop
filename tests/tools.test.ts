@@ -1,5 +1,5 @@
 // Runs every built tool's examples (Definition of Done §2) and a 200-input fuzz pass (§4).
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import fc from "fast-check";
 import { byId } from "../src/core/catalog";
 import { ToolError, type RunContext, type ToolDef } from "../src/core/types";
@@ -15,6 +15,17 @@ const ctx: RunContext = {
   engine: () => Promise.reject(new Error("no engine in unit tests")),
 };
 const heavy = new Set(["file", "studio"]);
+
+/** Online tools get canned answers (by URL part); anything else fails like being offline. */
+function stubFetch(answers: Record<string, unknown> = {}) {
+  vi.stubGlobal("fetch", async (url: string | URL | Request) => {
+    const u = String(url instanceof Request ? url.url : url);
+    const hit = Object.entries(answers).find(([k]) => u.includes(k));
+    if (!hit) throw new TypeError("Failed to fetch");
+    return new Response(typeof hit[1] === "string" ? hit[1] : JSON.stringify(hit[1]), { status: 200 });
+  });
+}
+afterEach(() => vi.unstubAllGlobals());
 
 describe.each(defs)("%s", (file, def) => {
   it("matches its file name and the catalog", () => {
@@ -34,6 +45,7 @@ describe.each(defs)("%s", (file, def) => {
 
   it.each(def.examples.map((e) => [e.name, e] as const))("example: %s", async (_, ex) => {
     const opts = { ...(def.options?.defaults ?? {}), ...(ex.opts ?? {}) };
+    stubFetch(ex.fetch);
     const run = def.run(ex.input, opts, ctx);
     if (ex.error) {
       await expect(run).rejects.toBeInstanceOf(ToolError);
@@ -61,6 +73,7 @@ describe.each(defs)("%s", (file, def) => {
             : v && typeof v === "object" && !Array.isArray(v)
               ? fc.record(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, like(x)])))
               : fc.constant(v);
+    stubFetch();
     await fc.assert(
       fc.asyncProperty(like(sample.input), like({ ...(def.options?.defaults ?? {}) }), async (input, opts) => {
         try {

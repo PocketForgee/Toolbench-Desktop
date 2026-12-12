@@ -387,6 +387,16 @@ pub fn write_text_fd(app: AppHandle, fd: i32, text: String) -> Result<(), String
     f.write_all(text.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| e.to_string())
 }
 
+/// Raw bytes (a PNG drawn in the web view) to a file the user chose; the fd travels in a header.
+#[tauri::command]
+pub fn write_bytes_fd(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let cache = cache(&app)?;
+    let fd: i32 = request.headers().get("fd").and_then(|v| v.to_str().ok()).and_then(|v| v.parse().ok()).ok_or("no file to write to")?;
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else { return Err("expected raw bytes".into()) };
+    let mut f = open(&Src { name: String::new(), fd: Some(fd), path: None }, &cache).map_err(|e| e.to_string())?;
+    f.write_all(bytes).and_then(|_| f.sync_all()).map_err(|e| e.to_string())
+}
+
 /// Text from a picked file, for the text tools' Open file. Up to 10 MB; must be UTF-8.
 #[tauri::command]
 pub async fn read_text(app: AppHandle, src: Src) -> Result<String, String> {

@@ -2,4 +2,4 @@
 
 [default]
 description = "Default permissions for the toolkit plugin"
-permissions = ["allow-ping", "allow-pick-files", "allow-open-fd", "allow-create-document", "allow-save-to-downloads", "allow-take-shared", "allow-share-text", "allow-register-listener", "allow-remove-listener"]
+permissions = ["allow-ping", "allow-pick-files", "allow-open-fd", "allow-create-document", "allow-save-to-downloads", "allow-take-shared", "allow-share-text", "allow-register-listener", "allow-remove-listener", "allow-http", "allow-tts-voices", "allow-tts-speak", "allow-tts-stop", "allow-tts-save"]

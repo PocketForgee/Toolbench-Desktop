@@ -49,7 +49,7 @@ function inWorker(id: string, input: unknown, opts: object) {
 const size = (v: unknown) => (typeof v === "string" ? v.length : 0);
 
 export function useLiveRun<O>(
-  def: Pick<ToolDef, "id" | "run" | "worker">,
+  def: Pick<ToolDef, "id" | "run" | "worker" | "action">,
   input: unknown,
   opts: object,
   key: unknown = 0,
@@ -60,12 +60,14 @@ export function useLiveRun<O>(
     busy: false,
   });
   useEffect(() => {
+    // Online tools pass undefined until the user taps their button.
+    if (input === undefined) return;
     let live = true;
     let stop = () => {};
     const big = size(input) > BIG || def.worker === true;
     const t = setTimeout(
       () => {
-        if (size(input) > BIG) setState((s) => ({ ...s, busy: true }));
+        if (size(input) > BIG || def.action) setState((s) => ({ ...s, busy: true }));
         let p: Promise<unknown>;
         if (big) {
           const job = inWorker(def.id, input, opts);
@@ -85,5 +87,6 @@ export function useLiveRun<O>(
       stop();
     };
   }, [def, input, opts, key]);
+  // A manual (online) run shows its result only while busy is false.
   return state;
 }

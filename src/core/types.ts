@@ -75,6 +75,8 @@ export interface Example<I, O, Opt> {
   expect?: O | ((out: O) => boolean);
   /** For invalid input: the message must contain this text. */
   error?: string;
+  /** Online tools: canned answers by URL part, so tests never touch the network. */
+  fetch?: Record<string, unknown>;
 }
 
 export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>> {
@@ -95,6 +97,14 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   preview?(out: O, opts: Opt, input: I): PreviewBox[];
   examples: Example<I, O, Opt>[];
   about: string;
+  /** Online text tools: run only when this button is tapped ("Look up", "Send"), never as you type. */
+  action?: string;
+  /** Text tools: the input is a secret (a password), so it is masked and never kept. */
+  secret?: boolean;
+  /** The result is an SVG picture: offer Save PNG (at `scale`) and Save SVG. */
+  image?: { name: string; scale?: number };
+  /** Studio tools: their own screen, loaded when opened. */
+  studio?: () => Promise<{ default: import("react").ComponentType<{ def: ToolDef<never, never, never> }> }>;
   /** Template data that is not an option. Converter: the unit groups. */
   converter?: { groups: Record<string, { label: string; units: [id: string, label: string][] }> };
   /** File tools: what they accept and how the screen talks about it. */

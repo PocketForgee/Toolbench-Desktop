@@ -2,7 +2,18 @@
 import { useEffect, useState } from "react";
 import { ActionBar } from "../shell/frame";
 import { Button, Card, Section } from "../ui/kit";
-import { About, copyText, errorText, lightCtx, Options, Preview, previewOf, SendTo, type AnyDef } from "./common";
+import {
+  About,
+  copyText,
+  errorText,
+  ImageSave,
+  lightCtx,
+  Options,
+  Preview,
+  previewOf,
+  SendTo,
+  type AnyDef,
+} from "./common";
 
 export function Generator({ def }: { def: AnyDef }) {
   const [opts, setOpts] = useState(def.options?.defaults ?? {});
@@ -27,6 +38,7 @@ export function Generator({ def }: { def: AnyDef }) {
         <About def={def} />
         <Card>
           <div
+            hidden={!!def.image}
             className="out mono"
             role="status"
             aria-live="polite"
@@ -54,12 +66,18 @@ export function Generator({ def }: { def: AnyDef }) {
         {out && <SendTo from={def.id} io={def.io.out} value={out} />}
       </main>
       <ActionBar>
-        <Button icon="flow" onClick={() => setRound((r) => r + 1)}>
-          Again
-        </Button>
-        <Button variant="primary" grow disabled={!out} onClick={() => out && copyText(out)}>
-          Copy
-        </Button>
+        {def.image && out ? (
+          <ImageSave def={def} svg={out} />
+        ) : (
+          <>
+            <Button icon="flow" onClick={() => setRound((r) => r + 1)}>
+              Again
+            </Button>
+            <Button variant="primary" grow disabled={!out} onClick={() => out && copyText(out)}>
+              Copy
+            </Button>
+          </>
+        )}
       </ActionBar>
     </>
   );
