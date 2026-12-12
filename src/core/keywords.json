@@ -1,4 +1,12 @@
 {
+ "2d-shape-area-and-perimeter": [
+  "area calculator",
+  "perimeter calculator",
+  "area of shapes",
+  "trapezoid area",
+  "regular polygon area",
+  "ellipse perimeter"
+ ],
  "2fa-code-generator-totp": [
   "2fa",
   "totp",
@@ -7,6 +15,14 @@
   "one-time password",
   "google authenticator",
   "otpauth"
+ ],
+ "3d-volume-and-surface-area": [
+  "volume calculator",
+  "surface area calculator",
+  "volume of a cylinder",
+  "volume of a cone",
+  "sphere volume",
+  "3d shapes"
  ],
  "401-k-calculator": [
   "401k",
@@ -419,6 +435,14 @@
   "rwx",
   "octal permissions",
   "setuid"
+ ],
+ "circle-calculator": [
+  "circle calculator",
+  "circumference",
+  "area of a circle",
+  "radius from area",
+  "arc length",
+  "sector area"
  ],
  "citation-generator-apa": [
   "apa citation generator",
@@ -2133,6 +2157,14 @@
   "log10",
   "natural log"
  ],
+ "long-division-with-steps": [
+  "long division",
+  "division with remainder",
+  "long division steps",
+  "repeating decimal",
+  "divide step by step",
+  "quotient and remainder"
+ ],
  "lookalike-phishing-url-inspector": [
   "phishing link",
   "fake url",
@@ -2747,6 +2779,14 @@
   "kpa to psi",
   "mmhg",
   "tyre pressure"
+ ],
+ "prime-factorization": [
+  "prime factorization",
+  "prime factors",
+  "factor tree",
+  "divisors of a number",
+  "number of factors",
+  "euler totient"
  ],
  "prime-number-checker": [
   "prime number",
@@ -3370,6 +3410,14 @@
   "90 minute cycles",
   "sleep calculator"
  ],
+ "slope-and-line-equation": [
+  "slope calculator",
+  "equation of a line",
+  "two point form",
+  "y = mx + b",
+  "slope intercept form",
+  "standard form line"
+ ],
  "slug-generator": [
   "slug",
   "url slug",
@@ -3960,6 +4008,14 @@
   "test tone",
   "hearing test",
   "hz generator"
+ ],
+ "triangle-solver": [
+  "triangle solver",
+  "law of sines",
+  "law of cosines",
+  "solve triangle",
+  "missing side",
+  "missing angle"
  ],
  "trim-whitespace": [
   "trim",
