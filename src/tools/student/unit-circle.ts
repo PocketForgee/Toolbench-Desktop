@@ -43,7 +43,7 @@ export function exact(deg: number): [string, string, string] | null {
 
 /** Radians as a multiple of π when it is a simple fraction: 150° → "5π/6". */
 function piText(deg: number) {
-  for (const q of [1, 2, 3, 4, 6, 12]) {
+  for (const q of [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 18, 36]) {
     const p = (deg * q) / 180;
     if (Math.abs(p - Math.round(p)) < 1e-9) {
       const n = Math.round(p);
@@ -51,7 +51,7 @@ function piText(deg: number) {
       return `${n === 1 ? "" : n === -1 ? "−" : String(n).replace("-", "−")}π${q === 1 ? "" : `/${q}`}`;
     }
   }
-  return `${+((deg * Math.PI) / 180).toFixed(4)}`;
+  return f((deg * Math.PI) / 180);
 }
 
 const f = (x: number) => (Math.abs(x) < 1e-12 ? "0" : String(+x.toFixed(4)).replace("-", "−"));
@@ -92,41 +92,48 @@ const def: ToolDef<null, string, Opt> = {
         : `quadrant ${["I", "II", "III", "IV"][Math.floor(d / 90)]}`;
     const ref = d <= 90 ? d : d <= 180 ? 180 - d : d <= 270 ? d - 180 : 360 - d;
     const lines = [
-      `${+deg.toFixed(4)}° = ${piText(deg)} rad`,
+      `${f(deg)}° = ${piText(deg)} rad`,
       `sin = ${ex ? `${ex[0]} ≈ ${f(sn)}` : f(sn)}`,
       `cos = ${ex ? `${ex[1]} ≈ ${f(cs)}` : f(cs)}`,
       `tan = ${ex && ex[2] !== "undefined" ? `${ex[2]} ≈ ${tan}` : tan}`,
       `${quad}, reference angle ${+ref.toFixed(4)}°`,
     ];
-    // Drawing: radius 150 around (200, 200), y up.
-    const [x, y] = [200 + 150 * cs, 200 - 150 * sn];
+    // Drawing: radius 150 around (CX, CY), y up. The point's coordinates take the place of the nearest tick label.
+    const [CX, CY, R, WD] = [240, 200, 150, 480];
+    const [x, y] = [CX + R * cs, CY - R * sn];
     const big = d > 180 ? 1 : 0;
     const arc =
       d === 0
         ? ""
-        : `<path d="M240 200 A40 40 0 ${big} 0 ${200 + 40 * cs} ${200 - 40 * sn}" fill="none" stroke="#7c6fb0" stroke-width="2"/>`;
+        : `<path d="M${CX + 40} ${CY} A40 40 0 ${big} 0 ${CX + 40 * cs} ${CY - 40 * sn}" fill="none" stroke="#7c6fb0" stroke-width="2"/>`;
     const ticks = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330]
       .map((a) => {
         const r = (a * Math.PI) / 180;
-        return `<circle cx="${200 + 150 * Math.cos(r)}" cy="${200 - 150 * Math.sin(r)}" r="3" fill="#2b2838"/><text x="${200 + 172 * Math.cos(r)}" y="${204 - 172 * Math.sin(r)}" text-anchor="middle" font-size="11">${a}°</text>`;
+        const near = Math.abs(((a - d + 540) % 360) - 180) < 12;
+        return `<circle cx="${CX + R * Math.cos(r)}" cy="${CY - R * Math.sin(r)}" r="3" fill="#2b2838"/>${near ? "" : `<text x="${CX + 172 * Math.cos(r)}" y="${CY + 4 - 172 * Math.sin(r)}" text-anchor="middle" font-size="11" fill="#777">${a}°</text>`}`;
       })
       .join("");
+    const label = `(${ex ? ex[1] : f(cs)}, ${ex ? ex[0] : f(sn)})`;
+    const lx = CX + 178 * cs;
+    const anchor = Math.abs(cs) < 0.3 ? "middle" : cs > 0 ? "start" : "end";
+    const top = 400;
     const text = lines
       .map(
         (l, i) =>
-          `<text x="20" y="${428 + i * 22}" font-size="${i ? 15 : 17}"${i ? "" : ' font-weight="600"'}>${l}</text>`,
+          `<text x="20" y="${top + 28 + i * 22}" font-size="${i ? 15 : 17}"${i ? "" : ' font-weight="600"'}>${l}</text>`,
       )
       .join("");
+    const h = top + 28 + lines.length * 22;
     return (
-      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="${428 + lines.length * 22}" viewBox="0 0 400 ${428 + lines.length * 22}" font-family="Nunito, 'Segoe UI', sans-serif" fill="#2b2838">` +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${WD}" height="${h}" viewBox="0 0 ${WD} ${h}" font-family="Nunito, 'Segoe UI', sans-serif" fill="#2b2838">` +
       `<rect width="100%" height="100%" fill="#fffdf8"/>` +
-      `<line x1="20" y1="200" x2="380" y2="200" stroke="#bbb"/><line x1="200" y1="20" x2="200" y2="380" stroke="#bbb"/>` +
-      `<circle cx="200" cy="200" r="150" fill="none" stroke="#2b2838" stroke-width="2"/>${ticks}${arc}` +
-      `<line x1="${x}" y1="${y}" x2="${x}" y2="200" stroke="#d9822b" stroke-width="2" stroke-dasharray="5 4"/>` +
-      `<line x1="200" y1="200" x2="${x}" y2="200" stroke="#3b82c4" stroke-width="3"/>` +
-      `<line x1="200" y1="200" x2="${x}" y2="${y}" stroke="#2b2838" stroke-width="2.5"/>` +
+      `<line x1="${CX - 190}" y1="${CY}" x2="${CX + 190}" y2="${CY}" stroke="#bbb"/><line x1="${CX}" y1="${CY - 190}" x2="${CX}" y2="${CY + 190}" stroke="#bbb"/>` +
+      `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#2b2838" stroke-width="2"/>${ticks}${arc}` +
+      `<line x1="${x}" y1="${y}" x2="${x}" y2="${CY}" stroke="#d9822b" stroke-width="2" stroke-dasharray="5 4"/>` +
+      `<line x1="${CX}" y1="${CY}" x2="${x}" y2="${CY}" stroke="#3b82c4" stroke-width="3"/>` +
+      `<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="#2b2838" stroke-width="2.5"/>` +
       `<circle cx="${x}" cy="${y}" r="6" fill="#e0565b"/>` +
-      `<text x="${x + (cs >= 0 ? 10 : -10)}" y="${y + (sn >= 0 ? -10 : 20)}" text-anchor="${cs >= 0 ? "start" : "end"}" font-size="13">(${ex ? ex[1] : f(cs)}, ${ex ? ex[0] : f(sn)})</text>` +
+      `<text x="${lx}" y="${CY + 5 - 178 * sn}" text-anchor="${anchor}" font-size="13" font-weight="600">${label}</text>` +
       text +
       `</svg>`
     );
