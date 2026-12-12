@@ -257,11 +257,11 @@ const BLOCK = new Set(
 );
 const RAW = new Set(["script", "style", "pre", "textarea"]);
 
-type HTok = { k: "tag" | "text" | "comment" | "other" | "raw"; v: string; name?: string; close?: boolean };
+export type HTok = { k: "tag" | "text" | "comment" | "other" | "raw"; v: string; name?: string; close?: boolean };
 
 const TAG = /<(\/?)([A-Za-z][\w:-]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/y;
 
-function htmlTokens(s: string): HTok[] {
+export function htmlTokens(s: string): HTok[] {
   const out: HTok[] = [];
   let i = 0;
   while (i < s.length) {

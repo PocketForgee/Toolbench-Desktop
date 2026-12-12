@@ -87,6 +87,14 @@
   "ueb",
   "blind alphabet"
  ],
+ "browser-info": [
+  "browser info",
+  "my user agent",
+  "screen resolution",
+  "device pixel ratio",
+  "webview version",
+  "what browser"
+ ],
  "bubble-text": [
   "bubble text",
   "circle letters",
@@ -296,6 +304,15 @@
   "aes decrypt",
   "decipher"
  ],
+ "devanagari-latin-transliterator": [
+  "hindi to english letters",
+  "transliteration",
+  "iast",
+  "iso 15919",
+  "sanskrit roman",
+  "romanize hindi",
+  "hinglish"
+ ],
  "diff-checker": [
   "diff checker",
   "compare files",
@@ -319,6 +336,14 @@
   "property path",
   "namespace"
  ],
+ "dpi-and-print-size": [
+  "dpi calculator",
+  "print size",
+  "pixels to inches",
+  "pixels to cm",
+  "ppi",
+  "photo print quality"
+ ],
  "duplicate-word-finder": [
   "duplicate words",
   "repeated words",
@@ -326,6 +351,22 @@
   "double words",
   "proofread",
   "typo finder"
+ ],
+ "email-header-analyzer": [
+  "email headers",
+  "spf dkim dmarc",
+  "phishing email check",
+  "received headers",
+  "trace email",
+  "spoofed email"
+ ],
+ "email-signature-generator": [
+  "email signature",
+  "gmail signature",
+  "outlook signature",
+  "html signature",
+  "signature template",
+  "business signature"
  ],
  "emi-calculator": [
   "emi",
@@ -404,6 +445,14 @@
   "url extractor",
   "link grabber"
  ],
+ "extractive-summarizer": [
+  "summarize text",
+  "summary generator",
+  "tldr",
+  "key sentences",
+  "shorten article",
+  "summarizer"
+ ],
  "fancy-text-generator": [
   "fancy text",
   "font generator",
@@ -436,6 +485,14 @@
   "substitute",
   "regex replace",
   "bulk replace"
+ ],
+ "font-pairing": [
+  "font pairing",
+  "font combinations",
+  "google fonts pairs",
+  "heading and body font",
+  "typography pairs",
+  "font ideas"
  ],
  "git-branch-name-generator": [
   "branch name",
@@ -596,6 +653,14 @@
   "strip comments",
   "smaller"
  ],
+ "html-to-markdown": [
+  "html to markdown",
+  "html to md",
+  "convert html",
+  "web page to markdown",
+  "html converter",
+  "turndown"
+ ],
  "http-headers-reference": [
   "http headers",
   "request headers",
@@ -709,6 +774,14 @@
   "compress",
   "smaller"
  ],
+ "json-schema-validator": [
+  "json schema",
+  "validate json",
+  "schema validation",
+  "json validator",
+  "draft 2020-12",
+  "api payload check"
+ ],
  "json-to-c-class": [
   "json",
   "c#",
@@ -808,6 +881,15 @@
   "token generator",
   "bearer token"
  ],
+ "kaomoji-and-symbol-picker": [
+  "kaomoji",
+  "text faces",
+  "special characters",
+  "symbols",
+  "shrug emoticon",
+  "arrow symbol",
+  "rupee symbol"
+ ],
  "kebab-case": [
   "kebab case",
   "kebab-case",
@@ -831,6 +913,22 @@
   "keyword count",
   "phrase frequency",
   "keyword stuffing"
+ ],
+ "keyword-extractor": [
+  "extract keywords",
+  "key phrases",
+  "rake",
+  "topics from text",
+  "tags generator",
+  "seo keywords"
+ ],
+ "letter-templates-leave-complaint-resignation": [
+  "leave application",
+  "resignation letter",
+  "complaint letter",
+  "sick leave email",
+  "refund request letter",
+  "letter format"
  ],
  "line-break-formatter": [
   "line breaks",
@@ -895,6 +993,14 @@
   "imei check",
   "mod 10"
  ],
+ "markdown-diff": [
+  "markdown diff",
+  "compare markdown",
+  "readme changes",
+  "document diff",
+  "compare docs",
+  "word diff"
+ ],
  "markdown-formatter": [
   "markdown",
   "md",
@@ -919,6 +1025,14 @@
   "readme table",
   "excel to markdown",
   "gfm table"
+ ],
+ "markdown-to-html": [
+  "markdown to html",
+  "md to html",
+  "convert markdown",
+  "gfm",
+  "readme to html",
+  "markdown converter"
  ],
  "markdown-toc-generator": [
   "table of contents",
@@ -1012,6 +1126,14 @@
   "convert",
   "number base"
  ],
+ "openapi-swagger-viewer": [
+  "openapi viewer",
+  "swagger viewer",
+  "api docs",
+  "openapi yaml",
+  "swagger json",
+  "endpoints list"
+ ],
  "palette-generator": [
   "color palette",
   "color scheme",
@@ -1032,6 +1154,14 @@
   "class name",
   "upper camel case",
   "identifier"
+ ],
+ "passive-voice-and-adverb-finder": [
+  "passive voice checker",
+  "adverb finder",
+  "hemingway",
+  "writing style",
+  "weak words",
+  "clear writing"
  ],
  "passphrase-generator": [
   "passphrase",
@@ -1220,6 +1350,14 @@
   "n-grams",
   "editing"
  ],
+ "responsive-font-calculator": [
+  "fluid typography",
+  "css clamp",
+  "responsive font size",
+  "vw font size",
+  "clamp calculator",
+  "fluid type"
+ ],
  "reverse-lines": [
   "reverse lines",
   "flip order",
@@ -1379,6 +1517,14 @@
   "natural sort",
   "order"
  ],
+ "spacing-calculator": [
+  "spacing scale",
+  "8pt grid",
+  "4px grid",
+  "margin padding scale",
+  "design tokens spacing",
+  "spacing system"
+ ],
  "sql-formatter": [
   "sql",
   "format",
@@ -1412,6 +1558,14 @@
   "one line",
   "strip comments",
   "query"
+ ],
+ "sql-to-er-diagram": [
+  "er diagram",
+  "entity relationship",
+  "sql schema diagram",
+  "mermaid erdiagram",
+  "dbml",
+  "database diagram"
  ],
  "ssh-key-generator": [
   "ssh key",
@@ -1573,6 +1727,14 @@
   "3d text",
   "long shadow"
  ],
+ "text-template-filler-mail-merge": [
+  "mail merge",
+  "fill template",
+  "placeholders",
+  "bulk messages",
+  "personalize text",
+  "csv to letters"
+ ],
  "text-unicode-code-points": [
   "unicode",
   "code point",
@@ -1637,6 +1799,14 @@
   "trailing spaces",
   "strip spaces",
   "indent"
+ ],
+ "type-scale": [
+  "type scale",
+  "modular scale",
+  "font sizes",
+  "typography scale",
+  "heading sizes",
+  "golden ratio fonts"
  ],
  "typescript-to-javascript": [
   "typescript",

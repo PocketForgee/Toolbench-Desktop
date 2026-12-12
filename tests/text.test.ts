@@ -289,3 +289,57 @@ describe("network and ID tools", () => {
     );
   });
 });
+
+describe("batch 10: transliteration and markdown", () => {
+  const cons = [..."कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ", "क़", "ज़", "फ़", "ड़", "ढ़"].map((c) => c.normalize("NFC"));
+  const matras = ["", "्", ..."ािीुूेैोौृॄॢॣॅॉ"];
+  const vowels = [..."अआइईउऊएऐओऔऋॠऌॡऍऑ"];
+  const signs = ["", "", "ं", "ः", "ँ"];
+  const syllable = fc.oneof(
+    fc
+      .tuple(fc.constantFrom(...cons), fc.constantFrom(...matras), fc.constantFrom(...signs))
+      .map(([c, m, s]) => c + m + (m === "्" ? "" : s)),
+    fc.tuple(fc.constantFrom(...vowels), fc.constantFrom(...signs)).map(([v, s]) => v + s),
+  );
+  const text = fc
+    .array(fc.oneof(syllable, syllable, syllable, fc.constant(" ")), { maxLength: 30 })
+    .map((a) => a.join(""));
+
+  it.each(["iso", "iast"] as const)("Devanagari → %s → Devanagari is exact (fast-check)", async (scheme) => {
+    const { toDevanagari, toLatin } = await import("../src/tools/_lib/devanagari");
+    fc.assert(
+      fc.property(text, (s) => {
+        expect(toDevanagari(toLatin(s, scheme), scheme)).toBe(s);
+      }),
+      { numRuns: 2000 },
+    );
+  });
+
+  it("Hindi style reads back the way it was written", async () => {
+    const { toDevanagari, toLatin } = await import("../src/tools/_lib/devanagari");
+    for (const w of ["नमस्ते", "भारत", "कमल", "कृष्ण", "हिंदी", "किताब", "दिल्ली"])
+      expect(toDevanagari(toLatin(w, "iso", true), "iso", true)).toBe(w);
+  });
+
+  it("Markdown → HTML → Markdown keeps simple documents (fast-check)", async () => {
+    const md = (await import("../src/tools/text/markdown-to-html")).default;
+    const back = (await import("../src/tools/text/html-to-markdown")).default;
+    const word = fc.stringMatching(/^[a-z]{1,8}$/);
+    const words = fc.array(word, { minLength: 1, maxLength: 6 }).map((w) => w.join(" "));
+    const block = fc.oneof(
+      words,
+      fc.tuple(fc.integer({ min: 1, max: 6 }), words).map(([n, w]) => `${"#".repeat(n)} ${w}`),
+      fc.array(words, { minLength: 1, maxLength: 4 }).map((l) => l.map((x) => `- ${x}`).join("\n")),
+      words.map((w) => `**${w}** and *${w}*`),
+    );
+    await fc.assert(
+      fc.asyncProperty(fc.array(block, { minLength: 1, maxLength: 5 }), async (blocks) => {
+        // Two lists in a row would merge into one in Markdown itself, so keep them apart.
+        const doc = blocks.filter((b, i) => !(b.startsWith("- ") && blocks[i - 1]?.startsWith("- "))).join("\n\n");
+        const html = await md.run(doc, { ...md.options!.defaults, ids: false }, ctx);
+        expect(await back.run(html, back.options!.defaults, ctx)).toBe(doc);
+      }),
+      { numRuns: 200 },
+    );
+  });
+});
