@@ -39,6 +39,11 @@ export function Calculator({ def }: { def: AnyDef }) {
                 <span className="num">{v}</span>
               </div>
             ))}
+            {out.note && (
+              <p className="what" style={{ marginTop: 12 }}>
+                {out.note}
+              </p>
+            )}
           </div>
         ) : (
           <p role="alert" style={{ margin: 0, color: "var(--bad)" }}>

@@ -134,6 +134,22 @@
   "argon2id",
   "hash password"
  ],
+ "bmi-calculator": [
+  "bmi",
+  "body mass index",
+  "healthy weight",
+  "overweight",
+  "bmi chart",
+  "weight for height"
+ ],
+ "body-fat-calculator-navy": [
+  "body fat",
+  "navy body fat",
+  "body fat percentage",
+  "tape measure",
+  "lean mass",
+  "waist neck"
+ ],
  "bold-text-generator": [
   "bold text",
   "bold font",
@@ -158,6 +174,14 @@
   "ueb",
   "blind alphabet"
  ],
+ "breathing-exercise-box-4-7-8": [
+  "box breathing",
+  "4-7-8 breathing",
+  "breathing exercise",
+  "calm down",
+  "anxiety breathing",
+  "paced breathing"
+ ],
  "browser-info": [
   "browser info",
   "my user agent",
@@ -181,12 +205,36 @@
   "bits to bytes",
   "file size converter"
  ],
+ "caffeine-half-life-calculator": [
+  "caffeine half life",
+  "caffeine in body",
+  "coffee before bed",
+  "caffeine calculator",
+  "sleep and caffeine",
+  "mg of caffeine"
+ ],
  "cagr-calculator": [
   "cagr",
   "compound annual growth rate",
   "annualised return",
   "growth rate",
   "investment growth"
+ ],
+ "calorie-calculator-tdee": [
+  "calorie calculator",
+  "tdee",
+  "bmr",
+  "maintenance calories",
+  "calories to lose weight",
+  "mifflin st jeor"
+ ],
+ "calories-burned-met": [
+  "calories burned",
+  "met",
+  "exercise calories",
+  "walking calories",
+  "running calories",
+  "activity calories"
  ],
  "camelcase": [
   "camelcase",
@@ -315,6 +363,14 @@
   "butter grams",
   "tablespoon to grams",
   "baking conversion"
+ ],
+ "countdown-timer": [
+  "countdown timer",
+  "kitchen timer",
+  "timer",
+  "minute timer",
+  "alarm timer",
+  "egg timer"
  ],
  "credit-card-payoff": [
   "credit card payoff",
@@ -715,6 +771,14 @@
   "shorten article",
   "summarizer"
  ],
+ "eye-rest-timer-20-20-20": [
+  "20-20-20 rule",
+  "eye strain",
+  "eye rest",
+  "screen break",
+  "computer vision syndrome",
+  "break reminder"
+ ],
  "factorial-calculator": [
   "factorial",
   "n!",
@@ -970,6 +1034,14 @@
   "instagram hashtags",
   "accessible hashtags"
  ],
+ "heart-rate-zones": [
+  "heart rate zones",
+  "max heart rate",
+  "karvonen",
+  "training zones",
+  "zone 2",
+  "target heart rate"
+ ],
  "hex-decoder": [
   "hex",
   "hexadecimal",
@@ -1119,6 +1191,14 @@
   "copy svg icon",
   "free icons"
  ],
+ "ideal-weight-calculator": [
+  "ideal weight",
+  "ideal body weight",
+  "devine formula",
+  "healthy weight for height",
+  "ibw",
+  "target weight"
+ ],
  "image-compressor": [
   "compress",
   "shrink",
@@ -1159,6 +1239,22 @@
   "story resize",
   "reels cover",
   "whatsapp status size"
+ ],
+ "intermittent-fasting-timer": [
+  "intermittent fasting",
+  "16:8",
+  "fasting timer",
+  "eating window",
+  "omad",
+  "fast tracker"
+ ],
+ "interval-timer-hiit-tabata": [
+  "tabata timer",
+  "hiit timer",
+  "interval timer",
+  "emom",
+  "workout timer",
+  "round timer"
  ],
  "invisible-character-detector": [
   "invisible characters",
@@ -1531,6 +1627,14 @@
   "future value",
   "investment growth"
  ],
+ "macro-calculator": [
+  "macro calculator",
+  "macros",
+  "protein carbs fat",
+  "iifym",
+  "keto macros",
+  "grams of protein"
+ ],
  "markdown-diff": [
   "markdown diff",
   "compare markdown",
@@ -1720,6 +1824,14 @@
   "ordinal words",
   "write number"
  ],
+ "one-rep-max": [
+  "one rep max",
+  "1rm",
+  "epley",
+  "brzycki",
+  "max lift",
+  "strength calculator"
+ ],
  "open-graph-image-1200-630": [
   "og image",
   "open graph image",
@@ -1743,6 +1855,14 @@
   "fan oven conversion",
   "celsius fahrenheit oven",
   "baking temperature"
+ ],
+ "ovulation-calculator": [
+  "ovulation",
+  "fertile window",
+  "fertile days",
+  "ovulation date",
+  "cycle calculator",
+  "trying to conceive"
  ],
  "palette-generator": [
   "color palette",
@@ -1860,6 +1980,14 @@
   "6 digit",
   "passcode"
  ],
+ "pomodoro-timer": [
+  "pomodoro",
+  "focus timer",
+  "tomato timer",
+  "work timer",
+  "study timer",
+  "25 minute timer"
+ ],
  "power-converter": [
   "power converter",
   "hp to kw",
@@ -1875,6 +2003,14 @@
   "ppf interest",
   "80c",
   "ppf calculator"
+ ],
+ "pregnancy-due-date-and-week": [
+  "due date",
+  "pregnancy calculator",
+  "how many weeks pregnant",
+  "naegele",
+  "edd",
+  "trimester"
  ],
  "pressure-converter": [
   "pressure converter",
@@ -1971,6 +2107,14 @@
   "split in ratio",
   "aspect",
   "divide in ratio"
+ ],
+ "reaction-time-test": [
+  "reaction time",
+  "reflex test",
+  "reaction test",
+  "how fast are my reflexes",
+  "tap speed",
+  "human benchmark"
  ],
  "readability-score-flesch": [
   "readability",
@@ -2174,6 +2318,14 @@
   "rule of 70",
   "double money"
  ],
+ "running-pace-calculator": [
+  "running pace",
+  "pace calculator",
+  "min per km",
+  "marathon pace",
+  "race time",
+  "speed"
+ ],
  "salary-slip-generator": [
   "salary slip",
   "payslip",
@@ -2297,6 +2449,14 @@
   "search console",
   "seo",
   "list of urls"
+ ],
+ "sleep-cycle-calculator": [
+  "sleep cycle",
+  "when to sleep",
+  "bedtime calculator",
+  "wake up time",
+  "90 minute cycles",
+  "sleep calculator"
  ],
  "slug-generator": [
   "slug",
@@ -2458,6 +2618,14 @@
   "annual increase sip",
   "sip with step up"
  ],
+ "steps-to-distance-and-calories": [
+  "steps to km",
+  "steps to miles",
+  "10000 steps",
+  "pedometer",
+  "step length",
+  "walking calories"
+ ],
  "stock-average-calculator": [
   "stock average",
   "average down",
@@ -2465,6 +2633,14 @@
   "share average",
   "cost basis",
   "averaging"
+ ],
+ "stopwatch": [
+  "stopwatch",
+  "lap timer",
+  "split times",
+  "timer",
+  "chronometer",
+  "time a run"
  ],
  "strikethrough-text": [
   "strikethrough",
@@ -2953,6 +3129,14 @@
   "cups to ml",
   "gallon to litre",
   "cubic feet to litres"
+ ],
+ "water-intake-calculator": [
+  "water intake",
+  "how much water",
+  "hydration",
+  "daily water",
+  "litres of water",
+  "glasses of water"
  ],
  "web-app-manifest-generator": [
   "manifest.json",

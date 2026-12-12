@@ -25,20 +25,20 @@ Last updated: 2026-12-12
 ## Tool counts
 
 <!-- counts:start -->
-Android: 385 of 991 built. All: 385 of 1000.
+Android: 408 of 991 built. All: 408 of 1000.
 
 | Phase | Built | Total | Left |
 |---|---|---|---|
 | 2. Shell, platform and pilot tools | 7 | 7 | 0 |
 | 3. Text, developer, security, social text and design code tools | 282 | 282 | 0 |
-| 4. Calculators, converters and everyday numbers | 96 | 270 | 174 |
+| 4. Calculators, converters and everyday numbers | 119 | 270 | 151 |
 | 5. Images (Rust image engine) | 0 | 131 | 131 |
 | 6. PDF and documents | 0 | 97 | 97 |
 | 7. Data and files | 0 | 79 | 79 |
 | 8. Media (FFmpeg) | 0 | 65 | 65 |
 | 9. Studios, trackers and device tools | 0 | 60 | 60 |
 | Desktop later | 0 | 9 | 9 |
-| **All** | **385** | **1000** | **615** |
+| **All** | **408** | **1000** | **592** |
 <!-- counts:end -->
 
 ## What's made

@@ -204,6 +204,8 @@ export interface CalcResult {
   primary: { label: string; value: string };
   rows?: [label: string, value: string][];
   table?: { caption: string; head: string[]; rows: string[][] };
+  /** A line under the result: the formula used, a caveat. */
+  note?: string;
 }
 
 /** A user-facing error: the message is shown inline as is. */
