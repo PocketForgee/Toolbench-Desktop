@@ -1,7 +1,8 @@
 // One request model shared by the cURL converter and the request code generators.
-import { ToolError } from "../../core/types";
+import { ToolError, type OptionSchema, type ToolDef } from "../../core/types";
 import { base64Encode, utf8 } from "./codec";
 import { shellWords, shQuote } from "./shell";
+import { parseUrl } from "./url";
 
 export interface Req {
   method: string;
@@ -267,13 +268,130 @@ export function toPython(r: Req): string {
 }
 
 export function toCurl(r: Req): string {
-  const parts = ["curl"];
-  if (r.method !== "GET" && !(r.method === "POST" && (r.body !== undefined || r.form))) parts.push("-X", r.method);
-  parts.push(shQuote(r.url));
-  for (const [k, v] of r.headers) parts.push("-H", shQuote(`${k}: ${v}`));
-  if (r.user) parts.push("-u", shQuote(r.user));
-  if (r.body !== undefined) parts.push("--data-raw", shQuote(r.body));
-  for (const [k, v] of r.form ?? []) parts.push("-F", shQuote(`${k}=${v}`));
-  if (r.insecure) parts.push("-k");
-  return parts.join(" ").replace(/ (-[A-Za-z]|--data-raw) /g, " \\\n  $1 ");
+  const head = ["curl"];
+  if (r.method !== "GET" && !(r.method === "POST" && (r.body !== undefined || r.form))) head.push("-X", r.method);
+  head.push(shQuote(r.url));
+  // One flag per line; breaks go between words, never inside a quoted value.
+  const rest = r.headers.map(([k, v]) => `-H ${shQuote(`${k}: ${v}`)}`);
+  if (r.user) rest.push(`-u ${shQuote(r.user)}`);
+  if (r.body !== undefined) rest.push(`--data-raw ${shQuote(r.body)}`);
+  for (const [k, v] of r.form ?? []) rest.push(`-F ${shQuote(`${k}=${v}`)}`);
+  if (r.insecure) rest.push("-k");
+  return [head.join(" "), ...rest].join(" \\\n  ");
 }
+
+/** HTTPie's `http` command. JSON objects become request items (`k=v`, `k:=json`); anything else goes as --raw. */
+export function toHttpie(r: Req): string {
+  const parts = ["http"];
+  if (r.insecure) parts.push("--verify=no");
+  if (r.form) parts.push("--form");
+  if (r.user) parts.push("-a", shQuote(r.user));
+  const parsed = jsonBody(r);
+  // Keys holding HTTPie separators would be read as other item types, so those bodies go raw.
+  const items =
+    parsed && typeof parsed === "object" && !Array.isArray(parsed) && Object.keys(parsed).length
+      ? Object.entries(parsed).every(([k]) => k && !/[:=@\\]/.test(k))
+        ? Object.entries(parsed)
+        : undefined
+      : undefined;
+  // HTTPie sends GET, or POST once there is data.
+  if (r.method !== (r.body !== undefined || r.form ? "POST" : "GET")) parts.push(r.method);
+  parts.push(shQuote(r.url));
+  for (const [k, v] of r.headers) if (!(items && k.toLowerCase() === "content-type")) parts.push(shQuote(`${k}:${v}`));
+  if (r.form) for (const [k, v] of r.form) parts.push(shQuote(v.startsWith("@") ? `${k}@${v.slice(1)}` : `${k}=${v}`));
+  else if (items)
+    for (const [k, v] of items)
+      parts.push(shQuote(typeof v === "string" && !v.startsWith("@") ? `${k}=${v}` : `${k}:=${JSON.stringify(v)}`));
+  else if (r.body !== undefined) parts.push("--raw", shQuote(r.body));
+  return parts.join(" ");
+}
+
+const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+export type ReqOpt = { method: string; url: string; headers: string; body: string };
+
+/** The request typed into the generator screens. A JSON body gets Content-Type: application/json. */
+export function reqFromOpts(o: ReqOpt): Req {
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  const m = str(o.method).toUpperCase();
+  const method = METHODS.includes(m) ? m : "GET";
+  if (!str(o.url).trim()) throw new ToolError("Enter the URL to call.");
+  const u = parseUrl(str(o.url));
+  if (!/^https?:$/.test(u.protocol)) throw new ToolError("Use an http:// or https:// URL.");
+  const headers: [string, string][] = [];
+  str(o.headers)
+    .split(/\r?\n/)
+    .forEach((line, i) => {
+      if (!line.trim()) return;
+      const c = line.indexOf(":");
+      const name = line.slice(0, c).trim();
+      if (c < 1 || !/^[!#$%&'*+.^_`|~\w-]+$/.test(name))
+        throw new ToolError(`Header line ${i + 1} should look like Name: value.`);
+      headers.push([name, line.slice(c + 1).trim()]);
+    });
+  const r: Req = { method, url: u.href, headers };
+  if (method !== "GET" && method !== "HEAD" && str(o.body).trim()) {
+    r.body = str(o.body);
+    if (!hasHeader(r, "content-type")) {
+      try {
+        if (typeof JSON.parse(r.body) === "object") headers.push(["Content-Type", "application/json"]);
+      } catch {
+        /* not JSON: sent as typed */
+      }
+    }
+  }
+  return r;
+}
+
+/** One request generator screen: same fields, a different output. */
+export function requestTool(t: {
+  id: string;
+  name: string;
+  keywords: string[];
+  about: string;
+  emit: (r: Req) => string;
+  examples: ToolDef<null, string, ReqOpt>["examples"];
+}): ToolDef<null, string, ReqOpt> {
+  return {
+    id: t.id,
+    name: t.name,
+    category: "Developer",
+    template: "generator",
+    keywords: t.keywords,
+    io: { in: "none", out: "text" },
+    platforms: ["windows", "android"],
+    about: t.about,
+    options: REQ_OPTIONS,
+    run: async (_, o) => t.emit(reqFromOpts(o)),
+    examples: t.examples,
+  };
+}
+
+const REQ_OPTIONS: OptionSchema<ReqOpt> = {
+  defaults: {
+    method: "POST",
+    url: "https://api.example.com/v1/items",
+    headers: "Authorization: Bearer YOUR_TOKEN",
+    body: '{"name":"pen","qty":2}',
+  },
+  fields: [
+    { key: "method", label: "Method", type: "select", choices: METHODS.map((m) => [m, m]) },
+    { key: "url", label: "URL", type: "text", placeholder: "https://api.example.com/v1/items" },
+    {
+      key: "headers",
+      label: "Headers",
+      type: "text",
+      multiline: true,
+      placeholder: "Accept: application/json",
+      hint: "One per line, as Name: value",
+    },
+    {
+      key: "body",
+      label: "Body",
+      type: "text",
+      multiline: true,
+      placeholder: '{"name":"pen"}',
+      hint: "JSON gets Content-Type: application/json",
+      when: (o) => o.method !== "GET" && o.method !== "HEAD",
+    },
+  ],
+};

@@ -24,6 +24,14 @@
   "char to hex",
   "ascii chart"
  ],
+ "axios-code-generator": [
+  "axios",
+  "axios post",
+  "axios headers",
+  "javascript http client",
+  "react api call",
+  "node request"
+ ],
  "base32-encode-decode": [
   "base32",
   "rfc 4648",
@@ -117,6 +125,14 @@
   "env variable",
   "macro"
  ],
+ "conventional-commit-builder": [
+  "conventional commits",
+  "commit message",
+  "git commit",
+  "semantic commit",
+  "commitlint",
+  "changelog"
+ ],
  "cron-expression-helper": [
   "cron",
   "crontab",
@@ -142,6 +158,23 @@
   "stylesheet",
   "prettier"
  ],
+ "css-grid-generator": [
+  "css grid",
+  "grid template",
+  "grid-template-areas",
+  "responsive grid",
+  "auto-fit minmax",
+  "layout"
+ ],
+ "css-keyframe-animation-generator": [
+  "css animation",
+  "keyframes",
+  "@keyframes",
+  "fade in css",
+  "slide animation",
+  "spinner css",
+  "animation shorthand"
+ ],
  "css-minifier": [
   "css",
   "minify",
@@ -159,6 +192,14 @@
   "copy as curl",
   "http request"
  ],
+ "curl-generator": [
+  "curl command",
+  "build curl",
+  "curl post json",
+  "curl headers",
+  "api request",
+  "terminal http"
+ ],
  "cursive-text-generator": [
   "cursive text",
   "script font",
@@ -172,6 +213,14 @@
   "open secret message",
   "aes decrypt",
   "decipher"
+ ],
+ "diff-checker": [
+  "diff checker",
+  "compare files",
+  "compare code",
+  "find differences",
+  "line diff",
+  "what changed"
  ],
  "docker-run-compose": [
   "docker",
@@ -221,6 +270,15 @@
   "er calculator",
   "likes per follower",
   "reach rate"
+ ],
+ "env-validator-and-diff": [
+  ".env",
+  "dotenv",
+  "env file",
+  "environment variables",
+  "env example",
+  "missing variables",
+  "config check"
  ],
  "extract-emails": [
   "extract emails",
@@ -280,6 +338,14 @@
   "normalize text",
   "unfancy",
   "searchable text"
+ ],
+ "fetch-code-generator": [
+  "fetch code",
+  "javascript fetch",
+  "fetch post json",
+  "browser request",
+  "node fetch",
+  "api call js"
  ],
  "find-and-replace": [
   "find and replace",
@@ -357,6 +423,14 @@
   "crc32",
   "checksum",
   "digest"
+ ],
+ "hash-identifier": [
+  "hash identifier",
+  "what hash is this",
+  "hash type",
+  "md5 or sha1",
+  "bcrypt",
+  "password hash format"
  ],
  "hashtag-formatter": [
   "hashtag generator",
@@ -440,6 +514,14 @@
   "response code",
   "error code",
   "redirect"
+ ],
+ "httpie-command-generator": [
+  "httpie",
+  "http command",
+  "httpie post json",
+  "httpie headers",
+  "api request terminal",
+  "http cli"
  ],
  "iban-validator": [
   "iban",
@@ -732,12 +814,29 @@
   "link checker list",
   "reference links"
  ],
+ "markdown-table-generator": [
+  "markdown table",
+  "csv to markdown",
+  "github table",
+  "readme table",
+  "excel to markdown",
+  "gfm table"
+ ],
  "markdown-toc-generator": [
   "table of contents",
   "markdown toc",
   "readme toc",
   "heading links",
   "github anchors"
+ ],
+ "meta-tag-generator": [
+  "meta tags",
+  "open graph",
+  "og tags",
+  "twitter card",
+  "seo head",
+  "social preview",
+  "html head"
  ],
  "mime-type-lookup": [
   "mime type",
@@ -834,6 +933,15 @@
   "folder path",
   "route",
   "slash case"
+ ],
+ "phone-number-formatter": [
+  "phone number",
+  "e.164",
+  "format phone",
+  "international format",
+  "tel link",
+  "normalize numbers",
+  "mobile number"
  ],
  "pin-generator": [
   "pin",
@@ -997,6 +1105,15 @@
   "reverse text",
   "backwards"
  ],
+ "robots-txt-generator": [
+  "robots.txt",
+  "disallow",
+  "crawler rules",
+  "block ai bots",
+  "gptbot",
+  "sitemap",
+  "seo crawl"
+ ],
  "rot13": [
   "rot13",
   "rot47",
@@ -1014,6 +1131,14 @@
   "pkcs8",
   "pkcs1",
   "openssl genrsa"
+ ],
+ "schema-org-json-ld-generator": [
+  "json-ld",
+  "schema markup",
+  "structured data",
+  "rich results",
+  "faq schema",
+  "breadcrumb schema"
  ],
  "secret-key-generator": [
   "secret key",
@@ -1061,6 +1186,14 @@
   "pick random",
   "draw names",
   "raffle"
+ ],
+ "sitemap-xml-generator": [
+  "sitemap",
+  "sitemap.xml",
+  "xml sitemap",
+  "search console",
+  "seo",
+  "list of urls"
  ],
  "slug-generator": [
   "slug",
@@ -1133,6 +1266,14 @@
   "list to sql",
   "quote values",
   "ids to sql"
+ ],
+ "sql-insert-generator": [
+  "sql insert",
+  "csv to sql",
+  "insert statements",
+  "seed data",
+  "postgres insert",
+  "mysql insert"
  ],
  "sql-minifier": [
   "sql",
@@ -1310,6 +1451,15 @@
   "chicago style",
   "ap style"
  ],
+ "token-inspector": [
+  "api key",
+  "token type",
+  "leaked secret",
+  "jwt expiry",
+  "github token",
+  "aws key",
+  "what is this key"
+ ],
  "toml-json": [
   "toml",
   "json",
@@ -1432,6 +1582,14 @@
   "path",
   "url decode"
  ],
+ "user-agent-inspector": [
+  "user agent",
+  "ua string",
+  "browser detect",
+  "what browser",
+  "parse user agent",
+  "bot detection"
+ ],
  "utm-cleaner": [
   "remove utm",
   "utm cleaner",
@@ -1462,6 +1620,14 @@
   "vh calculator",
   "vmin vmax",
   "responsive css"
+ ],
+ "web-app-manifest-generator": [
+  "manifest.json",
+  "pwa",
+  "web manifest",
+  "add to home screen",
+  "installable app",
+  "app icons"
  ],
  "whatsapp-click-to-chat-link": [
   "whatsapp link",

@@ -108,7 +108,7 @@ export const stylize = (text: string, id: StyleId) => Array.from(text, STYLES[id
 
 // Turned 180°: each pair maps both ways, so flipping twice gives the text back.
 const FLIP_PAIRS =
-  "aɐ bq cɔ dp eǝ fɟ gƃ hɥ iᴉ jɾ kʞ mɯ nu rɹ tʇ vʌ wʍ yʎ A∀ Bꓭ CƆ Dꓷ EƎ FℲ G⅁ Jſ Kꓘ L˥ MW PԀ QΌ Rᴚ T⊥ U∩ VΛ Y⅄ 1Ɩ 2ᄅ 3Ɛ 4ㄣ 5ϛ 69 7ㄥ .˙ ,' \"„ ?¿ !¡ () [] {} <> _‾ &⅋ ;؛";
+  "aɐ bq cɔ dp eǝ fɟ gƃ hɥ iᴉ jɾ kʞ mɯ nu rɹ tʇ vʌ wʍ yʎ A∀ Bꓭ CƆ Dꓷ EƎ FℲ G⅁ Jſ Kꓘ L˥ MW PԀ QΌ Rᴚ T⊥ U∩ VΛ Y⅄ 1Ɩ 2ᘔ 3Ɛ 4ㄣ 5ϛ 69 7ㄥ .˙ ,' \"„ ?¿ !¡ () [] {} <> _‾ &⅋ ;؛";
 const FLIP = new Map<string, string>();
 for (const p of FLIP_PAIRS.split(" ")) {
   const [a, b] = [...p] as [string, string];

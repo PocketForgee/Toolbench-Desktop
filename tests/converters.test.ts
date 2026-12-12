@@ -6,7 +6,10 @@ import ts from "typescript";
 import type { RunContext, ToolDef } from "../src/core/types";
 import { emit, model, SAMPLE, type Lang } from "../src/tools/_lib/jsontypes";
 import { compressV6, formatV4, parseV4, parseV6 } from "../src/tools/_lib/ip";
-import { parseCurl, toCurl } from "../src/tools/_lib/http";
+import { parseCurl, reqFromOpts, toCurl } from "../src/tools/_lib/http";
+import { parseCsv } from "../src/tools/_lib/csv";
+import { formatPhone } from "../src/tools/developer/phone-number-formatter";
+import { parseAreas } from "../src/tools/developer/css-grid-generator";
 import { parseBase } from "../src/tools/developer/number-base-converter";
 
 const mods = import.meta.glob<{ default: ToolDef<string, unknown, Record<string, unknown>> }>(
@@ -213,5 +216,67 @@ describe("two-way converters round-trip (fast-check, 200 runs)", () => {
       "services:\n  web:\n    image: nginx:1.27\n    container_name: web\n    ports:\n      - 8080:80\n    environment:\n      - TZ=UTC\n    restart: always\n    command:\n      - nginx\n      - -g\n      - daemon off;";
     const runCmd = await run("docker-run-compose", compose, { mode: "to-run" });
     expect(await run("docker-run-compose", runCmd, { mode: "to-compose" })).toBe(compose);
+  });
+});
+
+describe("batch 9: generators and parsers", () => {
+  it("CSV: quoted rows round-trip (fast-check)", () => {
+    const field = fc.string({ unit: fc.constantFrom("a", "b", ",", '"', "\n", "\r\n", " ", ";", "é"), maxLength: 6 });
+    fc.assert(
+      fc.property(fc.array(fc.array(field, { minLength: 2, maxLength: 4 }), { minLength: 1, maxLength: 5 }), (rows) => {
+        const text = rows.map((r) => r.map((f) => `"${f.replace(/"/g, '""')}"`).join(",")).join("\n");
+        expect(parseCsv(text, ",")).toEqual(rows);
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it("request generators: fetch and axios code parses, curl round-trips (fast-check)", async () => {
+    const word = fc.stringMatching(/^[A-Za-z0-9 '"$!{}=&?-]{0,16}$/);
+    const opts = fc.record({
+      method: fc.constantFrom("GET", "POST", "PUT", "DELETE", "PATCH"),
+      url: fc.stringMatching(/^[a-z]{1,8}$/).map((p) => `https://x.io/${p}`),
+      headers: fc.array(fc.tuple(fc.stringMatching(/^[A-Za-z][A-Za-z-]{0,10}$/), word), { maxLength: 3 }),
+      body: fc.oneof(word, fc.constant('{"a":[1,"x"]}')),
+    });
+    await fc.assert(
+      fc.asyncProperty(opts, async (o) => {
+        const flat = { ...o, headers: o.headers.map(([k, v]) => `${k}: ${v}`).join("\n") };
+        for (const id of ["fetch-code-generator", "axios-code-generator"])
+          expect(syntaxErrors((await tool(id).run(null as never, flat, ctx)) as string)).toEqual([]);
+        const r = reqFromOpts(flat);
+        const back = parseCurl(toCurl(r));
+        expect(back.url).toBe(r.url);
+        expect(back.body).toBe(r.body);
+        // curl adds its form Content-Type to a body without one.
+        expect(back.headers.slice(0, r.headers.length)).toEqual(r.headers);
+      }),
+      { numRuns: 150 },
+    );
+  });
+
+  it("phone: international output reads back to the same E.164 (fast-check)", () => {
+    const cases: [string, RegExp][] = [
+      ["IN", /^[6-9]\d{9}$/],
+      ["US", /^[2-9]\d{2}[2-9]\d{6}$/],
+      ["GB", /^7\d{9}$/],
+      ["AE", /^5\d{8}$/],
+      ["FR", /^[1-9]\d{8}$/],
+    ];
+    for (const [cc, re] of cases)
+      fc.assert(
+        fc.property(fc.stringMatching(re), (n) => {
+          const f = formatPhone(n, cc);
+          expect(formatPhone(f.intl, "IN").e164).toBe(f.e164);
+          expect(formatPhone(f.national, cc).e164).toBe(f.e164);
+        }),
+        { numRuns: 100 },
+      );
+  });
+
+  it("grid areas: any rectangle tiling passes, a broken one fails", () => {
+    expect(parseAreas("a a b\na a b\nc c c")).toHaveLength(3);
+    expect(() => parseAreas("a b a")).toThrow("one rectangle");
+    expect(() => parseAreas("a b\nc")).toThrow("has 1 cell;");
   });
 });
