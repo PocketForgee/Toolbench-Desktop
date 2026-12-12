@@ -2,7 +2,12 @@
 import { useEffect, useState } from "react";
 import type { CalcResult } from "../core/types";
 import { Card, Section } from "../ui/kit";
-import { About, errorText, lightCtx, Options, Preview, previewOf, type AnyDef } from "./common";
+import { About, copyText, errorText, lightCtx, Options, Preview, previewOf, saveText, type AnyDef } from "./common";
+
+/** RFC 4180: quote a cell holding a comma, quote or line break. Figures keep their display grouping. */
+export const toCsv = (rows: string[][]) =>
+  rows.map((r) => r.map((c) => (/[",\r\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",")).join("\r\n") +
+  "\r\n";
 
 export function Calculator({ def }: { def: AnyDef }) {
   const [opts, setOpts] = useState(def.options?.defaults ?? {});
@@ -48,7 +53,27 @@ export function Calculator({ def }: { def: AnyDef }) {
         </Section>
       )}
       {out?.table && (
-        <Section title={out.table.caption}>
+        <Section
+          title={out.table.caption}
+          right={
+            <span style={{ display: "flex", gap: 16, alignItems: "baseline" }}>
+              <button
+                type="button"
+                className="lnk"
+                onClick={() => copyText(toCsv([out.table!.head, ...out.table!.rows]))}
+              >
+                Copy
+              </button>
+              <button
+                type="button"
+                className="lnk"
+                onClick={() => saveText(`${def.id}.csv`, toCsv([out.table!.head, ...out.table!.rows]), "text/csv")}
+              >
+                Save CSV
+              </button>
+            </span>
+          }
+        >
           <Card className="scrollx">
             <table className="table">
               <thead>

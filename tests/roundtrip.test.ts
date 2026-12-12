@@ -231,3 +231,30 @@ describe("batch 15: OpenPGP", async () => {
     );
   });
 });
+
+describe("phase 4 batch 1: unit factor table", () => {
+  it("every pair in every measure converts there and back", async () => {
+    const { UNITS, convert } = await import("../src/tools/_lib/units");
+    for (const [g, { units }] of Object.entries(UNITS)) {
+      const ids = Object.keys(units);
+      for (const a of ids)
+        for (const b of ids)
+          for (const v of [1, 37.5, 1234.5678, 0.001]) {
+            const there = convert(g, v, a, b)!;
+            const back = convert(g, there, b, a)!;
+            expect(Number.isFinite(there), `${g} ${a}->${b}`).toBe(true);
+            expect(Math.abs(back - v) <= 1e-9 * Math.max(1, Math.abs(v)), `${g} ${v} ${a}->${b}->${a} = ${back}`).toBe(
+              true,
+            );
+          }
+    }
+  });
+  it("matches NIST SP 811 values", async () => {
+    const { convert } = await import("../src/tools/_lib/units");
+    const near = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.abs(b);
+    expect(near(convert("pressure", 1, "psi", "Pa")!, 6894.757293168361)).toBe(true);
+    expect(near(convert("energy", 1, "BTU", "J")!, 1055.05585262)).toBe(true);
+    expect(near(convert("power", 1, "hp", "W")!, 745.6998715822702)).toBe(true);
+    expect(near(convert("temperature", -40, "C", "F")!, -40)).toBe(true);
+  });
+});

@@ -4,11 +4,15 @@
 
 export type UnitGroup = { label: string; base: string; units: Record<string, [label: string, factor: number]> };
 
+const sqft = (n: number) => n * 0.09290304;
+
 export const UNITS: Record<string, UnitGroup> = {
   length: {
     label: "Length",
     base: "m",
     units: {
+      nm: ["Nanometres", 1e-9],
+      um: ["Micrometres", 1e-6],
       mm: ["Millimetres", 0.001],
       cm: ["Centimetres", 0.01],
       m: ["Metres", 1],
@@ -18,6 +22,8 @@ export const UNITS: Record<string, UnitGroup> = {
       yd: ["Yards", 0.9144],
       mi: ["Miles", 1609.344],
       nmi: ["Nautical miles", 1852],
+      au: ["Astronomical units", 149597870700],
+      ly: ["Light-years", 9460730472580800],
     },
   },
   mass: {
@@ -31,12 +37,18 @@ export const UNITS: Record<string, UnitGroup> = {
       oz: ["Ounces", 0.028349523125],
       lb: ["Pounds", 0.45359237],
       st: ["Stones", 6.35029318],
+      ct: ["Carats", 0.0002],
+      gr: ["Grains", 0.00006479891],
+      ozt: ["Troy ounces", 0.0311034768],
+      tola: ["Tola (India, 180 grains)", 180 * 0.00006479891],
+      ton: ["Short tons (US)", 907.18474],
+      lt: ["Long tons (UK)", 1016.0469088],
     },
   },
   temperature: {
     label: "Temperature",
     base: "C",
-    units: { C: ["Celsius", 1], F: ["Fahrenheit", 1], K: ["Kelvin", 1] },
+    units: { C: ["Celsius", 1], F: ["Fahrenheit", 1], K: ["Kelvin", 1], R: ["Rankine", 1] },
   },
   volume: {
     label: "Volume",
@@ -44,23 +56,32 @@ export const UNITS: Record<string, UnitGroup> = {
     units: {
       ml: ["Millilitres", 0.001],
       l: ["Litres", 1],
+      cm3: ["Cubic centimetres", 0.001],
       m3: ["Cubic metres", 1000],
+      in3: ["Cubic inches", 0.016387064],
+      ft3: ["Cubic feet", 28.316846592],
       tsp: ["Teaspoons (US)", 0.00492892159375],
       tbsp: ["Tablespoons (US)", 0.01478676478125],
       cup: ["Cups (US)", 0.2365882365],
       floz: ["Fluid ounces (US)", 0.0295735295625],
+      pt: ["Pints (US)", 0.473176473],
+      qt: ["Quarts (US)", 0.946352946],
       gal: ["Gallons (US)", 3.785411784],
+      ukpt: ["Pints (UK)", 0.56826125],
       ukgal: ["Gallons (UK)", 4.54609],
+      bbl: ["Barrels (oil)", 158.987294928],
     },
   },
   area: {
     label: "Area",
     base: "m2",
     units: {
+      mm2: ["Square millimetres", 0.000001],
       cm2: ["Square centimetres", 0.0001],
       m2: ["Square metres", 1],
       ha: ["Hectares", 10000],
       km2: ["Square kilometres", 1e6],
+      in2: ["Square inches", 0.00064516],
       ft2: ["Square feet", 0.09290304],
       yd2: ["Square yards", 0.83612736],
       ac: ["Acres", 4046.8564224],
@@ -76,6 +97,7 @@ export const UNITS: Record<string, UnitGroup> = {
       mph: ["Miles an hour", 0.44704],
       kn: ["Knots", 1852 / 3600],
       fps: ["Feet a second", 0.3048],
+      c: ["Speed of light", 299792458],
     },
   },
   time: {
@@ -104,12 +126,171 @@ export const UNITS: Record<string, UnitGroup> = {
       KiB: ["Kibibytes (1,024)", 1024],
       MiB: ["Mebibytes (1,024²)", 1048576],
       GiB: ["Gibibytes (1,024³)", 1073741824],
+      TiB: ["Tebibytes (1,024⁴)", 1099511627776],
+      PB: ["Petabytes (1,000⁵)", 1e15],
+    },
+  },
+  pressure: {
+    label: "Pressure",
+    base: "Pa",
+    units: {
+      Pa: ["Pascals", 1],
+      kPa: ["Kilopascals", 1000],
+      MPa: ["Megapascals", 1e6],
+      bar: ["Bar", 1e5],
+      mbar: ["Millibar (hPa)", 100],
+      atm: ["Atmospheres", 101325],
+      psi: ["Pounds per square inch", 6894.757293168361],
+      mmHg: ["Millimetres of mercury", 133.322387415],
+      torr: ["Torr", 101325 / 760],
+      inHg: ["Inches of mercury", 3386.389],
+      kgfcm2: ["Kilogram-force per cm²", 98066.5],
+    },
+  },
+  energy: {
+    label: "Energy",
+    base: "J",
+    units: {
+      J: ["Joules", 1],
+      kJ: ["Kilojoules", 1000],
+      MJ: ["Megajoules", 1e6],
+      cal: ["Calories (small)", 4.184],
+      kcal: ["Kilocalories (food Calories)", 4184],
+      Wh: ["Watt-hours", 3600],
+      kWh: ["Kilowatt-hours (units)", 3.6e6],
+      BTU: ["BTU", 1055.05585262],
+      therm: ["Therms (US)", 105480400],
+      eV: ["Electronvolts", 1.602176634e-19],
+      ftlbf: ["Foot-pounds", 0.3048 * 4.4482216152605],
+    },
+  },
+  power: {
+    label: "Power",
+    base: "W",
+    units: {
+      W: ["Watts", 1],
+      kW: ["Kilowatts", 1000],
+      MW: ["Megawatts", 1e6],
+      hp: ["Horsepower (mechanical)", 745.6998715822702],
+      PS: ["Horsepower (metric, PS)", 735.49875],
+      BTUh: ["BTU an hour", 0.2930710701722222],
+      kcalh: ["Kilocalories an hour", 4184 / 3600],
+      TR: ["Tons of refrigeration", 3516.8528420666667],
+      ftlbfs: ["Foot-pounds a second", 0.3048 * 4.4482216152605],
+    },
+  },
+  force: {
+    label: "Force",
+    base: "N",
+    units: {
+      N: ["Newtons", 1],
+      kN: ["Kilonewtons", 1000],
+      dyn: ["Dynes", 1e-5],
+      kgf: ["Kilogram-force", 9.80665],
+      lbf: ["Pound-force", 4.4482216152605],
+      ozf: ["Ounce-force", 4.4482216152605 / 16],
+      pdl: ["Poundals", 0.138254954376],
+    },
+  },
+  torque: {
+    label: "Torque",
+    base: "Nm",
+    units: {
+      Nm: ["Newton-metres", 1],
+      kNm: ["Kilonewton-metres", 1000],
+      kgfm: ["Kilogram-force metres", 9.80665],
+      kgfcm: ["Kilogram-force centimetres", 0.0980665],
+      lbfft: ["Pound-force feet", 0.3048 * 4.4482216152605],
+      lbfin: ["Pound-force inches", 0.1129848290276167],
+      ozfin: ["Ounce-force inches", 0.00706155181422604],
+    },
+  },
+  density: {
+    label: "Density",
+    base: "kgm3",
+    units: {
+      kgm3: ["Kilograms per m³", 1],
+      gcm3: ["Grams per cm³ (g/ml)", 1000],
+      kgl: ["Kilograms per litre", 1000],
+      gl: ["Grams per litre", 1],
+      lbft3: ["Pounds per ft³", 16.018463373960138],
+      lbin3: ["Pounds per in³", 27679.904710203125],
+      lbgal: ["Pounds per US gallon", 119.82642731689663],
+      ozin3: ["Ounces per in³", 1729.9940443876953],
+    },
+  },
+  datarate: {
+    label: "Data rate",
+    base: "bps",
+    units: {
+      bps: ["Bits a second", 1],
+      kbps: ["Kilobits a second", 1e3],
+      Mbps: ["Megabits a second", 1e6],
+      Gbps: ["Gigabits a second", 1e9],
+      Bps: ["Bytes a second", 8],
+      kBps: ["Kilobytes a second", 8e3],
+      MBps: ["Megabytes a second", 8e6],
+      GBps: ["Gigabytes a second", 8e9],
+      KiBps: ["Kibibytes a second", 8192],
+      MiBps: ["Mebibytes a second", 8388608],
+    },
+  },
+  number: {
+    label: "Big numbers",
+    base: "one",
+    units: {
+      one: ["Ones", 1],
+      thousand: ["Thousand", 1e3],
+      lakh: ["Lakh", 1e5],
+      million: ["Million", 1e6],
+      crore: ["Crore", 1e7],
+      billion: ["Billion", 1e9],
+      arab: ["Arab (100 crore)", 1e9],
+      kharab: ["Kharab (100 arab)", 1e11],
+      trillion: ["Trillion", 1e12],
+    },
+  },
+  land: {
+    // Indian land units vary by state; each regional unit says where it applies.
+    // Sources: state revenue department conversion tables as compiled in the Government of India
+    // "Land Records" glossaries; 1 gaj = 1 square yard = 0.83612736 m² (exact).
+    label: "Land area",
+    base: "m2",
+    units: {
+      m2: ["Square metres", 1],
+      ft2: ["Square feet", 0.09290304],
+      gaj: ["Gaj / square yards", 0.83612736],
+      ac: ["Acres", 4046.8564224],
+      ha: ["Hectares", 10000],
+      cent: ["Cents (South India, 1/100 acre)", 40.468564224],
+      guntha: ["Guntha (Maharashtra, Karnataka; 121 gaj)", sqft(1089)],
+      bighaWB: ["Bigha (West Bengal, Assam; 14,400 ft²)", sqft(14400)],
+      bighaUP: ["Bigha (Uttar Pradesh pucca; 27,000 ft²)", sqft(27000)],
+      bighaRJ: ["Bigha (Rajasthan pucca; 27,225 ft²)", sqft(27225)],
+      bighaHP: ["Bigha (Himachal Pradesh; 8,712 ft²)", sqft(8712)],
+      bighaGJ: ["Bigha (Gujarat; 17,424 ft²)", sqft(17424)],
+      biswaUP: ["Biswa (UP; 1/20 bigha, 1,350 ft²)", sqft(1350)],
+      kathaBR: ["Katha (Bihar; 1,361.25 ft²)", sqft(1361.25)],
+      kathaWB: ["Katha (West Bengal; 720 ft²)", sqft(720)],
+      kanal: ["Kanal (Punjab, Haryana; 5,445 ft²)", sqft(5445)],
+      marla: ["Marla (Punjab, Haryana; 272.25 ft²)", sqft(272.25)],
+      ground: ["Ground (Tamil Nadu; 2,400 ft²)", sqft(2400)],
     },
   },
 };
 
-const toC: Record<string, (v: number) => number> = { C: (v) => v, F: (v) => ((v - 32) * 5) / 9, K: (v) => v - 273.15 };
-const fromC: Record<string, (v: number) => number> = { C: (v) => v, F: (v) => (v * 9) / 5 + 32, K: (v) => v + 273.15 };
+const toC: Record<string, (v: number) => number> = {
+  C: (v) => v,
+  F: (v) => ((v - 32) * 5) / 9,
+  K: (v) => v - 273.15,
+  R: (v) => ((v - 491.67) * 5) / 9,
+};
+const fromC: Record<string, (v: number) => number> = {
+  C: (v) => v,
+  F: (v) => (v * 9) / 5 + 32,
+  K: (v) => v + 273.15,
+  R: (v) => (v * 9) / 5 + 491.67,
+};
 
 /** Returns null when a unit is unknown in that group. */
 export function convert(group: string, value: number, from: string, to: string): number | null {

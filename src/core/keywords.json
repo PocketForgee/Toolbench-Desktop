@@ -16,6 +16,29 @@
   "design spacing",
   "snap to grid"
  ],
+ "add-subtract-days": [
+  "add days to date",
+  "date after days",
+  "days from today",
+  "subtract days",
+  "business days later",
+  "date calculator"
+ ],
+ "age-calculator": [
+  "age calculator",
+  "how old am i",
+  "date of birth",
+  "age in days",
+  "next birthday",
+  "exact age"
+ ],
+ "amount-in-words-cheque-writer": [
+  "amount in words",
+  "cheque writing",
+  "rupees in words",
+  "check amount words",
+  "number to words currency"
+ ],
  "anagram-solver-and-word-unscrambler": [
   "anagram solver",
   "unscramble words",
@@ -23,6 +46,14 @@
   "scrabble helper",
   "jumble solver",
   "wordle helper"
+ ],
+ "area-converter": [
+  "area converter",
+  "sq ft to sq m",
+  "acre to hectare",
+  "square feet to square meters",
+  "hectare to acre",
+  "area units"
  ],
  "ascii-table": [
   "ascii table",
@@ -39,6 +70,14 @@
   "image dimensions",
   "video size",
   "ratio calculator"
+ ],
+ "average-calculator": [
+  "average",
+  "mean",
+  "median",
+  "mode",
+  "range",
+  "standard deviation"
  ],
  "axios-code-generator": [
   "axios",
@@ -117,6 +156,14 @@
   "circled text",
   "bubble font",
   "enclosed letters"
+ ],
+ "bytes-converter": [
+  "bytes converter",
+  "mb to gb",
+  "gb to mb",
+  "kib vs kb",
+  "bits to bytes",
+  "file size converter"
  ],
  "camelcase": [
   "camelcase",
@@ -222,6 +269,14 @@
   "semantic commit",
   "commitlint",
   "changelog"
+ ],
+ "cooking-unit-converter-cups-grams-by-ingredient": [
+  "cups to grams",
+  "grams to cups",
+  "flour cups to grams",
+  "butter grams",
+  "tablespoon to grams",
+  "baking conversion"
  ],
  "cron-expression-helper": [
   "cron",
@@ -329,12 +384,44 @@
   "calligraphy text",
   "fancy cursive"
  ],
+ "data-rate-converter": [
+  "mbps to mb/s",
+  "internet speed",
+  "data rate converter",
+  "gbps",
+  "bandwidth converter",
+  "megabits to megabytes"
+ ],
+ "date-difference": [
+  "days between dates",
+  "date difference",
+  "how many days",
+  "weeks between",
+  "months between dates",
+  "date duration"
+ ],
+ "decimal-to-fraction": [
+  "decimal to fraction",
+  "repeating decimal",
+  "0.375 as fraction",
+  "recurring decimal",
+  "convert decimal",
+  "approximate fraction"
+ ],
  "decrypt-text": [
   "decrypt text",
   "unlock text",
   "open secret message",
   "aes decrypt",
   "decipher"
+ ],
+ "density-converter": [
+  "density converter",
+  "g/cm3 to kg/m3",
+  "lb/ft3",
+  "specific gravity",
+  "kg/l",
+  "density units"
  ],
  "devanagari-latin-transliterator": [
   "hindi to english letters",
@@ -393,6 +480,14 @@
   "proofread",
   "typo finder"
  ],
+ "duration-calculator": [
+  "duration",
+  "hours between times",
+  "time difference",
+  "shift length",
+  "work hours",
+  "overnight"
+ ],
  "email-header-analyzer": [
   "email headers",
   "spf dkim dmarc",
@@ -435,6 +530,14 @@
   "lock text",
   "cipher"
  ],
+ "energy-converter": [
+  "energy converter",
+  "kwh to joules",
+  "calories to kj",
+  "btu to kwh",
+  "kcal to kj",
+  "joule converter"
+ ],
  "engagement-rate-calculator": [
   "engagement rate",
   "instagram engagement",
@@ -467,6 +570,14 @@
   "gps in photo",
   "camera info",
   "image metadata"
+ ],
+ "exponent-and-root-calculator": [
+  "exponent",
+  "power",
+  "square root",
+  "cube root",
+  "nth root",
+  "x to the power"
  ],
  "extract-emails": [
   "extract emails",
@@ -517,6 +628,13 @@
   "key sentences",
   "shorten article",
   "summarizer"
+ ],
+ "factorial-calculator": [
+  "factorial",
+  "n!",
+  "factorial calculator",
+  "trailing zeros",
+  "big factorial"
  ],
  "fancy-text-generator": [
   "fancy text",
@@ -592,6 +710,38 @@
   "font tester",
   "type tester",
   "installed fonts"
+ ],
+ "force-and-torque-converter": [
+  "torque converter",
+  "nm to lb ft",
+  "newton to kgf",
+  "lbf to newton",
+  "kgf m to nm",
+  "force converter"
+ ],
+ "fraction-calculator": [
+  "fraction calculator",
+  "add fractions",
+  "simplify fraction",
+  "mixed numbers",
+  "multiply fractions",
+  "divide fractions"
+ ],
+ "fuel-economy-converter-mpg-kmpl-l-100km": [
+  "mpg to kmpl",
+  "l/100km to mpg",
+  "kmpl to l/100km",
+  "mileage converter",
+  "fuel efficiency",
+  "uk mpg vs us mpg"
+ ],
+ "gcd-and-lcm-calculator": [
+  "gcd",
+  "lcm",
+  "hcf",
+  "greatest common divisor",
+  "least common multiple",
+  "highest common factor"
  ],
  "git-branch-name-generator": [
   "branch name",
@@ -1069,6 +1219,30 @@
   "tags generator",
   "seo keywords"
  ],
+ "lakh-crore-million-billion": [
+  "lakh to million",
+  "crore to billion",
+  "million to lakh",
+  "indian numbering",
+  "billion to crore",
+  "arab kharab"
+ ],
+ "land-area-converter-bigha-gaj-acre-hectare": [
+  "bigha to acre",
+  "gaj to square feet",
+  "bigha to sq ft",
+  "marla to sq ft",
+  "guntha to acre",
+  "land converter"
+ ],
+ "length-converter": [
+  "length converter",
+  "cm to inches",
+  "feet to metres",
+  "km to miles",
+  "mm to inch",
+  "height converter"
+ ],
  "letter-templates-leave-complaint-resignation": [
   "leave application",
   "resignation letter",
@@ -1122,6 +1296,14 @@
   "1200x627",
   "linkedin share image",
   "linkedin photo"
+ ],
+ "logarithm-calculator": [
+  "logarithm",
+  "log",
+  "ln",
+  "log base 2",
+  "log10",
+  "natural log"
  ],
  "lookalike-phishing-url-inspector": [
   "phishing link",
@@ -1236,6 +1418,14 @@
   "seed data",
   "faker"
  ],
+ "modulo-calculator": [
+  "modulo",
+  "mod",
+  "remainder",
+  "a mod n",
+  "modulus",
+  "negative modulo"
+ ],
  "morse-code-translator": [
   "morse",
   "dots dashes",
@@ -1295,6 +1485,14 @@
   "convert",
   "number base"
  ],
+ "number-to-words": [
+  "number to words",
+  "spell number",
+  "lakh crore in words",
+  "million in words",
+  "ordinal words",
+  "write number"
+ ],
  "open-graph-image-1200-630": [
   "og image",
   "open graph image",
@@ -1310,6 +1508,14 @@
   "openapi yaml",
   "swagger json",
   "endpoints list"
+ ],
+ "oven-temperature-converter-c-f-gas-mark": [
+  "gas mark",
+  "oven temperature",
+  "180c in f",
+  "fan oven conversion",
+  "celsius fahrenheit oven",
+  "baking temperature"
  ],
  "palette-generator": [
   "color palette",
@@ -1379,6 +1585,21 @@
   "route",
   "slash case"
  ],
+ "percentage-calculator": [
+  "percentage",
+  "percent of",
+  "what percent",
+  "% calculator",
+  "add percent",
+  "percentage off"
+ ],
+ "percentage-change": [
+  "percentage change",
+  "percent increase",
+  "percent decrease",
+  "growth percentage",
+  "percentage difference"
+ ],
  "pgp-encrypt-decrypt": [
   "pgp encrypt",
   "gpg decrypt",
@@ -1412,6 +1633,38 @@
   "6 digit",
   "passcode"
  ],
+ "power-converter": [
+  "power converter",
+  "hp to kw",
+  "kw to hp",
+  "watts to btu",
+  "ps to hp",
+  "ton to kw"
+ ],
+ "pressure-converter": [
+  "pressure converter",
+  "psi to bar",
+  "bar to psi",
+  "kpa to psi",
+  "mmhg",
+  "tyre pressure"
+ ],
+ "prime-number-checker": [
+  "prime number",
+  "is it prime",
+  "prime checker",
+  "next prime",
+  "composite",
+  "primality test"
+ ],
+ "proportion-calculator": [
+  "proportion",
+  "rule of three",
+  "cross multiply",
+  "a/b = c/x",
+  "solve for x",
+  "inverse proportion"
+ ],
  "punycode-idn-converter": [
   "punycode",
   "idn",
@@ -1428,6 +1681,14 @@
   "css units",
   "font size converter",
   "pt to px"
+ ],
+ "quadratic-equation-solver": [
+  "quadratic equation",
+  "ax2+bx+c",
+  "roots",
+  "discriminant",
+  "quadratic formula",
+  "complex roots"
  ],
  "query-string-builder": [
   "build query string",
@@ -1467,6 +1728,14 @@
   "token",
   "test data",
   "alphanumeric"
+ ],
+ "ratio-calculator": [
+  "ratio",
+  "simplify ratio",
+  "ratio calculator",
+  "split in ratio",
+  "aspect",
+  "divide in ratio"
  ],
  "readability-score-flesch": [
   "readability",
@@ -1590,6 +1859,14 @@
   "poem rhymes",
   "near rhymes"
  ],
+ "ring-size-converter": [
+  "ring size converter",
+  "us ring size to uk",
+  "indian ring size",
+  "ring size mm",
+  "ring diameter",
+  "eu ring size"
+ ],
  "robots-txt-generator": [
   "robots.txt",
   "disallow",
@@ -1598,6 +1875,13 @@
   "gptbot",
   "sitemap",
   "seo crawl"
+ ],
+ "roman-numeral-converter": [
+  "roman numerals",
+  "roman to number",
+  "number to roman",
+  "mcmxc",
+  "roman numeral converter"
  ],
  "rot13": [
   "rot13",
@@ -1624,6 +1908,22 @@
   "rich results",
   "faq schema",
   "breadcrumb schema"
+ ],
+ "scientific-calculator": [
+  "scientific calculator",
+  "calculator",
+  "sin cos tan",
+  "log",
+  "square root",
+  "exponent"
+ ],
+ "scientific-calculator-pro": [
+  "calculator notepad",
+  "variables",
+  "matrix",
+  "complex numbers",
+  "unit math",
+  "big numbers"
  ],
  "secret-key-generator": [
   "secret key",
@@ -1671,6 +1971,14 @@
   "layered shadow",
   "smooth shadow",
   "elevation"
+ ],
+ "shoe-and-clothing-size-converter": [
+  "shoe size converter",
+  "uk to us shoe size",
+  "eu shoe size",
+  "dress size converter",
+  "shirt collar size",
+  "india shoe size"
  ],
  "shuffle-lines": [
   "shuffle lines",
@@ -1757,6 +2065,14 @@
   "margin padding scale",
   "design tokens spacing",
   "spacing system"
+ ],
+ "speed-converter": [
+  "speed converter",
+  "kmph to mph",
+  "mph to kmh",
+  "knots to kmh",
+  "m/s to km/h",
+  "speed units"
  ],
  "spell-checker-offline-dictionaries": [
   "spell check",
@@ -1926,6 +2242,14 @@
   "brand palette",
   "design tokens"
  ],
+ "temperature-converter": [
+  "celsius to fahrenheit",
+  "fahrenheit to celsius",
+  "kelvin",
+  "temperature converter",
+  "c to f",
+  "f to c"
+ ],
  "text-analyzer": [
   "text analysis",
   "text statistics",
@@ -2031,6 +2355,14 @@
   "threads post",
   "bluesky thread",
   "long post splitter"
+ ],
+ "time-calculator": [
+  "time calculator",
+  "add times",
+  "hours minutes",
+  "sum durations",
+  "subtract time",
+  "hh:mm:ss"
  ],
  "timestamp-converter": [
   "timestamp",
@@ -2234,6 +2566,14 @@
   "vmin vmax",
   "responsive css"
  ],
+ "volume-converter": [
+  "volume converter",
+  "litres to gallons",
+  "ml to oz",
+  "cups to ml",
+  "gallon to litre",
+  "cubic feet to litres"
+ ],
  "web-app-manifest-generator": [
   "manifest.json",
   "pwa",
@@ -2249,6 +2589,21 @@
   "socket debugger",
   "websocket online",
   "test websocket"
+ ],
+ "weight-converter": [
+  "weight converter",
+  "kg to lbs",
+  "pounds to kg",
+  "grams to ounces",
+  "tola to grams",
+  "stone to kg"
+ ],
+ "weighted-average": [
+  "weighted average",
+  "weighted mean",
+  "weights",
+  "grade weighting",
+  "weighted score"
  ],
  "whatsapp-click-to-chat-link": [
   "whatsapp link",
@@ -2290,6 +2645,14 @@
   "frequent words",
   "concordance",
   "overused words"
+ ],
+ "working-days-calculator": [
+  "working days",
+  "business days",
+  "weekdays between dates",
+  "exclude weekends",
+  "holidays",
+  "workdays"
  ],
  "x-twitter-header-1500-500": [
   "twitter header size",

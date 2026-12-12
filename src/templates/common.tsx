@@ -9,6 +9,7 @@ import { consumersOf, savePipeline, sendTo } from "../core/pipeline";
 import type { IO, OptionField, PreviewBox, RunContext, ToolDef } from "../core/types";
 import { ToolError } from "../core/types";
 import { CAT_ICON } from "../design/icons";
+import { parseNum } from "../core/format";
 import { toast } from "../ui/feedback";
 import { Button, Card, Chips, List, ListRow, Section, Segmented, Slider } from "../ui/kit";
 
@@ -155,6 +156,22 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
       </div>
     );
   }
+  if (f.type === "date" || f.type === "time" || f.type === "datetime")
+    return (
+      <div className="opt">
+        <label className="opt-h" htmlFor={id}>
+          {f.label}
+        </label>
+        <input
+          id={id}
+          className="field num"
+          type={f.type === "datetime" ? "datetime-local" : f.type}
+          value={String(v ?? "")}
+          onChange={(e) => set(e.target.value)}
+          disabled={locked}
+        />
+      </div>
+    );
   if (f.type === "text")
     return (
       <div className="opt">
@@ -220,7 +237,7 @@ function NumberField({
   const [seen, setSeen] = useState(v);
   if (!Object.is(v, seen)) {
     setSeen(v);
-    if (Number.isFinite(v) && Number(text.replace(/,/g, "")) !== v) setText(String(v));
+    if (Number.isFinite(v) && parseNum(text) !== v) setText(String(v));
   }
   return (
     <div className="opt">
@@ -236,8 +253,7 @@ function NumberField({
         disabled={locked}
         onChange={(e) => {
           setText(e.target.value);
-          const t = e.target.value.replace(/,/g, "").replace(/−/g, "-").trim();
-          set(t === "" ? NaN : Number(t));
+          set(parseNum(e.target.value));
         }}
       />
     </div>

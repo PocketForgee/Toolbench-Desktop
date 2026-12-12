@@ -1,8 +1,8 @@
 // Home, Browse, Group, Search, Library, Settings (07-android/app.html).
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { androidTools, byId, DESC, groups, hue, metaOf, ORDER } from "../core/catalog";
-import { fmtInt, relTime } from "../core/format";
+import { androidTools, byId, DESC, groups, hue, loadKeywords, metaOf, ORDER } from "../core/catalog";
+import { fmtInt, relTime, type Grouping } from "../core/format";
 import { search } from "../core/search";
 import { useApp, type ThemePref } from "../core/store";
 import type { CatalogTool, Category } from "../core/types";
@@ -240,6 +240,10 @@ export function Search({ q0 = "" }: { q0?: string }) {
     .filter((r) => byId.has(r.id))
     .slice(0, 5);
   useEffect(() => input.current?.focus({ preventScroll: true }), []);
+  const [, setKw] = useState(false);
+  useEffect(() => {
+    loadKeywords().then(() => setKw(true));
+  }, []);
   useEffect(() => {
     navigate({ to: "/search", search: dq ? { q: dq } : {}, replace: true });
   }, [dq, navigate]);
@@ -455,7 +459,7 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
 
 // ---------- Settings ----------
 export function Settings() {
-  const { theme, setTheme, recents, pins, clearRecents, resetPins } = useApp();
+  const { theme, setTheme, grouping, setGrouping: setGroupingPref, recents, pins, clearRecents, resetPins } = useApp();
   const rec = recents.length;
   const offline = androidTools.filter((t) => !t.online).length;
   return (
@@ -474,6 +478,16 @@ export function Settings() {
               ["system", "System"],
             ]}
             onChange={setTheme}
+          />
+          <Segmented<Grouping>
+            label="Numbers"
+            value={grouping}
+            choices={[
+              ["auto", "Auto"],
+              ["intl", "1,234,567"],
+              ["in", "12,34,567"],
+            ]}
+            onChange={setGroupingPref}
           />
         </Section>
         <Section title="Your data" right={<small>Kept on this phone</small>}>

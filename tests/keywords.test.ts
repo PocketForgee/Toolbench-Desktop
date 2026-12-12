@@ -2,7 +2,7 @@
 // Keeps src/core/keywords.json in step with the built ToolDefs, and checks the phase gate:
 // search finds every built tool by its name and by at least one of its keywords.
 import { readFileSync, writeFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { androidTools } from "../src/core/catalog";
 import { search } from "../src/core/search";
 import type { ToolDef } from "../src/core/types";
@@ -24,6 +24,12 @@ describe("keyword index", () => {
       writeFileSync(FILE, text);
     }
   });
+});
+
+// Straight from the ToolDefs, so a stale keywords.json can't fail the first run.
+beforeAll(() => {
+  const byDef = new Map(defs.map((x) => [x.id, x.keywords.map((k) => k.toLowerCase())]));
+  for (const t of androidTools) t.keywords = byDef.get(t.id);
 });
 
 describe.each(defs.filter((d) => d.platforms.includes("android")).map((d) => [d.id, d] as const))(

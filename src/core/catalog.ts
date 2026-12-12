@@ -1,12 +1,16 @@
 import data from "./catalog.json";
-import keywords from "./keywords.json";
 import type { CatalogTool, Category } from "./types";
 
 export const catalog = data as unknown as { total: number; counts: Record<Category, number>; tools: CatalogTool[] };
 
 // Built tools' keywords (generated from their ToolDefs by tests/keywords.test.ts), so search finds them by
-// the words people type without loading every tool.
-for (const t of catalog.tools) t.keywords = (keywords as Record<string, string[]>)[t.id];
+// the words people type without loading every tool. Loaded on the first search, not at startup: the index
+// grows with every built tool and Home never needs it.
+let kw: Promise<void> | null = null;
+export const loadKeywords = () =>
+  (kw ??= import("./keywords.json").then((m) => {
+    for (const t of catalog.tools) t.keywords = (m.default as Record<string, string[]>)[t.id];
+  }));
 
 export const byId = new Map(catalog.tools.map((t) => [t.id, t]));
 

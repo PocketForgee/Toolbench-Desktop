@@ -2,14 +2,58 @@
 
 export const MINUS = "−";
 
-export const fmtInt = (n: number) => Math.round(n).toLocaleString("en-US");
+/** Digit grouping (PHASE-04 locale rule): 12,34,567 for en-IN or when the user picks it, else 1,234,567. */
+export type Grouping = "auto" | "intl" | "in";
+const deviceIndian = () => typeof navigator !== "undefined" && /-IN$/i.test(navigator.language);
+let indian = deviceIndian();
+export function setGrouping(g: Grouping) {
+  indian = g === "auto" ? deviceIndian() : g === "in";
+}
+const loc = () => (indian ? "en-IN" : "en-US");
+
+/** Typed numbers: "," is the decimal mark where the device locale says so (1.234,5), else a group mark. */
+export function parseNum(text: string) {
+  const comma =
+    typeof navigator !== "undefined" &&
+    new Intl.NumberFormat(navigator.language).formatToParts(1.5).some((p) => p.type === "decimal" && p.value === ",");
+  let t = text.replace(/−/g, "-").replace(/[\s\u00a0\u202f_']/g, "");
+  t = comma ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  return t === "" ? NaN : Number(t);
+}
+
+export const fmtInt = (n: number) => Math.round(n).toLocaleString(loc());
 
 export const fmtNum = (n: number, digits = 2) =>
-  (n < 0 ? MINUS : "") +
-  Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  (n < 0 ? MINUS : "") + Math.abs(n).toLocaleString(loc(), { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+
+const SUP: Record<string, string> = {
+  "-": "⁻",
+  "0": "⁰",
+  "1": "¹",
+  "2": "²",
+  "3": "³",
+  "4": "⁴",
+  "5": "⁵",
+  "6": "⁶",
+  "7": "⁷",
+  "8": "⁸",
+  "9": "⁹",
+};
+
+/** A measured value to `sig` significant digits (float noise gone); very large or small ones as 1.6 × 10⁻¹⁹. */
+export function fmtSig(n: number, sig = 10) {
+  if (!Number.isFinite(n)) return "—";
+  if (n === 0) return "0";
+  const a = Math.abs(n);
+  if (a < 1e-6 || a >= 1e15) {
+    const [m, e] = a.toExponential(Math.min(sig, 8) - 1).split("e");
+    return `${n < 0 ? MINUS : ""}${String(Number(m))} × 10${e!.replace("+", "").replace(/./g, (c) => SUP[c] ?? c)}`;
+  }
+  return (n < 0 ? MINUS : "") + Number(a.toPrecision(sig)).toLocaleString(loc(), { maximumFractionDigits: 20 });
+}
 
 export const fmtMoney = (n: number) =>
-  (n < 0 ? MINUS : "") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  (n < 0 ? MINUS : "") + Math.abs(n).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function fmtBytes(n: number | null | undefined) {
   if (n == null || !Number.isFinite(n)) return "—";

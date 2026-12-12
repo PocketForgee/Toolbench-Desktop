@@ -1,6 +1,6 @@
 // A value in one unit → the same value in every unit of its group (PHASE-02 step 5).
 import { useEffect, useId, useState } from "react";
-import { fmtNum } from "../core/format";
+import { fmtSig } from "../core/format";
 import { Card, IconButton, List, Section, Segmented } from "../ui/kit";
 import { About, copyText, errorText, lightCtx, type AnyDef } from "./common";
 
@@ -63,12 +63,14 @@ export function Converter({ def }: { def: AnyDef }) {
   return (
     <main className="main screen">
       <About def={def} />
-      <div className="scrollx" style={{ margin: "0 -16px", padding: "0 16px 4px" }}>
-        <div style={{ minWidth: keys.length * 84 }}>
-          <Segmented label="Measure" value={group} choices={keys.map((k) => [k, groups[k]!.label])} onChange={pick} />
+      {keys.length > 1 && (
+        <div className="scrollx" style={{ margin: "0 -16px", padding: "0 16px 4px" }}>
+          <div style={{ minWidth: keys.length * 84 }}>
+            <Segmented label="Measure" value={group} choices={keys.map((k) => [k, groups[k]!.label])} onChange={pick} />
+          </div>
         </div>
-      </div>
-      <Card className="result mt-4">
+      )}
+      <Card className={keys.length > 1 ? "result mt-4" : "result"}>
         <label htmlFor={id} className="vh">
           Value
         </label>
@@ -104,7 +106,7 @@ export function Converter({ def }: { def: AnyDef }) {
                 style={{ textAlign: "left" }}
                 onClick={() => copyText(String(main[2]))}
               >
-                {fmtNum(main[2], 6)}
+                {fmtSig(main[2])}
                 <span className="vh">, tap to copy</span>
               </button>
             )
@@ -121,13 +123,13 @@ export function Converter({ def }: { def: AnyDef }) {
                     type="button"
                     className="row"
                     onClick={() => copyText(String(n))}
-                    aria-label={`Copy ${fmtNum(n, 6)} ${label}`}
+                    aria-label={`Copy ${fmtSig(n)} ${label}`}
                   >
                     <span className="tx">
                       <span className="t">{label}</span>
                     </span>
                     <span className="w num" style={{ color: "var(--ink)" }}>
-                      {fmtNum(n, 6)}
+                      {fmtSig(n)}
                     </span>
                   </button>
                 </li>

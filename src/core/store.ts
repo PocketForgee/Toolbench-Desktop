@@ -1,6 +1,7 @@
 // Zustand cache over the SQLite store: screens read from here, writes go through to Rust.
 import { create } from "zustand";
 import { db, type Pipeline, type Recent } from "./db";
+import { setGrouping, type Grouping } from "./format";
 
 export type ThemePref = "light" | "dark" | "system";
 
@@ -10,6 +11,8 @@ interface AppState {
   pins: string[];
   pipelines: Pipeline[];
   theme: ThemePref;
+  grouping: Grouping;
+  setGrouping(g: Grouping): Promise<void>;
   load(): Promise<void>;
   touch(id: string): Promise<void>;
   clearRecents(): Promise<void>;
@@ -25,14 +28,23 @@ export const useApp = create<AppState>((set, get) => ({
   pins: [],
   pipelines: [],
   theme: "light",
+  grouping: "auto",
+  async setGrouping(grouping) {
+    setGrouping(grouping);
+    set({ grouping });
+    await db.setSetting("grouping", grouping);
+  },
   async load() {
-    const [recents, pins, theme, pipelines] = await Promise.all([
+    const [recents, pins, theme, pipelines, grouping] = await Promise.all([
       db.recents(),
       db.pins(),
       db.setting("theme"),
       db.pipelines(),
+      db.setting("grouping"),
     ]);
-    set({ ready: true, recents, pins, pipelines, theme: (theme as ThemePref) ?? "light" });
+    const g = (grouping as Grouping) ?? "auto";
+    setGrouping(g);
+    set({ ready: true, recents, pins, pipelines, theme: (theme as ThemePref) ?? "light", grouping: g });
     applyTheme(get().theme);
   },
   async touch(id) {

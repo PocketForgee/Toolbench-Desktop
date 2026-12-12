@@ -64,6 +64,8 @@ export type OptionField = { when?: (opts: Record<string, unknown>) => boolean } 
     }
   /** Any CSS colour as text, with a native picker beside it. */
   | { key: string; label: string; type: "color" }
+  /** Native pickers. Values are text: "2026-12-12", "09:30", "2026-12-12T09:30". */
+  | { key: string; label: string; type: "date" | "time" | "datetime" }
 );
 
 export type OptionSchema<Opt> = { fields: OptionField[]; defaults: Opt };
