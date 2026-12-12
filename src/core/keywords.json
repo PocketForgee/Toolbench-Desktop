@@ -182,6 +182,14 @@
   "bibtex to apa",
   "bibliography formatter"
  ],
+ "big-number-calculator": [
+  "big number calculator",
+  "arbitrary precision",
+  "large factorial",
+  "high precision calculator",
+  "big integer",
+  "many digits"
+ ],
  "bmi-calculator": [
   "bmi",
   "body mass index",
@@ -485,6 +493,14 @@
   "agent commission",
   "base plus commission"
  ],
+ "complex-number-calculator": [
+  "complex number calculator",
+  "imaginary numbers",
+  "polar form",
+  "complex multiplication",
+  "modulus argument",
+  "a + bi"
+ ],
  "compound-interest": [
   "compound interest",
   "interest on interest",
@@ -773,6 +789,14 @@
   "aes decrypt",
   "decipher"
  ],
+ "definite-integral-calculator": [
+  "definite integral calculator",
+  "integrate",
+  "area under curve",
+  "numerical integration",
+  "integral calculator",
+  "improper integral"
+ ],
  "density-converter": [
   "density converter",
   "g/cm3 to kg/m3",
@@ -780,6 +804,14 @@
   "specific gravity",
   "kg/l",
   "density units"
+ ],
+ "derivative-calculator": [
+  "derivative calculator",
+  "differentiate",
+  "d/dx",
+  "second derivative",
+  "slope of a curve",
+  "calculus derivative"
  ],
  "devanagari-latin-transliterator": [
   "hindi to english letters",
@@ -1354,6 +1386,14 @@
   "isometric paper",
   "printable paper",
   "bullet journal dots"
+ ],
+ "graphing-calculator": [
+  "graphing calculator",
+  "plot function",
+  "graph y=",
+  "function plotter",
+  "draw graph",
+  "curve sketch"
  ],
  "graphql-formatter": [
   "graphql",
