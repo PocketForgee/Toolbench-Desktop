@@ -2,7 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { inTauri } from "./ipc";
 
-import type { FileRef } from "./types";
+import type { ByteFile, FileRef } from "./types";
 
 export type PickedFile = FileRef & { uri: string };
 
@@ -64,6 +64,26 @@ export async function saveFiles(files: { path: string; name: string; mime: strin
 export async function readTextFile(f: PickedFile): Promise<string> {
   if (!inTauri()) return browserFiles.get(f.uri)!.text();
   return invoke<string>("read_text", { src: { name: f.name, fd: await openFd(f.uri) } });
+}
+
+/** A picked file read in pieces: each piece is a fresh descriptor and a seek in Rust, or File.slice here. */
+export function byteFile(f: PickedFile): ByteFile {
+  if (!inTauri()) {
+    const file = browserFiles.get(f.uri)!;
+    return {
+      name: f.name,
+      size: file.size,
+      read: async (o, n) => new Uint8Array(await file.slice(o, o + n).arrayBuffer()),
+    };
+  }
+  return {
+    name: f.name,
+    size: f.size,
+    read: async (offset, len) =>
+      new Uint8Array(
+        await invoke<ArrayBuffer>("read_range", { src: { name: f.name, fd: await openFd(f.uri) }, offset, len }),
+      ),
+  };
 }
 
 /** The Android share sheet; the browser's Web Share where it exists. */

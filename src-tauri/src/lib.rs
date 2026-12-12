@@ -47,6 +47,7 @@ pub fn run() {
             jobs::copy_to_fd,
             jobs::write_text_fd,
             jobs::read_text,
+            jobs::read_range,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

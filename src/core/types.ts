@@ -28,7 +28,8 @@ export type Category =
 
 export type Platform = "android" | "windows";
 export type Region = "IN" | "US" | "UK";
-export type TemplateName = "text" | "calculator" | "converter" | "generator" | "file" | "tracker" | "studio";
+export type TemplateName =
+  "text" | "calculator" | "converter" | "generator" | "file" | "tracker" | "studio" | "inspect";
 
 /** One row of src/core/catalog.json. */
 export interface CatalogTool {
@@ -98,6 +99,8 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   converter?: { groups: Record<string, { label: string; units: [id: string, label: string][] }> };
   /** File tools: what they accept and how the screen talks about it. */
   file?: FileSpec;
+  /** Inspect tools: one picked file, read in the web view, shown as text or figures. */
+  inspect?: { accept: string[]; exts: string[]; hint: string };
   /** Tracker: what one series is and how a day is recorded. */
   tracker?: { kind: "check" | "number"; series: string; add: string; unit?: string; days: number };
 }
@@ -158,6 +161,13 @@ export interface PreviewBox {
   src?: string;
   /** Tapping the box copies this. */
   copy?: string;
+}
+
+/** A picked file an inspect tool reads in pieces, so a 4 GB download never sits in memory at once. */
+export interface ByteFile {
+  name: string;
+  size: number;
+  read(offset: number, length: number): Promise<Uint8Array>;
 }
 
 /** Text tools may return text, or figures shown as a grid. */

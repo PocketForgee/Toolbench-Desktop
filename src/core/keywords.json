@@ -435,6 +435,14 @@
   "missing variables",
   "config check"
  ],
+ "exif-viewer": [
+  "exif viewer",
+  "photo metadata",
+  "photo location",
+  "gps in photo",
+  "camera info",
+  "image metadata"
+ ],
  "extract-emails": [
   "extract emails",
   "find email addresses",
@@ -510,6 +518,15 @@
   "node fetch",
   "api call js"
  ],
+ "file-hash-checksum": [
+  "checksum",
+  "sha256 file",
+  "md5 file",
+  "verify download",
+  "file hash",
+  "crc32",
+  "blake3"
+ ],
  "find-and-replace": [
   "find and replace",
   "search replace",
@@ -517,6 +534,15 @@
   "substitute",
   "regex replace",
   "bulk replace"
+ ],
+ "font-glyph-viewer": [
+  "font viewer",
+  "glyph viewer",
+  "character map",
+  "font info",
+  "ttf viewer",
+  "otf viewer",
+  "icon font"
  ],
  "font-pairing": [
   "font pairing",
@@ -650,6 +676,14 @@
   "bytes",
   "utf-8",
   "base16"
+ ],
+ "hex-viewer": [
+  "hex viewer",
+  "hex dump",
+  "binary viewer",
+  "file signature",
+  "magic bytes",
+  "xxd"
  ],
  "hmac-generator": [
   "hmac",

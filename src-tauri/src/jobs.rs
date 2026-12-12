@@ -319,6 +319,24 @@ pub async fn read_text(app: AppHandle, src: Src) -> Result<String, String> {
     .map_err(|e| e.to_string())
 }
 
+/// Up to 16 MB of a picked file from `offset`, as raw bytes (no JSON), for the inspect tools.
+#[tauri::command]
+pub async fn read_range(app: AppHandle, src: Src, offset: u64, len: u32) -> Result<tauri::ipc::Response, String> {
+    use std::io::{Seek, SeekFrom};
+    let cache = cache(&app)?;
+    tauri::async_runtime::spawn_blocking(move || -> Result<Vec<u8>, Error> {
+        let mut f = open(&src, &cache)?;
+        f.seek(SeekFrom::Start(offset))?;
+        let mut out = Vec::new();
+        f.take(u64::from(len.min(16 << 20))).read_to_end(&mut out)?;
+        Ok(out)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map(tauri::ipc::Response::new)
+    .map_err(|e| e.to_string())
+}
+
 /// Outputs nobody saved are dropped at start-up.
 pub fn clear_cache(app: &AppHandle) {
     if let Ok(c) = cache(app) {

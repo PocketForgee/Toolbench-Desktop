@@ -9,6 +9,7 @@ import type { AnyDef } from "../templates/common";
 import { Converter } from "../templates/Converter";
 import { FileTransform } from "../templates/FileTransform";
 import { Generator } from "../templates/Generator";
+import { Inspect } from "../templates/Inspect";
 import { TextTransform } from "../templates/TextTransform";
 import { Tracker } from "../templates/Tracker";
 import { Card, Empty } from "../ui/kit";
@@ -22,6 +23,7 @@ const TEMPLATES: Partial<Record<TemplateName, ComponentType<{ def: AnyDef }>>> =
   converter: Converter,
   tracker: Tracker,
   file: FileTransform,
+  inspect: Inspect,
 };
 
 export function ToolScreen({ id }: { id: string }) {
