@@ -12,7 +12,7 @@ const ctx = (): RunContext => ({
   engine: () => Promise.reject(new ToolError("This tool can't run its engine part here.")),
 });
 
-function inWorker(id: string, input: unknown, opts: object) {
+function inWorker(id: string, input: unknown, opts: object, here: () => Promise<unknown>) {
   const w = new Worker(new URL("../workers/tool.worker.ts", import.meta.url), { type: "module" });
   let timer = 0;
   const done = new Promise<unknown>((resolve, reject) => {
@@ -24,10 +24,13 @@ function inWorker(id: string, input: unknown, opts: object) {
         ),
       );
     }, LIMIT_MS);
-    w.onmessage = (e: MessageEvent<{ ok: boolean; out?: unknown; tool?: boolean; message?: string }>) => {
+    w.onmessage = (
+      e: MessageEvent<{ ok: boolean; out?: unknown; tool?: boolean; message?: string; missing?: boolean }>,
+    ) => {
       w.terminate();
       clearTimeout(timer);
-      if (e.data.ok) resolve(e.data.out);
+      if (e.data.missing) here().then(resolve, reject);
+      else if (e.data.ok) resolve(e.data.out);
       else reject(e.data.tool ? new ToolError(e.data.message!) : new Error(e.data.message));
     };
     w.onerror = (e) => {
@@ -68,12 +71,13 @@ export function useLiveRun<O>(
     const t = setTimeout(
       () => {
         if (size(input) > BIG || def.action) setState((s) => ({ ...s, busy: true }));
+        const here = () => (def.run as (i: unknown, o: object, c: RunContext) => Promise<unknown>)(input, opts, ctx());
         let p: Promise<unknown>;
         if (big) {
-          const job = inWorker(def.id, input, opts);
+          const job = inWorker(def.id, input, opts, here);
           stop = job.stop;
           p = job.done;
-        } else p = (def.run as (i: unknown, o: object, c: RunContext) => Promise<unknown>)(input, opts, ctx());
+        } else p = here();
         p.then(
           (out) => live && setState({ out: out as O, err: null, busy: false }),
           (err: unknown) => live && setState({ out: null, err, busy: false }),

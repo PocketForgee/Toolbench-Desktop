@@ -4,7 +4,7 @@ Last updated: 2026-12-12
 
 ## Now
 
-**Phase 3 in progress.** Phase 2 approved 2026-12-12.
+**Phase 4 in progress.** Phase 3 built 2026-12-12, APK handed over for the user's tests.
 
 ## Phases
 
@@ -13,8 +13,8 @@ Last updated: 2026-12-12
 | 0 | Planning, catalog, prototypes, design lock | Done | Approved 2026-12-11 |
 | 1 | Foundation | Done 2026-12-12 | APK 5.80 MB, no INTERNET; user confirmed it runs. Cold start not measured |
 | 2 | Shell, platform and pilots | Done 2026-12-12 | APK 10.29 MB (+4.5 MB approved by the user), no INTERNET; user confirmed it works |
-| 3 | Text, developer, security, design code | In progress | |
-| 4 | Calculators, converters, everyday numbers | Not started | |
+| 3 | Text, developer, security, design code | Built 2026-12-12 | APK 13.83 MB signed (+3.5 MB over 282 tools), INTERNET for the 4 online tools only; awaiting the user's tests |
+| 4 | Calculators, converters, everyday numbers | In progress | |
 | 5 | Images | Not started | |
 | 6 | PDF and documents | Not started | qpdf on NDK: ask the user if the spike takes more than a day |
 | 7 | Data and files | Not started | Wi-Fi transfer needs the user's OK |
