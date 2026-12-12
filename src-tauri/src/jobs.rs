@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use engine::{archive, font, image, meta, ops, stego, Error};
+use engine::{archive, font, image, info, meta, ops, stego, Error};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
@@ -153,6 +153,58 @@ pub async fn run_job(
                 each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
                     let o = ops::run(&b, &p)?;
                     Ok((format!("{}{suffix}.{}", stem(name), o.format.ext()), o.bytes, o.format.mime()))
+                })
+            }
+            "image-info" => {
+                let mode = opts.get("mode").and_then(|v| v.as_str()).unwrap_or("palette").to_string();
+                let order: Vec<String> = inputs.iter().map(|(n, _)| n.clone()).collect();
+                let texts = Mutex::new(Vec::new());
+                let mut r = each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
+                    let (out, text, mime, ext) = match mode.as_str() {
+                        "ascii" => {
+                            let cols = opts.get("cols").and_then(|v| v.as_u64()).unwrap_or(100) as u32;
+                            let ramp = opts.get("ramp").and_then(|v| v.as_str()).unwrap_or("@%#*+=-:. ");
+                            let invert = opts.get("invert").and_then(|v| v.as_bool()).unwrap_or(false);
+                            let t = info::ascii(&b, cols, ramp, invert)?;
+                            (t.clone().into_bytes(), t, "text/plain", "txt")
+                        }
+                        "histogram" => {
+                            let h = info::histogram(&b)?;
+                            (h.png, h.text, "image/png", "png")
+                        }
+                        _ => {
+                            let n = opts.get("colors").and_then(|v| v.as_u64()).unwrap_or(6) as usize;
+                            let (list, png) = info::palette(&b, n)?;
+                            // One "rrggbb share" line each; the TypeScript side names and formats them.
+                            let t = list.iter().map(|(c, s)| format!("{:02x}{:02x}{:02x} {s:.4}", c[0], c[1], c[2])).collect::<Vec<_>>().join("\n");
+                            (png, t, "image/png", "png")
+                        }
+                    };
+                    texts.lock().unwrap().push((name.to_string(), text));
+                    Ok((format!("{}-{mode}.{ext}", stem(name)), out, mime))
+                })?;
+                let mut t = texts.into_inner().unwrap();
+                t.sort_by_key(|(n, _)| order.iter().position(|o| o == n));
+                // Each file's text after a "## name" line, so the TypeScript side can split them.
+                r.text = Some(t.into_iter().map(|(n, x)| format!("## {n}\n{x}")).collect::<Vec<_>>().join("\n\n"));
+                Ok(r)
+            }
+            "image-compare" => {
+                if inputs.len() != 2 {
+                    return Err(Error::User("Pick exactly two photos to compare.".into()));
+                }
+                let mut it = inputs.into_iter();
+                let (na, fa) = it.next().unwrap();
+                let (_, fb) = it.next().unwrap();
+                let (text, png) = info::compare(&fa.and_then(read_all)?, &fb.and_then(read_all)?)?;
+                let name = format!("{}-differences.png", stem(&na));
+                let path = dir.join(&name);
+                std::fs::write(&path, &png)?;
+                let _ = on_progress.send(Progress { index: 0, done: 2, total: 2, error: None });
+                Ok(JobResult {
+                    outputs: vec![OutFile { index: 0, path: path.to_string_lossy().into(), name, size: png.len() as u64, mime: "image/png".into() }],
+                    errors: vec![],
+                    text: Some(text),
                 })
             }
             "exif-remover" => {

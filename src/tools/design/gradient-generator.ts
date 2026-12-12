@@ -22,7 +22,7 @@ export function stops(text: string): string[] {
     .map((p) => p.trim())
     .filter(Boolean)
     .map((p) => {
-      const m = /^(.*?)(?:\s+(-?\d+(?:\.\d+)?%))?(?:\s+(-?\d+(?:\.\d+)?%))?$/.exec(p)!;
+      const m = /^(.*?)(?:\s+(-?\d+(?:\.\d+)?%))?(?:\s+(-?\d+(?:\.\d+)?%))?$/s.exec(p)!;
       return [hex(parseColor(m[1]!)), m[2], m[3]].filter(Boolean).join(" ");
     });
   if (out.length < 2) throw new ToolError("A gradient needs at least two colors, separated by commas.");

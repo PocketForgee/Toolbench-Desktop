@@ -186,6 +186,12 @@
   "binary to text",
   "mime"
  ],
+ "batch-compressor": [
+  "compress many photos",
+  "bulk image compressor",
+  "shrink photo folder",
+  "reduce size of all images"
+ ],
  "batch-converter": [
   "batch convert images",
   "bulk image converter",
@@ -255,6 +261,12 @@
   "pure black and white",
   "bitonal image",
   "stencil effect"
+ ],
+ "blur-and-redact": [
+  "redact image",
+  "black out text in photo",
+  "blur part of picture",
+  "hide personal info in screenshot"
  ],
  "blur-image": [
   "blur image",
@@ -560,11 +572,23 @@
   "french press ratio",
   "espresso ratio"
  ],
+ "color-blindness-check-image": [
+  "check chart for color blindness",
+  "colour blind accessibility check",
+  "is my design colorblind safe",
+  "cvd check"
+ ],
  "color-blindness-simulator": [
   "color blindness simulator",
   "colour blind view",
   "deuteranopia",
   "protanopia"
+ ],
+ "color-extractor": [
+  "colors in image",
+  "dominant color of photo",
+  "get hex from picture",
+  "extract colours"
  ],
  "color-harmony-wheel": [
   "color wheel",
@@ -1861,6 +1885,12 @@
   "ibw",
   "target weight"
  ],
+ "image-compare": [
+  "compare two images",
+  "find differences between pictures",
+  "image diff",
+  "are two photos the same"
+ ],
  "image-compressor": [
   "compress",
   "shrink",
@@ -1891,6 +1921,13 @@
   "grainy photo fix",
   "noise reduction"
  ],
+ "image-dimensions": [
+  "image size in pixels",
+  "photo resolution",
+  "picture width height",
+  "megapixels",
+  "aspect ratio of image"
+ ],
  "image-dpi-changer": [
   "change dpi",
   "300 dpi",
@@ -1915,6 +1952,31 @@
   "flip horizontally",
   "mirror selfie"
  ],
+ "image-histogram": [
+  "histogram of photo",
+  "check exposure",
+  "rgb histogram",
+  "clipped highlights"
+ ],
+ "image-metadata": [
+  "image metadata",
+  "photo info",
+  "picture properties",
+  "camera settings of photo",
+  "when was photo taken"
+ ],
+ "image-optimizer": [
+  "optimize images for web",
+  "smaller image same format",
+  "web image optimizer",
+  "speed up website images"
+ ],
+ "image-perspective-fix": [
+  "perspective correction",
+  "straighten document photo",
+  "keystone fix",
+  "flatten tilted picture"
+ ],
  "image-resizer": [
   "resize image",
   "change image size",
@@ -1926,6 +1988,19 @@
   "turn photo",
   "straighten picture",
   "rotate by angle"
+ ],
+ "image-to-ascii-art": [
+  "ascii art from photo",
+  "text art generator",
+  "picture made of characters",
+  "image to text art"
+ ],
+ "image-to-base64": [
+  "image to base64",
+  "data uri",
+  "embed image in css",
+  "inline image html",
+  "base64 encode picture"
  ],
  "image-to-ico": [
   "image to ico",
@@ -2431,6 +2506,12 @@
   "future value",
   "investment growth"
  ],
+ "lut-color-grade-cube": [
+  "apply lut to photo",
+  "cube lut",
+  "color grading",
+  "film look lut"
+ ],
  "macro-calculator": [
   "macro calculator",
   "macros",
@@ -2796,6 +2877,12 @@
   "wall paint",
   "room painting"
  ],
+ "palette-from-image": [
+  "palette from photo",
+  "color scheme from image",
+  "css colors from picture",
+  "moodboard palette"
+ ],
  "palette-generator": [
   "color palette",
   "color scheme",
@@ -2963,6 +3050,12 @@
   "8 bit photo",
   "retro game look",
   "pixelate with palette"
+ ],
+ "pixelate": [
+  "pixelate face",
+  "pixelate part of image",
+  "mosaic censor",
+  "hide number plate"
  ],
  "pixelate-image": [
   "pixelate",
@@ -3351,11 +3444,23 @@
   "clean text",
   "normalize spaces"
  ],
+ "remove-metadata": [
+  "remove image metadata",
+  "strip photo info",
+  "clean picture before sharing",
+  "remove camera details"
+ ],
  "remove-solid-background": [
   "remove background",
   "transparent background",
   "remove backdrop colour",
   "cut out product"
+ ],
+ "remove-watermark-from-image": [
+  "remove watermark",
+  "remove date stamp from photo",
+  "erase logo from picture",
+  "remove text from image"
  ],
  "remove-white-background": [
   "remove white background",
@@ -3588,6 +3693,12 @@
   "engineering notation",
   "powers of ten",
   "convert to decimal"
+ ],
+ "seamless-tile-maker": [
+  "seamless texture",
+  "tileable image",
+  "repeating background",
+  "seamless pattern from photo"
  ],
  "secret-key-generator": [
   "secret key",

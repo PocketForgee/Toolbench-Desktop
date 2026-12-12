@@ -5,8 +5,8 @@
 use image::{ImageFormat, Rgba, RgbaImage, imageops};
 use serde::Deserialize;
 
-use crate::Error;
 use crate::image::{Format, decode, encode_rgba, hex_rgb, resize_lanczos as resize_rgba};
+use crate::{Error, ops2};
 
 /// RGBA working copies are 4 bytes a pixel; above this a phone may kill the app, so the job refuses instead.
 const MAX_PIXELS: u64 = 64 << 20;
@@ -179,6 +179,32 @@ pub enum Op {
     Palette {
         colors: u16,
     },
+    /// Runs `ops` on one box (fractions of the frame) and pastes the result back.
+    Region {
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        ops: Vec<Op>,
+    },
+    /// One flat colour over the whole frame (inside a Region: a redaction box).
+    Fill {
+        color: String,
+    },
+    /// Fills a box from the pixels around it.
+    Inpaint {
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+    },
+    /// Four corners, fractions, clockwise from top left, pulled out to a rectangle.
+    Perspective {
+        corners: [[f32; 2]; 4],
+    },
+    Seamless,
+    /// As made, red-blind, green-blind and blue-blind in a 2×2 sheet.
+    CvdSheet,
 }
 
 fn one() -> f32 {
@@ -735,10 +761,19 @@ fn apply(img: RgbaImage, op: &Op) -> Result<RgbaImage, Error> {
         Op::Emboss => {
             // A grey relief lit from the top left: the luma gradient on mid-grey.
             let g: Vec<f32> = img.pixels().map(luma).collect();
-            let at = |x: i64, y: i64| g[(y.clamp(0, h as i64 - 1) as u32 * w + x.clamp(0, w as i64 - 1) as u32) as usize];
+            let at = |x: i64, y: i64| {
+                g[(y.clamp(0, h as i64 - 1) as u32 * w + x.clamp(0, w as i64 - 1) as u32) as usize]
+            };
             RgbaImage::from_fn(w, h, |x, y| {
                 let (x, y) = (x as i64, y as i64);
-                let v = clamp8(128.0 + (at(x + 1, y + 1) + at(x + 1, y) + at(x, y + 1) - at(x - 1, y - 1) - at(x - 1, y) - at(x, y - 1)) * 0.6);
+                let v = clamp8(
+                    128.0
+                        + (at(x + 1, y + 1) + at(x + 1, y) + at(x, y + 1)
+                            - at(x - 1, y - 1)
+                            - at(x - 1, y)
+                            - at(x, y - 1))
+                            * 0.6,
+                );
                 Rgba([v, v, v, img.get_pixel(x as u32, y as u32)[3]])
             })
         }
@@ -843,6 +878,37 @@ fn apply(img: RgbaImage, op: &Op) -> Result<RgbaImage, Error> {
                 (0..3).for_each(|c| p[c] = map[i + c]);
             })
         }
+        Op::Region {
+            x,
+            y,
+            w: bw,
+            h: bh,
+            ops,
+        } => {
+            if ops.iter().any(|o| matches!(o, Op::Region { .. })) {
+                return Err(user("A box can't hold another box."));
+            }
+            let b = ops2::boxpx(&img, *x, *y, *bw, *bh)?;
+            ops2::in_box(img, b, |mut sub| {
+                for o in ops {
+                    sub = apply(sub, o)?;
+                }
+                Ok(sub)
+            })?
+        }
+        Op::Fill { color: c } => {
+            let k = color(c)?;
+            RgbaImage::from_pixel(w, h, Rgba([k[0], k[1], k[2], 255]))
+        }
+        Op::Inpaint { x, y, w: bw, h: bh } => {
+            let b = ops2::boxpx(&img, *x, *y, *bw, *bh)?;
+            ops2::inpaint(img, b)?
+        }
+        Op::Perspective { corners } => ops2::perspective(&img, corners)?,
+        Op::Seamless => ops2::seamless(img),
+        Op::CvdSheet => ops2::cvd_sheet(img, |s| {
+            [Cvd::Protanopia, Cvd::Deuteranopia, Cvd::Tritanopia].map(|k| color_blind(s.clone(), k))
+        })?,
     })
 }
 
@@ -1335,6 +1401,29 @@ mod tests {
                 amount: 1.0,
             },
             Op::Palette { colors: 8 },
+            Op::Region {
+                x: 0.1,
+                y: 0.1,
+                w: 0.3,
+                h: 0.3,
+                ops: vec![
+                    Op::Pixelate { size: 10.0 },
+                    Op::Fill {
+                        color: "#000000".into(),
+                    },
+                ],
+            },
+            Op::Inpaint {
+                x: 0.4,
+                y: 0.4,
+                w: 0.2,
+                h: 0.1,
+            },
+            Op::Perspective {
+                corners: [[0.1, 0.05], [0.9, 0.0], [1.0, 1.0], [0.0, 0.9]],
+            },
+            Op::Seamless,
+            Op::CvdSheet,
         ];
         for op in all {
             let name = format!("{op:?}");

@@ -10,7 +10,7 @@ function items(s: unknown, what: string) {
     .map((l) => l.trim())
     .filter(Boolean)
     .map((l) => {
-      const m = /^(.*?)(?:\s*[,:]\s*(\d+))?$/.exec(l)!;
+      const m = /^(.*?)(?:\s*[,:]\s*(\d+))?$/s.exec(l)!;
       const w = m[2] ? +m[2] : 1;
       if (w < 1 || w > 5) throw new ToolError(`${what}: weights run from 1 to 5 ("${l.slice(0, 30)}").`);
       return { text: m[1]!, w };

@@ -157,3 +157,25 @@ One entry per working session, newest at the bottom: what was built, what was de
 - **Phase 4 APK:** release arm64 **14.36 MB** unsigned / **14.42 MB signed** (phase 3: 13.83, so +0.59 MB for 270 tools, all TypeScript). Permissions: INTERNET (4 online tools) and CAMERA (QR scanner). `zipalign -c -P 16` OK, `apksigner verify` OK. `out/ToolKit-0.1.0-phase4-arm64-release-testsigned.apk` (debug key). Build log `D:\dev\build-phase4.log`. Phase 4 gate: 269 of 270; the currency converter is held for the user's approval of its network call. The user's own review of 10 finance and 5 health results is still to do.
 - **Phase 5, Batch 15, image engine and first image tools (56):** new `crates/engine/src/ops.rs`, one pipeline job `image-ops` that runs a list of steps on each photo and encodes once. It handles geometry (resize, crop, crop to ratio, exact quarter turns, any-angle rotation, flip, border, round, circle) and colour (grey, sepia, invert, adjust, hue, gamma, posterize, threshold, solarize, duotone, colorize). It also has effects (vignette, grain, blur, sharpen, emboss relief, Sobel edges, sketch, pixelate, halftone, colour-blindness in linear light), keying (replace, key-out with despill, ink lift), auto-levels, median denoise, a `.cube` LUT and a palette. Output is JPG/PNG/WebP/BMP/GIF/ICO/TIFF, with a target-size search (quality first, then scale) and DPI written into JFIF/pHYs. TS side: `_lib/imagetool.ts` turns each tool into data (ops plus encode). The tools are 9 format converters, the image/batch/TIFF/ICO converters, resize, rotate, flip, crop, crop to ratio, circle, rounded corners, border, DPI, compress to target KB, 26 filters and effects, and 4 background removers. Contact sheet of every op checked by eye; emboss was redone as a grey relief.
   - New in the engine: `image` features `gif`, `bmp`, `ico`, `tiff` (pulls `gif` 0.14, `tiff` 0.11, `weezl` 0.1, all MIT/Apache-2.0); `color_quant` 1.1 (MIT, NeuQuant palette). APK size measured at the phase end.
+- **Batch 16, image boxes, info and reading tools (18):** new engine steps in `crates/engine/src/ops2.rs`:
+  - `region`: runs any steps inside a box and pastes the result back;
+  - `fill`, `inpaint`: breadth-first rings from the box edge, then 24 smoothing passes;
+  - `perspective`: 8-unknown homography, bilinear sampling;
+  - `seamless`: blended with a half-shifted copy;
+  - `cvdSheet`: 2×2 sheet of as made, red-blind, green-blind and blue-blind.
+
+  New `crates/engine/src/info.rs` with jobs `image-info` (ascii, palette, histogram) and `image-compare` (SSIM over 8×8 blocks, PSNR, changed share, red difference map).
+
+  Tools:
+  - box tools: pixelate, blur and redact, remove watermark;
+  - colour-blindness check, seamless tile, perspective fix;
+  - LUT grade: 7 built-in looks generated as `.cube`, or paste your own;
+  - image optimizer;
+  - batch compressor and remove metadata (reuse the existing jobs);
+  - ASCII art, colour extractor, palette (CSS/Tailwind/JSON), histogram, compare;
+  - inspect tools: dimensions, to Base64 and metadata, all reading `_lib/imgsize.ts` (header-only sizes for JPEG/PNG/GIF/WebP/BMP/TIFF/ICO/AVIF/HEIC/SVG).
+
+  New `tests/images.test.ts`.
+- **Fuzz fixes, found by this batch's full runs:**
+  - Semver: npm collapses a range to `*` when any `||` set is "any" (`>=0.x`), so `0.2.0-rc.2` doesn't match `>0.2.0-alpha || >=0.x`. Ours now matches npm.
+  - Pros and cons crashed on a U+2028 line separator: four `.*` parsers now use the `s` flag.

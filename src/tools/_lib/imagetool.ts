@@ -47,8 +47,10 @@ interface Meta<Opt> {
   about: string;
   category?: Category;
   options?: { defaults: Opt; fields: OptionField[] };
-  /** The engine steps for these options. */
-  ops: (o: Opt) => Op[];
+  /** The engine steps for these options (for the "image-ops" job). */
+  ops?: (o: Opt) => Op[];
+  /** Another engine job instead of "image-ops", and how to word what it found. */
+  job?: { tool: string; opts: (o: Opt) => object; text?: (text: string, o: Opt) => string };
   /** Format and the rest; defaults to the `format` option, else the input's format. */
   encode?: (o: Opt) => Encode;
   /** Added to each output name: "photo-gray.jpg". */
@@ -86,10 +88,14 @@ export function imageTool<Opt extends object = Record<string, never>>(m: Meta<Op
       ...m.file,
     },
     options: m.options as ToolDef<FileJob, FileResult, Opt>["options"],
-    run(input, opts, ctx) {
+    async run(input, opts, ctx) {
       const o = opts as Opt & { format?: OutFormat };
+      if (m.job) {
+        const r = await runJob(m.job.tool, input, m.job.opts(o), ctx.signal);
+        return m.job.text && r.text != null ? { ...r, text: m.job.text(r.text, o) } : r;
+      }
       const enc = m.encode?.(o) ?? { format: o.format ?? "same" };
-      return runJob("image-ops", input, { ops: m.ops(o), quality: 85, ...enc, suffix: m.suffix }, ctx.signal);
+      return runJob("image-ops", input, { ops: m.ops?.(o) ?? [], quality: 85, ...enc, suffix: m.suffix }, ctx.signal);
     },
     examples: [
       { name: a, input: { files: [] } },
@@ -119,4 +125,26 @@ export function ratioOp(ratio: unknown, focus: unknown = "center"): Op {
   const m = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(String(ratio));
   if (!m) throw new ToolError("Pick a shape, like 1:1 or 16:9.");
   return { op: "ratio", w: Number(m[1]), h: Number(m[2]), focus: String(focus) };
+}
+
+/** A box on the photo as four sliders, in percent of the frame. */
+export type BoxOpt = { x: number; y: number; w: number; h: number };
+export const BOX_DEFAULTS: BoxOpt = { x: 35, y: 40, w: 30, h: 20 };
+export const BOX_FIELDS: OptionField[] = [
+  { key: "x", label: "Box from the left", type: "slider", min: 0, max: 99 },
+  { key: "y", label: "Box from the top", type: "slider", min: 0, max: 99 },
+  { key: "w", label: "Box width", type: "slider", min: 1, max: 100 },
+  { key: "h", label: "Box height", type: "slider", min: 1, max: 100 },
+];
+export const box = (o: BoxOpt) => ({ x: o.x / 100, y: o.y / 100, w: o.w / 100, h: o.h / 100 });
+
+/** The engine's per-file text ("## name" then lines) as [name, lines][]. */
+export function perFile(text: string): [string, string[]][] {
+  return text
+    .split(/^## /m)
+    .filter(Boolean)
+    .map((block) => {
+      const [name = "", ...rest] = block.split("\n");
+      return [name, rest.filter((l) => l.trim() !== "")];
+    });
 }

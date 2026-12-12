@@ -113,7 +113,7 @@ function partial(s: string) {
 }
 
 function expand(token: string): Cmp[] {
-  const op = /^(<=|>=|<|>|=|\^|~>?)?\s*(.*)$/.exec(token)!;
+  const op = /^(<=|>=|<|>|=|\^|~>?)?\s*(.*)$/s.exec(token)!;
   const kind = op[1] ?? "";
   const { M, m, p, pre } = partial(op[2]!);
   if (M === undefined) return kind === "<" || kind === ">" ? [{ op: "<", v: V(0, 0, 0, [0]) }] : [];
@@ -156,6 +156,14 @@ function expand(token: string): Cmp[] {
 
 export function parseRange(range: string): Cmp[][] {
   const r = range.trim() || "*";
+  // npm drops ">=0.0.0" (what "*" and ">=0.x" become) as "any"; if one || set is then empty, the whole
+  // range is just "*", which matches no pre-release.
+  const isAny = (c: Cmp) => c.op === ">=" && !c.v.major && !c.v.minor && !c.v.patch && !c.v.pre.length;
+  const sets = parseSets(r).map((set) => set.filter((c) => !isAny(c)));
+  return sets.length > 1 && sets.some((s) => !s.length) ? [[]] : sets;
+}
+
+function parseSets(r: string): Cmp[][] {
   return r.split("||").map((alt) => {
     const a = alt.trim().replace(/(<=|>=|<|>|=|\^|~>?)\s+/g, "$1");
     const hyphen = /^(\S+)\s+-\s+(\S+)$/.exec(a);

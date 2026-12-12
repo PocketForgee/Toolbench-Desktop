@@ -193,7 +193,7 @@ export function parseFormula(src: string): Map<string, number> {
   if (s.length > 200) throw new ToolError("That formula is too long.");
   const total = new Map<string, number>();
   for (const part of s.split(/[·*.]/)) {
-    const m = /^(\d*)(.*)$/.exec(part)!;
+    const m = /^(\d*)(.*)$/s.exec(part)!;
     const k = m[1] ? +m[1] : 1;
     const stack: Map<string, number>[] = [new Map()];
     const re = /([A-Z][a-z]?)(\d*)|([([{])|([)\]}])(\d*)|(.)/g;

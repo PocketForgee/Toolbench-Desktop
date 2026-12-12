@@ -103,7 +103,7 @@ export function describe(b: Uint8Array): string {
 }
 
 /** A JPEG with an EXIF block, for the examples. Entries: [ifd, tag, type, value]. */
-function sampleJpeg(gps: boolean) {
+export function sampleJpeg(gps: boolean) {
   const out: number[] = [];
   const u16 = (v: number) => out.push(v >> 8, v & 255);
   // Big-endian TIFF: IFD0 at 8 with Make, Model, ExifIFD, GPSIFD; Exif IFD; GPS IFD; data after.
