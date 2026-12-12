@@ -47,8 +47,8 @@ interface Meta<Opt> {
   about: string;
   category?: Category;
   options?: { defaults: Opt; fields: OptionField[] };
-  /** The engine steps for these options (for the "image-ops" job). */
-  ops?: (o: Opt) => Op[];
+  /** The engine steps for these options (for the "image-ops" job). Async when the app draws something first. */
+  ops?: (o: Opt) => Op[] | Promise<Op[]>;
   /** Another engine job instead of "image-ops", and how to word what it found. */
   job?: { tool: string; opts: (o: Opt) => object; text?: (text: string, o: Opt) => string };
   /** Format and the rest; defaults to the `format` option, else the input's format. */
@@ -95,7 +95,8 @@ export function imageTool<Opt extends object = Record<string, never>>(m: Meta<Op
         return m.job.text && r.text != null ? { ...r, text: m.job.text(r.text, o) } : r;
       }
       const enc = m.encode?.(o) ?? { format: o.format ?? "same" };
-      return runJob("image-ops", input, { ops: m.ops?.(o) ?? [], quality: 85, ...enc, suffix: m.suffix }, ctx.signal);
+      const ops = (await m.ops?.(o)) ?? [];
+      return runJob("image-ops", input, { ops, quality: 85, ...enc, suffix: m.suffix }, ctx.signal);
     },
     examples: [
       { name: a, input: { files: [] } },

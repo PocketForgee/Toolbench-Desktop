@@ -202,3 +202,19 @@ One entry per working session, newest at the bottom: what was built, what was de
     - CSS pattern (with a live preview);
     - YouTube embed code (every link form plus a bare id; start times like t= / 1:02:03 / 2m30s; autoplay turns on mute; loop sets a playlist; nocookie; responsive);
     - link-in-bio page (one HTML file with no tracking, previewed in a sandboxed frame, saved as index.html).
+- **Batch 19, text on photos and mockups (11):**
+  - **Dependency:** `base64 0.23` added to the engine (MIT/Apache-2.0). wry already ships this version, so the APK grows by about 0.
+  - **Engine:**
+    - `stamp.rs`: a picture the app drew, scaled to a share of the photo's width and laid at one of 9 anchors, or tiled brick-wise; opacity. Also seven-segment camera digits with a soft glow, and the EXIF date read from DateTimeOriginal (falls back to DateTime).
+    - `frame.rs`: browser, macOS, Windows, phone and laptop frames, drawn as anti-aliased distance-field shapes, with a shadow blurred at quarter size and a transparent or coloured backdrop.
+    - New ops: Stamp, DateStamp (`run` fills the date per photo), Pad, Frame.
+  - **TS:**
+    - `_lib/textstamp.ts`: the webview draws text in canvas (app fonts plus system fallbacks, every script and emoji, wrap, outline, box, band, tilt).
+    - `_lib/mockup.ts`.
+    - `imageTool` ops may now be async.
+  - **Tools:**
+    - add text, caption (a band below or above, or over the foot), meme (top/bottom, outlined capitals);
+    - watermark (corner or tiled at a tilt) and batch watermark (plus a web size and format);
+    - photo date stamp (4 styles, 4 colours; type a date for photos with no EXIF);
+    - 5 mockups.
+  - **Not done:** a logo-image watermark. It needs a second file input, which FileTransform lacks.

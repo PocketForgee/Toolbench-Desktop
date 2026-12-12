@@ -54,6 +54,12 @@
   "white border",
   "picture border"
  ],
+ "add-caption-to-image": [
+  "caption on photo",
+  "add caption under picture",
+  "photo caption bar",
+  "label a photo"
+ ],
  "add-subtract-days": [
   "add days to date",
   "date after days",
@@ -61,6 +67,12 @@
   "subtract days",
   "business days later",
   "date calculator"
+ ],
+ "add-text-to-image": [
+  "add text to photo",
+  "write on picture",
+  "text on image",
+  "put words on a photo"
  ],
  "age-calculator": [
   "age calculator",
@@ -228,6 +240,12 @@
   "turn photos sideways",
   "fix sideways photos"
  ],
+ "batch-watermark": [
+  "batch watermark",
+  "watermark many photos",
+  "bulk watermark images",
+  "watermark and resize"
+ ],
  "battery-life-calculator": [
   "battery life",
   "mah calculator",
@@ -371,6 +389,12 @@
   "device pixel ratio",
   "webview version",
   "what browser"
+ ],
+ "browser-mockup": [
+  "browser mockup",
+  "website screenshot frame",
+  "browser window frame",
+  "screenshot in browser"
  ],
  "bubble-text": [
   "bubble text",
@@ -2074,6 +2098,12 @@
   "make icon file",
   "windows icon"
  ],
+ "image-watermark": [
+  "watermark photo",
+  "add copyright to image",
+  "protect photos watermark",
+  "tiled watermark"
+ ],
  "income-tax-calculator-india-old-vs-new-regime": [
   "income tax india",
   "old vs new regime",
@@ -2415,6 +2445,12 @@
   "guntha to acre",
   "land converter"
  ],
+ "laptop-mockup": [
+  "laptop mockup",
+  "website on laptop",
+  "macbook style mockup",
+  "screenshot in laptop"
+ ],
  "led-resistor-calculator": [
   "led resistor",
   "current limiting resistor",
@@ -2596,6 +2632,12 @@
   "color grading",
   "film look lut"
  ],
+ "macos-window-frame": [
+  "mac window frame",
+  "macos screenshot frame",
+  "traffic lights window",
+  "app screenshot mac"
+ ],
  "macro-calculator": [
   "macro calculator",
   "macros",
@@ -2715,6 +2757,12 @@
   "world time overlap",
   "schedule across time zones",
   "working hours overlap"
+ ],
+ "meme-generator": [
+  "meme generator",
+  "make a meme",
+  "top and bottom text",
+  "meme maker offline"
  ],
  "mesh-gradient-generator": [
   "mesh gradient",
@@ -3136,6 +3184,12 @@
   "strong base ph",
   "ka ph"
  ],
+ "phone-mockup": [
+  "phone mockup",
+  "app screenshot in phone",
+  "mobile mockup",
+  "iphone frame screenshot"
+ ],
  "phone-number-formatter": [
   "phone number",
   "e.164",
@@ -3144,6 +3198,12 @@
   "tel link",
   "normalize numbers",
   "mobile number"
+ ],
+ "photo-date-stamp": [
+  "date stamp photo",
+  "add date to photo",
+  "film camera date",
+  "timestamp on picture"
  ],
  "photo-mosaic": [
   "photo mosaic",
@@ -4985,6 +5045,12 @@
   "guest wifi card",
   "join network qr",
   "wifi password qr"
+ ],
+ "windows-window-frame": [
+  "windows window frame",
+  "windows 11 screenshot frame",
+  "app window mockup",
+  "desktop app screenshot"
  ],
  "wire-gauge-and-voltage-drop-calculator": [
   "voltage drop",

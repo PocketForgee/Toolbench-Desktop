@@ -6,7 +6,7 @@ use image::{ImageFormat, Rgba, RgbaImage, imageops};
 use serde::Deserialize;
 
 use crate::image::{Format, decode, encode_rgba, hex_rgb, resize_lanczos as resize_rgba};
-use crate::{Error, ops2};
+use crate::{Error, frame, ops2, stamp};
 
 /// RGBA working copies are 4 bytes a pixel; above this a phone may kill the app, so the job refuses instead.
 const MAX_PIXELS: u64 = 64 << 20;
@@ -205,6 +205,73 @@ pub enum Op {
     Seamless,
     /// As made, red-blind, green-blind and blue-blind in a 2×2 sheet.
     CvdSheet,
+    /// A PNG the app drew (text, a logo), base64, scaled to `width` of the photo and laid at `anchor`.
+    Stamp {
+        png: String,
+        #[serde(default = "center")]
+        anchor: String,
+        width: f32,
+        #[serde(default)]
+        margin: f32,
+        #[serde(default = "one")]
+        opacity: f32,
+        /// Repeat over the whole photo with this much room between copies.
+        #[serde(default)]
+        tile: Option<f32>,
+    },
+    /// Adds bands round the photo, each a fraction of its width (a caption bar, a polaroid edge).
+    Pad {
+        #[serde(default)]
+        top: f32,
+        #[serde(default)]
+        right: f32,
+        #[serde(default)]
+        bottom: f32,
+        #[serde(default)]
+        left: f32,
+        color: String,
+    },
+    /// A browser, macOS or Windows window, a phone or a laptop round the screenshot.
+    Frame {
+        kind: String,
+        #[serde(default)]
+        dark: bool,
+        #[serde(default)]
+        bg: String,
+        #[serde(default)]
+        pad: f32,
+        #[serde(default)]
+        shadow: bool,
+        /// Address or window title, a PNG (base64) drawn by the app.
+        #[serde(default)]
+        label: String,
+    },
+    /// The orange film-camera date. `date` is filled from the photo's EXIF when left empty.
+    DateStamp {
+        #[serde(default)]
+        date: String,
+        #[serde(default)]
+        order: String,
+        #[serde(default = "orange")]
+        color: String,
+        #[serde(default = "date_size")]
+        size: f32,
+        #[serde(default = "br")]
+        anchor: String,
+    },
+}
+
+fn center() -> String {
+    "center".into()
+}
+fn br() -> String {
+    "br".into()
+}
+fn orange() -> String {
+    "#ff8c1a".into()
+}
+fn date_size() -> f32 {
+    0.045
 }
 
 fn one() -> f32 {
@@ -274,6 +341,30 @@ pub fn run(bytes: &[u8], p: &Pipeline) -> Result<Output, Error> {
     let mut img = src.to_rgba8();
     drop(src);
     for op in &p.ops {
+        if let Op::DateStamp {
+            date,
+            order,
+            color: c,
+            size,
+            anchor,
+        } = op
+        {
+            // The text comes from this photo's own EXIF date unless one was typed.
+            let text = match (date.trim(), stamp::exif_date(bytes)) {
+                ("", Some(d)) => stamp::date_text(d, order),
+                ("", None) => String::new(),
+                (typed, _) => typed.to_string(),
+            };
+            let filled = Op::DateStamp {
+                date: text,
+                order: order.clone(),
+                color: c.clone(),
+                size: *size,
+                anchor: anchor.clone(),
+            };
+            img = apply(img, &filled)?;
+            continue;
+        }
         img = apply(img, op)?;
         if img.width() as u64 * img.height() as u64 > MAX_PIXELS {
             return Err(user("The result would be too large (over 67 megapixels)."));
@@ -934,6 +1025,70 @@ fn apply(img: RgbaImage, op: &Op) -> Result<RgbaImage, Error> {
         Op::CvdSheet => ops2::cvd_sheet(img, |s| {
             [Cvd::Protanopia, Cvd::Deuteranopia, Cvd::Tritanopia].map(|k| color_blind(s.clone(), k))
         })?,
+        Op::Stamp {
+            png,
+            anchor,
+            width,
+            margin,
+            opacity,
+            tile,
+        } => stamp::stamp(
+            img,
+            &stamp::StampOpts {
+                png,
+                anchor,
+                width: *width,
+                margin: *margin,
+                opacity: *opacity,
+                tile: *tile,
+            },
+        )?,
+        Op::Pad {
+            top,
+            right,
+            bottom,
+            left,
+            color: c,
+        } => {
+            let [r, g, b] = color(c)?;
+            let f = |v: f32| (v.clamp(0.0, 2.0) * w as f32).round() as u32;
+            let (t, rt, bt, l) = (f(*top), f(*right), f(*bottom), f(*left));
+            let mut out = RgbaImage::from_pixel(w + l + rt, h + t + bt, Rgba([r, g, b, 255]));
+            imageops::overlay(&mut out, &img, l as i64, t as i64);
+            out
+        }
+        Op::Frame {
+            kind,
+            dark,
+            bg,
+            pad,
+            shadow,
+            label,
+        } => frame::frame(
+            img,
+            &frame::FrameOpts {
+                kind,
+                dark: *dark,
+                bg,
+                pad: *pad,
+                shadow: *shadow,
+                label,
+            },
+        )?,
+        Op::DateStamp {
+            date,
+            color: c,
+            size,
+            anchor,
+            ..
+        } => {
+            if date.trim().is_empty() {
+                return Err(user(
+                    "This photo has no date in it (no EXIF). Type the date to print instead.",
+                ));
+            }
+            stamp::date_stamp(img, date, *size, color(c)?, anchor)
+        }
     })
 }
 
@@ -1449,6 +1604,28 @@ mod tests {
             },
             Op::Seamless,
             Op::CvdSheet,
+            Op::Pad {
+                top: 0.0,
+                right: 0.05,
+                bottom: 0.2,
+                left: 0.05,
+                color: "#ffffff".into(),
+            },
+            Op::Frame {
+                kind: "phone".into(),
+                dark: true,
+                bg: "#f7f2e8".into(),
+                pad: 6.0,
+                shadow: true,
+                label: String::new(),
+            },
+            Op::DateStamp {
+                date: "'26 12 13".into(),
+                order: String::new(),
+                color: orange(),
+                size: 0.05,
+                anchor: br(),
+            },
         ];
         for op in all {
             let name = format!("{op:?}");
