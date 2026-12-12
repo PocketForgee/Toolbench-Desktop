@@ -16,6 +16,8 @@
     "e2e:android": "node scripts/e2e-android.mjs"
   },
   "dependencies": {
+    "@noble/ciphers": "2.5.0",
+    "@noble/curves": "2.5.0",
     "@noble/hashes": "2.5.0",
     "@tanstack/react-router": "^1.171.0",
     "@tauri-apps/api": "^2",

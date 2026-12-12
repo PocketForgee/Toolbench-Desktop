@@ -177,6 +177,8 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
           <input
             id={id}
             className="field mono"
+            type={f.secret ? "password" : undefined}
+            autoComplete={f.secret ? "off" : undefined}
             value={String(v ?? "")}
             placeholder={f.placeholder}
             spellCheck={false}

@@ -170,3 +170,64 @@ describe("batch 11: certificates, SVG paths and regex", () => {
       expect(railroad(parseRegex(src))).toMatch(/^<svg/);
   });
 });
+
+describe("batch 15: OpenPGP", async () => {
+  const pgp = await import("../src/tools/_lib/pgp");
+  const { selfCheck } = await import("../src/tools/security/pgp-key-generator");
+  const keyGen = (await import("../src/tools/security/pgp-key-generator")).default;
+
+  it("a generated key opens what is encrypted to it, with and without a passphrase", async () => {
+    const ctx = { signal: new AbortController().signal, progress: () => {}, engine: async () => null } as never;
+    for (const passphrase of ["", "correct horse"]) {
+      const out = await keyGen.run(null, { name: "T", email: "t@example.com", passphrase, expiry: "0" }, ctx);
+      expect(await selfCheck(out, passphrase)).toBe(true);
+    }
+  });
+
+  it("a wrong passphrase, a wrong password and a changed byte are refused", async () => {
+    const k = pgp.generateKey({ name: "T", email: "", passphrase: "right", days: 0 });
+    const msg = pgp.encryptTo("hi", pgp.readKeys(k.publicKey));
+    await expect(pgp.decrypt(msg, pgp.readKeys(k.privateKey), "wrong")).rejects.toThrow(/Wrong passphrase/);
+    const locked = pgp.encryptWithPassword("hi", "a");
+    await expect(pgp.decrypt(locked, [], "b")).rejects.toThrow(/Wrong password|damaged/);
+    const bytes = pgp.dearmor(locked)[0]!.data;
+    bytes[bytes.length - 5]! ^= 1;
+    await expect(pgp.decrypt(pgp.armor("MESSAGE", bytes), [], "a")).rejects.toThrow(/changed|damaged|Wrong/);
+  });
+
+  it("OCB decryption agrees with OpenSSL's aes-*-ocb (200 runs)", async () => {
+    const { createCipheriv } = await import("node:crypto");
+    fc.assert(
+      fc.property(
+        fc.constantFrom(16, 24, 32),
+        fc.constantFrom(12, 15),
+        fc.uint8Array({ maxLength: 70 }),
+        fc.uint8Array({ maxLength: 90 }),
+        fc.integer({ min: 0, max: 2 ** 31 }),
+        (klen, nlen, ad, p, seed) => {
+          const key = Uint8Array.from({ length: klen }, (_, i) => (seed * (i + 7)) & 255);
+          const nonce = Uint8Array.from({ length: nlen }, (_, i) => (seed >> (i % 24)) & 255);
+          const c = createCipheriv(`aes-${klen * 8}-ocb` as "aes-128-ocb", key, nonce, { authTagLength: 16 });
+          c.setAAD(ad);
+          const ct = new Uint8Array(Buffer.concat([c.update(p), c.final(), c.getAuthTag()]));
+          expect(pgp.ocbDecrypt(key, nonce, ct, ad)).toEqual(p);
+          ct[ct.length - 1]! ^= 1;
+          expect(() => pgp.ocbDecrypt(key, nonce, ct, ad)).toThrow();
+        },
+      ),
+      { numRuns: 200 },
+    );
+  });
+
+  it("encrypt then decrypt keeps any text (100 runs)", async () => {
+    const k = pgp.generateKey({ name: "F", email: "", passphrase: "", days: 0 });
+    const pub = pgp.readKeys(k.publicKey);
+    const sec = pgp.readKeys(k.privateKey);
+    await fc.assert(
+      fc.asyncProperty(fc.string({ unit: "grapheme", maxLength: 400 }), async (s) => {
+        expect((await pgp.decrypt(pgp.encryptTo(s, pub), sec, "")).text).toBe(s);
+      }),
+      { numRuns: 100 },
+    );
+  });
+});

@@ -53,7 +53,15 @@ export type OptionField = { when?: (opts: Record<string, unknown>) => boolean } 
   | { key: string; label: string; type: "toggle"; hint?: string }
   | { key: string; label: string; type: "number"; min?: number; max?: number; step?: number; unit?: string }
   | { key: string; label: string; type: "select"; choices: [value: string, label: string][] }
-  | { key: string; label: string; type: "text"; placeholder?: string; hint?: string; multiline?: boolean }
+  | {
+      key: string;
+      label: string;
+      type: "text";
+      placeholder?: string;
+      hint?: string;
+      multiline?: boolean;
+      secret?: boolean;
+    }
   /** Any CSS colour as text, with a native picker beside it. */
   | { key: string; label: string; type: "color" }
 );

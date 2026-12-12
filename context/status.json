@@ -168,6 +168,8 @@
  "password-generator": "2026-12-12",
  "password-strength-checker": "2026-12-12",
  "path-case": "2026-12-12",
+ "pgp-encrypt-decrypt": "2026-12-12",
+ "pgp-key-generator": "2026-12-12",
  "phone-number-formatter": "2026-12-12",
  "pin-generator": "2026-12-12",
  "punycode-idn-converter": "2026-12-12",

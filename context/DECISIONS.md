@@ -33,3 +33,6 @@ Locked decisions, newest first. Change one only when the user says so, and add a
 | 2026-12-12 | Offline word data is English only and common-words sized: SCOWL 10–60 (79k words) for spelling and anagrams, CMU dictionary for rhymes. Bigger or other-language dictionaries stay optional downloads for later | phase 3 |
 | 2026-12-12 | Password strength uses zxcvbn core + language-common with our own word list; the 880 KB English name and Wikipedia lists are not bundled, and the English feedback text is written into the tool | phase 3 |
 | standing | The user uploads to the Play Store; Claude never publishes alone. Commits carry no Claude attribution | `build-plan/00-RULES.md` |
+
+## 2026-12-12 · PGP in TypeScript, not rpgp
+rpgp (the Rust `pgp` crate) brings many cipher and curve crates into the Android binary, likely well over the 1 MB growth limit. A small OpenPGP on the audited noble libraries covers what people actually exchange (GnuPG's default Ed25519/Curve25519 keys, RSA keys, password messages, GnuPG 2.4's OCB messages) in a 20.6 KB gzip chunk that loads only with the two PGP tools. Revisit if signing or RFC 9580 v6 keys are asked for.

@@ -1379,6 +1379,22 @@
   "route",
   "slash case"
  ],
+ "pgp-encrypt-decrypt": [
+  "pgp encrypt",
+  "gpg decrypt",
+  "openpgp message",
+  "encrypt with public key",
+  "decrypt pgp message",
+  "pgp online offline"
+ ],
+ "pgp-key-generator": [
+  "pgp key",
+  "gpg key",
+  "openpgp key pair",
+  "generate pgp",
+  "public key private key",
+  "ed25519 pgp"
+ ],
  "phone-number-formatter": [
   "phone number",
   "e.164",
