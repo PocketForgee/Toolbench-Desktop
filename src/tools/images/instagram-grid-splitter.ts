@@ -1,3 +1,4 @@
+import { own } from "../_lib/graphic";
 import { splitTool } from "../_lib/imagetool";
 
 type Opt = { rows: number; tile: "1:1" | "4:5" | "3:4" };
@@ -44,7 +45,7 @@ export default splitTool<Opt>({
     ],
   },
   ops: (o) => {
-    const [w, h] = RATIO[o.tile] ?? RATIO["3:4"];
+    const [w, h] = own(RATIO, o.tile) ?? RATIO["3:4"];
     return [
       { op: "ratio", w: 3 * w, h: o.rows * h },
       {

@@ -1,3 +1,4 @@
+import { own } from "../_lib/graphic";
 import { imageTool } from "../_lib/imagetool";
 
 type Opt = { preset: string; w: number; h: number; kb: number };
@@ -38,7 +39,7 @@ export default imageTool<Opt>({
     ],
   },
   ops: (o) => {
-    const [, pw, ph] = PRESETS[o.preset] ?? PRESETS.photo200!;
+    const [, pw, ph] = own(PRESETS, o.preset) ?? PRESETS.photo200!;
     const [w, h] = o.preset === "custom" ? [o.w, o.h] : [pw, ph];
     return [
       { op: "ratio", w, h },
@@ -49,6 +50,6 @@ export default imageTool<Opt>({
     format: "jpg",
     quality: 95,
     dpi: 200,
-    targetKb: o.preset === "custom" ? o.kb : (PRESETS[o.preset]?.[3] ?? 50),
+    targetKb: o.preset === "custom" ? o.kb : (own(PRESETS, o.preset)?.[3] ?? 50),
   }),
 });

@@ -153,6 +153,12 @@
   "react api call",
   "node request"
  ],
+ "background-generator": [
+  "wallpaper generator",
+  "gradient background",
+  "desktop wallpaper",
+  "phone wallpaper gradient"
+ ],
  "baking-pan-size-converter": [
   "baking pan converter",
   "cake tin size",
@@ -875,6 +881,12 @@
   "film grain",
   "svg turbulence",
   "background texture"
+ ],
+ "css-pattern-generator": [
+  "css background pattern",
+  "pure css pattern",
+  "css dots background",
+  "css grid lines background"
  ],
  "ctc-to-in-hand-salary": [
   "ctc to in hand",
@@ -2419,6 +2431,12 @@
   "mm to inch",
   "height converter"
  ],
+ "letter-emoji-favicon": [
+  "letter favicon",
+  "emoji favicon",
+  "initial icon",
+  "text favicon"
+ ],
  "letter-templates-leave-complaint-resignation": [
   "leave application",
   "resignation letter",
@@ -2474,6 +2492,12 @@
   "pearson r",
   "r squared",
   "least squares"
+ ],
+ "link-in-bio-page-builder": [
+  "link in bio",
+  "linktree alternative",
+  "bio links page",
+  "one page for all my links"
  ],
  "linkedin-banner-1584-396": [
   "linkedin banner size",
@@ -2692,6 +2716,12 @@
   "schedule across time zones",
   "working hours overlap"
  ],
+ "mesh-gradient-generator": [
+  "mesh gradient",
+  "blurry gradient background",
+  "aurora gradient",
+  "soft colour blobs"
+ ],
  "meta-tag-generator": [
   "meta tags",
   "open graph",
@@ -2822,6 +2852,12 @@
   "inset shadow",
   "embossed button",
   "css soft shadow"
+ ],
+ "noise-texture-generator": [
+  "noise texture",
+  "grain texture png",
+  "perlin noise image",
+  "paper texture"
  ],
  "normal-distribution-and-z-score": [
   "z score calculator",
@@ -3031,6 +3067,12 @@
   "route",
   "slash case"
  ],
+ "pattern-generator": [
+  "pattern generator",
+  "seamless pattern",
+  "polka dot background",
+  "geometric pattern"
+ ],
  "percent-error-calculator": [
   "percent error",
   "percentage error",
@@ -3155,6 +3197,12 @@
   "bread dough calculator",
   "how much flour"
  ],
+ "placeholder-image-generator": [
+  "placeholder image",
+  "dummy image",
+  "image of any size",
+  "mockup placeholder"
+ ],
  "png-to-jpg": [
   "png to jpg",
   "png to jpeg",
@@ -3244,6 +3292,12 @@
   "conditional probability",
   "p(a and b)",
   "p(a or b)"
+ ],
+ "profile-picture-maker": [
+  "initials avatar",
+  "profile picture from name",
+  "default avatar",
+  "monogram picture"
  ],
  "profit-margin-calculator": [
   "profit margin",
@@ -3964,6 +4018,12 @@
   "caption length",
   "linkedin character limit",
   "post length"
+ ],
+ "social-image-maker": [
+  "og image maker",
+  "link preview image",
+  "social media card",
+  "quote post image"
  ],
  "social-image-resizer": [
   "resize for social media",
@@ -5030,6 +5090,12 @@
   "video chapters",
   "chapter markers",
   "description timestamps"
+ ],
+ "youtube-embed-code-generator": [
+  "youtube embed code",
+  "embed youtube video html",
+  "youtube iframe",
+  "responsive youtube embed"
  ],
  "youtube-thumbnail-1280-720": [
   "youtube thumbnail size",

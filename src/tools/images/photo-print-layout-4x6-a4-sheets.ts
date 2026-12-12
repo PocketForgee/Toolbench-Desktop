@@ -1,3 +1,4 @@
+import { own } from "../_lib/graphic";
 import { composeTool } from "../_lib/imagetool";
 
 type Opt = { page: string; photo: string; repeat: boolean };
@@ -39,8 +40,8 @@ export default composeTool<Opt>({
     ],
   },
   layout: (o) => {
-    const [, pw, ph] = PAGES[o.page] ?? PAGES.a4!;
-    const [, fw, fh] = PHOTOS[o.photo] ?? PHOTOS["4x6"]!;
+    const [, pw, ph] = own(PAGES, o.page) ?? PAGES.a4!;
+    const [, fw, fh] = own(PHOTOS, o.photo) ?? PHOTOS["4x6"]!;
     // Turn the page if the photos fit better across.
     const fits = (W: number, H: number) => Math.floor((W - 3) / (fw + 3)) * Math.floor((H - 3) / (fh + 3));
     const [W, H] = fits(ph, pw) > fits(pw, ph) ? [ph, pw] : [pw, ph];

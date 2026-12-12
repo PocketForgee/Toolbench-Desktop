@@ -193,3 +193,12 @@ One entry per working session, newest at the bottom: what was built, what was de
     - favicon set (ico, PNGs, apple-touch, manifest, head.html) and app icons (Android mipmaps square and round, Play 512, iOS 20–1024, web);
     - exam form photo/signature resizer (presets; the text says to check your notice).
   - **FileTransform:** found text now has a Copy button when files also came out, and one-output tools say "Save PNG", "Save ZIP" and so on.
+- **Batch 18, picture and page generators (11):** new `_lib/graphic.ts` with a seeded random, word wrap, ink-on-colour, size presets and `own()`, which looks up a map without picking up inherited keys like `toString`. The fuzz test found that bug, and every new option map lookup now goes through `own()`.
+  - **Pure TS SVG tools, saved as PNG or SVG:**
+    - placeholder image, letter/emoji favicon;
+    - background (linear, radial or solid, at wallpaper sizes), mesh gradient (seeded blurred blobs), pattern (8 tiles), noise texture (feTurbulence, tiles seamlessly);
+    - social image card (7 network sizes; wraps to 4 lines), initials profile picture (the colour comes from the name).
+  - **Text output:**
+    - CSS pattern (with a live preview);
+    - YouTube embed code (every link form plus a bare id; start times like t= / 1:02:03 / 2m30s; autoplay turns on mute; loop sets a playlist; nocookie; responsive);
+    - link-in-bio page (one HTML file with no tracking, previewed in a sandboxed frame, saved as index.html).

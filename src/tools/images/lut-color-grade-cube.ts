@@ -1,3 +1,4 @@
+import { own } from "../_lib/graphic";
 import { imageTool, FORMAT_FIELD, type OutFormat } from "../_lib/imagetool";
 
 type Opt = { look: string; cube: string; amount: number; format: OutFormat };
@@ -68,7 +69,7 @@ export default imageTool<Opt>({
   ops: (o) => [
     {
       op: "lut",
-      cube: o.look === "custom" ? o.cube : cubeText((LOOKS[o.look] ?? LOOKS.tealOrange!)[1]),
+      cube: o.look === "custom" ? o.cube : cubeText((own(LOOKS, o.look) ?? LOOKS.tealOrange!)[1]),
       amount: o.amount / 100,
     },
   ],

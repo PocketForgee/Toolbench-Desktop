@@ -1,3 +1,4 @@
+import { own } from "../_lib/graphic";
 import { splitTool } from "../_lib/imagetool";
 
 type Opt = { slides: number; shape: "4:5" | "1:1" | "3:4" };
@@ -46,7 +47,7 @@ export default splitTool<Opt>({
     ],
   },
   ops: (o) => {
-    const [w, h] = RATIO[o.shape] ?? RATIO["4:5"];
+    const [w, h] = own(RATIO, o.shape) ?? RATIO["4:5"];
     return [
       { op: "ratio", w: o.slides * w, h },
       { op: "resize", width: o.slides * 1080, height: Math.round((1080 * h) / w), fit: "exact", enlarge: true },

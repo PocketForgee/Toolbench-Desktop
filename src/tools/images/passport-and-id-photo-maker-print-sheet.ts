@@ -1,3 +1,4 @@
+import { own } from "../_lib/graphic";
 import { composeTool } from "../_lib/imagetool";
 
 type Opt = { size: string; page: string };
@@ -44,8 +45,8 @@ export default composeTool<Opt>({
     ],
   },
   layout: (o) => {
-    const [, fw, fh] = SIZES[o.size] ?? SIZES["35x45"]!;
-    const [, pw, ph] = PAGES[o.page] ?? PAGES["4x6"]!;
+    const [, fw, fh] = own(SIZES, o.size) ?? SIZES["35x45"]!;
+    const [, pw, ph] = own(PAGES, o.page) ?? PAGES["4x6"]!;
     return { kind: "sheet", pageWMm: pw, pageHMm: ph, photoWMm: fw, photoHMm: fh, dpi: 300, gapMm: 2, repeat: true };
   },
   encode: () => ({ format: "jpg", quality: 95, dpi: 300 }),
