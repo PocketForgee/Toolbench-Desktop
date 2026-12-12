@@ -190,6 +190,14 @@
   "big integer",
   "many digits"
  ],
+ "binomial-distribution": [
+  "binomial distribution",
+  "binomial probability",
+  "n trials",
+  "success probability",
+  "binomial calculator",
+  "coin flip probability"
+ ],
  "bmi-calculator": [
   "bmi",
   "body mass index",
@@ -395,6 +403,14 @@
   "balance redox",
   "chemical reaction"
  ],
+ "chi-square-calculator": [
+  "chi square calculator",
+  "chi squared test",
+  "goodness of fit",
+  "contingency table",
+  "test of independence",
+  "cramer's v"
+ ],
  "chmod-calculator": [
   "chmod",
   "file permissions",
@@ -515,6 +531,14 @@
   "slab volume",
   "cement sand aggregate",
   "m20 mix"
+ ],
+ "confidence-interval-calculator": [
+  "confidence interval",
+  "margin of error",
+  "95% confidence",
+  "interval for the mean",
+  "proportion confidence interval",
+  "wilson interval"
  ],
  "constant-case": [
   "constant case",
@@ -2056,6 +2080,14 @@
   "equation calculator",
   "solve equation steps"
  ],
+ "linear-regression-and-correlation": [
+  "linear regression",
+  "line of best fit",
+  "correlation coefficient",
+  "pearson r",
+  "r squared",
+  "least squares"
+ ],
  "linkedin-banner-1584-396": [
   "linkedin banner size",
   "linkedin background",
@@ -2390,6 +2422,14 @@
   "embossed button",
   "css soft shadow"
  ],
+ "normal-distribution-and-z-score": [
+  "z score calculator",
+  "normal distribution",
+  "bell curve probability",
+  "percentile from z",
+  "standard score",
+  "normal cdf"
+ ],
  "nps-calculator": [
   "nps",
   "national pension system",
@@ -2572,6 +2612,14 @@
   "route",
   "slash case"
  ],
+ "percent-error-calculator": [
+  "percent error",
+  "percentage error",
+  "experimental error",
+  "percent difference",
+  "accuracy of measurement",
+  "lab error calculator"
+ ],
  "percentage-calculator": [
   "percentage",
   "percent of",
@@ -2594,6 +2642,14 @@
   "atomic mass",
   "electron configuration",
   "chemical elements"
+ ],
+ "permutation-and-combination": [
+  "permutation calculator",
+  "combination calculator",
+  "npr ncr",
+  "n choose r",
+  "arrangements",
+  "how many ways"
  ],
  "pgp-encrypt-decrypt": [
   "pgp encrypt",
@@ -2699,6 +2755,14 @@
   "next prime",
   "composite",
   "primality test"
+ ],
+ "probability-calculator": [
+  "probability calculator",
+  "independent events",
+  "mutually exclusive",
+  "conditional probability",
+  "p(a and b)",
+  "p(a or b)"
  ],
  "profit-margin-calculator": [
   "profit margin",
@@ -3142,6 +3206,14 @@
   "payslip format",
   "net pay"
  ],
+ "sample-size-calculator": [
+  "sample size calculator",
+  "survey sample size",
+  "how many people to survey",
+  "margin of error sample",
+  "statistical sample",
+  "finite population correction"
+ ],
  "savings-goal-calculator": [
   "savings goal",
   "how much to save",
@@ -3180,6 +3252,14 @@
   "complex numbers",
   "unit math",
   "big numbers"
+ ],
+ "scientific-notation-converter": [
+  "scientific notation converter",
+  "standard form",
+  "e notation",
+  "engineering notation",
+  "powers of ten",
+  "convert to decimal"
  ],
  "secret-key-generator": [
   "secret key",
@@ -3251,6 +3331,14 @@
   "pick random",
   "draw names",
   "raffle"
+ ],
+ "significant-figures-calculator": [
+  "significant figures",
+  "sig figs counter",
+  "round to significant figures",
+  "sig fig calculator",
+  "significant digits",
+  "precision rounding"
  ],
  "simple-interest": [
   "simple interest",
@@ -3613,6 +3701,14 @@
   "linear system",
   "gaussian elimination",
   "3 variable equations"
+ ],
+ "t-test-calculator": [
+  "t test calculator",
+  "student t test",
+  "welch t test",
+  "paired t test",
+  "p value",
+  "compare two means"
  ],
  "tailwind-color-scale-generator": [
   "tailwind colors",
