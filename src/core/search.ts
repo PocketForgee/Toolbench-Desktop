@@ -31,24 +31,25 @@ export function score(tool: Pick<CatalogTool, "id" | "name" | "category" | "keyw
   const name = tool.name.toLowerCase();
   const words = name.split(/[^a-z0-9]+/).filter(Boolean);
   let total = 0;
-  for (let term of q) {
-    term = SYNONYMS[term] ?? term;
-    let s: number;
-    if (name === term) s = 100;
-    else if (words.some((w) => w === term)) s = 60;
-    else if (words.some((w) => w.startsWith(term) && /^(s|es|ed|er|or|ion|ing|ions|ers)$/.test(w.slice(term.length))))
-      s = 55; // compress → compressor
-    else if (words.some((w) => w.startsWith(term))) s = 45;
-    else if (name.includes(term)) s = 25;
-    else if (tool.keywords?.some((k) => k === term || k.split(/[^a-z0-9]+/).includes(term))) s = 35;
-    else if (tool.keywords?.some((k) => k.startsWith(term))) s = 20;
-    else if (tool.category.toLowerCase().startsWith(term)) s = 12;
-    else {
-      // subsequence match ("imgcmp" → image compressor)
-      let i = 0;
-      for (const ch of name) if (ch === term[i]) i++;
-      s = i === term.length && term.length > 2 ? 6 : 0;
-    }
+  const one = (term: string): number => {
+    if (name === term) return 100;
+    if (words.some((w) => w === term)) return 60;
+    if (words.some((w) => w.startsWith(term) && /^(s|es|ed|er|or|ion|ing|ions|ers)$/.test(w.slice(term.length))))
+      return 55; // compress → compressor
+    if (words.some((w) => w.startsWith(term))) return 45;
+    if (name.includes(term)) return 25;
+    if (tool.keywords?.some((k) => k === term || k.split(/[^a-z0-9]+/).includes(term))) return 35;
+    if (tool.keywords?.some((k) => k.startsWith(term))) return 20;
+    if (tool.category.toLowerCase().startsWith(term)) return 12;
+    // subsequence match ("imgcmp" → image compressor)
+    let i = 0;
+    for (const ch of name) if (ch === term[i]) i++;
+    return i === term.length && term.length > 2 ? 6 : 0;
+  };
+  for (const term of q) {
+    // A synonym adds a reading ("loan" also finds EMI); the word as typed still counts.
+    const syn = Object.hasOwn(SYNONYMS, term) ? SYNONYMS[term] : undefined;
+    const s = Math.max(one(term), syn ? one(syn) : 0);
     if (!s) return 0;
     total += s;
   }

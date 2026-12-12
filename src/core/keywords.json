@@ -8,6 +8,14 @@
   "google authenticator",
   "otpauth"
  ],
+ "401-k-calculator": [
+  "401k",
+  "401(k) calculator",
+  "employer match",
+  "retirement savings",
+  "catch-up contributions",
+  "401k growth"
+ ],
  "8px-grid-calculator": [
   "8px grid",
   "spacing scale",
@@ -31,6 +39,14 @@
   "age in days",
   "next birthday",
   "exact age"
+ ],
+ "amortization-schedule": [
+  "amortization schedule",
+  "loan schedule",
+  "emi schedule",
+  "repayment table",
+  "principal and interest",
+  "export csv"
  ],
  "amount-in-words-cheque-writer": [
   "amount in words",
@@ -165,6 +181,13 @@
   "bits to bytes",
   "file size converter"
  ],
+ "cagr-calculator": [
+  "cagr",
+  "compound annual growth rate",
+  "annualised return",
+  "growth rate",
+  "investment growth"
+ ],
  "camelcase": [
   "camelcase",
   "camel case",
@@ -178,6 +201,14 @@
   "format caption",
   "hashtags at end",
   "caption spacing"
+ ],
+ "car-loan-calculator": [
+  "car loan",
+  "auto loan",
+  "vehicle emi",
+  "car payment",
+  "trade in",
+  "car finance"
  ],
  "case-converter": [
   "case converter",
@@ -246,6 +277,13 @@
   "color code",
   "css color"
  ],
+ "compound-interest": [
+  "compound interest",
+  "interest on interest",
+  "compounding",
+  "future value",
+  "monthly compounding"
+ ],
  "constant-case": [
   "constant case",
   "screaming snake",
@@ -277,6 +315,14 @@
   "butter grams",
   "tablespoon to grams",
   "baking conversion"
+ ],
+ "credit-card-payoff": [
+  "credit card payoff",
+  "pay off credit card",
+  "card interest",
+  "apr",
+  "months to pay off",
+  "debt free"
  ],
  "cron-expression-helper": [
   "cron",
@@ -360,6 +406,14 @@
   "svg turbulence",
   "background texture"
  ],
+ "ctc-to-in-hand-salary": [
+  "ctc to in hand",
+  "take home salary",
+  "in hand salary india",
+  "ctc breakup",
+  "salary calculator",
+  "net salary"
+ ],
  "curl-converter": [
   "curl",
   "convert",
@@ -400,6 +454,14 @@
   "months between dates",
   "date duration"
  ],
+ "debt-payoff-planner-snowball-avalanche": [
+  "debt snowball",
+  "debt avalanche",
+  "pay off debt",
+  "debt free date",
+  "multiple debts",
+  "debt plan"
+ ],
  "decimal-to-fraction": [
   "decimal to fraction",
   "repeating decimal",
@@ -439,6 +501,14 @@
   "find differences",
   "line diff",
   "what changed"
+ ],
+ "discount-calculator": [
+  "discount",
+  "percent off",
+  "sale price",
+  "how much do i save",
+  "extra discount",
+  "price after discount"
  ],
  "dns-lookup-online-doh": [
   "dns lookup",
@@ -504,6 +574,14 @@
   "signature template",
   "business signature"
  ],
+ "emergency-fund-calculator": [
+  "emergency fund",
+  "rainy day fund",
+  "months of expenses",
+  "safety net",
+  "savings buffer",
+  "job loss fund"
+ ],
  "emi-calculator": [
   "emi",
   "loan",
@@ -554,6 +632,14 @@
   "env example",
   "missing variables",
   "config check"
+ ],
+ "epf-calculator": [
+  "epf",
+  "provident fund",
+  "pf calculator",
+  "epf maturity",
+  "employee provident fund",
+  "pf balance"
  ],
  "exif-remover": [
   "remove exif",
@@ -678,6 +764,22 @@
   "regex replace",
   "bulk replace"
  ],
+ "fire-calculator": [
+  "fire",
+  "financial independence",
+  "retire early",
+  "4% rule",
+  "fire number",
+  "safe withdrawal rate"
+ ],
+ "fixed-deposit-fd-calculator": [
+  "fd calculator",
+  "fixed deposit",
+  "fd maturity",
+  "fd interest",
+  "term deposit",
+  "bank fd"
+ ],
  "font-converter-ttf-otf-woff-woff2": [
   "ttf to woff2",
   "woff2 to ttf",
@@ -726,6 +828,14 @@
   "mixed numbers",
   "multiply fractions",
   "divide fractions"
+ ],
+ "freelance-rate-calculator": [
+  "freelance rate",
+  "hourly rate",
+  "consulting rate",
+  "day rate",
+  "how much to charge",
+  "billable hours"
  ],
  "fuel-economy-converter-mpg-kmpl-l-100km": [
   "mpg to kmpl",
@@ -807,6 +917,22 @@
   "beautify",
   "prettier"
  ],
+ "gratuity-calculator": [
+  "gratuity",
+  "gratuity calculator",
+  "15/26",
+  "payment of gratuity act",
+  "gratuity formula",
+  "leaving job"
+ ],
+ "group-expense-settle-up": [
+  "split expenses",
+  "settle up",
+  "who owes whom",
+  "trip expenses",
+  "group expenses",
+  "splitwise"
+ ],
  "habit-tracker": [
   "habit",
   "streak",
@@ -875,6 +1001,30 @@
   "webhook signature",
   "message authentication",
   "keyed hash"
+ ],
+ "home-affordability-calculator": [
+  "how much house can i afford",
+  "home affordability",
+  "28/36 rule",
+  "debt to income",
+  "max mortgage",
+  "home budget"
+ ],
+ "hourly-annual-salary": [
+  "hourly to salary",
+  "salary to hourly",
+  "annual salary",
+  "hourly wage",
+  "per hour",
+  "pay converter"
+ ],
+ "hra-exemption-calculator": [
+  "hra exemption",
+  "house rent allowance",
+  "10(13a)",
+  "hra tax",
+  "rent receipt",
+  "metro hra"
  ],
  "html-decoder": [
   "html",
@@ -980,6 +1130,21 @@
   "smaller",
   "size",
   "optimize"
+ ],
+ "income-tax-calculator-india-old-vs-new-regime": [
+  "income tax india",
+  "old vs new regime",
+  "tax calculator",
+  "87a rebate",
+  "salary tax",
+  "itr"
+ ],
+ "inflation-calculator": [
+  "inflation",
+  "future cost",
+  "purchasing power",
+  "value of money",
+  "price rise"
  ],
  "instagram-post-1080-1080": [
   "instagram post size",
@@ -1297,6 +1462,29 @@
   "linkedin share image",
   "linkedin photo"
  ],
+ "loan-calculator": [
+  "loan calculator",
+  "monthly payment",
+  "personal loan",
+  "loan interest",
+  "repayment",
+  "instalment"
+ ],
+ "loan-comparison": [
+  "compare loans",
+  "loan offers",
+  "which loan is cheaper",
+  "interest rate comparison",
+  "processing fee"
+ ],
+ "loan-prepayment-calculator": [
+  "loan prepayment",
+  "part payment",
+  "foreclosure",
+  "extra emi",
+  "pay off loan early",
+  "interest saved"
+ ],
  "logarithm-calculator": [
   "logarithm",
   "log",
@@ -1335,6 +1523,13 @@
   "check digit",
   "imei check",
   "mod 10"
+ ],
+ "lumpsum-investment-calculator": [
+  "lumpsum",
+  "one time investment",
+  "mutual fund lumpsum",
+  "future value",
+  "investment growth"
  ],
  "markdown-diff": [
   "markdown diff",
@@ -1434,6 +1629,14 @@
   "itu",
   "cw"
  ],
+ "mortgage-calculator": [
+  "mortgage",
+  "home loan payment",
+  "piti",
+  "down payment",
+  "pmi",
+  "house payment"
+ ],
  "nano-id-generator": [
   "nanoid",
   "nano id",
@@ -1467,6 +1670,14 @@
   "thick border",
   "bold ui"
  ],
+ "net-worth-calculator": [
+  "net worth",
+  "assets and liabilities",
+  "personal balance sheet",
+  "how rich am i",
+  "wealth",
+  "debt ratio"
+ ],
  "neumorphism-generator": [
   "neumorphism",
   "soft ui",
@@ -1474,6 +1685,22 @@
   "inset shadow",
   "embossed button",
   "css soft shadow"
+ ],
+ "nps-calculator": [
+  "nps",
+  "national pension system",
+  "nps pension",
+  "nps corpus",
+  "80ccd",
+  "annuity"
+ ],
+ "npv-and-irr-calculator": [
+  "npv",
+  "irr",
+  "net present value",
+  "internal rate of return",
+  "discounted cash flow",
+  "payback period"
  ],
  "number-base-converter": [
   "binary",
@@ -1641,6 +1868,14 @@
   "ps to hp",
   "ton to kw"
  ],
+ "ppf-calculator": [
+  "ppf",
+  "public provident fund",
+  "ppf maturity",
+  "ppf interest",
+  "80c",
+  "ppf calculator"
+ ],
  "pressure-converter": [
   "pressure converter",
   "psi to bar",
@@ -1754,6 +1989,14 @@
   "speech length",
   "words per minute"
  ],
+ "recurring-deposit-rd-calculator": [
+  "rd calculator",
+  "recurring deposit",
+  "rd maturity",
+  "post office rd",
+  "monthly deposit",
+  "rd interest"
+ ],
  "regex-escape": [
   "regex",
   "escape",
@@ -1828,6 +2071,13 @@
   "clean text",
   "normalize spaces"
  ],
+ "rent-vs-buy": [
+  "rent vs buy",
+  "should i buy a house",
+  "renting or buying",
+  "home ownership cost",
+  "buy or rent calculator"
+ ],
  "repeated-phrase-finder": [
   "repeated phrases",
   "repetition",
@@ -1843,6 +2093,14 @@
   "vw font size",
   "clamp calculator",
   "fluid type"
+ ],
+ "retirement-calculator": [
+  "retirement planning",
+  "retirement corpus",
+  "how much to retire",
+  "pension planning",
+  "retirement savings",
+  "monthly saving needed"
  ],
  "reverse-lines": [
   "reverse lines",
@@ -1876,6 +2134,14 @@
   "sitemap",
   "seo crawl"
  ],
+ "roi-calculator": [
+  "roi",
+  "return on investment",
+  "profit percentage",
+  "annualized return",
+  "investment gain",
+  "cagr"
+ ],
  "roman-numeral-converter": [
   "roman numerals",
   "roman to number",
@@ -1900,6 +2166,28 @@
   "pkcs8",
   "pkcs1",
   "openssl genrsa"
+ ],
+ "rule-of-72": [
+  "rule of 72",
+  "doubling time",
+  "years to double",
+  "rule of 70",
+  "double money"
+ ],
+ "salary-slip-generator": [
+  "salary slip",
+  "payslip",
+  "pay stub",
+  "salary statement",
+  "payslip format",
+  "net pay"
+ ],
+ "savings-goal-calculator": [
+  "savings goal",
+  "how much to save",
+  "monthly saving",
+  "save for goal",
+  "target amount"
  ],
  "schema-org-json-ld-generator": [
   "json-ld",
@@ -1987,6 +2275,20 @@
   "pick random",
   "draw names",
   "raffle"
+ ],
+ "simple-interest": [
+  "simple interest",
+  "si formula",
+  "prt/100",
+  "interest calculator",
+  "flat interest"
+ ],
+ "sip-calculator": [
+  "sip",
+  "systematic investment plan",
+  "mutual fund sip",
+  "monthly investment",
+  "sip returns"
  ],
  "sitemap-xml-generator": [
   "sitemap",
@@ -2082,6 +2384,14 @@
   "misspelled words",
   "proofread"
  ],
+ "split-bill-calculator": [
+  "split bill",
+  "split the check",
+  "who owes what",
+  "restaurant bill split",
+  "share bill",
+  "itemised split"
+ ],
  "sql-formatter": [
   "sql",
   "format",
@@ -2140,6 +2450,21 @@
   "hidden text",
   "lsb",
   "reveal hidden message"
+ ],
+ "step-up-sip-calculator": [
+  "step up sip",
+  "top up sip",
+  "increasing sip",
+  "annual increase sip",
+  "sip with step up"
+ ],
+ "stock-average-calculator": [
+  "stock average",
+  "average down",
+  "average buy price",
+  "share average",
+  "cost basis",
+  "averaging"
  ],
  "strikethrough-text": [
   "strikethrough",
@@ -2225,6 +2550,13 @@
   "wavy background",
   "layered waves",
   "svg shape"
+ ],
+ "swp-calculator": [
+  "swp",
+  "systematic withdrawal plan",
+  "monthly withdrawal",
+  "retirement income",
+  "withdraw from mutual fund"
  ],
  "syllable-counter": [
   "syllable count",
@@ -2381,6 +2713,14 @@
   "shade generator",
   "color steps"
  ],
+ "tip-calculator": [
+  "tip calculator",
+  "gratuity",
+  "how much to tip",
+  "split tip",
+  "restaurant tip",
+  "service charge"
+ ],
  "title-case": [
   "title case",
   "headline case",
@@ -2430,6 +2770,22 @@
   "transpile",
   "sucrase"
  ],
+ "uk-stamp-duty-calculator": [
+  "stamp duty",
+  "sdlt",
+  "first time buyer stamp duty",
+  "second home stamp duty",
+  "uk property tax",
+  "house purchase tax"
+ ],
+ "uk-take-home-pay-calculator": [
+  "uk take home pay",
+  "salary after tax uk",
+  "paye",
+  "national insurance",
+  "net pay uk",
+  "income tax uk"
+ ],
  "ulid-generator": [
   "ulid",
   "sortable id",
@@ -2469,6 +2825,14 @@
   "speed",
   "metric",
   "imperial"
+ ],
+ "unit-price-comparison": [
+  "unit price",
+  "price per kg",
+  "which is cheaper",
+  "compare pack sizes",
+  "price per litre",
+  "best value"
  ],
  "unix-timestamp": [
   "unix",
@@ -2527,6 +2891,14 @@
   "path",
   "url decode"
  ],
+ "us-federal-income-tax-estimator": [
+  "us income tax",
+  "federal tax",
+  "tax brackets 2026",
+  "irs",
+  "refund estimate",
+  "fica"
+ ],
  "user-agent-inspector": [
   "user agent",
   "ua string",
@@ -2557,6 +2929,14 @@
   "uuid v4",
   "uuid v7",
   "random id"
+ ],
+ "vat-gst-sales-tax": [
+  "gst calculator",
+  "vat calculator",
+  "sales tax",
+  "add gst",
+  "remove gst",
+  "cgst sgst igst"
  ],
  "viewport-unit-calculator": [
   "vw to px",
@@ -2667,6 +3047,14 @@
   "1600x900",
   "tweet image",
   "16:9 photo"
+ ],
+ "xirr-calculator": [
+  "xirr",
+  "irregular cash flows",
+  "mutual fund returns",
+  "annualised return",
+  "sip return",
+  "excel xirr"
  ],
  "xml-formatter": [
   "xml",

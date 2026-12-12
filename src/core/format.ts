@@ -52,6 +52,11 @@ export function fmtSig(n: number, sig = 10) {
   return (n < 0 ? MINUS : "") + Number(a.toPrecision(sig)).toLocaleString(loc(), { maximumFractionDigits: 20 });
 }
 
+/** Exactly `digits` decimals: 12.50, 100.00. */
+export const fmtFixed = (n: number, digits = 2) =>
+  (n < 0 ? MINUS : "") +
+  Math.abs(n).toLocaleString(loc(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
 export const fmtMoney = (n: number) =>
   (n < 0 ? MINUS : "") + Math.abs(n).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

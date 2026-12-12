@@ -147,7 +147,7 @@ const def: ToolDef<string, string, Opt> = {
     let src = text.trim();
     if (!src) return "";
     if (src.toLowerCase() === "@reboot") return "Once, when the machine starts.";
-    src = MACROS[src.toLowerCase()] ?? src;
+    src = Object.hasOwn(MACROS, src.toLowerCase()) ? MACROS[src.toLowerCase()]! : src;
     const parts = src.split(/\s+/);
     if (parts.length !== 5)
       throw new ToolError(`Cron needs 5 fields (minute hour day month weekday); this has ${parts.length}.`);
