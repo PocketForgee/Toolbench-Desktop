@@ -435,6 +435,14 @@
   "missing variables",
   "config check"
  ],
+ "exif-remover": [
+  "remove exif",
+  "remove location from photo",
+  "strip metadata",
+  "photo privacy",
+  "delete gps from photo",
+  "clean photo"
+ ],
  "exif-viewer": [
   "exif viewer",
   "photo metadata",
@@ -534,6 +542,14 @@
   "substitute",
   "regex replace",
   "bulk replace"
+ ],
+ "font-converter-ttf-otf-woff-woff2": [
+  "ttf to woff2",
+  "woff2 to ttf",
+  "font converter",
+  "otf to woff",
+  "web font",
+  "convert font"
  ],
  "font-glyph-viewer": [
   "font viewer",
@@ -788,6 +804,20 @@
   "smaller",
   "size",
   "optimize"
+ ],
+ "instagram-post-1080-1080": [
+  "instagram post size",
+  "instagram square",
+  "1080x1080",
+  "resize for instagram",
+  "insta post"
+ ],
+ "instagram-story-1080-1920": [
+  "instagram story size",
+  "1080x1920",
+  "story resize",
+  "reels cover",
+  "whatsapp status size"
  ],
  "invisible-character-detector": [
   "invisible characters",
@@ -1044,6 +1074,20 @@
   "numbered list",
   "add numbers",
   "remove line numbers"
+ ],
+ "linkedin-banner-1584-396": [
+  "linkedin banner size",
+  "linkedin background",
+  "1584x396",
+  "linkedin cover",
+  "profile banner"
+ ],
+ "linkedin-post-1200-627": [
+  "linkedin post size",
+  "linkedin image",
+  "1200x627",
+  "linkedin share image",
+  "linkedin photo"
  ],
  "lookalike-phishing-url-inspector": [
   "phishing link",
@@ -1624,6 +1668,14 @@
   "linkedin character limit",
   "post length"
  ],
+ "social-image-resizer": [
+  "resize for social media",
+  "social media image size",
+  "instagram size",
+  "facebook cover size",
+  "pinterest size",
+  "image for whatsapp dp"
+ ],
  "sort-lines": [
   "sort lines",
   "alphabetical order",
@@ -1698,6 +1750,14 @@
   "authorized_keys",
   "github ssh",
   "openssh"
+ ],
+ "steganography-hide-text-in-image": [
+  "steganography",
+  "hide message in picture",
+  "secret message image",
+  "hidden text",
+  "lsb",
+  "reveal hidden message"
  ],
  "strikethrough-text": [
   "strikethrough",
@@ -2149,6 +2209,20 @@
   "concordance",
   "overused words"
  ],
+ "x-twitter-header-1500-500": [
+  "twitter header size",
+  "x banner",
+  "1500x500",
+  "twitter cover photo",
+  "x header"
+ ],
+ "x-twitter-post-image-1600-900": [
+  "twitter image size",
+  "x post image",
+  "1600x900",
+  "tweet image",
+  "16:9 photo"
+ ],
  "xml-formatter": [
   "xml",
   "format",
@@ -2177,12 +2251,26 @@
   "kubernetes",
   "compose"
  ],
+ "youtube-banner-2560-1440": [
+  "youtube banner size",
+  "channel art",
+  "2560x1440",
+  "youtube cover",
+  "channel banner"
+ ],
  "youtube-chapters-formatter": [
   "youtube chapters",
   "timestamps",
   "video chapters",
   "chapter markers",
   "description timestamps"
+ ],
+ "youtube-thumbnail-1280-720": [
+  "youtube thumbnail size",
+  "1280x720",
+  "thumbnail maker",
+  "yt thumbnail",
+  "video thumbnail"
  ],
  "zip-creator": [
   "zip",

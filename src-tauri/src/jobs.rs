@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use engine::{archive, image, Error};
+use engine::{archive, font, image, meta, stego, Error};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
@@ -61,6 +61,9 @@ pub struct JobResult {
     pub outputs: Vec<OutFile>,
     /// (input index, message) for inputs that failed; the rest still finished.
     pub errors: Vec<(usize, String)>,
+    /// Text a job found rather than made (a hidden message).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
 }
 
 fn cache(app: &AppHandle) -> Result<PathBuf, String> {
@@ -136,6 +139,44 @@ pub async fn run_job(
         match tool.as_str() {
             "image-compressor" => compress_images(inputs, &dir, &opts, &cancel, &on_progress),
             "zip-creator" => zip(inputs, &dir, &opts, &cancel, &on_progress),
+            "social-image" => {
+                let o: image::CanvasOpts = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+                each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
+                    let out = image::canvas(&b, &o)?;
+                    Ok((format!("{}-{}x{}.{}", stem(name), o.width, o.height, o.format.ext()), out, o.format.mime()))
+                })
+            }
+            "exif-remover" => {
+                let keep_icc = opts.get("keepIcc").and_then(|v| v.as_bool()).unwrap_or(true);
+                each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
+                    let (out, ext) = meta::strip(&b, keep_icc)?;
+                    let mime = match ext {
+                        "png" => "image/png",
+                        "webp" => "image/webp",
+                        _ => "image/jpeg",
+                    };
+                    Ok((format!("{}.{ext}", stem(name)), out, mime))
+                })
+            }
+            "font-converter" => {
+                let to: font::Target = serde_json::from_value(opts.get("to").cloned().unwrap_or_default()).map_err(|e| Error::Engine(e.to_string()))?;
+                each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
+                    let (out, ext) = font::convert(&b, to)?;
+                    Ok((format!("{}.{ext}", stem(name)), out, if ext == "woff2" { "font/woff2" } else { "font/ttf" }))
+                })
+            }
+            "steganography" => {
+                let message = opts.get("message").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                if opts.get("mode").and_then(|v| v.as_str()) == Some("reveal") {
+                    let (_, file) = inputs.into_iter().next().ok_or_else(|| Error::User("Pick a picture.".into()))?;
+                    let found = stego::reveal(&file.and_then(read_all)?)?;
+                    let _ = on_progress.send(Progress { index: 0, done: 1, total: 1, error: None });
+                    let text = String::from_utf8(found).map_err(|_| Error::User("The hidden data isn't text.".into()))?;
+                    Ok(JobResult { outputs: vec![], errors: vec![], text: Some(text) })
+                } else {
+                    each_file(inputs, &dir, &cancel, &on_progress, |name, b| Ok((format!("{}-hidden.png", stem(name)), stego::hide(&b, message.as_bytes())?, "image/png")))
+                }
+            }
             _ => Err(Error::Engine(format!("no engine job for {tool}"))),
         }
     })
@@ -144,6 +185,51 @@ pub async fn run_job(
     .and_then(|r| r.map_err(|e| e.to_string()));
     jobs.0.lock().unwrap().remove(&id);
     result
+}
+
+/// One output per input, in parallel: `work(name, bytes)` returns (output name, bytes, mime).
+fn each_file(
+    inputs: Vec<(String, Result<File, Error>)>,
+    dir: &Path,
+    cancel: &AtomicBool,
+    progress: &Channel<Progress>,
+    work: impl Fn(&str, Vec<u8>) -> Result<(String, Vec<u8>, &'static str), Error> + Sync,
+) -> Result<JobResult, Error> {
+    let total = inputs.len();
+    let done = AtomicU32::new(0);
+    let names = Mutex::new(HashSet::new());
+    let results: Vec<(usize, Result<OutFile, Error>)> = pool().install(|| {
+        inputs
+            .into_par_iter()
+            .enumerate()
+            .map(|(i, (name, file))| {
+                if cancel.load(Ordering::Relaxed) {
+                    return (i, Err(Error::Cancelled));
+                }
+                let r = file.and_then(read_all).and_then(|b| work(&name, b)).and_then(|(n, out, mime)| {
+                    let n = archive::unique_name(&n, &mut names.lock().unwrap());
+                    let path = dir.join(&n);
+                    std::fs::write(&path, &out)?;
+                    Ok(OutFile { index: i, path: path.to_string_lossy().into(), name: n, size: out.len() as u64, mime: mime.into() })
+                });
+                let d = done.fetch_add(1, Ordering::Relaxed) as usize + 1;
+                let error = r.as_ref().err().filter(|e| !matches!(e, Error::Cancelled)).map(|e| e.to_string());
+                let _ = progress.send(Progress { index: i, done: d, total, error });
+                (i, r)
+            })
+            .collect()
+    });
+    if cancel.load(Ordering::Relaxed) {
+        return Err(Error::Cancelled);
+    }
+    let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+    for (i, r) in results {
+        match r {
+            Ok(f) => out.outputs.push(f),
+            Err(e) => out.errors.push((i, e.to_string())),
+        }
+    }
+    Ok(out)
 }
 
 fn compress_images(
@@ -181,7 +267,7 @@ fn compress_images(
     if cancel.load(Ordering::Relaxed) {
         return Err(Error::Cancelled);
     }
-    let mut out = JobResult { outputs: vec![], errors: vec![] };
+    let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
     for (i, r) in results {
         match r {
             Ok(f) => out.outputs.push(f),
@@ -220,6 +306,7 @@ fn zip(
     Ok(JobResult {
         outputs: vec![OutFile { index: 0, path: path.to_string_lossy().into(), name, size, mime: "application/zip".into() }],
         errors: vec![],
+        text: None,
     })
 }
 

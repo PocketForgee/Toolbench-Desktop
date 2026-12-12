@@ -185,6 +185,113 @@ pub fn estimate(bytes: &[u8], o: &CompressOpts) -> Result<u64, Error> {
     Ok(n * (w as u64 * h as u64) / (qw as u64 * qh as u64).max(1))
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FitMode {
+    /// Fill the frame, cropping what spills over.
+    Cover,
+    /// The whole photo on a solid background.
+    Contain,
+    /// The whole photo on a blurred, enlarged copy of itself.
+    Blur,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Focus {
+    Center,
+    Top,
+    Bottom,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CanvasOpts {
+    pub width: u32,
+    pub height: u32,
+    pub mode: FitMode,
+    pub focus: Focus,
+    /// #rrggbb for Contain, and behind transparency in JPEG.
+    pub bg: String,
+    pub format: Format,
+    pub quality: u8,
+}
+
+fn hex_rgb(s: &str) -> [u8; 3] {
+    let h = s.trim().trim_start_matches('#');
+    let v = u32::from_str_radix(h, 16).ok().filter(|_| h.len() == 6).unwrap_or(0xffffff);
+    [(v >> 16) as u8, (v >> 8) as u8, v as u8]
+}
+
+/// Resizes `src` (optionally a crop box of it, in source pixels) to w × h with Lanczos3.
+fn resize_rgba(src: &RgbaImage, crop: Option<(f64, f64, f64, f64)>, w: u32, h: u32, alg: ResizeAlg) -> Result<RgbaImage, Error> {
+    let from = FirImage::from_vec_u8(src.width(), src.height(), src.as_raw().clone(), PixelType::U8x4).map_err(|e| Error::Engine(e.to_string()))?;
+    let mut dst = FirImage::new(w.max(1), h.max(1), PixelType::U8x4);
+    let mut o = ResizeOptions::new().resize_alg(alg);
+    if let Some((l, t, cw, ch)) = crop {
+        o = o.crop(l, t, cw, ch);
+    }
+    Resizer::new().resize(&from, &mut dst, &o).map_err(|e| Error::Engine(e.to_string()))?;
+    RgbaImage::from_raw(w.max(1), h.max(1), dst.into_vec()).ok_or_else(|| Error::Engine("resize produced the wrong size".into()))
+}
+
+/// A photo fitted to an exact frame (social posts, banners, thumbnails).
+pub fn canvas(bytes: &[u8], o: &CanvasOpts) -> Result<Vec<u8>, Error> {
+    let (fw, fh) = (o.width.clamp(1, 8192), o.height.clamp(1, 8192));
+    let src = decode(bytes)?.to_rgba8();
+    let (w, h) = (src.width() as f64, src.height() as f64);
+    let lanczos = ResizeAlg::Convolution(FilterType::Lanczos3);
+    // The crop box with the frame's shape, placed by focus.
+    let cover_box = || {
+        let (cw, ch) = if w / h > fw as f64 / fh as f64 { (h * fw as f64 / fh as f64, h) } else { (w, w * fh as f64 / fw as f64) };
+        let top = match o.focus {
+            Focus::Top => 0.0,
+            Focus::Center => (h - ch) / 2.0,
+            Focus::Bottom => h - ch,
+        };
+        ((w - cw) / 2.0, top, cw, ch)
+    };
+    let out = match o.mode {
+        FitMode::Cover => resize_rgba(&src, Some(cover_box()), fw, fh, lanczos)?,
+        FitMode::Contain | FitMode::Blur => {
+            let mut bg = if o.mode == FitMode::Blur {
+                // Shrink hard, then stretch back: a soft blur for a fraction of a real blur's cost.
+                let small = resize_rgba(&src, Some(cover_box()), (fw / 24).max(2), (fh / 24).max(2), ResizeAlg::Convolution(FilterType::Box))?;
+                let mut b = resize_rgba(&small, None, fw, fh, ResizeAlg::Convolution(FilterType::CatmullRom))?;
+                for p in b.pixels_mut() {
+                    for c in 0..3 {
+                        p[c] = (p[c] as u16 * 4 / 5) as u8;
+                    }
+                    p[3] = 255;
+                }
+                b
+            } else {
+                let [r, g, b] = hex_rgb(&o.bg);
+                RgbaImage::from_pixel(fw, fh, image::Rgba([r, g, b, 255]))
+            };
+            let s = (fw as f64 / w).min(fh as f64 / h);
+            let (iw, ih) = (((w * s).round() as u32).clamp(1, fw), ((h * s).round() as u32).clamp(1, fh));
+            let fg = resize_rgba(&src, None, iw, ih, lanczos)?;
+            image::imageops::overlay(&mut bg, &fg, ((fw - iw) / 2) as i64, ((fh - ih) / 2) as i64);
+            bg
+        }
+    };
+    let px = if o.format == Format::Jpg || !out.pixels().any(|p| p[3] < 255) {
+        let [r, g, b] = hex_rgb(&o.bg);
+        let mut rgb = Vec::with_capacity((fw * fh * 3) as usize);
+        for p in out.pixels() {
+            let a = p[3] as u32;
+            for (c, bgc) in [r, g, b].into_iter().enumerate() {
+                rgb.push(((p[c] as u32 * a + bgc as u32 * (255 - a) + 127) / 255) as u8);
+            }
+        }
+        Pixels::Rgb(RgbImage::from_raw(fw, fh, rgb).ok_or_else(|| Error::Engine("bad canvas".into()))?)
+    } else {
+        Pixels::Rgba(out)
+    };
+    encode(&px, o.format, o.quality, 2)
+}
+
 #[derive(Debug, Serialize)]
 pub struct Probe {
     pub width: u32,
@@ -276,6 +383,22 @@ mod tests {
         let out = compress(&c.into_inner(), &CompressOpts { quality: 90, format: Format::Jpg, max_side: 0 }).unwrap();
         let px = image::load_from_memory(&out).unwrap().to_rgb8();
         assert!(px.get_pixel(4, 4)[0] > 240);
+    }
+
+    #[test]
+    fn canvas_makes_the_exact_frame_in_every_mode() {
+        let src = sample(900, 600);
+        for mode in [FitMode::Cover, FitMode::Contain, FitMode::Blur] {
+            for focus in [Focus::Top, Focus::Center, Focus::Bottom] {
+                let o = CanvasOpts { width: 1080, height: 1920, mode, focus, bg: "#112233".into(), format: Format::Jpg, quality: 85 };
+                let back = image::load_from_memory(&canvas(&src, &o).unwrap()).unwrap();
+                assert_eq!((back.width(), back.height()), (1080, 1920), "{mode:?} {focus:?}");
+            }
+        }
+        // Contain on a solid color leaves bands of that color above and below a wide photo.
+        let o = CanvasOpts { width: 400, height: 400, mode: FitMode::Contain, focus: Focus::Center, bg: "#ff0000".into(), format: Format::Png, quality: 90 };
+        let px = image::load_from_memory(&canvas(&src, &o).unwrap()).unwrap().to_rgb8();
+        assert_eq!(px.get_pixel(200, 5).0, [255, 0, 0]);
     }
 
     #[test]

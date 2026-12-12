@@ -15,7 +15,7 @@ import { Icon } from "../design/Icon";
 import { ActionBar } from "../shell/frame";
 import { confirmBox, toast } from "../ui/feedback";
 import { Button, Card, ChainLine, DropArea, IconButton, List, Progress, ResultBars, Section } from "../ui/kit";
-import { About, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
+import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
 
 type Status = "loading" | "ready" | "error" | "working" | "done";
 interface Item {
@@ -287,6 +287,15 @@ export function FileTransform({ def }: { def: AnyDef }) {
             <SendTo from={def.id} io={outIo} value={st.result!.outputs} what={() => plural(spec, t.count)} />
           </>
         )}
+        {done && st.result?.text != null && (
+          <Section title="Found">
+            <Card>
+              <div className="out" role="status">
+                {st.result.text}
+              </div>
+            </Card>
+          </Section>
+        )}
         <Section
           title={plural(spec, valid.length)}
           right={
@@ -373,14 +382,20 @@ export function FileTransform({ def }: { def: AnyDef }) {
         <ActionBar
           note={
             <p className="note">
-              <span>{st.saved ? "Saved to Downloads" : "Not saved yet"}</span>
-              <b className="num">{fmtBytes(t.after)} in all</b>
+              <span>{t.count === 0 ? "Nothing to save" : st.saved ? "Saved to Downloads" : "Not saved yet"}</span>
+              {t.count > 0 && <b className="num">{fmtBytes(t.after)} in all</b>}
             </p>
           }
         >
-          <Button variant="primary" grow icon="save" onClick={save}>
-            {spec.many ? "Save ZIP" : `Save ${plural(spec, t.count)}`}
-          </Button>
+          {t.count === 0 && st.result?.text != null ? (
+            <Button variant="primary" grow onClick={() => copyText(st.result!.text!)}>
+              Copy
+            </Button>
+          ) : (
+            <Button variant="primary" grow icon="save" onClick={save}>
+              {spec.many ? "Save ZIP" : `Save ${plural(spec, t.count)}`}
+            </Button>
+          )}
         </ActionBar>
       )}
       {phase === "ready" && (

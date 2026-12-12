@@ -147,6 +147,8 @@ export interface FileResult {
   outputs: (FileRef & { index: number; path: string })[];
   /** [input index, message] for inputs that failed; the rest finished. */
   errors: [number, string][];
+  /** Text the job found rather than made (a hidden message); shown with Copy. */
+  text?: string;
 }
 
 /** One sample box: CSS for the box (camelCase keys), an optional caption, text inside, and a backdrop behind it. */
