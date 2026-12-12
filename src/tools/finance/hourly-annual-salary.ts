@@ -32,7 +32,7 @@ const def = calc<Opt>({
     ],
   },
   async run(_, o) {
-    if (!(o.per in PER)) throw new ToolError("Pick what the pay is per.");
+    if (!Object.hasOwn(PER, o.per)) throw new ToolError("Pick what the pay is per.");
     const pay = amount(o.pay, "Pay");
     const h = rate(o.hours, "Hours a week", 1, 168);
     const w = rate(o.weeks, "Weeks a year", 1, 52);

@@ -101,7 +101,7 @@ const def = calc<Opt>({
     const vol = one * num(o.n, "Count", 1, 10000) * (1 + num(o.waste, "Extra", 0, 50) / 100);
     const m3 = ft ? vol * 0.028316846592 : vol;
     const cuft = m3 / 0.028316846592;
-    const [name, ...parts] = MIX[o.mix] ?? MIX.m20!;
+    const [name, ...parts] = (Object.hasOwn(MIX, o.mix) ? MIX[o.mix] : MIX.m20)!;
     const cement = (m3 * 1.54) / (parts[0]! + parts[1]! + parts[2]!);
     return {
       primary: { label: ft ? "cubic yards" : "m³", value: ft ? (cuft / 27).toFixed(2) : m3.toFixed(3) },

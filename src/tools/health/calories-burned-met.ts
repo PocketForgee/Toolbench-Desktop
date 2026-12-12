@@ -72,7 +72,7 @@ const def = calc<Opt>({
     ],
   },
   async run(_, o) {
-    if (!(o.act in MET)) throw new ToolError("Pick an activity.");
+    if (!Object.hasOwn(MET, o.act)) throw new ToolError("Pick an activity.");
     const met = o.act === "custom" ? num(o.met, "MET", 1, 25) : MET[o.act]![1];
     const mins = num(o.mins, "Minutes", 1, 1440);
     const kcal = met * kgOf(o) * (mins / 60);

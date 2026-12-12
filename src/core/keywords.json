@@ -190,6 +190,14 @@
   "ueb",
   "blind alphabet"
  ],
+ "break-even-calculator": [
+  "break even",
+  "break-even point",
+  "contribution margin",
+  "units to break even",
+  "cvp analysis",
+  "target profit units"
+ ],
  "breathing-exercise-box-4-7-8": [
   "box breathing",
   "4-7-8 breathing",
@@ -291,6 +299,14 @@
   "snake case",
   "capitalize"
  ],
+ "cash-flow-forecast": [
+  "cash flow forecast",
+  "cash projection",
+  "monthly cash flow",
+  "closing balance",
+  "cash planning",
+  "13 week cash flow"
+ ],
  "certificate-pem-and-csr-tool": [
   "ssl certificate decoder",
   "csr generator",
@@ -349,6 +365,14 @@
   "color code",
   "css color"
  ],
+ "commission-calculator": [
+  "commission calculator",
+  "sales commission",
+  "tiered commission",
+  "commission rate",
+  "agent commission",
+  "base plus commission"
+ ],
  "compound-interest": [
   "compound interest",
   "interest on interest",
@@ -388,6 +412,14 @@
   "commitlint",
   "changelog"
  ],
+ "conversion-rate-calculator": [
+  "conversion rate",
+  "cvr calculator",
+  "sales conversion",
+  "signup rate",
+  "visitors to customers",
+  "landing page conversion"
+ ],
  "cooking-unit-converter-cups-grams-by-ingredient": [
   "cups to grams",
   "grams to cups",
@@ -404,6 +436,22 @@
   "alarm timer",
   "egg timer"
  ],
+ "cpc-calculator": [
+  "cpc calculator",
+  "cost per click",
+  "ppc cost",
+  "google ads cpc",
+  "click cost",
+  "ad spend per click"
+ ],
+ "cpm-calculator": [
+  "cpm calculator",
+  "cost per mille",
+  "cost per thousand impressions",
+  "ad cost",
+  "media buying",
+  "rpm"
+ ],
  "credit-card-payoff": [
   "credit card payoff",
   "pay off credit card",
@@ -411,6 +459,14 @@
   "apr",
   "months to pay off",
   "debt free"
+ ],
+ "credit-note": [
+  "credit note",
+  "credit memo",
+  "refund note",
+  "sales return",
+  "invoice correction",
+  "customer credit"
  ],
  "cron-expression-helper": [
   "cron",
@@ -501,6 +557,14 @@
   "ctc breakup",
   "salary calculator",
   "net salary"
+ ],
+ "ctr-calculator": [
+  "ctr calculator",
+  "click through rate",
+  "clicks per impression",
+  "ad ctr",
+  "email click rate",
+  "search ctr"
  ],
  "curl-converter": [
   "curl",
@@ -721,6 +785,22 @@
   "missing variables",
   "config check"
  ],
+ "envelope-and-address-label-printer": [
+  "envelope printer",
+  "address labels",
+  "mailing labels",
+  "avery 5160",
+  "l7160 labels",
+  "print envelope"
+ ],
+ "eoq-and-reorder-point-calculator": [
+  "eoq calculator",
+  "economic order quantity",
+  "reorder point",
+  "safety stock",
+  "inventory ordering",
+  "stock replenishment"
+ ],
  "epf-calculator": [
   "epf",
   "provident fund",
@@ -744,6 +824,14 @@
   "gps in photo",
   "camera info",
   "image metadata"
+ ],
+ "expense-report": [
+  "expense report",
+  "expense claim",
+  "reimbursement form",
+  "travel expenses",
+  "expense sheet",
+  "petty cash claim"
  ],
  "exponent-and-root-calculator": [
   "exponent",
@@ -1052,6 +1140,14 @@
   "trip expenses",
   "group expenses",
   "splitwise"
+ ],
+ "gst-tax-invoice-cgst-sgst-igst": [
+  "gst invoice",
+  "tax invoice",
+  "cgst sgst igst",
+  "gst bill format",
+  "hsn invoice",
+  "b2b invoice india"
  ],
  "habit-tracker": [
   "habit",
@@ -1763,6 +1859,14 @@
   "heading links",
   "github anchors"
  ],
+ "markup-calculator": [
+  "markup calculator",
+  "markup percentage",
+  "cost plus pricing",
+  "retail markup",
+  "keystone pricing",
+  "selling price from cost"
+ ],
  "meta-tag-generator": [
   "meta tags",
   "open graph",
@@ -1936,6 +2040,14 @@
   "cycle calculator",
   "trying to conceive"
  ],
+ "packing-slip": [
+  "packing slip",
+  "packing list",
+  "delivery note",
+  "shipping slip",
+  "order slip",
+  "dispatch note"
+ ],
  "paint-calculator": [
   "paint calculator",
   "how much paint",
@@ -2107,6 +2219,22 @@
   "next prime",
   "composite",
   "primality test"
+ ],
+ "profit-margin-calculator": [
+  "profit margin",
+  "gross margin",
+  "margin calculator",
+  "selling price from margin",
+  "profit percentage",
+  "margin vs markup"
+ ],
+ "proforma-invoice": [
+  "proforma invoice",
+  "pro forma",
+  "quotation",
+  "advance invoice",
+  "price estimate",
+  "quote for buyer"
  ],
  "proportion-calculator": [
   "proportion",
@@ -2334,6 +2462,14 @@
   "retirement savings",
   "monthly saving needed"
  ],
+ "revenue-calculator": [
+  "revenue calculator",
+  "sales revenue",
+  "gross revenue",
+  "net revenue",
+  "units times price",
+  "returns and discounts"
+ ],
  "reverse-lines": [
   "reverse lines",
   "flip order",
@@ -2356,6 +2492,14 @@
   "ring size mm",
   "ring diameter",
   "eu ring size"
+ ],
+ "roas-calculator": [
+  "roas calculator",
+  "return on ad spend",
+  "break even roas",
+  "ad profitability",
+  "facebook ads roas",
+  "google ads roas"
  ],
  "robots-txt-generator": [
   "robots.txt",
@@ -2413,6 +2557,14 @@
   "marathon pace",
   "race time",
   "speed"
+ ],
+ "saas-metrics-mrr-arr-churn-ltv-cac": [
+  "saas metrics",
+  "mrr arr",
+  "churn rate",
+  "ltv cac ratio",
+  "cac payback",
+  "customer lifetime value"
  ],
  "salary-slip-generator": [
   "salary slip",
@@ -2499,6 +2651,14 @@
   "layered shadow",
   "smooth shadow",
   "elevation"
+ ],
+ "shift-scheduler": [
+  "shift scheduler",
+  "rota maker",
+  "roster generator",
+  "staff schedule",
+  "duty roster",
+  "shift planner"
  ],
  "shoe-and-clothing-size-converter": [
   "shoe size converter",
@@ -2706,6 +2866,14 @@
   "stringer length",
   "staircase",
   "steps"
+ ],
+ "startup-runway-and-burn-rate": [
+  "runway calculator",
+  "burn rate",
+  "cash runway",
+  "startup runway",
+  "months of cash",
+  "default alive"
  ],
  "steganography-hide-text-in-image": [
   "steganography",
@@ -2983,6 +3151,14 @@
   "sum durations",
   "subtract time",
   "hh:mm:ss"
+ ],
+ "timesheet-to-invoice": [
+  "timesheet to invoice",
+  "hourly invoice",
+  "billable hours",
+  "freelance invoice",
+  "time tracking invoice",
+  "hours times rate"
  ],
  "timestamp-converter": [
   "timestamp",

@@ -42,7 +42,7 @@ const def = calc<Opt>({
     ],
   },
   async run(_, o) {
-    if (!(o.from in FROM)) throw new ToolError("Pick which date you know.");
+    if (!Object.hasOwn(FROM, o.from)) throw new ToolError("Pick which date you know.");
     const t = parseDate(o.date, "date");
     const adj = o.from === "lmp" ? num(o.cycle, "Cycle length", 20, 45) - 28 : 0;
     const due = t + (FROM[o.from]![1] + adj) * DAY;

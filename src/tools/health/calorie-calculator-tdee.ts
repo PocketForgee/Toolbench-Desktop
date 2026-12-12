@@ -56,7 +56,7 @@ const def = calc<Opt>({
     ],
   },
   async run(_, o) {
-    if (!(o.act in ACTIVITY)) throw new ToolError("Pick an activity level.");
+    if (!Object.hasOwn(ACTIVITY, o.act)) throw new ToolError("Pick an activity level.");
     if (o.sex !== "male" && o.sex !== "female") throw new ToolError("Pick male or female.");
     const bmr = mifflin(kgOf(o), cmOf(o), num(o.age, "Age", 15, 100), o.sex === "male");
     const tdee = bmr * Number(o.act);

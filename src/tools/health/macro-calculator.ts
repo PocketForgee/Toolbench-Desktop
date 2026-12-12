@@ -45,7 +45,7 @@ const def = calc<Opt>({
       s = [num(o.p, "Protein", 0, 100), num(o.c, "Carbs", 0, 100), num(o.f, "Fat", 0, 100)];
       if (Math.abs(s[0] + s[1] + s[2] - 100) > 0.01)
         throw new ToolError(`The split adds up to ${s[0] + s[1] + s[2]}%, not 100%.`);
-    } else if (o.split in SPLITS) s = SPLITS[o.split]!.slice(1) as [number, number, number];
+    } else if (Object.hasOwn(SPLITS, o.split)) s = SPLITS[o.split]!.slice(1) as [number, number, number];
     else throw new ToolError("Pick a split.");
     const g = [(kcal * s[0]) / 400, (kcal * s[1]) / 400, (kcal * s[2]) / 900];
     return {

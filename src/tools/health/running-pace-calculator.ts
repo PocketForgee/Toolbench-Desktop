@@ -66,7 +66,7 @@ const def = calc<Opt>({
   async run(_, o) {
     const RACE: Record<string, number> = { "5k": 5, "10k": 10, half: 21.0975, full: 42.195 };
     let km: number;
-    if (o.unit in RACE) km = RACE[o.unit]!;
+    if (Object.hasOwn(RACE, o.unit)) km = RACE[o.unit]!;
     else {
       if (typeof o.dist !== "number" || !(o.dist > 0) || o.dist > 1000)
         throw new ToolError("Distance must be more than 0.");

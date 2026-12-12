@@ -21,4 +21,4 @@ export function num(v: unknown, what: string, lo: number, hi: number) {
 }
 
 /** Round up to whole units for buying (2.0000001 boxes is 2, not 3). */
-export const buy = (x: number) => Math.ceil(x - 1e-9);
+export const buy = (x: number) => Math.ceil(x - 1e-9) || 0;

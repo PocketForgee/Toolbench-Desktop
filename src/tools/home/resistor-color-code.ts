@@ -140,7 +140,7 @@ const def = calc<Opt>({
       };
     }
     const bs = [o.b1, o.b2, ...(five ? [o.b3] : [])].map((c) => DIGIT.indexOf(String(c)));
-    if (bs.some((d) => d < 0) || bs[0] === 0 || !(o.mul in MULT) || !(o.tol in TOL))
+    if (bs.some((d) => d < 0) || bs[0] === 0 || !Object.hasOwn(MULT, o.mul) || !Object.hasOwn(TOL, o.tol))
       throw new ToolError("Pick a colour for every band.");
     const r = Number(bs.join("")) * MULT[o.mul]!;
     const tol = TOL[o.tol]!;

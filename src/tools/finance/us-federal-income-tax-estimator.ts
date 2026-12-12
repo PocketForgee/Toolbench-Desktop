@@ -115,7 +115,7 @@ const def = calc<Opt>({
     ],
   },
   async run(_, o) {
-    if (!(o.status in TABLE)) throw new ToolError("Pick a filing status.");
+    if (!Object.hasOwn(TABLE, o.status)) throw new ToolError("Pick a filing status.");
     const t = TABLE[o.status as Status];
     const wages = amount(o.wages, "Wages");
     const pre = amount(o.pre, "Pre-tax contributions");
