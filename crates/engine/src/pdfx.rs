@@ -1134,7 +1134,7 @@ fn repair(name: &str, b: &[u8]) -> Result<Out, Error> {
     })
 }
 
-fn flatten_form(name: &str, b: &[u8]) -> Result<Out, Error> {
+pub(crate) fn flatten_form(name: &str, b: &[u8]) -> Result<Out, Error> {
     let d = load(b, "")?;
     let mut fields = 0;
     let mut marks = 0;

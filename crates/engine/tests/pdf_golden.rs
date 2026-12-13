@@ -1072,3 +1072,313 @@ fn documents_become_pdfs() {
         );
     }
 }
+
+fn json_of(out: engine::pdf::Out) -> serde_json::Value {
+    serde_json::from_str(&out.text.unwrap()).unwrap()
+}
+
+#[test]
+fn forms_are_read_filled_and_built() {
+    // The fixture's three fields, with their boxes on page 1.
+    let b = read("forms.pdf");
+    let m = json_of(each(&op(serde_json::json!({"op": "describe"})), "forms.pdf", &b).unwrap());
+    let f = m["fields"].as_array().unwrap();
+    let get = |n: &str| {
+        f.iter()
+            .find(|x| x["name"] == n)
+            .unwrap_or_else(|| panic!("{n} in {m}"))
+    };
+    assert_eq!(get("full_name")["kind"], "text");
+    assert_eq!(get("full_name")["value"], "Asha Rao");
+    assert_eq!(get("agree")["kind"], "check");
+    assert_eq!(get("agree")["widgets"][0]["on"], "Yes");
+    assert_eq!(
+        get("city")["options"],
+        serde_json::json!(["Pune", "Delhi", "Chennai"])
+    );
+    let r = get("full_name")["widgets"][0]["rect"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_f64().unwrap())
+        .collect::<Vec<_>>();
+    let (pw, ph) = (
+        m["pages"][0]["w"].as_f64().unwrap(),
+        m["pages"][0]["h"].as_f64().unwrap(),
+    );
+    assert!(
+        r[0] >= 0.0 && r[1] >= 0.0 && r[0] + r[2] <= pw && r[1] + r[3] <= ph && r[2] > 10.0,
+        "{r:?}"
+    );
+    // Filled and flattened: the values are page text in both readers.
+    let fill = serde_json::json!({"op": "fill", "flatten": true, "values": {"full_name": "Ravi Kumar", "agree": "no", "City": "Delhi", "nope": "x"}});
+    let out = each(&op(fill), "forms.pdf", &b).unwrap();
+    assert!(
+        out.text
+            .as_ref()
+            .unwrap()
+            .contains("3 fields filled and flattened. Not found: nope."),
+        "{:?}",
+        out.text
+    );
+    let t = reopen(&out.files[0].1, 1, "fill")[0].clone();
+    assert!(
+        t.contains("Ravi Kumar") && t.contains("Delhi") && !t.contains("Asha Rao"),
+        "{t}"
+    );
+    // Kept as a form: the new values read back as the fields' values.
+    let kept = one(
+        &op(serde_json::json!({"op": "fill", "values": {"full_name": "Zoë Café", "agree": "yes"}})),
+        "forms.pdf",
+        &b,
+    );
+    let m = json_of(each(&op(serde_json::json!({"op": "describe"})), "x.pdf", &kept).unwrap());
+    let f = m["fields"].as_array().unwrap();
+    assert_eq!(
+        f.iter().find(|x| x["name"] == "full_name").unwrap()["value"],
+        "Zoë Café"
+    );
+    assert_eq!(
+        f.iter().find(|x| x["name"] == "agree").unwrap()["value"],
+        "Yes"
+    );
+
+    // A form built on a plain page (the turned one too), then filled.
+    for (name, page) in [("one-page.pdf", 1), ("mixed-sizes.pdf", 4)] {
+        let b = read(name);
+        let add = serde_json::json!({"op": "addFields", "fields": [
+            {"page": page, "kind": "text", "name": "Name", "rect": [40, 40, 200, 24]},
+            {"page": page, "kind": "check", "name": "Paid", "rect": [40, 80, 16, 16]},
+            {"page": page, "kind": "choice", "name": "Plan", "rect": [40, 110, 120, 22], "options": ["Basic", "Pro"]},
+            {"page": page, "kind": "multiline", "name": "Name", "rect": [40, 140, 200, 60]}]});
+        let form = one(&op(add), name, &b);
+        let m = json_of(each(&op(serde_json::json!({"op": "describe"})), name, &form).unwrap());
+        let names: Vec<&str> = m["fields"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| f["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(names, ["Name", "Paid", "Plan", "Name_2"], "{name}");
+        // The box comes back where it was drawn, as seen.
+        let r = m["fields"][0]["widgets"][0]["rect"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_f64().unwrap().round())
+            .collect::<Vec<_>>();
+        assert_eq!(r, [40.0, 40.0, 200.0, 24.0], "{name}");
+        let filled = one(
+            &op(
+                serde_json::json!({"op": "fill", "flatten": true, "values": {"Name": "Meera", "Paid": "yes", "Plan": "Pro", "Name_2": "Two\nlines"}}),
+            ),
+            name,
+            &form,
+        );
+        let t = reopen(&filled, texts(&b, "").unwrap().len(), name)[page - 1].clone();
+        assert!(
+            t.contains("Meera") && t.contains("Pro") && t.contains("lines"),
+            "{name}: {t}"
+        );
+    }
+    assert!(matches!(
+        each(
+            &op(serde_json::json!({"op": "fill", "values": {"a": "b"}})),
+            "one-page.pdf",
+            &read("one-page.pdf")
+        ),
+        Err(Error::User(_))
+    ));
+}
+
+#[test]
+fn drawing_arranging_finding_and_mail_merge() {
+    let pic = base64_of(
+        &std::fs::read(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/images/alpha.png"),
+        )
+        .unwrap(),
+    );
+    let items = |page: usize| {
+        serde_json::json!([
+            {"page": page, "kind": "text", "x": 50, "y": 50, "text": "Signed by Asha", "size": 14, "color": "#1a3cff"},
+            {"page": page, "kind": "rect", "x": 40, "y": 40, "w": 150, "h": 30},
+            {"page": page, "kind": "ellipse", "x": 40, "y": 90, "w": 60, "h": 30, "fill": "#ffeeaa"},
+            {"page": page, "kind": "arrow", "points": [[[40, 140], [140, 160]]]},
+            {"page": page, "kind": "ink", "points": [[[40, 180], [60, 190], [80, 185]], [[90, 180]]]},
+            {"page": page, "kind": "highlight", "x": 40, "y": 200, "w": 100, "h": 14},
+            {"page": page, "kind": "strike", "x": 40, "y": 220, "w": 100, "h": 14},
+            {"page": page, "kind": "whiteout", "x": 40, "y": 240, "w": 50, "h": 10},
+            {"page": page, "kind": "note", "x": 200, "y": 40, "w": 20, "h": 20, "text": "Check this"},
+            {"page": page, "kind": "image", "x": 40, "y": 260, "w": 40, "h": 40, "data": pic}
+        ])
+    };
+    for (name, page) in [("one-page.pdf", 1), ("mixed-sizes.pdf", 4)] {
+        let b = read(name);
+        let n = texts(&b, "").unwrap().len();
+        let flat = one(
+            &op(serde_json::json!({"op": "draw", "items": items(page)})),
+            name,
+            &b,
+        );
+        assert!(
+            reopen(&flat, n, name)[page - 1].contains("Signed by Asha"),
+            "{name}"
+        );
+        let ann = one(
+            &op(serde_json::json!({"op": "draw", "annots": true, "items": items(page)})),
+            name,
+            &b,
+        );
+        let d = lopdf::Document::load_mem(&ann).unwrap();
+        let pid = *d.get_pages().get(&(page as u32)).unwrap();
+        let kinds: Vec<String> = d
+            .get_dictionary(pid)
+            .unwrap()
+            .get(b"Annots")
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| {
+                String::from_utf8_lossy(
+                    d.get_dictionary(r.as_reference().unwrap())
+                        .unwrap()
+                        .get(b"Subtype")
+                        .unwrap()
+                        .as_name()
+                        .unwrap(),
+                )
+                .into_owned()
+            })
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                "FreeText",
+                "Square",
+                "Circle",
+                "Line",
+                "Ink",
+                "Highlight",
+                "StrikeOut",
+                "Square",
+                "Text",
+                "Stamp"
+            ],
+            "{name}"
+        );
+        reopen(&ann, n, name);
+        // Drawn marks show when the page is drawn: the ink is dark on white, the highlight is yellow.
+        let img = render(&flat, "", page - 1, 600).unwrap();
+        let m = json_of(each(&op(serde_json::json!({"op": "describe"})), name, &flat).unwrap());
+        let (w, h) = (
+            m["pages"][page - 1]["w"].as_f64().unwrap() as f32,
+            m["pages"][page - 1]["h"].as_f64().unwrap() as f32,
+        );
+        let px = |x: f32, y: f32| {
+            *img.get_pixel(
+                (x / w * img.width() as f32) as u32,
+                (y / h * img.height() as f32) as u32,
+            )
+        };
+        let y = px(90.0, 207.0);
+        assert!(
+            y[0] > 200 && y[1] > 150 && y[2] < 120,
+            "{name}: highlight {y:?}"
+        );
+    }
+    // Arrange: 3, 1, a blank page, 2 turned.
+    let b = read("bookmarks.pdf");
+    let out = one(
+        &op(
+            serde_json::json!({"op": "arrange", "pages": [{"page": 3}, {"page": 1}, {"page": 0}, {"page": 2, "turn": 90}]}),
+        ),
+        "b.pdf",
+        &b,
+    );
+    let t = reopen(&out, 4, "arrange");
+    assert!(
+        t[0].contains("page 3")
+            && t[1].contains("page 1")
+            && t[2].trim().is_empty()
+            && t[3].contains("page 2"),
+        "{t:?}"
+    );
+    let d = lopdf::Document::load_mem(&out).unwrap();
+    assert_eq!(
+        d.get_dictionary(*d.get_pages().get(&4).unwrap())
+            .unwrap()
+            .get(b"Rotate")
+            .unwrap()
+            .as_i64()
+            .unwrap(),
+        90
+    );
+    // Find: every page has "Chapter page", once.
+    let hits = json_of(
+        each(
+            &op(serde_json::json!({"op": "find", "query": "chapter PAGE 4"})),
+            "b.pdf",
+            &b,
+        )
+        .unwrap(),
+    );
+    assert_eq!(hits["hits"].as_array().unwrap().len(), 1, "{hits}");
+    assert_eq!(hits["hits"][0]["page"], 4);
+    // Mail merge: a form with Name and City, two rows; one file each, named by Name, and one merged file.
+    let form = one(
+        &op(serde_json::json!({"op": "addFields", "fields": [
+        {"page": 1, "kind": "text", "name": "Name", "rect": [40, 40, 200, 24]},
+        {"page": 1, "kind": "text", "name": "City", "rect": [40, 80, 200, 24]}]})),
+        "one-page.pdf",
+        &read("one-page.pdf"),
+    );
+    let csv = b"Name,City,Extra\nAsha Rao,Pune,1\n\"Ravi, Jr\",Delhi,2\n".to_vec();
+    let files = || {
+        vec![
+            ("letter.pdf".to_string(), form.clone()),
+            ("people.csv".to_string(), csv.clone()),
+        ]
+    };
+    let out = combine(
+        &op(serde_json::json!({"op": "mailMerge", "name": "Name"})),
+        files(),
+        |_| {},
+    )
+    .unwrap();
+    let names: Vec<&str> = out.files.iter().map(|f| f.0.as_str()).collect();
+    assert_eq!(names, ["Asha Rao.pdf", "Ravi- Jr.pdf"]);
+    assert!(reopen(&out.files[1].1, 1, "merge")[0].contains("Delhi"));
+    assert!(
+        out.text
+            .unwrap()
+            .contains("Columns with no matching field: Extra.")
+    );
+    let one_file = combine(
+        &op(serde_json::json!({"op": "mailMerge", "oneFile": true})),
+        files(),
+        |_| {},
+    )
+    .unwrap();
+    assert_eq!(one_file.files.len(), 1);
+    let t = reopen(&one_file.files[0].1, 2, "merged");
+    assert!(
+        t[0].contains("Asha Rao") && t[1].contains("Ravi, Jr"),
+        "{t:?}"
+    );
+    let bad = combine(
+        &op(serde_json::json!({"op": "mailMerge"})),
+        vec![
+            ("a.pdf".into(), read("one-page.pdf")),
+            ("p.csv".into(), csv.clone()),
+        ],
+        |_| {},
+    );
+    assert!(matches!(bad, Err(Error::User(_))));
+}
+
+fn base64_of(b: &[u8]) -> String {
+    use base64::Engine as _;
+    base64::engine::general_purpose::STANDARD.encode(b)
+}

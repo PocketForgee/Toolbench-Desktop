@@ -644,6 +644,15 @@ fn term_spans(s: &[char], term: &str, case: bool) -> Vec<(usize, usize)> {
 }
 
 /// What to black out on each page (page space boxes), found in PDFium's characters.
+/// Boxes (page space, per page) round every match of `terms`.
+pub(crate) fn find_boxes(
+    b: &[u8],
+    terms: &[String],
+    case: bool,
+) -> Result<Vec<Vec<[f32; 4]>>, Error> {
+    redaction_boxes(b, terms, false, false, false, case)
+}
+
 fn redaction_boxes(
     b: &[u8],
     terms: &[String],

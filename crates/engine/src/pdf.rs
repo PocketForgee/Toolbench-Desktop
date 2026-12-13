@@ -263,6 +263,42 @@ pub enum Op {
         first: bool,
     },
     Compare,
+    /// Page sizes as seen, form fields with their boxes, and bookmarks, as JSON (the studios' map).
+    Describe,
+    /// Where `query` is on each page, as JSON boxes in seen points.
+    Find {
+        query: String,
+        #[serde(default)]
+        case: bool,
+    },
+    /// Form values by field name; `flatten` makes them part of the page.
+    Fill {
+        values: std::collections::BTreeMap<String, String>,
+        #[serde(default)]
+        flatten: bool,
+    },
+    AddFields {
+        fields: Vec<crate::pdfe::NewField>,
+    },
+    /// Marks from the editor drawn into the pages, or added as annotations.
+    Draw {
+        items: Vec<crate::pdfe::Item>,
+        #[serde(default)]
+        annots: bool,
+    },
+    /// The pages in a new order, each turned; page 0 is a blank page.
+    Arrange {
+        pages: Vec<crate::pdfe::Place>,
+    },
+    /// A PDF form and a CSV: one filled copy per row, named by the `name` column.
+    MailMerge {
+        #[serde(default)]
+        name: String,
+        #[serde(default)]
+        one_file: bool,
+        #[serde(default)]
+        keep_form: bool,
+    },
     /// A document (text, Markdown, HTML, EPUB, Word, PowerPoint, Excel) laid out as a PDF; `from` empty picks by file type.
     ToPdf {
         #[serde(default)]
@@ -345,6 +381,7 @@ impl Op {
                 | Op::Bates { .. }
                 | Op::Overlay { .. }
                 | Op::Compare
+                | Op::MailMerge { .. }
         )
     }
 }
@@ -599,7 +636,7 @@ pub(crate) fn flatten(d: &mut Document) -> Result<(ObjectId, Vec<ObjectId>), Err
     Ok((root, ids))
 }
 
-fn set_kids(d: &mut Document, root: ObjectId, ids: &[ObjectId]) -> Result<(), Error> {
+pub(crate) fn set_kids(d: &mut Document, root: ObjectId, ids: &[ObjectId]) -> Result<(), Error> {
     for &id in ids {
         d.get_dictionary_mut(id)
             .map_err(lo)?
@@ -677,7 +714,7 @@ pub fn parse_pages(s: &str, n: usize) -> Result<Vec<usize>, Error> {
 }
 
 /// The document with only these pages (indexes from 0, repeats allowed), in this order.
-fn keep(d: &mut Document, picks: &[usize]) -> Result<(), Error> {
+pub(crate) fn keep(d: &mut Document, picks: &[usize]) -> Result<(), Error> {
     let (root, ids) = flatten(d)?;
     let mut used = HashSet::new();
     let mut out = Vec::with_capacity(picks.len());
@@ -1317,7 +1354,7 @@ pub(crate) fn wrap_content(
     Ok(())
 }
 
-fn blank_page(d: &mut Document, like: ObjectId) -> ObjectId {
+pub(crate) fn blank_page(d: &mut Document, like: ObjectId) -> ObjectId {
     let b = page_box(d, like);
     let rot = rotation(d, like);
     d.add_object(dictionary! { "Type" => "Page", "MediaBox" => box_obj(b), "Rotate" => rot, "Resources" => Dictionary::new() })
@@ -2130,6 +2167,12 @@ pub fn each(op: &Op, name: &str, b: &[u8]) -> Result<Out, Error> {
         op if op.converts() => crate::pdfc::each(op, name, b),
         op if op.marks() => crate::pdfm::each(op, name, b),
         Op::ToPdf { .. } => crate::pdfin::each(op, name, b),
+        Op::Describe
+        | Op::Find { .. }
+        | Op::Fill { .. }
+        | Op::AddFields { .. }
+        | Op::Draw { .. }
+        | Op::Arrange { .. } => crate::pdfe::each(op, name, b),
         Op::Unlock { password } => {
             // lopdf opens files that only limit printing or copying by itself; they count as locked too.
             let was = Document::load_mem(b)
@@ -2553,6 +2596,7 @@ pub fn combine(
         Op::Bates { .. } | Op::Overlay { .. } | Op::Compare => {
             crate::pdfm::combine(op, files, tick)
         }
+        Op::MailMerge { .. } => crate::pdfe::combine(op, files, tick),
         Op::Merge { name, bookmarks } => {
             if files.len() < 2 {
                 return user("Pick two or more PDFs to merge.");
