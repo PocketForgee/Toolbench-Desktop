@@ -5,6 +5,8 @@ import { androidTools, byId, DESC, groups, hue, loadKeywords, metaOf, ORDER } fr
 import { fmtInt, relTime, type Grouping } from "../core/format";
 import { search } from "../core/search";
 import { useApp, type ThemePref } from "../core/store";
+import { db, type DocMeta } from "../core/db";
+import { BackupRows } from "./backup";
 import type { CatalogTool, Category } from "../core/types";
 import { CAT_ICON } from "../design/icons";
 import { Button, Card, Chip, Dot, DropArea, Empty, List, ListRow, Section, Segmented, Tile } from "../ui/kit";
@@ -327,14 +329,16 @@ function IconBack() {
 }
 
 // ---------- Library ----------
-type Tab = "recent" | "pinned" | "pipelines";
+type Tab = "recent" | "pinned" | "pipelines" | "files";
 export function Library({ tab = "recent" }: { tab?: Tab }) {
   const navigate = useNavigate();
   const { recents, pins, pipelines, clearRecents } = useApp();
   const open = useOpenTool();
   const rec = recents.filter((r) => byId.has(r.id));
   let body: React.ReactNode;
-  if (tab === "pinned") {
+  if (tab === "files") {
+    body = <YourFiles />;
+  } else if (tab === "pinned") {
     const ids = pins.filter((id) => byId.has(id));
     body = (
       <Card>
@@ -447,6 +451,7 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
               ["recent", "Recent"],
               ["pinned", "Pinned"],
               ["pipelines", "Pipelines"],
+              ["files", "Your files"],
             ]}
             onChange={(t) => navigate({ to: "/library", search: { tab: t }, replace: true })}
           />
@@ -454,6 +459,58 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
         {body}
       </main>
     </>
+  );
+}
+
+/** Every studio document (notes, boards, designs), newest first; tap to open it in its tool. */
+function YourFiles() {
+  const [list, setList] = useState<DocMeta[] | null>(null);
+  const [tick, setTick] = useState(0);
+  const navigate = useNavigate();
+  useEffect(() => {
+    let live = true;
+    void db.docList(null).then((l) => live && setList(l));
+    return () => {
+      live = false;
+    };
+  }, [tick]);
+  const docs = (list ?? []).filter((d) => byId.has(d.tool));
+  return (
+    <Card>
+      {list && !docs.length ? (
+        <Empty title="Nothing made yet">Notes, boards, diagrams and designs you make in studios show up here</Empty>
+      ) : (
+        <List>
+          {docs.map((d) => (
+            <li key={d.id} style={{ display: "flex", alignItems: "center" }}>
+              <button
+                type="button"
+                className="row"
+                style={{ flex: 1, textAlign: "left", padding: "12px 16px" }}
+                onClick={() => void navigate({ to: "/tool/$id", params: { id: d.tool }, search: { doc: d.id } })}
+              >
+                <strong>{d.title}</strong>
+                <br />
+                <span className="s">
+                  {byId.get(d.tool)!.name} · {relTime(d.updated)}
+                </span>
+              </button>
+              <Button
+                aria-label={`Delete ${d.title}`}
+                onClick={async () => {
+                  if (await confirmBox(`Delete “${d.title}”?`, "It can't be brought back.", "Delete")) {
+                    await db.docDelete(d.id);
+                    setTick((t) => t + 1);
+                  }
+                }}
+              >
+                Delete
+              </Button>
+            </li>
+          ))}
+        </List>
+      )}
+    </Card>
   );
 }
 
@@ -526,6 +583,7 @@ export function Settings() {
                   }}
                 />
               </li>
+              <BackupRows />
             </List>
           </Card>
         </Section>

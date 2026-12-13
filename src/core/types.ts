@@ -131,6 +131,39 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   inspect?: { accept: string[]; exts: string[]; hint: string };
   /** Tracker: what one series is and how a day is recorded. */
   tracker?: { kind: "check" | "number"; series: string; add: string; unit?: string; days: number };
+  /** Log studios (src/studios/kit/LogStudio.tsx): dated records with fields, a chart and a summary. */
+  log?: LogSpec;
+}
+
+export interface LogField {
+  key: string;
+  label: string;
+  type: "number" | "text" | "select" | "toggle";
+  unit?: string;
+  choices?: [string, string][];
+  min?: number;
+  max?: number;
+  step?: number;
+  required?: boolean;
+  placeholder?: string;
+}
+export type LogRecord = { id: number; at: number; data: Record<string, string | number | boolean> };
+export interface LogSpec {
+  /** One record, as people say it: "reading", "workout", "payment". */
+  noun: string;
+  fields: LogField[];
+  /** Numeric fields drawn as lines over time. */
+  chart?: { keys: string[]; unit?: string };
+  /** Lines above the list ("Average", "This month"…), from every record. */
+  summary?(recs: LogRecord[], now: number): [string, string][];
+  /** One line describing a record in the list. */
+  line?(r: LogRecord): string;
+  /** A note for each record that needs attention, e.g. "High" for a blood pressure reading. */
+  flag?(r: LogRecord): string | null;
+  /** Health and money logs: say once that nothing leaves the phone and this isn't advice. */
+  note?: string;
+  /** Values worked out from the form before saving (a reading in one unit for the chart). */
+  derive?(data: LogRecord["data"]): LogRecord["data"];
 }
 
 export interface FileSpec {

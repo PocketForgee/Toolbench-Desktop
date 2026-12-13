@@ -79,8 +79,8 @@ const routes = [
   createRoute({
     getParentRoute: () => root,
     path: "/library",
-    validateSearch: (s: Record<string, unknown>): { tab?: "recent" | "pinned" | "pipelines" } =>
-      s.tab === "pinned" || s.tab === "pipelines" || s.tab === "recent" ? { tab: s.tab } : {},
+    validateSearch: (s: Record<string, unknown>): { tab?: "recent" | "pinned" | "pipelines" | "files" } =>
+      s.tab === "pinned" || s.tab === "pipelines" || s.tab === "recent" || s.tab === "files" ? { tab: s.tab } : {},
     component: function LibraryRoute() {
       return <Library tab={libraryRoute.useSearch().tab} />;
     },
@@ -89,6 +89,8 @@ const routes = [
   createRoute({
     getParentRoute: () => root,
     path: "/tool/$id",
+    // A studio document to open (Library → Your files); the studio reads it from the address.
+    validateSearch: (s: Record<string, unknown>): { doc?: string } => (typeof s.doc === "string" ? { doc: s.doc } : {}),
     component: function ToolRoute() {
       const { id } = toolRoute.useParams();
       return <ToolScreen key={id} id={id} />;

@@ -32,6 +32,14 @@
   "catch-up contributions",
   "401k growth"
  ],
+ "50-30-20-budget-planner": [
+  "50 30 20 rule",
+  "budget rule",
+  "needs wants savings",
+  "budget split",
+  "salary budget",
+  "monthly budget plan"
+ ],
  "7z-extractor": [
   "7zip",
   "7-zip",
@@ -486,6 +494,22 @@
   "bitonal image",
   "stencil effect"
  ],
+ "blood-pressure-log": [
+  "blood pressure log",
+  "bp tracker",
+  "hypertension diary",
+  "systolic diastolic",
+  "bp chart",
+  "pulse log"
+ ],
+ "blood-sugar-log": [
+  "blood sugar log",
+  "glucose log",
+  "diabetes diary",
+  "sugar level tracker",
+  "mg/dl mmol/l",
+  "fasting sugar"
+ ],
  "blur-and-redact": [
   "redact image",
   "black out text in photo",
@@ -687,6 +711,14 @@
   "camelcase",
   "snake case",
   "capitalize"
+ ],
+ "cash-book-ledger": [
+  "cash book",
+  "ledger",
+  "khata",
+  "money in money out",
+  "shop accounts",
+  "daily cash register"
  ],
  "cash-flow-forecast": [
   "cash flow forecast",
@@ -1042,6 +1074,14 @@
   "thumbnail sheet",
   "photo overview page",
   "proof sheet"
+ ],
+ "content-calendar-planner": [
+  "content calendar",
+  "social media planner",
+  "post schedule",
+  "editorial calendar",
+  "content plan",
+  "posting plan"
  ],
  "contrast-checker": [
   "contrast checker",
@@ -2302,6 +2342,14 @@
   "glass card",
   "blur background",
   "css glass"
+ ],
+ "goal-and-okr-tracker": [
+  "goal tracker",
+  "okr tracker",
+  "objectives and key results",
+  "progress check-in",
+  "quarterly goals",
+  "key result"
  ],
  "gold-purity-and-value-karat": [
   "gold value calculator",
@@ -3658,6 +3706,14 @@
   "internal temperature",
   "meat thermometer"
  ],
+ "medicine-schedule-planner": [
+  "medicine schedule",
+  "pill planner",
+  "medication timetable",
+  "dose times",
+  "tablet schedule",
+  "prescription schedule"
+ ],
  "meeting-cost-calculator": [
   "meeting cost",
   "cost of a meeting",
@@ -3804,6 +3860,14 @@
   "make a solution",
   "mass to molarity",
   "stock solution"
+ ],
+ "monthly-budget-tracker": [
+  "budget tracker",
+  "expense tracker",
+  "monthly budget",
+  "spending log",
+  "income and expenses",
+  "money manager"
  ],
  "moon-phase-calendar": [
   "moon phase",
@@ -4083,6 +4147,14 @@
   "data lake file",
   "pandas parquet",
   "view parquet"
+ ],
+ "party-food-quantity-planner": [
+  "party food calculator",
+  "how much food per person",
+  "catering quantities",
+  "food for guests",
+  "party planning",
+  "drinks per guest"
  ],
  "pascalcase": [
   "pascalcase",
@@ -4439,6 +4511,14 @@
   "quartile",
   "p95",
   "what percentile"
+ ],
+ "period-tracker-local": [
+  "period tracker",
+  "menstrual cycle",
+  "cycle length",
+  "next period",
+  "period calendar",
+  "private period app"
  ],
  "periodic-table": [
   "periodic table",
@@ -5285,6 +5365,14 @@
   "mcmxc",
   "roman numeral converter"
  ],
+ "room-area-planner": [
+  "room area",
+  "floor area calculator",
+  "carpet area",
+  "square feet of house",
+  "square metres rooms",
+  "flooring area"
+ ],
  "rot13": [
   "rot13",
   "rot47",
@@ -5916,6 +6004,14 @@
   "join screenshots vertically",
   "combine chat screenshots"
  ],
+ "stock-and-inventory-tracker": [
+  "inventory tracker",
+  "stock register",
+  "stock in stock out",
+  "shop inventory",
+  "low stock",
+  "inventory value"
+ ],
  "stock-average-calculator": [
   "stock average",
   "average down",
@@ -5975,6 +6071,14 @@
   "vlsm",
   "cidr split",
   "subnet planner"
+ ],
+ "subscription-cost-tracker": [
+  "subscription tracker",
+  "recurring payments",
+  "streaming costs",
+  "monthly subscriptions",
+  "renewal dates",
+  "cancel subscriptions"
  ],
  "subtitle-editor-srt-vtt": [
   "subtitle editor",
@@ -6357,6 +6461,14 @@
   "test tone",
   "hearing test",
   "hz generator"
+ ],
+ "travel-budget-planner": [
+  "travel budget",
+  "trip expenses",
+  "holiday budget",
+  "travel expense tracker",
+  "trip spending",
+  "vacation cost"
  ],
  "triangle-solver": [
   "triangle solver",
@@ -6825,6 +6937,14 @@
   "tola to grams",
   "stone to kg"
  ],
+ "weight-log-with-chart": [
+  "weight log",
+  "weight tracker",
+  "weight chart",
+  "weigh in",
+  "weight loss tracker",
+  "body weight diary"
+ ],
  "weighted-average": [
   "weighted average",
   "weighted mean",
@@ -6933,6 +7053,14 @@
   "exclude weekends",
   "holidays",
   "workdays"
+ ],
+ "workout-log": [
+  "workout log",
+  "gym log",
+  "exercise diary",
+  "training log",
+  "sets and reps",
+  "lifting tracker"
  ],
  "world-clock": [
   "world clock",

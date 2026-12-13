@@ -483,3 +483,27 @@ One entry per working session, newest at the bottom: what was built, what was de
   - Verify and the 16 KB alignment check pass.
   - File: `out/ToolKit-0.1.0-phase8-arm64-release-testsigned.apk`. Log: `D:\dev\build-phase8.log`.
   - **Not yet checked on a phone (the user tests):** FFmpeg running from nativeLibraryDir, MediaCodec H.264, the screen recorder service, mic permission prompts, and the thermal/time run in PHASE-08.
+
+## 2026-12-14 · Phase 9, step 0 (studio kit) and batch 1 (trackers)
+
+**Studio kit (`src/studios/kit/`)**
+- SQLite migration 2 adds the `docs` table (versioned JSON documents) and the `records` table (dated log entries). Both have engine tests, including a v1 → v2 upgrade test.
+- Commands: `doc_list`, `doc_get`, `doc_put`, `doc_delete`, `rec_list`, `rec_put`, `rec_delete`.
+- `useDoc` autosaves 400 ms after the last edit. It also saves at once on `visibilitychange`, on `pagehide` and when you leave the screen; Android's onPause hides the WebView.
+- `History` keeps 100 undo steps. Quick edits to the same field merge into one step.
+- `DocStudio` lists documents with new, copy, export as JSON, import and delete. Library has a new "Your files" tab; tapping a document opens it in its tool (`/tool/$id?doc=`).
+- **Backup:** Settings → Back up all data / Restore. Everything except recents goes into one file in the Encrypt File format (Argon2id and AES-256-GCM). Restore runs in one transaction, so a wrong password or a damaged file changes nothing.
+  - Engine test: a round trip with 1,000 records and 50 documents comes back byte-identical.
+- No new crates.
+
+**Trackers (16)**
+- 13 log studios on `LogStudio`: add, edit and delete entries, a line chart, a summary and CSV export.
+  - Workout, Weight, Blood Pressure (AHA flags), Blood Sugar (mg/dL or mmol/L; ADA flags), Period (average of the last six cycles; gaps over 60 or under 15 days are left out), Medicine Schedule (today's doses).
+  - Monthly Budget, Subscriptions (cost a month and a year, next renewal), Cash Book, Stock & Inventory, Goal & OKR, Content Calendar, Travel Budget.
+- 3 planners as calculators: 50/30/20, Party Food Quantity, Room Area.
+- Tests: `tests/log-tools.test.ts` (13) and `tests/studio-kit.test.ts` (5).
+
+**Deferred from the plan**
+- The Medicine Schedule's local notifications need tauri-plugin-notification, plus the POST_NOTIFICATIONS and exact-alarm permissions. They come with the device tools batch.
+- The Period Tracker's optional biometric lock also comes with the device tools batch.
+- The data-loss kill test (`adb shell am kill`) is for the user to run on the phone.
