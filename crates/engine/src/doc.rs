@@ -413,6 +413,91 @@ pub(crate) fn pdf_text(s: &str) -> String {
     h
 }
 
+/// The ToUnicode CMap: glyph ids back to the characters they draw, so text can be copied.
+fn to_unicode(used: &BTreeMap<u16, char>) -> String {
+    let mut cmap = String::from(
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange\n",
+    );
+    let pairs: Vec<_> = used.iter().filter(|(g, _)| **g != 0).collect();
+    for chunk in pairs.chunks(100) {
+        let _ = writeln!(cmap, "{} beginbfchar", chunk.len());
+        for (g, c) in chunk {
+            let mut u = String::new();
+            for x in c.encode_utf16(&mut [0; 2]) {
+                let _ = write!(u, "{x:04X}");
+            }
+            let _ = writeln!(cmap, "<{g:04X}> <{u}>");
+        }
+        cmap.push_str("endbfchar\n");
+    }
+    cmap.push_str("endcmap CMapName currentdict /CMap defineresource pop end end");
+    cmap
+}
+
+/// Embeds Inter (0 regular, 1 semibold) in a lopdf document, subset to the `used` glyphs, as a Type0
+/// font with Identity-H: text is shown as 4-digit hex glyph ids.
+pub(crate) fn embed_font(
+    d: &mut lopdf::Document,
+    k: usize,
+    used: &BTreeMap<u16, char>,
+) -> Result<lopdf::ObjectId, Error> {
+    use lopdf::{Object, Stream, dictionary};
+    let f = &faces()?[k];
+    let s = 1000.0 / f.upem;
+    let name = Object::Name(NAMES[k].as_bytes().to_vec());
+    let mut w = Vec::new();
+    for g in used.keys() {
+        w.push(Object::Integer(*g as i64));
+        w.push(Object::Array(vec![Object::Integer(
+            (*f.adv.get(*g as usize).unwrap_or(&0) as f32 * s).round() as i64,
+        )]));
+    }
+    let program = f.subset(&used.keys().copied().collect());
+    let mut file = Stream::new(dictionary! { "Length1" => program.len() as i64 }, program);
+    let _ = file.compress();
+    let file = d.add_object(file);
+    let b = f
+        .bbox
+        .map(|v| Object::Integer((v as f32 * s).round() as i64));
+    let desc = d.add_object(dictionary! {
+        "Type" => "FontDescriptor",
+        "FontName" => name.clone(),
+        "Flags" => 32,
+        "FontBBox" => b.to_vec(),
+        "ItalicAngle" => 0,
+        "Ascent" => (f.ascent * s).round() as i64,
+        "Descent" => (f.descent * s).round() as i64,
+        "CapHeight" => (f.cap * s).round() as i64,
+        "StemV" => if k == 1 { 120 } else { 80 },
+        "FontFile2" => file,
+    });
+    let cid = d.add_object(dictionary! {
+        "Type" => "Font",
+        "Subtype" => "CIDFontType2",
+        "BaseFont" => name.clone(),
+        "CIDSystemInfo" => dictionary! {
+            "Registry" => Object::string_literal("Adobe"),
+            "Ordering" => Object::string_literal("Identity"),
+            "Supplement" => 0,
+        },
+        "FontDescriptor" => desc,
+        "CIDToGIDMap" => "Identity",
+        "DW" => 1000,
+        "W" => w,
+    });
+    let mut tu = Stream::new(lopdf::Dictionary::new(), to_unicode(used).into_bytes());
+    let _ = tu.compress();
+    let tu = d.add_object(tu);
+    Ok(d.add_object(dictionary! {
+        "Type" => "Font",
+        "Subtype" => "Type0",
+        "BaseFont" => name,
+        "Encoding" => "Identity-H",
+        "DescendantFonts" => vec![Object::Reference(cid)],
+        "ToUnicode" => tu,
+    }))
+}
+
 /// The five objects of an embedded font, numbered from `first`: Type0, CIDFont, descriptor, file, ToUnicode.
 pub(crate) fn font_objects(
     k: usize,
@@ -431,22 +516,7 @@ pub(crate) fn font_objects(
         );
     }
     let program = f.subset(&used.keys().copied().collect());
-    let mut cmap = String::from(
-        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange\n",
-    );
-    let pairs: Vec<_> = used.iter().filter(|(g, _)| **g != 0).collect();
-    for chunk in pairs.chunks(100) {
-        let _ = writeln!(cmap, "{} beginbfchar", chunk.len());
-        for (g, c) in chunk {
-            let mut u = String::new();
-            for x in c.encode_utf16(&mut [0; 2]) {
-                let _ = write!(u, "{x:04X}");
-            }
-            let _ = writeln!(cmap, "<{g:04X}> <{u}>");
-        }
-        cmap.push_str("endbfchar\n");
-    }
-    cmap.push_str("endcmap CMapName currentdict /CMap defineresource pop end end");
+    let cmap = to_unicode(used);
     let b = f.bbox.map(|v| (v as f32 * s).round());
     Ok(vec![
         format!(

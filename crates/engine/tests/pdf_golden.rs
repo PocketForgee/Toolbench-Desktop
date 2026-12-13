@@ -773,3 +773,146 @@ fn office_files_hold_the_content() {
     }
     assert!(zip_text(&p.files[0].1, "ppt/presentation.xml").contains("r:id=\"rId6\""));
 }
+
+#[test]
+fn marks_land_on_every_page() {
+    let mark = |text: &str, at: &str| serde_json::json!({"text": text, "at": at, "size": 10});
+    for name in GOOD {
+        let b = read(name);
+        let before = texts(&b, "").unwrap();
+        let n = before.len();
+        // Page numbers and a footer, read back on each page as seen (turned pages included).
+        let out = one(
+            &op(
+                serde_json::json!({"op": "stamp", "marks": [mark("Page {page} of {pages}", "bc"), mark("{file}", "tl")]}),
+            ),
+            name,
+            &b,
+        );
+        let after = reopen(&out, n, &format!("{name} stamp"));
+        for (k, t) in after.iter().enumerate().take(5) {
+            assert!(
+                t.contains(&format!("Page {} of {n}", k + 1)),
+                "{name} p{}: {t:.200}",
+                k + 1
+            );
+            assert!(t.contains(name.trim_end_matches(".pdf")), "{name}");
+        }
+        // A watermark tagged as one comes off again, leaving the page's own text.
+        let wm = one(
+            &op(
+                serde_json::json!({"op": "stamp", "pages": "1", "marks": [{"text": "CONFIDENTIAL", "size": 60, "angle": 45, "opacity": 0.2, "role": "watermark"}]}),
+            ),
+            name,
+            &b,
+        );
+        assert!(
+            texts(&wm, "").unwrap()[0].contains("CONFIDENTIAL"),
+            "{name}"
+        );
+        let clean = one(&op(serde_json::json!({"op": "unwatermark"})), name, &wm);
+        assert_eq!(reopen(&clean, n, &format!("{name} unwatermark")), before);
+        // Bookmarks written and read back.
+        let bm = one(
+            &op(serde_json::json!({"op": "bookmarks", "outline": "Start | 1\n  Inside | 1"})),
+            name,
+            &b,
+        );
+        let t = each(&op(serde_json::json!({"op": "bookmarks"})), name, &bm)
+            .unwrap()
+            .text
+            .unwrap();
+        assert!(t.starts_with("Start | 1\n  Inside | 1"), "{name}: {t}");
+    }
+}
+
+#[test]
+fn marks_across_files_and_secure_redaction() {
+    // Bates numbers run on from file to file.
+    let files = vec![
+        ("a.pdf".to_string(), read("bookmarks.pdf")),
+        ("b.pdf".to_string(), read("one-page.pdf")),
+    ];
+    let out = combine(&op(serde_json::json!({"op": "bates", "prefix": "ABC", "start": 1, "digits": 6, "at": "br", "size": 9})), files, |_| {}).unwrap();
+    assert_eq!(out.files.len(), 2);
+    assert!(texts(&out.files[0].1, "").unwrap()[5].contains("ABC000006"));
+    assert!(texts(&out.files[1].1, "").unwrap()[0].contains("ABC000007"));
+    assert_eq!(
+        out.text.unwrap(),
+        "a.pdf: ABC000001 – ABC000006\nb.pdf: ABC000007 – ABC000007"
+    );
+    // A letterhead under every page: its text joins each page's.
+    let head = engine::doc::render(
+        &serde_json::from_value(
+            serde_json::json!({"blocks": [{"type": "text", "text": "Acme Letterhead"}]}),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let out = combine(
+        &op(serde_json::json!({"op": "overlay", "under": true})),
+        vec![
+            ("doc.pdf".into(), read("mixed-sizes.pdf")),
+            ("head.pdf".into(), head),
+        ],
+        |_| {},
+    )
+    .unwrap();
+    let t = reopen(&out.files[0].1, 4, "overlay");
+    assert!(t.iter().all(|p| p.contains("Acme Letterhead")), "{t:?}");
+    // Compare: one changed page is found.
+    let five = read("bookmarks.pdf");
+    let changed = each(&op(serde_json::json!({"op": "stamp", "pages": "3", "marks": [{"text": "Added line", "at": "tc"}]})), "x.pdf", &five).unwrap().files.remove(0).1;
+    let t = combine(
+        &op(serde_json::json!({"op": "compare"})),
+        vec![
+            ("old.pdf".into(), five.clone()),
+            ("new.pdf".into(), changed),
+        ],
+        |_| {},
+    )
+    .unwrap()
+    .text
+    .unwrap();
+    assert!(
+        t.contains("Page 3\n+ Added line") && t.contains("Text differs on 1 page."),
+        "{t}"
+    );
+    let t = combine(
+        &op(serde_json::json!({"op": "compare"})),
+        vec![("a.pdf".into(), five.clone()), ("b.pdf".into(), five)],
+        |_| {},
+    )
+    .unwrap()
+    .text
+    .unwrap();
+    assert!(t.contains("The text is the same on every page."), "{t}");
+    // Redaction: the word is gone from the text layer, the rest of the document stays text.
+    let b = read("bookmarks.pdf");
+    let before = texts(&b, "").unwrap();
+    let word = before[1]
+        .split_whitespace()
+        .find(|w| w.len() > 4)
+        .unwrap()
+        .to_string();
+    let out = each(
+        &op(serde_json::json!({"op": "redact", "terms": word, "clean": true})),
+        "bookmarks.pdf",
+        &b,
+    )
+    .unwrap();
+    let after = reopen(&out.files[0].1, 6, "redact");
+    assert!(
+        after.iter().all(|t| !t.contains(&word)),
+        "{word} still in {after:?}"
+    );
+    assert!(out.text.unwrap().starts_with("Blacked out"));
+    assert!(matches!(
+        each(
+            &op(serde_json::json!({"op": "redact", "terms": "zzzqqq"})),
+            "one-page.pdf",
+            &read("one-page.pdf")
+        ),
+        Err(Error::User(_))
+    ));
+}

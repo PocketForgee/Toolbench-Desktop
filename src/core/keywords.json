@@ -60,12 +60,33 @@
   "photo caption bar",
   "label a photo"
  ],
+ "add-date-to-pdf": [
+  "add date to pdf",
+  "date stamp pdf",
+  "stamp today's date on pdf",
+  "pdf date stamp",
+  "put date on document"
+ ],
+ "add-letterhead-overlay-pdf": [
+  "add letterhead to pdf",
+  "overlay pdf on pdf",
+  "pdf background template",
+  "print on letterhead pdf",
+  "stamp pdf with another pdf"
+ ],
  "add-margins-to-pdf": [
   "add margins to pdf",
   "pdf binding margin",
   "add white space pdf",
   "pdf border space",
   "room for notes pdf"
+ ],
+ "add-page-numbers": [
+  "add page numbers to pdf",
+  "number pdf pages",
+  "pdf page numbering",
+  "page x of y pdf",
+  "insert page numbers"
  ],
  "add-subtract-days": [
   "add days to date",
@@ -80,6 +101,13 @@
   "write on picture",
   "text on image",
   "put words on a photo"
+ ],
+ "add-watermark": [
+  "add watermark to pdf",
+  "pdf watermark text",
+  "stamp confidential on pdf",
+  "draft watermark pdf",
+  "watermark every page"
  ],
  "age-calculator": [
   "age calculator",
@@ -276,6 +304,13 @@
   "watermark many photos",
   "bulk watermark images",
   "watermark and resize"
+ ],
+ "bates-numbering": [
+  "bates numbering",
+  "bates stamp pdf",
+  "legal page numbering",
+  "number documents for discovery",
+  "sequential page ids pdf"
  ],
  "battery-life-calculator": [
   "battery life",
@@ -728,6 +763,13 @@
   "commission rate",
   "agent commission",
   "base plus commission"
+ ],
+ "compare-pdfs": [
+  "compare pdfs",
+  "pdf diff",
+  "find differences between pdfs",
+  "compare two pdf versions",
+  "what changed in pdf"
  ],
  "complex-number-calculator": [
   "complex number calculator",
@@ -3363,6 +3405,13 @@
   "fold pdf booklet",
   "zine maker pdf"
  ],
+ "pdf-bookmarks-editor": [
+  "pdf bookmarks editor",
+  "edit pdf outline",
+  "add bookmarks to pdf",
+  "pdf table of contents",
+  "pdf chapters"
+ ],
  "pdf-color-space-inspector": [
   "pdf color space",
   "is pdf cmyk or rgb",
@@ -3390,6 +3439,13 @@
   "embedded fonts check",
   "pdf missing fonts",
   "font list pdf"
+ ],
+ "pdf-header-and-footer": [
+  "pdf header and footer",
+  "add header to pdf",
+  "add footer to pdf",
+  "pdf running header",
+  "company name on every pdf page"
  ],
  "pdf-highlights-export": [
   "export pdf highlights",
@@ -4018,6 +4074,13 @@
   "monthly deposit",
   "rd interest"
  ],
+ "redact-pdf-secure": [
+  "redact pdf",
+  "black out text in pdf",
+  "remove sensitive info pdf",
+  "hide names in pdf",
+  "secure redaction"
+ ],
  "regex-escape": [
   "regex",
   "escape",
@@ -4126,6 +4189,13 @@
   "clean pdf before sharing",
   "pdf privacy",
   "delete pdf properties"
+ ],
+ "remove-pdf-watermark": [
+  "remove watermark from pdf",
+  "delete pdf watermark",
+  "pdf watermark remover",
+  "take off draft stamp",
+  "erase confidential stamp pdf"
  ],
  "remove-solid-background": [
   "remove background",

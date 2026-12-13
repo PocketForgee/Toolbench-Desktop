@@ -213,6 +213,60 @@ pub enum Op {
         pictures: bool,
     },
     Slides,
+    /// Text set on pages: watermarks, page numbers, headers and footers, dates. {page} counts from `start`.
+    Stamp {
+        marks: Vec<crate::pdfm::Mark>,
+        #[serde(default)]
+        pages: String,
+        #[serde(default = "one")]
+        start: u32,
+    },
+    Unwatermark {
+        #[serde(default)]
+        text: String,
+    },
+    /// Blacks out the words in `terms` (one a line) and, when picked, emails, phone numbers, long numbers.
+    Redact {
+        #[serde(default)]
+        terms: String,
+        #[serde(default)]
+        emails: bool,
+        #[serde(default)]
+        phones: bool,
+        #[serde(default)]
+        numbers: bool,
+        #[serde(default)]
+        case: bool,
+        #[serde(default)]
+        clean: bool,
+    },
+    /// Shows the bookmarks as text when `outline` is empty; writes them from it otherwise.
+    Bookmarks {
+        #[serde(default)]
+        outline: String,
+    },
+    /// Numbers every page of every file in turn: prefix, zero-padded number, suffix.
+    Bates {
+        #[serde(default)]
+        prefix: String,
+        #[serde(default)]
+        suffix: String,
+        start: u64,
+        digits: u32,
+        at: String,
+        size: f32,
+    },
+    /// The second file's page laid under (or over) the first file's pages.
+    Overlay {
+        under: bool,
+        #[serde(default)]
+        first: bool,
+    },
+    Compare,
+}
+
+fn one() -> u32 {
+    1
 }
 
 fn quality() -> u8 {
@@ -250,11 +304,24 @@ impl Op {
         )
     }
 
+    /// Ops done in `pdfm` one file at a time.
+    pub fn marks(&self) -> bool {
+        matches!(
+            self,
+            Op::Stamp { .. } | Op::Unwatermark { .. } | Op::Redact { .. } | Op::Bookmarks { .. }
+        )
+    }
+
     /// Ops that make one result from all the files together.
     pub fn combines(&self) -> bool {
         matches!(
             self,
-            Op::Merge { .. } | Op::Interleave { .. } | Op::Insert { .. }
+            Op::Merge { .. }
+                | Op::Interleave { .. }
+                | Op::Insert { .. }
+                | Op::Bates { .. }
+                | Op::Overlay { .. }
+                | Op::Compare
         )
     }
 }
@@ -463,7 +530,7 @@ pub(crate) fn page_box(d: &Document, id: ObjectId) -> [f32; 4] {
     }
 }
 
-fn rotation(d: &Document, id: ObjectId) -> i64 {
+pub(crate) fn rotation(d: &Document, id: ObjectId) -> i64 {
     d.get_dictionary(id)
         .ok()
         .and_then(|p| p.get(b"Rotate").ok())
@@ -472,7 +539,7 @@ fn rotation(d: &Document, id: ObjectId) -> i64 {
 }
 
 /// Width and height as the page is seen (turned by /Rotate).
-fn seen_size(d: &Document, id: ObjectId) -> (f32, f32) {
+pub(crate) fn seen_size(d: &Document, id: ObjectId) -> (f32, f32) {
     let b = page_box(d, id);
     let (w, h) = (b[2] - b[0], b[3] - b[1]);
     if rotation(d, id) % 180 == 90 {
@@ -609,14 +676,14 @@ fn keep(d: &mut Document, picks: &[usize]) -> Result<(), Error> {
 }
 
 /// Copies pages, and everything they use, from one document into another.
-struct Copier<'a> {
+pub(crate) struct Copier<'a> {
     src: &'a Document,
     map: HashMap<ObjectId, ObjectId>,
     pages: HashSet<ObjectId>,
 }
 
 impl<'a> Copier<'a> {
-    fn new(src: &'a Document) -> Self {
+    pub(crate) fn new(src: &'a Document) -> Self {
         Copier {
             src,
             map: HashMap::new(),
@@ -625,7 +692,7 @@ impl<'a> Copier<'a> {
     }
 
     /// The new page's id; pages not copied (yet) become null where something points at them.
-    fn page(
+    pub(crate) fn page(
         &mut self,
         dst: &mut Document,
         id: ObjectId,
@@ -812,7 +879,7 @@ fn outline(d: &mut Document, items: &[(String, ObjectId)]) -> Result<(), Error> 
 }
 
 /// Text for a PDF string: plain when it fits Latin-1's printable part, UTF-16 otherwise.
-fn pdf_string(s: &str) -> Object {
+pub(crate) fn pdf_string(s: &str) -> Object {
     if s.chars().all(|c| (' '..='~').contains(&c)) {
         Object::string_literal(s.as_bytes().to_vec())
     } else {
@@ -839,9 +906,9 @@ pub(crate) fn text_of(o: &Object) -> String {
 
 // ---------- drawing pages onto pages ----------
 
-type Mat = [f32; 6];
+pub(crate) type Mat = [f32; 6];
 
-fn mul(a: Mat, b: Mat) -> Mat {
+pub(crate) fn mul(a: Mat, b: Mat) -> Mat {
     // a then b: [x y 1]·a·b
     [
         a[0] * b[0] + a[1] * b[2],
@@ -854,7 +921,7 @@ fn mul(a: Mat, b: Mat) -> Mat {
 }
 
 /// From page space to the page as seen (turned by /Rotate, its visible box's corner at 0,0).
-fn seen(b: [f32; 4], rot: i64) -> Mat {
+pub(crate) fn seen(b: [f32; 4], rot: i64) -> Mat {
     let (w, h) = (b[2] - b[0], b[3] - b[1]);
     let t = [1.0, 0.0, 0.0, 1.0, -b[0], -b[1]];
     let r = match rot {
@@ -866,7 +933,7 @@ fn seen(b: [f32; 4], rot: i64) -> Mat {
     mul(t, r)
 }
 
-fn cm(m: Mat) -> String {
+pub(crate) fn cm(m: Mat) -> String {
     format!(
         "{:.4} {:.4} {:.4} {:.4} {:.3} {:.3} cm",
         m[0], m[1], m[2], m[3], m[4], m[5]
@@ -874,7 +941,7 @@ fn cm(m: Mat) -> String {
 }
 
 /// A page as a Form XObject: (id, visible box, rotation).
-fn as_form(d: &mut Document, id: ObjectId) -> Result<(ObjectId, [f32; 4], i64), Error> {
+pub(crate) fn as_form(d: &mut Document, id: ObjectId) -> Result<(ObjectId, [f32; 4], i64), Error> {
     let content = d.get_page_content(id);
     let b = page_box(d, id);
     let res = d
@@ -892,7 +959,14 @@ fn as_form(d: &mut Document, id: ObjectId) -> Result<(ObjectId, [f32; 4], i64), 
 }
 
 /// Draws a form, as its page is seen, centred and scaled to fit the cell [x, y, w, h].
-fn place(out: &mut String, name: &str, b: [f32; 4], rot: i64, cell: [f32; 4], border: bool) {
+pub(crate) fn place(
+    out: &mut String,
+    name: &str,
+    b: [f32; 4],
+    rot: i64,
+    cell: [f32; 4],
+    border: bool,
+) {
     let (w, h) = if rot % 180 == 90 {
         (b[3] - b[1], b[2] - b[0])
     } else {
@@ -1489,7 +1563,7 @@ fn set_meta(d: &mut Document, fields: [(&[u8], &str); 4]) -> Result<bool, Error>
     Ok(changed)
 }
 
-fn strip(d: &mut Document) -> Result<Vec<String>, Error> {
+pub(crate) fn strip(d: &mut Document) -> Result<Vec<String>, Error> {
     let mut gone = Vec::new();
     let info = info_dict(d);
     for (k, v) in info.iter() {
@@ -2031,6 +2105,7 @@ pub fn each(op: &Op, name: &str, b: &[u8]) -> Result<Out, Error> {
     match op {
         op if op.exports() => crate::pdfx::each(op, name, b),
         op if op.converts() => crate::pdfc::each(op, name, b),
+        op if op.marks() => crate::pdfm::each(op, name, b),
         Op::Unlock { password } => {
             // lopdf opens files that only limit printing or copying by itself; they count as locked too.
             let was = Document::load_mem(b)
@@ -2451,6 +2526,9 @@ pub fn combine(
         return user("Pick a PDF.");
     }
     match op {
+        Op::Bates { .. } | Op::Overlay { .. } | Op::Compare => {
+            crate::pdfm::combine(op, files, tick)
+        }
         Op::Merge { name, bookmarks } => {
             if files.len() < 2 {
                 return user("Pick two or more PDFs to merge.");
