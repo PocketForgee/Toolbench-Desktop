@@ -478,3 +478,8 @@ One entry per working session, newest at the bottom: what was built, what was de
     - The photo slideshow is a file tool (xfade), not a studio.
     - Remove Silence: FFmpeg 7's `silenceremove` shortens each long pause to `stop_duration`, so the option is "Shorten pauses to".
     - Screen recording takes the mic only; other apps' sound isn't recorded.
+- 2026-12-14 phase 8 APK: **21912245 bytes signed (20.9 MB)**, down from 31.41 MB. The jniLibs are now stored compressed (useLegacyPackaging, needed to run FFmpeg), so the download shrank even with FFmpeg's 12.27 MB inside. The installed size is larger, because the libraries are extracted at install. Well under the 45 MB limit.
+  - **Permissions:** CAMERA, INTERNET, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PROJECTION, FOREGROUND_SERVICE_MICROPHONE.
+  - Verify and the 16 KB alignment check pass.
+  - File: `out/ToolKit-0.1.0-phase8-arm64-release-testsigned.apk`. Log: `D:\dev\build-phase8.log`.
+  - **Not yet checked on a phone (the user tests):** FFmpeg running from nativeLibraryDir, MediaCodec H.264, the screen recorder service, mic permission prompts, and the thermal/time run in PHASE-08.
