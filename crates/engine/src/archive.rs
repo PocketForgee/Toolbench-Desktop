@@ -61,6 +61,7 @@ fn method_for(name: &str) -> CompressionMethod {
 pub fn zip_files<W: Write + Seek, R: Read>(
     out: W,
     files: impl IntoIterator<Item = Result<(String, R), Error>>,
+    password: Option<&str>,
     mut step: impl FnMut(usize) -> bool,
 ) -> Result<W, Error> {
     let mut zip = ZipWriter::new(out);
@@ -71,6 +72,11 @@ pub fn zip_files<W: Write + Seek, R: Read>(
         let opts = SimpleFileOptions::default()
             .compression_method(method_for(&name))
             .large_file(false);
+        // AES-256 (WinZip AE-2): 7-Zip, WinRAR, macOS Archive Utility (recent) and most phone apps open it.
+        let opts = match password {
+            Some(p) if !p.is_empty() => opts.with_aes_encryption(zip::AesMode::Aes256, p),
+            _ => opts,
+        };
         zip.start_file(name, opts)
             .map_err(|e| Error::Engine(e.to_string()))?;
         std::io::copy(&mut reader, &mut zip)?;
@@ -110,7 +116,7 @@ mod tests {
             )),
             Ok(("notes.txt".to_string(), Cursor::new(b"second".to_vec()))),
         ];
-        let out = zip_files(Cursor::new(Vec::new()), files, |_| true)
+        let out = zip_files(Cursor::new(Vec::new()), files, None, |_| true)
             .unwrap()
             .into_inner();
         let mut z = zip::ZipArchive::new(Cursor::new(out)).unwrap();
@@ -135,7 +141,7 @@ mod tests {
     fn cancel_stops_the_zip() {
         let files = vec![Ok(("a.txt".to_string(), Cursor::new(vec![1u8])))];
         assert!(matches!(
-            zip_files(Cursor::new(Vec::new()), files, |_| false),
+            zip_files(Cursor::new(Vec::new()), files, None, |_| false),
             Err(Error::Cancelled)
         ));
     }

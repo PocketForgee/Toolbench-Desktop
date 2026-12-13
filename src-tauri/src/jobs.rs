@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use base64::Engine as _;
-use engine::{archive, exifdate, font, image, info, layout, meta, ops, pdfw, stego, trace, Error};
+use engine::{Error, archive, exifdate, font, image, info, layout, meta, ops, pdfw, stego, trace};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
@@ -23,8 +23,13 @@ pub struct Jobs(Mutex<HashMap<u32, Arc<AtomicBool>>>);
 fn pool() -> &'static rayon::ThreadPool {
     static POOL: OnceLock<rayon::ThreadPool> = OnceLock::new();
     POOL.get_or_init(|| {
-        let n = std::thread::available_parallelism().map_or(2, |n| n.get()).clamp(1, 4);
-        rayon::ThreadPoolBuilder::new().num_threads(n).build().expect("thread pool")
+        let n = std::thread::available_parallelism()
+            .map_or(2, |n| n.get())
+            .clamp(1, 4);
+        rayon::ThreadPoolBuilder::new()
+            .num_threads(n)
+            .build()
+            .expect("thread pool")
     })
 }
 
@@ -81,9 +86,14 @@ fn open(src: &Src, cache: &Path) -> Result<File, Error> {
             return Ok(unsafe { File::from_raw_fd(fd) });
         }
         #[cfg(not(unix))]
-        return Err(Error::Engine(format!("file descriptors are Android only (fd {fd})")));
+        return Err(Error::Engine(format!(
+            "file descriptors are Android only (fd {fd})"
+        )));
     }
-    let p = src.path.as_deref().ok_or_else(|| Error::Engine("no file given".into()))?;
+    let p = src
+        .path
+        .as_deref()
+        .ok_or_else(|| Error::Engine("no file given".into()))?;
     // shortcut: only app-cache paths for now; the Windows build (phase 9) widens this to picked files.
     let real = Path::new(p).canonicalize()?;
     if !real.starts_with(cache.canonicalize()?) {
@@ -101,7 +111,9 @@ fn read_all(mut f: File) -> Result<Vec<u8>, Error> {
 /// A fresh folder for this job's outputs.
 fn out_dir(cache: &Path, job: u32) -> Result<PathBuf, Error> {
     static SEQ: AtomicU32 = AtomicU32::new(0);
-    let dir = cache.join("out").join(format!("{job}-{}", SEQ.fetch_add(1, Ordering::Relaxed)));
+    let dir = cache
+        .join("out")
+        .join(format!("{job}-{}", SEQ.fetch_add(1, Ordering::Relaxed)));
     std::fs::create_dir_all(&dir)?;
     Ok(dir)
 }
@@ -443,6 +455,176 @@ pub async fn run_job(
                     each_file(inputs, &dir, &cancel, &on_progress, |name, b| Ok((format!("{}-hidden.png", stem(name)), stego::hide(&b, message.as_bytes())?, "image/png")))
                 }
             }
+            "data" => {
+                // Tables: Excel/CSV/JSON/SQLite in, CSV/XLSX/JSON out; the CSV Studio's index, pages and queries.
+                let op: engine::data::Op = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+                if let engine::data::Op::Page { index: Some(ix), .. } = &op {
+                    inside_cache(Path::new(ix), &cache)?;
+                }
+                let files = owned(inputs)?;
+                let total = files.len();
+                let out = engine::data::run(&op, files, &dir, &cancel, |done, of| {
+                    let _ = on_progress.send(Progress { index: done.saturating_sub(1), done, total: if of == 0 { 0 } else { total }, error: None });
+                })?;
+                made(out.files, out.text)
+            }
+            "unpack" => unpack_job(inputs, &dir, &opts, &cancel, &on_progress),
+            "tar-gz" => {
+                let files = owned(inputs)?;
+                let base = opts.get("name").and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty()).unwrap_or("files");
+                let name = archive::unique_name(&format!("{base}.tar.gz"), &mut HashSet::new());
+                let path = dir.join(&name);
+                let total = files.len();
+                let w = std::io::BufWriter::new(File::create(&path)?);
+                match engine::unpack::tar_gz(w, files, &cancel, |i| {
+                    let _ = on_progress.send(Progress { index: i, done: i + 1, total, error: None });
+                }) {
+                    Ok(mut w) => w.flush()?,
+                    Err(e) => {
+                        let _ = std::fs::remove_file(&path);
+                        return Err(e);
+                    }
+                }
+                made(vec![(name, path, "application/gzip")], None)
+            }
+            "encrypt-file" | "decrypt-file" => {
+                let password = opts.get("password").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                if password.is_empty() {
+                    return Err(Error::User("Enter a password.".into()));
+                }
+                let enc = tool == "encrypt-file";
+                let total = inputs.len();
+                let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+                let mut seen = HashSet::new();
+                for (index, (name, f)) in inputs.into_iter().enumerate() {
+                    let target = if enc {
+                        format!("{name}{}", engine::files::EXT)
+                    } else {
+                        name.strip_suffix(engine::files::EXT).map_or_else(|| format!("{}-decrypted", stem(&name)), str::to_string)
+                    };
+                    let target = archive::unique_name(&target, &mut seen);
+                    let path = dir.join(&target);
+                    let r = f.and_then(|f| {
+                        let size = f.metadata()?.len();
+                        let mut w = std::io::BufWriter::new(File::create(&path)?);
+                        let rd = std::io::BufReader::new(f);
+                        if enc {
+                            engine::files::encrypt(rd, size, &mut w, &password, &cancel, |_| {})?;
+                        } else {
+                            engine::files::decrypt(rd, size, &mut w, &password, &cancel, |_| {})?;
+                        }
+                        w.flush()?;
+                        Ok(())
+                    });
+                    match r {
+                        Ok(()) => {
+                            let size = std::fs::metadata(&path)?.len();
+                            out.outputs.push(OutFile { index, path: path.to_string_lossy().into(), name: target.clone(), size, mime: mime_of(&target).into() });
+                        }
+                        Err(e) => {
+                            let _ = std::fs::remove_file(&path);
+                            match e {
+                                Error::User(m) => out.errors.push((index, m)),
+                                e => return Err(e),
+                            }
+                        }
+                    }
+                    let _ = on_progress.send(Progress { index, done: index + 1, total, error: None });
+                }
+                Ok(out)
+            }
+            "split-file" => {
+                if opts.get("mode").and_then(|v| v.as_str()) == Some("join") {
+                    let files = owned(inputs)?;
+                    let tmp = dir.join("joined.part");
+                    let mut w = std::io::BufWriter::new(File::create(&tmp)?);
+                    let stem_name = match engine::files::join(files, &mut w, &cancel) {
+                        Ok(n) => n,
+                        Err(e) => {
+                            drop(w);
+                            let _ = std::fs::remove_file(&tmp);
+                            return Err(e);
+                        }
+                    };
+                    w.flush()?;
+                    drop(w);
+                    let name = archive::unique_name(&stem_name, &mut HashSet::new());
+                    let path = dir.join(&name);
+                    std::fs::rename(&tmp, &path)?;
+                    let mime = mime_of(&name);
+                    made(vec![(name, path, mime)], None)
+                } else {
+                    let part = opts.get("part").and_then(|v| v.as_u64()).unwrap_or(0);
+                    let (name, f) = inputs.into_iter().next().ok_or_else(|| Error::User("Pick a file.".into()))?;
+                    let f = f?;
+                    let size = f.metadata()?.len();
+                    let parts = engine::files::split(&name, std::io::BufReader::new(f), size, part, &dir, &cancel)?;
+                    let n = parts.len();
+                    Ok(JobResult {
+                        outputs: parts.into_iter().map(|(name, path, size)| OutFile { index: 0, path: path.to_string_lossy().into(), name, size, mime: "application/octet-stream".into() }).collect(),
+                        errors: vec![],
+                        text: Some(format!("{n} parts. Keep them together; join them with this tool to get the file back.")),
+                    })
+                }
+            }
+            "office-clean" => {
+                let total = inputs.len();
+                let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+                let mut seen = HashSet::new();
+                let mut report = Vec::new();
+                for (index, (name, f)) in inputs.into_iter().enumerate() {
+                    match f.and_then(|f| engine::files::clean_office(&name, f)) {
+                        Ok((bytes, found)) => {
+                            let target = archive::unique_name(&name, &mut seen);
+                            let path = dir.join(&target);
+                            std::fs::write(&path, &bytes)?;
+                            report.push(if found.is_empty() { format!("{name}: no personal details were stored.") } else { format!("{name}, cleared:\n  {}", found.join("\n  ")) });
+                            out.outputs.push(OutFile { index, path: path.to_string_lossy().into(), name: target.clone(), size: bytes.len() as u64, mime: mime_of(&target).into() });
+                        }
+                        Err(Error::User(m)) => out.errors.push((index, m)),
+                        Err(e) => return Err(e),
+                    }
+                    let _ = on_progress.send(Progress { index, done: index + 1, total, error: None });
+                }
+                out.text = Some(report.join("\n\n"));
+                Ok(out)
+            }
+            "copy-as" => {
+                // Batch Rename: each input copied under the name the web view worked out.
+                let names: Vec<String> = opts.get("names").and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default();
+                if names.len() != inputs.len() {
+                    return Err(Error::Engine("one new name per file".into()));
+                }
+                let total = inputs.len();
+                let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+                let mut seen = HashSet::new();
+                for (index, ((_, f), want)) in inputs.into_iter().zip(names).enumerate() {
+                    if cancel.load(Ordering::Relaxed) {
+                        return Err(Error::Cancelled);
+                    }
+                    let name = archive::unique_name(&want, &mut seen);
+                    let path = dir.join(&name);
+                    let mut f = f?;
+                    let size = std::io::copy(&mut f, &mut std::io::BufWriter::new(File::create(&path)?))?;
+                    out.outputs.push(OutFile { index, path: path.to_string_lossy().into(), name: name.clone(), size, mime: mime_of(&name).into() });
+                    let _ = on_progress.send(Progress { index, done: index + 1, total, error: None });
+                }
+                Ok(out)
+            }
+            "hash-files" => {
+                let total = inputs.len();
+                let mut rows = Vec::new();
+                let mut errors = Vec::new();
+                for (index, (name, f)) in inputs.into_iter().enumerate() {
+                    match f.and_then(|f| Ok((f.metadata()?.len(), engine::files::hash(std::io::BufReader::new(f), &cancel)?))) {
+                        Ok((size, hash)) => rows.push(serde_json::json!({ "name": name, "size": size, "hash": hash })),
+                        Err(Error::User(m)) => errors.push((index, m)),
+                        Err(e) => return Err(e),
+                    }
+                    let _ = on_progress.send(Progress { index, done: index + 1, total, error: None });
+                }
+                Ok(JobResult { outputs: vec![], errors, text: Some(serde_json::Value::Array(rows).to_string()) })
+            }
             _ => Err(Error::Engine(format!("no engine job for {tool}"))),
         }
     })
@@ -456,20 +638,42 @@ pub async fn run_job(
 /// One file a job made: name, bytes, MIME type.
 type Part = (String, Vec<u8>, &'static str);
 
-fn write_parts(out: &mut JobResult, dir: &Path, index: usize, parts: Vec<Part>, seen: &mut HashSet<String>) -> Result<(), Error> {
+fn write_parts(
+    out: &mut JobResult,
+    dir: &Path,
+    index: usize,
+    parts: Vec<Part>,
+    seen: &mut HashSet<String>,
+) -> Result<(), Error> {
     for (n, bytes, mime) in parts {
         let n = archive::unique_name(&n, seen);
         let path = dir.join(&n);
         std::fs::write(&path, &bytes)?;
-        out.outputs.push(OutFile { index, path: path.to_string_lossy().into(), name: n, size: bytes.len() as u64, mime: mime.into() });
+        out.outputs.push(OutFile {
+            index,
+            path: path.to_string_lossy().into(),
+            name: n,
+            size: bytes.len() as u64,
+            mime: mime.into(),
+        });
     }
     Ok(())
 }
 
 /// PDF ops (crates/engine/src/pdf.rs): one result from all files (merge), or each file in parallel.
-fn pdf_job(op: &engine::pdf::Op, inputs: Vec<(String, Result<File, Error>)>, dir: &Path, cancel: &AtomicBool, progress: &Channel<Progress>) -> Result<JobResult, Error> {
+fn pdf_job(
+    op: &engine::pdf::Op,
+    inputs: Vec<(String, Result<File, Error>)>,
+    dir: &Path,
+    cancel: &AtomicBool,
+    progress: &Channel<Progress>,
+) -> Result<JobResult, Error> {
     let total = inputs.len();
-    let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+    let mut out = JobResult {
+        outputs: vec![],
+        errors: vec![],
+        text: None,
+    };
     let mut seen = HashSet::new();
     if op.combines() {
         let mut files = Vec::with_capacity(total);
@@ -480,7 +684,12 @@ fn pdf_job(op: &engine::pdf::Op, inputs: Vec<(String, Result<File, Error>)>, dir
             files.push((name, f.and_then(read_all)?));
         }
         let r = engine::pdf::combine(op, files, |i| {
-            let _ = progress.send(Progress { index: i, done: i + 1, total, error: None });
+            let _ = progress.send(Progress {
+                index: i,
+                done: i + 1,
+                total,
+                error: None,
+            });
         })?;
         out.text = r.text;
         write_parts(&mut out, dir, 0, r.files, &mut seen)?;
@@ -492,10 +701,24 @@ fn pdf_job(op: &engine::pdf::Op, inputs: Vec<(String, Result<File, Error>)>, dir
             .into_par_iter()
             .enumerate()
             .map(|(i, (name, file))| {
-                let r = if cancel.load(Ordering::Relaxed) { Err(Error::Cancelled) } else { file.and_then(read_all).and_then(|b| engine::pdf::each(op, &name, &b)) };
+                let r = if cancel.load(Ordering::Relaxed) {
+                    Err(Error::Cancelled)
+                } else {
+                    file.and_then(read_all)
+                        .and_then(|b| engine::pdf::each(op, &name, &b))
+                };
                 let d = done.fetch_add(1, Ordering::Relaxed) as usize + 1;
-                let error = r.as_ref().err().filter(|e| !matches!(e, Error::Cancelled)).map(|e| e.to_string());
-                let _ = progress.send(Progress { index: i, done: d, total, error });
+                let error = r
+                    .as_ref()
+                    .err()
+                    .filter(|e| !matches!(e, Error::Cancelled))
+                    .map(|e| e.to_string());
+                let _ = progress.send(Progress {
+                    index: i,
+                    done: d,
+                    total,
+                    error,
+                });
                 (i, name, r)
             })
             .collect()
@@ -515,16 +738,34 @@ fn pdf_job(op: &engine::pdf::Op, inputs: Vec<(String, Result<File, Error>)>, dir
     out.text = match texts.len() {
         0 => None,
         1 if total == 1 => texts.pop().map(|t| t.1),
-        _ => Some(texts.into_iter().map(|(n, t)| format!("## {n}\n{}", t.trim_end())).collect::<Vec<_>>().join("\n\n")),
+        _ => Some(
+            texts
+                .into_iter()
+                .map(|(n, t)| format!("## {n}\n{}", t.trim_end()))
+                .collect::<Vec<_>>()
+                .join("\n\n"),
+        ),
     };
     Ok(out)
 }
 
-fn one_output(dir: &Path, name: &str, bytes: &[u8], mime: &str, text: Option<String>) -> Result<JobResult, Error> {
+fn one_output(
+    dir: &Path,
+    name: &str,
+    bytes: &[u8],
+    mime: &str,
+    text: Option<String>,
+) -> Result<JobResult, Error> {
     let path = dir.join(name);
     std::fs::write(&path, bytes)?;
     Ok(JobResult {
-        outputs: vec![OutFile { index: 0, path: path.to_string_lossy().into(), name: name.into(), size: bytes.len() as u64, mime: mime.into() }],
+        outputs: vec![OutFile {
+            index: 0,
+            path: path.to_string_lossy().into(),
+            name: name.into(),
+            size: bytes.len() as u64,
+            mime: mime.into(),
+        }],
         errors: vec![],
         text,
     })
@@ -549,15 +790,33 @@ fn each_file(
                 if cancel.load(Ordering::Relaxed) {
                     return (i, Err(Error::Cancelled));
                 }
-                let r = file.and_then(read_all).and_then(|b| work(&name, b)).and_then(|(n, out, mime)| {
-                    let n = archive::unique_name(&n, &mut names.lock().unwrap());
-                    let path = dir.join(&n);
-                    std::fs::write(&path, &out)?;
-                    Ok(OutFile { index: i, path: path.to_string_lossy().into(), name: n, size: out.len() as u64, mime: mime.into() })
-                });
+                let r = file
+                    .and_then(read_all)
+                    .and_then(|b| work(&name, b))
+                    .and_then(|(n, out, mime)| {
+                        let n = archive::unique_name(&n, &mut names.lock().unwrap());
+                        let path = dir.join(&n);
+                        std::fs::write(&path, &out)?;
+                        Ok(OutFile {
+                            index: i,
+                            path: path.to_string_lossy().into(),
+                            name: n,
+                            size: out.len() as u64,
+                            mime: mime.into(),
+                        })
+                    });
                 let d = done.fetch_add(1, Ordering::Relaxed) as usize + 1;
-                let error = r.as_ref().err().filter(|e| !matches!(e, Error::Cancelled)).map(|e| e.to_string());
-                let _ = progress.send(Progress { index: i, done: d, total, error });
+                let error = r
+                    .as_ref()
+                    .err()
+                    .filter(|e| !matches!(e, Error::Cancelled))
+                    .map(|e| e.to_string());
+                let _ = progress.send(Progress {
+                    index: i,
+                    done: d,
+                    total,
+                    error,
+                });
                 (i, r)
             })
             .collect()
@@ -565,7 +824,11 @@ fn each_file(
     if cancel.load(Ordering::Relaxed) {
         return Err(Error::Cancelled);
     }
-    let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+    let mut out = JobResult {
+        outputs: vec![],
+        errors: vec![],
+        text: None,
+    };
     for (i, r) in results {
         match r {
             Ok(f) => out.outputs.push(f),
@@ -582,7 +845,8 @@ fn compress_images(
     cancel: &AtomicBool,
     progress: &Channel<Progress>,
 ) -> Result<JobResult, Error> {
-    let o: image::CompressOpts = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+    let o: image::CompressOpts =
+        serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
     let total = inputs.len();
     let done = AtomicU32::new(0);
     let names = Mutex::new(HashSet::new());
@@ -594,15 +858,36 @@ fn compress_images(
                 if cancel.load(Ordering::Relaxed) {
                     return (i, Err(Error::Cancelled));
                 }
-                let r = file.and_then(read_all).and_then(|bytes| image::compress(&bytes, &o)).and_then(|out| {
-                    let n = archive::unique_name(&format!("{}.{}", stem(&name), o.format.ext()), &mut names.lock().unwrap());
-                    let path = dir.join(&n);
-                    std::fs::write(&path, &out)?;
-                    Ok(OutFile { index: i, path: path.to_string_lossy().into(), name: n, size: out.len() as u64, mime: o.format.mime().into() })
-                });
+                let r = file
+                    .and_then(read_all)
+                    .and_then(|bytes| image::compress(&bytes, &o))
+                    .and_then(|out| {
+                        let n = archive::unique_name(
+                            &format!("{}.{}", stem(&name), o.format.ext()),
+                            &mut names.lock().unwrap(),
+                        );
+                        let path = dir.join(&n);
+                        std::fs::write(&path, &out)?;
+                        Ok(OutFile {
+                            index: i,
+                            path: path.to_string_lossy().into(),
+                            name: n,
+                            size: out.len() as u64,
+                            mime: o.format.mime().into(),
+                        })
+                    });
                 let d = done.fetch_add(1, Ordering::Relaxed) as usize + 1;
-                let error = r.as_ref().err().filter(|e| !matches!(e, Error::Cancelled)).map(|e| e.to_string());
-                let _ = progress.send(Progress { index: i, done: d, total, error });
+                let error = r
+                    .as_ref()
+                    .err()
+                    .filter(|e| !matches!(e, Error::Cancelled))
+                    .map(|e| e.to_string());
+                let _ = progress.send(Progress {
+                    index: i,
+                    done: d,
+                    total,
+                    error,
+                });
                 (i, r)
             })
             .collect()
@@ -610,7 +895,11 @@ fn compress_images(
     if cancel.load(Ordering::Relaxed) {
         return Err(Error::Cancelled);
     }
-    let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+    let mut out = JobResult {
+        outputs: vec![],
+        errors: vec![],
+        text: None,
+    };
     for (i, r) in results {
         match r {
             Ok(f) => out.outputs.push(f),
@@ -627,14 +916,27 @@ fn zip(
     cancel: &AtomicBool,
     progress: &Channel<Progress>,
 ) -> Result<JobResult, Error> {
-    let name = opts.get("name").and_then(|v| v.as_str()).filter(|s| !s.trim().is_empty()).unwrap_or("files");
+    let name = opts
+        .get("name")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or("files");
     let name = archive::unique_name(&format!("{}.zip", stem(name.trim())), &mut HashSet::new());
     let path = dir.join(&name);
     let total = inputs.len();
     let out = File::create(&path)?;
     let files = inputs.into_iter().map(|(n, f)| f.map(|f| (n, f)));
-    let r = archive::zip_files(out, files, |i| {
-        let _ = progress.send(Progress { index: i, done: i + 1, total, error: None });
+    let password = opts
+        .get("password")
+        .and_then(|v| v.as_str())
+        .filter(|p| !p.is_empty());
+    let r = archive::zip_files(out, files, password, |i| {
+        let _ = progress.send(Progress {
+            index: i,
+            done: i + 1,
+            total,
+            error: None,
+        });
         !cancel.load(Ordering::Relaxed)
     });
     let mut file = match r {
@@ -647,7 +949,13 @@ fn zip(
     file.flush()?;
     let size = file.metadata()?.len();
     Ok(JobResult {
-        outputs: vec![OutFile { index: 0, path: path.to_string_lossy().into(), name, size, mime: "application/zip".into() }],
+        outputs: vec![OutFile {
+            index: 0,
+            path: path.to_string_lossy().into(),
+            name,
+            size,
+            mime: "application/zip".into(),
+        }],
         errors: vec![],
         text: None,
     })
@@ -672,7 +980,11 @@ pub async fn probe_image(app: AppHandle, src: Src) -> Result<ProbeOut, String> {
         std::fs::create_dir_all(&dir)?;
         let path = dir.join(format!("{}.jpg", SEQ.fetch_add(1, Ordering::Relaxed)));
         std::fs::write(&path, &p.thumb)?;
-        Ok(ProbeOut { width: p.width, height: p.height, thumb: path.to_string_lossy().into() })
+        Ok(ProbeOut {
+            width: p.width,
+            height: p.height,
+            thumb: path.to_string_lossy().into(),
+        })
     })
     .await
     .map_err(|e| e.to_string())?
@@ -687,7 +999,11 @@ pub struct Estimate {
 
 /// Estimates from a few files; the UI scales the ratio to the whole batch.
 #[tauri::command]
-pub async fn estimate_images(app: AppHandle, files: Vec<Src>, opts: image::CompressOpts) -> Result<Estimate, String> {
+pub async fn estimate_images(
+    app: AppHandle,
+    files: Vec<Src>,
+    opts: image::CompressOpts,
+) -> Result<Estimate, String> {
     let cache = cache(&app)?;
     tauri::async_runtime::spawn_blocking(move || -> Result<Estimate, Error> {
         let inputs: Vec<Result<File, Error>> = files.iter().map(|s| open(s, &cache)).collect();
@@ -700,7 +1016,10 @@ pub async fn estimate_images(app: AppHandle, files: Vec<Src>, opts: image::Compr
                 })
                 .collect()
         });
-        Ok(Estimate { before: sizes.iter().map(|s| s.0).sum(), after: sizes.iter().map(|s| s.1).sum() })
+        Ok(Estimate {
+            before: sizes.iter().map(|s| s.0).sum(),
+            after: sizes.iter().map(|s| s.1).sum(),
+        })
     })
     .await
     .map_err(|e| e.to_string())?
@@ -712,8 +1031,22 @@ pub async fn estimate_images(app: AppHandle, files: Vec<Src>, opts: image::Compr
 pub async fn copy_to_fd(app: AppHandle, path: String, fd: i32) -> Result<(), String> {
     let cache = cache(&app)?;
     tauri::async_runtime::spawn_blocking(move || -> Result<(), Error> {
-        let mut from = open(&Src { name: String::new(), fd: None, path: Some(path) }, &cache)?;
-        let mut to = open(&Src { name: String::new(), fd: Some(fd), path: None }, &cache)?;
+        let mut from = open(
+            &Src {
+                name: String::new(),
+                fd: None,
+                path: Some(path),
+            },
+            &cache,
+        )?;
+        let mut to = open(
+            &Src {
+                name: String::new(),
+                fd: Some(fd),
+                path: None,
+            },
+            &cache,
+        )?;
         std::io::copy(&mut from, &mut to)?;
         to.sync_all()?;
         Ok(())
@@ -726,18 +1059,45 @@ pub async fn copy_to_fd(app: AppHandle, path: String, fd: i32) -> Result<(), Str
 #[tauri::command]
 pub fn write_text_fd(app: AppHandle, fd: i32, text: String) -> Result<(), String> {
     let cache = cache(&app)?;
-    let mut f = open(&Src { name: String::new(), fd: Some(fd), path: None }, &cache).map_err(|e| e.to_string())?;
-    f.write_all(text.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| e.to_string())
+    let mut f = open(
+        &Src {
+            name: String::new(),
+            fd: Some(fd),
+            path: None,
+        },
+        &cache,
+    )
+    .map_err(|e| e.to_string())?;
+    f.write_all(text.as_bytes())
+        .and_then(|_| f.sync_all())
+        .map_err(|e| e.to_string())
 }
 
 /// Raw bytes (a PNG drawn in the web view) to a file the user chose; the fd travels in a header.
 #[tauri::command]
 pub fn write_bytes_fd(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<(), String> {
     let cache = cache(&app)?;
-    let fd: i32 = request.headers().get("fd").and_then(|v| v.to_str().ok()).and_then(|v| v.parse().ok()).ok_or("no file to write to")?;
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else { return Err("expected raw bytes".into()) };
-    let mut f = open(&Src { name: String::new(), fd: Some(fd), path: None }, &cache).map_err(|e| e.to_string())?;
-    f.write_all(bytes).and_then(|_| f.sync_all()).map_err(|e| e.to_string())
+    let fd: i32 = request
+        .headers()
+        .get("fd")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse().ok())
+        .ok_or("no file to write to")?;
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("expected raw bytes".into());
+    };
+    let mut f = open(
+        &Src {
+            name: String::new(),
+            fd: Some(fd),
+            path: None,
+        },
+        &cache,
+    )
+    .map_err(|e| e.to_string())?;
+    f.write_all(bytes)
+        .and_then(|_| f.sync_all())
+        .map_err(|e| e.to_string())
 }
 
 /// Text from a picked file, for the text tools' Open file. Up to 10 MB; must be UTF-8.
@@ -749,9 +1109,14 @@ pub async fn read_text(app: AppHandle, src: Src) -> Result<String, String> {
         let mut bytes = Vec::new();
         open(&src, &cache)?.take(MAX + 1).read_to_end(&mut bytes)?;
         if bytes.len() as u64 > MAX {
-            return Err(Error::User("This file is over 10 MB. Text tools take up to 10 MB.".into()));
+            return Err(Error::User(
+                "This file is over 10 MB. Text tools take up to 10 MB.".into(),
+            ));
         }
-        let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes).to_vec();
+        let bytes = bytes
+            .strip_prefix(b"\xEF\xBB\xBF")
+            .unwrap_or(&bytes)
+            .to_vec();
         String::from_utf8(bytes).map_err(|_| Error::User("This file isn't UTF-8 text.".into()))
     })
     .await
@@ -761,7 +1126,12 @@ pub async fn read_text(app: AppHandle, src: Src) -> Result<String, String> {
 
 /// Up to 16 MB of a picked file from `offset`, as raw bytes (no JSON), for the inspect tools.
 #[tauri::command]
-pub async fn read_range(app: AppHandle, src: Src, offset: u64, len: u32) -> Result<tauri::ipc::Response, String> {
+pub async fn read_range(
+    app: AppHandle,
+    src: Src,
+    offset: u64,
+    len: u32,
+) -> Result<tauri::ipc::Response, String> {
     use std::io::{Seek, SeekFrom};
     let cache = cache(&app)?;
     tauri::async_runtime::spawn_blocking(move || -> Result<Vec<u8>, Error> {
@@ -783,4 +1153,158 @@ pub fn clear_cache(app: &AppHandle) {
         let _ = std::fs::remove_dir_all(c.join("out"));
         let _ = std::fs::remove_dir_all(c.join("thumbs"));
     }
+}
+
+/// Every input opened, or the first error.
+fn owned(inputs: Vec<(String, Result<File, Error>)>) -> Result<Vec<(String, File)>, Error> {
+    inputs.into_iter().map(|(n, f)| f.map(|f| (n, f))).collect()
+}
+
+/// Engine outputs as job results, with their sizes.
+fn made(
+    files: Vec<(String, PathBuf, &'static str)>,
+    text: Option<String>,
+) -> Result<JobResult, Error> {
+    let mut outputs = Vec::with_capacity(files.len());
+    for (name, path, mime) in files {
+        let size = std::fs::metadata(&path)?.len();
+        outputs.push(OutFile {
+            index: 0,
+            path: path.to_string_lossy().into(),
+            name,
+            size,
+            mime: mime.into(),
+        });
+    }
+    Ok(JobResult {
+        outputs,
+        errors: vec![],
+        text,
+    })
+}
+
+/// A path the web view sent back (a table index) must be one of ours.
+fn inside_cache(p: &Path, cache: &Path) -> Result<(), Error> {
+    if p.canonicalize()?.starts_with(cache.canonicalize()?) {
+        Ok(())
+    } else {
+        Err(Error::Engine("path outside the app cache".into()))
+    }
+}
+
+/// The MIME type to save a file under, from its extension.
+fn mime_of(name: &str) -> &'static str {
+    let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+    match ext.as_str() {
+        "txt" | "md" | "log" => "text/plain",
+        "csv" => "text/csv",
+        "json" => "application/json",
+        "html" | "htm" => "text/html",
+        "xml" => "text/xml",
+        "pdf" => "application/pdf",
+        "jpg" | "jpeg" => "image/jpeg",
+        "png" => "image/png",
+        "webp" => "image/webp",
+        "gif" => "image/gif",
+        "svg" => "image/svg+xml",
+        "mp3" => "audio/mpeg",
+        "m4a" => "audio/mp4",
+        "wav" => "audio/wav",
+        "mp4" => "video/mp4",
+        "zip" => "application/zip",
+        "gz" | "tgz" => "application/gzip",
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "odt" => "application/vnd.oasis.opendocument.text",
+        "ods" => "application/vnd.oasis.opendocument.spreadsheet",
+        "odp" => "application/vnd.oasis.opendocument.presentation",
+        "apk" => "application/vnd.android.package-archive",
+        _ => "application/octet-stream",
+    }
+}
+
+/// The folder an archive extracts into: "photos.tar.gz" → "photos".
+fn archive_stem(name: &str) -> &str {
+    let lower = name.to_ascii_lowercase();
+    for e in [
+        ".tar.gz", ".tar.zst", ".tgz", ".tzst", ".tar", ".zip", ".7z", ".rar", ".gz", ".zst",
+    ] {
+        if lower.ends_with(e) && name.len() > e.len() {
+            return &name[..name.len() - e.len()];
+        }
+    }
+    stem(name)
+}
+
+/// Lists archives (mode "list") or extracts each into its own folder; outputs are named "folder/path".
+fn unpack_job(
+    inputs: Vec<(String, Result<File, Error>)>,
+    dir: &Path,
+    opts: &serde_json::Value,
+    cancel: &AtomicBool,
+    progress: &Channel<Progress>,
+) -> Result<JobResult, Error> {
+    let password = opts
+        .get("password")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty());
+    let list_only = opts.get("mode").and_then(|v| v.as_str()) == Some("list");
+    let total = inputs.len();
+    let mut out = JobResult {
+        outputs: vec![],
+        errors: vec![],
+        text: None,
+    };
+    let mut listing = Vec::new();
+    let mut roots = HashSet::new();
+    for (index, (name, f)) in inputs.into_iter().enumerate() {
+        if cancel.load(Ordering::Relaxed) {
+            return Err(Error::Cancelled);
+        }
+        let r = f.and_then(|f| {
+            if list_only {
+                let entries = engine::unpack::list(&name, f, password, dir)?;
+                listing.push(serde_json::json!({ "name": name, "entries": entries }));
+                return Ok(());
+            }
+            let folder = archive::unique_name(archive_stem(&name), &mut roots);
+            let root = dir.join(&folder);
+            std::fs::create_dir_all(&root)?;
+            match engine::unpack::extract(&name, f, password, &root, cancel) {
+                Ok(written) => {
+                    for (rel, path, size) in written {
+                        let mime = mime_of(&rel);
+                        out.outputs.push(OutFile {
+                            index,
+                            path: path.to_string_lossy().into(),
+                            name: format!("{folder}/{rel}"),
+                            size,
+                            mime: mime.into(),
+                        });
+                    }
+                    Ok(())
+                }
+                Err(e) => {
+                    let _ = std::fs::remove_dir_all(&root);
+                    Err(e)
+                }
+            }
+        });
+        match r {
+            Ok(()) => {}
+            Err(Error::User(m)) => out.errors.push((index, m)),
+            Err(e) => return Err(e),
+        }
+        let _ = progress.send(Progress {
+            index,
+            done: index + 1,
+            total,
+            error: None,
+        });
+    }
+    if list_only {
+        out.text = Some(serde_json::Value::Array(listing).to_string());
+    }
+    Ok(out)
 }

@@ -77,6 +77,8 @@ class ConvertArgs {
 class SaveArgs {
     lateinit var name: String
     lateinit var mime: String
+    /** A folder under Downloads, like "photos/2024" (extracted archives keep their folders). */
+    var folder: String? = null
 }
 
 /**
@@ -215,7 +217,7 @@ class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, args.name)
                 put(MediaStore.MediaColumns.MIME_TYPE, args.mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, downloadsPath(args.folder))
             }
             val uri = activity.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                 ?: return invoke.reject("Couldn't create the file in Downloads.")
@@ -225,6 +227,14 @@ class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
         } catch (e: Exception) {
             invoke.reject("Couldn't save to Downloads.", e)
         }
+    }
+
+    /** Downloads, or a folder inside it; ".." and empty parts are dropped so nothing lands outside. */
+    private fun downloadsPath(folder: String?): String {
+        val parts = folder.orEmpty().split('/', '\\')
+            .map { it.trim().replace(Regex("[\\x00-\\x1f<>:\"|?*]"), "_") }
+            .filter { it.isNotEmpty() && it != "." && it != ".." }
+        return (listOf(Environment.DIRECTORY_DOWNLOADS) + parts).joinToString("/")
     }
 
     /** Android share sheet with plain text. The web view keeps it under the binder limit. */

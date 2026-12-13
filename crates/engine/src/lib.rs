@@ -2,9 +2,11 @@
 //! Pure Rust with no Tauri dependency, so `cargo test -p engine` runs anywhere.
 
 pub mod archive;
+pub mod data;
 pub mod db;
 pub mod doc;
 pub mod exifdate;
+pub mod files;
 pub mod font;
 pub mod frame;
 pub mod image;
@@ -23,6 +25,7 @@ pub mod pdfx;
 pub mod stamp;
 pub mod stego;
 pub mod trace;
+pub mod unpack;
 
 /// A failed tool run. `User` messages are shown as written; `Engine` ones are bugs, shown with a plain lead-in.
 #[derive(Debug)]

@@ -9,7 +9,9 @@ pub struct Store(pub Mutex<Db>);
 type R<T> = Result<T, String>;
 
 fn with<T>(s: &State<Store>, f: impl FnOnce(&Db) -> Result<T, engine::db::Error>) -> R<T> {
-    let db = s.0.lock().map_err(|_| "The data store is busy. Try again.".to_string())?;
+    let db =
+        s.0.lock()
+            .map_err(|_| "The data store is busy. Try again.".to_string())?;
     f(&db).map_err(|e| e.to_string())
 }
 

@@ -357,3 +357,41 @@ One entry per working session, newest at the bottom: what was built, what was de
   - Tests: engine 74 + golden 6 + pdf_golden 16 (forms, drawing incl. a pixel check, arrange, find, mail merge, EPUB clean-up against script/onclick/href/style, Greek/Cyrillic/maths read back); vitest 5,386 incl. `tests/latex.test.ts`. Startup JS 185.5 KB gzip.
 - 2026-12-13 phase 6 done (97/97, 786/1000 in all). **APK:** release arm64 27.83 MB unsigned / **27.89 MB signed** (phase 6a: 24.5; the rest is own engine code for marks, documents, forms/drawing, EPUB and the 12 studios; no new package). Permissions: CAMERA, INTERNET (the 4 online tools). `zipalign -c -P 16` OK, `apksigner verify` OK. `out/ToolKit-0.1.0-phase6-arm64-release-testsigned.apk` (debug key). Log `D:\dev\build-phase6.log`. Phone checks left for the user: a 500-page PDF to first page under 1 s, merging 20 PDFs within the memory cap.
 - 2026-12-13 phase 7 batch 1: 45 Data tools in TypeScript (src/tools/data/): 13 JSON (format, minify, sort keys, validate with line/column, tree viewer, schema from sample, diff by path, YAML ⇄ JSON, flatten/unflatten, escape/unescape, JSONPath with a safe filter language), 15 CSV core (analyzer, cleaner, validator, formatter, TSV/delimiter converters, column editor/splitter/merger, sort and filter, duplicates, missing values, sample/shuffle, PII masking with a stated rule list, fuzzy dedupe), and conversions/analysis (CSV ⇄ JSON, CSV/JSON → SQL INSERT, JSON → TypeScript, mock CSV/data, statistics/SD/percentile, frequency and histogram, pivot, VLOOKUP join, XML → CSV, vCard ⇄ CSV with quoted-printable, ICS → CSV). New libs: _lib/jsonx.ts, _lib/table.ts; TypeScript emitter added to jsontypes; mockRows exported from mock-json-generator. No new package (yaml was already in). 831/1000.
+- 2026-12-13 phase 7 batch 2 (engine + 33 tools): Data and Files engines and tools; 864/1000.
+  - New engine modules:
+    - `crates/engine/src/data.rs`, job `data`: CSV in any encoding (BOM, UTF-16, else UTF-8 check on the first 64 KB, else Windows-1252) and separator (sniffed); a row index every 256 rows for paging; streaming filter/sort/search into a new CSV (sort up to 2M rows); Excel/ODS ⇄ CSV/JSON/XLSX; merge by column name; split by rows/parts/column; SQL over CSVs in a scratch SQLite file (read-only statements only); SQLite viewer (copy opened read-only, `query_only`); Parquet → CSV with column types.
+    - `crates/engine/src/unpack.rs`, job `unpack`: list and extract ZIP (AES and ZipCrypto passwords), 7z, RAR, TAR, TAR.GZ, TAR.ZST, GZ, ZST. Zip-slip guard (`..`, root, drive letter: the whole archive is refused before anything is written); bomb guard (declared sizes checked first, then bytes written counted: cap 20 GB and 250× the archive above 1 GB). RAR is opened through `/proc/self/fd/N`, so it isn't copied. Job `tar-gz` creates.
+    - `crates/engine/src/files.rs`: encrypt/decrypt in an own format `UTKENC` v1 (Argon2id 64 MiB/3 passes, AES-256-GCM over 1 MiB chunks, nonce = random 7 bytes + chunk number + last-chunk flag, header as AAD, so cut, reordered or edited files fail); split into `.001` parts and join in any order; Office/ODF metadata cleaner (core/app/custom props, meta.xml, comment and tracked-change authors); BLAKE2b-256 file hash.
+    - `src-tauri/src/jobs.rs`: jobs `data`, `unpack`, `tar-gz`, `encrypt-file`, `decrypt-file`, `split-file`, `office-clean`, `hash-files`, `copy-as`; `zip-creator` takes an optional AES password. Index paths sent back by the web view must be inside the app cache.
+    - Saving keeps folders: `saveToDownloads` takes `folder` (Downloads/<archive>/<sub>, `..` and bad characters dropped); `saveFiles` splits names at `/`.
+  - Deviation from the plan: extraction goes to the app cache, then Save copies to Downloads with the folders. There's no SAF folder picker (more Kotlin, no gain for testing now). Both steps stream, but a 2 GB zip needs 2 GB of free cache space first.
+  - Tools:
+    - Data studios on a paged, virtual table (`src/studios/table/`): CSV Studio, Excel Viewer, Parquet Viewer. JSON Studio (`src/studios/json/`). The plan named TanStack Virtual and jsonpath-plus; neither was added: the table needs one fixed row height, and `_lib/jsonx.ts` already has JSONPath.
+    - Data file tools: Excel to CSV, CSV to Excel, Excel ⇄ JSON, Merge CSV, Split CSV, Query CSV with SQL, SQLite Viewer.
+    - Charts as SVG (`_lib/chart.ts`): CSV Charts and Chart Maker. The plan named uPlot; it wasn't added, because static SVG copies and saves.
+    - Files: File Inspector and File Type Detector (`_lib/filetype.ts`, 60 signatures plus ZIP-family detection), the ZIP, RAR, 7z and TAR/GZ extractors and the Archive Browser (`_lib/unpack.ts`), TAR.GZ Creator, Encrypted ZIP (AES), Encrypt/Decrypt File, File Splitter & Joiner, Office Metadata Remover, Duplicate File Finder, File Compare, File Size Analyzer, Folder Overview, Batch Rename (renamed copies), DOCX/PPTX Viewer (the engine's `toPdf` + the PDF Viewer, which now takes a custom opener).
+    - Picked files stand in for "a folder"; Android has no folder listing without the SAF tree permission.
+  - Not built: Wi-Fi File Transfer. It waits for the user's go-ahead (it opens a LAN socket).
+  - New crates (sizes are measured for the APK at the phase end):
+    - csv 1.4 (MIT/Unlicense)
+    - encoding_rs 0.8 (MIT/Apache + WHATWG)
+    - tar 0.4 (MIT/Apache)
+    - ruzstd 0.9 (MIT, pure Rust)
+    - aes-gcm 0.11 and argon2 0.6 (MIT/Apache)
+    - blake2 0.11 (MIT/Apache; already in the tree through argon2)
+    - calamine 0.40 (MIT)
+    - rust_xlsxwriter 0.106 (MIT/Apache)
+    - sevenz-rust2 0.28 (Apache-2.0)
+    - parquet 60.2 (Apache-2.0)
+      - Features: Snappy, Gzip, LZ4 and Zstd; no Arrow.
+      - Measured on a host cdylib: +1.1 MB with Zstd, +0.7 MB without, so under the 1.5 MB limit.
+      - The Zstd codec is C (zstd-sys).
+    - unrar 0.5.8: the crate is MIT/Apache and bundles the UnRAR C++ source.
+      - **UnRAR licence:** the source may be used freely, but not to rebuild RAR compression.
+      - We only extract.
+      - The licence text ships with the crate (`unrar_sys/vendor/unrar/license.txt`).
+  - `crates/engine/build.rs` links `advapi32` on Windows and `c++_static` and `c++abi` on Android, for UnRAR.
+  - Tests:
+    - engine 94 (+21): encodings and separators, the index matching a straight read, query, xlsx round trip, Excel dates, SQL over two CSVs, merge/split, SQLite read-only, Parquet, AES zip, zip slip (zip and absolute tar), zip bomb, tar.gz, 7z LZMA2, damaged archives, encryption round trip and tampering, split/join, Office metadata;
+    - vitest 5,820, including `tests/files-tools.test.ts`.
+  - Not covered by tests: RAR5 (no RAR maker here), a 500 MB CSV and a 2 GB zip on the phone.

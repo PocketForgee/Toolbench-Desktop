@@ -32,6 +32,14 @@
   "catch-up contributions",
   "401k growth"
  ],
+ "7z-extractor": [
+  "7zip",
+  "7-zip",
+  "extract 7z",
+  "open 7z",
+  "lzma",
+  "un7z"
+ ],
  "8px-grid-calculator": [
   "8px grid",
   "spacing scale",
@@ -145,6 +153,15 @@
   "android launcher icons",
   "ios app icon sizes",
   "play store icon 512"
+ ],
+ "archive-browser": [
+  "list zip",
+  "peek archive",
+  "zip contents",
+  "what's in this zip",
+  "rar contents",
+  "7z contents",
+  "tar list"
  ],
  "area-converter": [
   "area converter",
@@ -286,6 +303,14 @@
   "bulk edit photos",
   "resize crop convert many images",
   "process photos in one go"
+ ],
+ "batch-rename": [
+  "rename files",
+  "bulk rename",
+  "rename photos",
+  "number files",
+  "file names",
+  "replace in names"
  ],
  "batch-resize": [
   "batch resize",
@@ -599,6 +624,14 @@
   "count characters",
   "bytes",
   "tweet length"
+ ],
+ "chart-maker": [
+  "make a chart",
+  "graph maker",
+  "bar graph",
+  "pie chart maker",
+  "line graph",
+  "chart for slides"
  ],
  "chemical-equation-balancer": [
   "balance chemical equation",
@@ -1049,6 +1082,15 @@
   "describe data",
   "csv statistics"
  ],
+ "csv-charts": [
+  "chart from csv",
+  "graph csv",
+  "plot data",
+  "bar chart",
+  "line chart",
+  "pie chart",
+  "visualize csv"
+ ],
  "csv-cleaner": [
   "clean csv",
   "tidy csv",
@@ -1086,6 +1128,23 @@
   "lookup table",
   "xlookup",
   "match csv"
+ ],
+ "csv-studio": [
+  "csv viewer",
+  "open big csv",
+  "csv editor",
+  "filter csv",
+  "sort csv",
+  "search csv",
+  "tsv viewer"
+ ],
+ "csv-to-excel": [
+  "csv to xlsx",
+  "make excel",
+  "convert csv",
+  "tsv to excel",
+  "spreadsheet",
+  "open csv in excel"
  ],
  "csv-to-json": [
   "csv to json",
@@ -1204,6 +1263,13 @@
   "decision making",
   "prioritization matrix"
  ],
+ "decrypt-file": [
+  "decrypt",
+  "unlock file",
+  "open encrypted file",
+  "utkenc",
+  "password file"
+ ],
  "decrypt-text": [
   "decrypt text",
   "unlock text",
@@ -1313,6 +1379,13 @@
   "camera scanner",
   "scan pages with phone"
  ],
+ "docx-viewer": [
+  "open docx",
+  "word viewer",
+  "read word file",
+  "docx reader",
+  "view document offline"
+ ],
  "dot-case": [
   "dot case",
   "dot.case",
@@ -1333,6 +1406,14 @@
   "two tone image",
   "two colour effect",
   "duotone poster"
+ ],
+ "duplicate-file-finder": [
+  "duplicate files",
+  "same file twice",
+  "free space",
+  "identical photos",
+  "find copies",
+  "dedupe"
  ],
  "duplicate-pages": [
   "duplicate pdf page",
@@ -1442,6 +1523,14 @@
   "emoji list",
   "emoji meaning"
  ],
+ "encrypt-file": [
+  "encrypt",
+  "password protect file",
+  "lock file",
+  "aes",
+  "secure file",
+  "private file"
+ ],
  "encrypt-text": [
   "encrypt text",
   "password protect text",
@@ -1449,6 +1538,14 @@
   "secret message",
   "lock text",
   "cipher"
+ ],
+ "encrypted-zip-aes": [
+  "password zip",
+  "encrypt zip",
+  "aes zip",
+  "lock files",
+  "protected zip",
+  "secure zip"
  ],
  "energy-converter": [
   "energy converter",
@@ -1535,12 +1632,36 @@
   "photo for online form",
   "ssc ibps photo size"
  ],
+ "excel-json": [
+  "excel to json",
+  "json to excel",
+  "xlsx json",
+  "spreadsheet json",
+  "convert sheet",
+  "api data to excel"
+ ],
+ "excel-to-csv": [
+  "xlsx to csv",
+  "xls to csv",
+  "convert excel",
+  "spreadsheet to csv",
+  "ods to csv",
+  "export sheet"
+ ],
  "excel-to-pdf": [
   "excel to pdf",
   "xlsx to pdf",
   "spreadsheet to pdf",
   "convert excel sheet to pdf",
   "print excel as pdf"
+ ],
+ "excel-viewer": [
+  "open xlsx",
+  "excel viewer",
+  "view spreadsheet",
+  "xls reader",
+  "ods viewer",
+  "open excel offline"
  ],
  "exif-remover": [
   "remove exif",
@@ -1699,6 +1820,14 @@
   "node fetch",
   "api call js"
  ],
+ "file-compare": [
+  "compare files",
+  "are files identical",
+  "same file",
+  "binary compare",
+  "checksum compare",
+  "verify copy"
+ ],
  "file-hash-checksum": [
   "checksum",
   "sha256 file",
@@ -1707,6 +1836,42 @@
   "file hash",
   "crc32",
   "blake3"
+ ],
+ "file-inspector": [
+  "file info",
+  "file details",
+  "inspect file",
+  "file properties",
+  "encoding",
+  "line endings",
+  "entropy",
+  "binary or text"
+ ],
+ "file-size-analyzer": [
+  "file sizes",
+  "biggest files",
+  "what takes space",
+  "storage",
+  "large files",
+  "size breakdown"
+ ],
+ "file-splitter-and-joiner": [
+  "split file",
+  "join file",
+  "file parts",
+  "001",
+  "email size limit",
+  "chunk file",
+  "combine parts"
+ ],
+ "file-type-detector": [
+  "file type",
+  "what is this file",
+  "magic number",
+  "file signature",
+  "wrong extension",
+  "unknown file",
+  "mime type"
  ],
  "film-grain": [
   "film grain",
@@ -1768,6 +1933,14 @@
   "hardwood floor",
   "boxes of flooring",
   "floor area"
+ ],
+ "folder-overview": [
+  "folder contents",
+  "what's in this folder",
+  "file types",
+  "count files",
+  "folder summary",
+  "extensions"
  ],
  "font-converter-ttf-otf-woff-woff2": [
   "ttf to woff2",
@@ -2705,6 +2878,15 @@
   "canonical json",
   "json key order"
  ],
+ "json-studio": [
+  "json viewer",
+  "json editor",
+  "json tree",
+  "jsonpath",
+  "explore json",
+  "open json file",
+  "api response"
+ ],
  "json-to-c-class": [
   "json",
   "c#",
@@ -3273,6 +3455,14 @@
   "top and bottom text",
   "meme maker offline"
  ],
+ "merge-csv-files": [
+  "combine csv",
+  "append csv",
+  "stack csv",
+  "merge spreadsheets",
+  "join csv files",
+  "concatenate csv"
+ ],
  "merge-front-and-back-scans": [
   "merge front and back scans",
   "duplex scan merge",
@@ -3510,6 +3700,14 @@
   "relieving letter",
   "employment letter"
  ],
+ "office-metadata-remover": [
+  "remove author",
+  "document metadata",
+  "docx properties",
+  "anonymous document",
+  "clean word file",
+  "privacy"
+ ],
  "ohm-s-law-calculator": [
   "ohms law calculator",
   "voltage current resistance",
@@ -3629,6 +3827,14 @@
   "count paragraphs",
   "paragraph length",
   "essay structure"
+ ],
+ "parquet-viewer": [
+  "parquet",
+  "open parquet",
+  "parquet to csv",
+  "data lake file",
+  "pandas parquet",
+  "view parquet"
  ],
  "pascalcase": [
   "pascalcase",
@@ -4176,6 +4382,13 @@
   "80c",
   "ppf calculator"
  ],
+ "pptx-viewer": [
+  "open pptx",
+  "powerpoint viewer",
+  "view slides",
+  "pptx reader",
+  "presentation viewer"
+ ],
  "pregnancy-due-date-and-week": [
   "due date",
   "pregnancy calculator",
@@ -4316,6 +4529,14 @@
   "quadratic formula",
   "complex roots"
  ],
+ "query-csv-with-sql": [
+  "sql on csv",
+  "query csv",
+  "select from csv",
+  "sqlite csv",
+  "group by csv",
+  "join csv sql"
+ ],
  "query-string-builder": [
   "build query string",
   "url parameters",
@@ -4401,6 +4622,14 @@
   "random groups",
   "group maker",
   "pair generator"
+ ],
+ "rar-extractor": [
+  "unrar",
+  "extract rar",
+  "open rar",
+  "rar file",
+  "rar5",
+  "winrar"
  ],
  "ratio-calculator": [
   "ratio",
@@ -5186,6 +5415,14 @@
   "share bill",
   "itemised split"
  ],
+ "split-csv-file": [
+  "split csv",
+  "chunk csv",
+  "csv into parts",
+  "break up csv",
+  "csv by column",
+  "large csv"
+ ],
  "split-pdf": [
   "split pdf",
   "separate pdf pages",
@@ -5247,6 +5484,14 @@
   "mermaid erdiagram",
   "dbml",
   "database diagram"
+ ],
+ "sqlite-viewer": [
+  "sqlite",
+  "db file",
+  "open database",
+  ".db viewer",
+  "sql browser",
+  "app database"
  ],
  "ssh-key-generator": [
   "ssh key",
@@ -5476,6 +5721,23 @@
   "tailwind theme",
   "brand palette",
   "design tokens"
+ ],
+ "tar-gz-creator": [
+  "tar.gz",
+  "tgz",
+  "make tar",
+  "gzip files",
+  "tarball",
+  "linux archive"
+ ],
+ "tar-gz-extractor": [
+  "untar",
+  "tar.gz",
+  "tgz",
+  "gunzip",
+  "extract tar",
+  "zst",
+  "tar.zst"
  ],
  "temperature-converter": [
   "celsius to fahrenheit",
@@ -6300,5 +6562,13 @@
   "bundle",
   "folder",
   "files"
+ ],
+ "zip-extractor": [
+  "unzip",
+  "extract zip",
+  "open zip",
+  "zip file",
+  "decompress",
+  "password zip"
  ]
 }

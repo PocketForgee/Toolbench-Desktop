@@ -9,7 +9,16 @@ import Page, { useWidth } from "./Page";
 
 type Hit = { page: number; rect: Rect };
 
-export default function Viewer({ def }: { def: AnyDef }) {
+/** `pick` opens something else as a PDF (the Office viewers); `noun` names it on the buttons. */
+export default function Viewer({
+  def,
+  pick = openPdf,
+  noun = "PDF",
+}: {
+  def: AnyDef;
+  pick?: () => Promise<Opened[]>;
+  noun?: string;
+}) {
   const [doc, setDoc] = useState<Opened | null>(null);
   const [zoom, setZoom] = useState(1);
   const [dark, setDark] = useState(false);
@@ -25,7 +34,7 @@ export default function Viewer({ def }: { def: AnyDef }) {
   const open = async () => {
     setErr(null);
     try {
-      const [d] = await openPdf();
+      const [d] = await pick();
       if (!d) return;
       setDoc(d);
       setHits(null);
@@ -88,8 +97,8 @@ export default function Viewer({ def }: { def: AnyDef }) {
                 className="input"
                 style={{ flex: "1 1 160px" }}
                 value={query}
-                placeholder="Find in this PDF"
-                aria-label="Find in this PDF"
+                placeholder={`Find in this ${noun}`}
+                aria-label={`Find in this ${noun}`}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void find()}
               />
@@ -203,7 +212,7 @@ export default function Viewer({ def }: { def: AnyDef }) {
       </main>
       <ActionBar>
         <Button variant={doc ? "secondary" : "primary"} grow onClick={() => void open()}>
-          {doc ? "Open another PDF" : "Open a PDF"}
+          {doc ? `Open another ${noun}` : `Open a ${noun}`}
         </Button>
       </ActionBar>
     </>

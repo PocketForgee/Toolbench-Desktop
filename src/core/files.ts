@@ -28,8 +28,8 @@ export async function createDocument(name: string, mime: string): Promise<string
 }
 
 /** Save straight into Downloads (MediaStore). Returns the new file's content URI. */
-export async function downloadsUri(name: string, mime: string): Promise<string> {
-  const r = await invoke<{ uri: string }>("plugin:toolkit|save_to_downloads", { name, mime });
+export async function downloadsUri(name: string, mime: string, folder?: string): Promise<string> {
+  const r = await invoke<{ uri: string }>("plugin:toolkit|save_to_downloads", { name, mime, folder });
   return r.uri;
 }
 
@@ -47,11 +47,15 @@ export async function saveFiles(files: { path: string; name: string; mime: strin
   let saved = 0;
   for (const f of files) {
     let uri: string | null;
+    // "photos/2024/a.jpg" (an extracted archive) keeps its folders under Downloads.
+    const cut = f.name.lastIndexOf("/");
+    const name = f.name.slice(cut + 1);
+    const folder = cut > 0 ? f.name.slice(0, cut) : undefined;
     try {
-      uri = await downloadsUri(f.name, f.mime);
+      uri = await downloadsUri(name, f.mime, folder);
     } catch (e) {
       if (!String(e).includes("Android 10")) throw e;
-      uri = await createDocument(f.name, f.mime);
+      uri = await createDocument(name, f.mime);
     }
     if (!uri) continue;
     await writeToUri(f.path, uri);
