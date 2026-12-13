@@ -211,12 +211,20 @@ fn encode_raw(
                 q,
             )
         }
-        Format::Webp if alpha => Ok(webp::Encoder::from_rgba(data, w, h)
-            .encode(q as f32)
-            .to_vec()),
-        Format::Webp => Ok(webp::Encoder::from_rgb(data, w, h)
-            .encode(q as f32)
-            .to_vec()),
+        // WebP stops at 16,383 px a side; the encoder would panic (and abort the app) past it.
+        Format::Webp if w > 16_383 || h > 16_383 => Err(Error::User(
+            "WebP pictures can be at most 16,383 pixels on a side. Shrink it, or save as PNG or JPG.".into(),
+        )),
+        Format::Webp => {
+            let enc = if alpha {
+                webp::Encoder::from_rgba(data, w, h)
+            } else {
+                webp::Encoder::from_rgb(data, w, h)
+            };
+            enc.encode_simple(false, q as f32)
+                .map(|m| m.to_vec())
+                .map_err(|e| Error::Engine(format!("WebP encode: {e:?}")))
+        }
         Format::Png => {
             let color = if alpha {
                 oxipng::ColorType::RGBA

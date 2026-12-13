@@ -247,3 +247,14 @@ One entry per working session, newest at the bottom: what was built, what was de
   - **ravif size probe:** a cdylib with fat LTO and opt-level s. With ravif 0.13 it is 1,367,040 B; without, 231,936 B. That is +1.08 MB.
     - This is under the 2 MB ravif rule, but it would push phase growth past the 1 MB APK rule.
     - image-to-avif is parked until the user decides, and asked at the end.
+- **Phase 5 golden fixtures:**
+  - `tools/make-image-fixtures.py` (PIL) writes 20 small files, 52 KB, to `fixtures/images/`: 1×1, a 16384×8 strip, CMYK, progressive, 16-bit gray, alpha, animated GIF, EXIF orientations 1–8, truncated, corrupt, empty, a renamed .txt and a fake HEIC.
+  - `crates/engine/tests/golden.rs` checks these:
+    - every fixture converts to PNG, JPG, WebP, BMP, GIF and TIFF, and decodes back at its exact size with the right magic bytes;
+    - orientations 1–8 come out upright;
+    - PNG, four quarter-turns and crop keep SSIM ≥ 0.95;
+    - bad files give a user error;
+    - truncations and byte flips never panic.
+  - **Real bug found:** the WebP encoder panicked on a side over 16,383 px, which aborts the app in release. It now gives a clear message, and the encoder's own errors are mapped to Error::Engine.
+  - A truncated JPEG opens with what arrived. This is on purpose.
+  - The HEIC fixture is fake: the engine refuses HEIC cleanly, and Android's ImageDecoder handles real HEIC.
