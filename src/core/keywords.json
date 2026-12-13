@@ -2171,6 +2171,14 @@
   "boxes of flooring",
   "floor area"
  ],
+ "flowchart-maker": [
+  "flowchart maker",
+  "process diagram",
+  "decision chart",
+  "workflow diagram",
+  "flow diagram",
+  "yes no chart"
+ ],
  "folder-overview": [
   "folder contents",
   "what's in this folder",
@@ -2280,6 +2288,14 @@
   "brighten shadows",
   "midtone brightness",
   "fix dark photo"
+ ],
+ "gantt-chart-maker": [
+  "gantt chart",
+  "project timeline",
+  "project schedule",
+  "task timeline",
+  "milestones chart",
+  "project plan"
  ],
  "gcd-and-lcm-calculator": [
   "gcd",
@@ -3339,6 +3355,14 @@
   "token generator",
   "bearer token"
  ],
+ "kanban-board": [
+  "kanban board",
+  "task board",
+  "trello style board",
+  "to do doing done",
+  "project board",
+  "sticky note board"
+ ],
  "kaomoji-and-symbol-picker": [
   "kaomoji",
   "text faces",
@@ -3789,6 +3813,14 @@
   "video joiner",
   "put videos together"
  ],
+ "mermaid-diagram-editor": [
+  "mermaid editor",
+  "mermaid live",
+  "diagram as code",
+  "sequence diagram",
+  "mermaid to png",
+  "er diagram"
+ ],
  "mesh-gradient-generator": [
   "mesh gradient",
   "blurry gradient background",
@@ -3827,6 +3859,14 @@
   "media type",
   "mime lookup",
   "application/octet-stream"
+ ],
+ "mind-map": [
+  "mind map",
+  "brainstorm",
+  "idea map",
+  "concept map",
+  "mind mapping",
+  "outline to map"
  ],
  "missing-value-analyzer": [
   "missing values",
@@ -7023,6 +7063,14 @@
   "sleep sounds",
   "focus noise",
   "noise generator"
+ ],
+ "whiteboard-sketchpad": [
+  "whiteboard",
+  "sketchpad",
+  "drawing pad",
+  "doodle",
+  "draw diagram",
+  "handwriting board"
  ],
  "whitespace-visualizer": [
   "show whitespace",

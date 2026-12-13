@@ -518,3 +518,26 @@ One entry per working session, newest at the bottom: what was built, what was de
 - A new document is now first written on its first edit, so tapping New and going back leaves no empty file.
 - Time Blocker is not in phase 9's list; it was built before as a generator.
 - Tests: `tests/notes.test.ts` (8).
+
+## 2026-12-14 · Phase 9 batch 3: boards and diagrams (6)
+- **New dependency: `mermaid` 11.17.2 (MIT).**
+  - Loaded lazily, and only by the Mermaid Editor and the Flowchart Maker.
+  - About 54 chunks: 3.18 MB raw, about 0.88 MB gzip. Expect the APK to grow by roughly 0.9 MB; it gets measured at the phase APK.
+  - The startup bundle is unchanged (index 192.9 KB gzip).
+  - Mermaid runs with `securityLevel: "strict"` and no HTML labels. Its SVG is shown as an `<image>` data URL, so a diagram can't run script or restyle the app.
+  - No Web Worker: Mermaid needs the DOM to measure text.
+- **Shared canvas:** `kit/PanZoom.tsx` with the maths in `kit/view.ts`.
+  - Drag to pan, two-finger pinch, Ctrl/⌘ + wheel, the + and − buttons, and Fit.
+  - One finger draws when a drawing tool is on; a second finger cancels the stroke and pans instead.
+- **Kanban Board:** columns and cards, colours, moves (← ↑ ↓ →), column reorder, save as Markdown.
+- **Mind Map:** edited as an outline (Enter adds, Tab and Shift+Tab move a level in and out). Drawn left to right with a colour per branch; save as PNG, SVG or Markdown.
+- **Flowchart Maker:** steps with a shape and where each goes (Yes/No for questions), written out as Mermaid flowchart code; save as PNG, SVG or .mmd.
+- **Whiteboard / Sketchpad:**
+  - Pen, marker, line, arrow, box, circle, text, eraser, move.
+  - Six colours, three sizes, and a plain, grid or dotted background.
+  - Each stroke is one undo step; a board holds up to 5,000 marks.
+- **Gantt Chart Maker:** tasks start on a date or after another task, with days and % done. The chart shows months, today's line and milestone diamonds; save as PNG, SVG or CSV.
+- **Mermaid Diagram Editor:** nine example kinds; an error keeps the last good drawing.
+- The plan asks for snapping and 44 px selection handles. The canvas has `snap()`, but no studio moves objects yet (the Whiteboard erases and redraws), so there are no handles. Revisit if moving objects is wanted.
+- Files are named `*Model.ts` because Windows' case-insensitive file system clashes `gantt.ts` with `Gantt.tsx`.
+- Tests: `tests/diagrams.test.ts` (13).
