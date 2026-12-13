@@ -469,6 +469,23 @@ pub async fn run_job(
                 made(out.files, out.text)
             }
             "unpack" => unpack_job(inputs, &dir, &opts, &cancel, &on_progress),
+            "media" => media_job(&files, inputs, &dir, &opts, &cancel, &on_progress),
+            "media-probe" => {
+                let ff = engine::media::locate()?;
+                let srcs = media_inputs(&files, &inputs);
+                let mut list = Vec::new();
+                for (i, (name, f)) in inputs.iter().enumerate() {
+                    let (fd, path) = &srcs[i];
+                    let p = match f {
+                        Ok(_) => engine::media::probe(&ff, &engine::media::input_name(*fd, path), &fd.iter().copied().collect::<Vec<_>>())
+                            .unwrap_or_else(|e| serde_json::json!({ "error": e.to_string() })),
+                        Err(e) => serde_json::json!({ "error": e.to_string() }),
+                    };
+                    list.push(serde_json::json!({ "name": name, "probe": p }));
+                    let _ = on_progress.send(Progress { index: i, done: i + 1, total: inputs.len(), error: None });
+                }
+                Ok(JobResult { outputs: vec![], errors: vec![], text: Some(serde_json::Value::Array(list).to_string()) })
+            }
             "tar-gz" => {
                 let files = owned(inputs)?;
                 let base = opts.get("name").and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty()).unwrap_or("files");
@@ -1211,6 +1228,15 @@ pub(crate) fn mime_of(name: &str) -> &'static str {
         "m4a" => "audio/mp4",
         "wav" => "audio/wav",
         "mp4" => "video/mp4",
+        "webm" => "video/webm",
+        "mkv" => "video/x-matroska",
+        "mov" => "video/quicktime",
+        "ogg" | "oga" => "audio/ogg",
+        "opus" => "audio/opus",
+        "flac" => "audio/flac",
+        "aac" => "audio/aac",
+        "srt" => "application/x-subrip",
+        "vtt" => "text/vtt",
         "zip" => "application/zip",
         "gz" | "tgz" => "application/gzip",
         "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -1306,5 +1332,217 @@ fn unpack_job(
     if list_only {
         out.text = Some(serde_json::Value::Array(listing).to_string());
     }
+    Ok(out)
+}
+
+/// Each input as FFmpeg reaches it: Android passes the picked file's descriptor to the child, desktop the cache path.
+fn media_inputs(
+    files: &[Src],
+    inputs: &[(String, Result<File, Error>)],
+) -> Vec<(Option<i32>, PathBuf)> {
+    files
+        .iter()
+        .zip(inputs)
+        .map(|(s, (_, f))| {
+            #[cfg(unix)]
+            if let Ok(f) = f {
+                use std::os::fd::AsRawFd;
+                return (Some(f.as_raw_fd()), PathBuf::new());
+            }
+            let _ = f;
+            (None, PathBuf::from(s.path.clone().unwrap_or_default()))
+        })
+        .collect()
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct MediaOpts {
+    /// FFmpeg arguments with placeholders: {in} (this file, when `each`), {in0}.. (all files), {out}, and {v}
+    /// (the video encoder: `hw` on Android, else or on failure `sw`). Paths of our own only: no others pass.
+    args: Vec<String>,
+    /// The output's name; {stem} is the input's name without its extension. A %03d makes a numbered sequence.
+    out: String,
+    #[serde(default)]
+    each: bool,
+    #[serde(default)]
+    hw: Vec<String>,
+    #[serde(default)]
+    sw: Vec<String>,
+    duration: Option<f64>,
+}
+
+fn media_job(
+    files: &[Src],
+    inputs: Vec<(String, Result<File, Error>)>,
+    dir: &Path,
+    opts: &serde_json::Value,
+    cancel: &AtomicBool,
+    on_progress: &Channel<Progress>,
+) -> Result<JobResult, Error> {
+    let o: MediaOpts =
+        serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+    for a in o.args.iter().chain(&o.hw).chain(&o.sw).chain([&o.out]) {
+        let b = a.as_bytes();
+        let pathlike = a.starts_with('/')
+            || a.starts_with('\\')
+            || (b.len() > 1 && b[1] == b':' && b[0].is_ascii_alphabetic());
+        if pathlike || a.contains("://") || a.contains("..") || (a.contains('/') && a == &o.out) {
+            return Err(Error::Engine(format!("argument not allowed: {a}")));
+        }
+    }
+    let ff = engine::media::locate()?;
+    let srcs = media_inputs(files, &inputs);
+    let names: Vec<String> = inputs.iter().map(|(n, _)| n.clone()).collect();
+    if let Some((i, (_, Err(e)))) = inputs.iter().enumerate().find(|(_, (_, f))| f.is_err()) {
+        return Err(Error::User(format!("{}: {e}", names[i])));
+    }
+    let fds: Vec<i32> = srcs.iter().filter_map(|(fd, _)| *fd).collect();
+    let input = |i: usize| engine::media::input_name(srcs[i].0, &srcs[i].1);
+    let units: Vec<Vec<usize>> = if o.each {
+        (0..inputs.len()).map(|i| vec![i]).collect()
+    } else {
+        vec![(0..inputs.len()).collect()]
+    };
+    let n = units.len();
+    let mut seen = HashSet::new();
+    let mut out = JobResult {
+        outputs: vec![],
+        errors: vec![],
+        text: None,
+    };
+    let mut notes = Vec::new();
+    for (u, unit) in units.iter().enumerate() {
+        let first = unit.first().copied().unwrap_or(0);
+        let name = archive::unique_name(
+            &o.out.replace(
+                "{stem}",
+                stem(names.get(first).map_or("media", |s| s.as_str())),
+            ),
+            &mut seen,
+        );
+        let target = dir.join(&name);
+        let fill = |v: &[String]| -> Vec<String> {
+            let mut a = Vec::new();
+            for x in &o.args {
+                if x == "{v}" {
+                    a.extend(v.iter().cloned());
+                    continue;
+                }
+                let mut x = x
+                    .replace("{in}", &input(first))
+                    .replace("{out}", &target.to_string_lossy());
+                for (k, &i) in unit.iter().enumerate().rev() {
+                    x = x.replace(&format!("{{in{k}}}"), &input(i));
+                }
+                a.push(x);
+            }
+            a
+        };
+        let duration = o.duration.unwrap_or_else(|| {
+            engine::media::probe(&ff, &input(first), &fds)
+                .map(|p| engine::media::duration(&p))
+                .unwrap_or(0.0)
+        });
+        let tick = |t: f64| {
+            // An index past the list moves only the bar; the file is marked when it is really done.
+            let _ = on_progress.send(Progress {
+                index: usize::MAX,
+                done: ((u as f64 + t) * 1000.0) as usize,
+                total: n * 1000,
+                error: None,
+            });
+        };
+        let uses_v = o.args.iter().any(|a| a == "{v}");
+        let hw_first = cfg!(target_os = "android") && uses_v && !o.hw.is_empty();
+        let mut r = engine::media::run(
+            &ff,
+            &fill(if hw_first { &o.hw } else { &o.sw }),
+            &fds,
+            duration,
+            cancel,
+            &tick,
+        );
+        let mut encoder = if uses_v {
+            Some(if hw_first { "hardware" } else { "software" })
+        } else {
+            None
+        };
+        if hw_first && matches!(r, Err(Error::User(_))) {
+            let _ = std::fs::remove_file(&target);
+            r = engine::media::run(&ff, &fill(&o.sw), &fds, duration, cancel, &tick);
+            encoder = Some("software");
+        }
+        let log = match r {
+            Ok(log) => log,
+            Err(e) => {
+                // Nothing half-written is left behind, for a cancel or a failure.
+                for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                    if !out
+                        .outputs
+                        .iter()
+                        .any(|o: &OutFile| Path::new(&o.path) == e.path())
+                    {
+                        let _ = std::fs::remove_file(e.path());
+                    }
+                }
+                if matches!(e, Error::Cancelled) || !o.each {
+                    return Err(e);
+                }
+                out.errors.push((first, e.to_string()));
+                let _ = on_progress.send(Progress {
+                    index: first,
+                    done: (u + 1) * 1000,
+                    total: n * 1000,
+                    error: Some(e.to_string()),
+                });
+                continue;
+            }
+        };
+        let mut made_now: Vec<PathBuf> = if name.contains('%') {
+            std::fs::read_dir(dir)?
+                .flatten()
+                .map(|e| e.path())
+                .filter(|p| {
+                    !out.outputs
+                        .iter()
+                        .any(|o: &OutFile| Path::new(&o.path) == p)
+                })
+                .collect()
+        } else {
+            vec![target.clone()]
+        };
+        made_now.sort();
+        for p in made_now {
+            let size = std::fs::metadata(&p)?.len();
+            let file = p
+                .file_name()
+                .map(|f| f.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            out.outputs.push(OutFile {
+                index: first,
+                mime: mime_of(&file).into(),
+                path: p.to_string_lossy().into(),
+                name: file,
+                size,
+            });
+        }
+        let tail: String = log
+            .chars()
+            .rev()
+            .take(6000)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
+        notes.push(serde_json::json!({ "encoder": encoder, "log": tail }));
+        let _ = on_progress.send(Progress {
+            index: first,
+            done: (u + 1) * 1000,
+            total: n * 1000,
+            error: None,
+        });
+    }
+    out.text = Some(serde_json::Value::Array(notes).to_string());
     Ok(out)
 }

@@ -1220,6 +1220,7 @@ dependencies = [
  "flate2",
  "getrandom 0.4.4",
  "image",
+ "libc",
  "lopdf",
  "mozjpeg",
  "oxipng",

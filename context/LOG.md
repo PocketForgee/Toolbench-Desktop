@@ -420,3 +420,24 @@ One entry per working session, newest at the bottom: what was built, what was de
   - **Android:** at targetSdk 36 the INTERNET permission covers local network use. Targeting 37 will need `ACCESS_LOCAL_NETWORK`, a runtime permission in the NEARBY_DEVICES group (developer.android.com/privacy-and-security/local-network-permission); check this in phase 10.
   - Known limit: a phone sharing its own hotspot picks the mobile-data address. This is marked as a shortcut in the code.
 - 2026-12-14 phase 7 APK with Wi-Fi Transfer: **31.41 MB signed** (+57 KB). Permissions are unchanged (CAMERA, INTERNET). Verify and the 16 KB alignment check pass. `out/ToolKit-0.1.0-phase7-arm64-release-testsigned.apk` was replaced. Log: `D:\dev\build-phase7b.log`.
+- 2026-12-14 phase 8 step 0: FFmpeg 7.1.1, LGPL, Android arm64. The user said to go ahead.
+  - **Build:** MSYS2 (portable, `D:\dev\media\msys64`), with packages make, autotools, pkgconf, meson, ninja, cmake and mingw gcc as the host compiler. Script: `third_party/ffmpeg/build-android.sh`. Report with configure, components and sizes: `third_party/ffmpeg/README.md`.
+  - **External libraries, all static inside libavcodec:** LAME 3.100 (LGPL), Opus 1.5.2 (BSD), dav1d 1.5.1 (BSD) and libvpx 1.15.0 (BSD, VP9 encoder only, realtime). Sources are in `D:\dev\media\src`.
+  - **NDK:** r27.0, because the r27.1 install here is missing clang's `arm_neon.h`, `arm_sve.h` and `arm_mve.h`. The libraries are linked with `-z max-page-size=16384`; checked with readelf (LOAD align 0x4000).
+  - **Size:** 12.19 MB uncompressed (libavcodec 8.35 MB), 16 KB-aligned.
+  - **Left out:**
+    - drawtext, which needs HarfBuzz in 7.1; text is drawn by the web view as a PNG and overlaid instead.
+    - eq and boxblur, which are GPL; `hue`, `lutyuv`, `colorlevels` and `gblur` are used instead.
+  - **How it runs:** as FFmpeg's own programs, packed as `libffmpeg.so`/`libffprobe.so` and run as child processes by `crates/engine/src/media.rs`. This deviates from the plan's ffmpeg-next. Gains:
+    - crash isolation;
+    - cancel is a kill, and the half file is deleted;
+    - progress from `-progress`;
+    - no bindgen or libclang at build time;
+    - a clean LGPL boundary.
+  - **Inputs:** Android passes the picked file's descriptor to the child (FD_CLOEXEC cleared in `pre_exec`), as `/proc/self/fd/N`.
+  - **Packaging:**
+    - `src-tauri/build.rs` copies the 8 files from `MEDIA_HOME` (default `D:/dev/media/out/arm64`) into jniLibs.
+    - Gradle `jniLibs.useLegacyPackaging = true`: Android may run programs only from the extracted native library folder. The .so files are now compressed in the APK and extracted at install.
+  - **Jobs:** `media` takes FFmpeg arguments with placeholders `{in}`/`{inN}`/`{out}`/`{v}`. Paths, URLs and `..` in the arguments are refused. `{v}` is MediaCodec H.264 first, then MPEG-4 software. `media-probe` returns ffprobe JSON.
+  - **New crate:** libc 0.2 (MIT/Apache, already in the tree), for unix targets only.
+  - **Tests:** engine `media::makes_probes_and_cancels` (encode, probe, a damaged input's message, cancel). It runs against the developer's FFmpeg on PATH and skips when there is none.

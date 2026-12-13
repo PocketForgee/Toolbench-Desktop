@@ -12,6 +12,7 @@ pub mod frame;
 pub mod image;
 pub mod info;
 pub mod layout;
+pub mod media;
 pub mod meta;
 pub mod ops;
 mod ops2;

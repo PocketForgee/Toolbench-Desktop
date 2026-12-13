@@ -51,9 +51,10 @@ android {
             )
         }
     }
-    // Uncompressed, 16 KB-aligned .so files (Play, Android 15+).
+    // Native libraries are extracted at install: Android runs programs only from the app's library folder, and
+    // FFmpeg's ffmpeg/ffprobe are programs (engine::media). The .so files themselves are 16 KB-aligned.
     packaging {
-        jniLibs.useLegacyPackaging = false
+        jniLibs.useLegacyPackaging = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
