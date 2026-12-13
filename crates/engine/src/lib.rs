@@ -26,6 +26,7 @@ pub mod stamp;
 pub mod stego;
 pub mod trace;
 pub mod unpack;
+pub mod wifi;
 
 /// A failed tool run. `User` messages are shown as written; `Engine` ones are bugs, shown with a plain lead-in.
 #[derive(Debug)]

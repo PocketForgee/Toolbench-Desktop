@@ -406,3 +406,16 @@ One entry per working session, newest at the bottom: what was built, what was de
 - 2026-12-13 phase 8 step 0 is blocked before the FFmpeg build. The FFmpeg 7.1.1 source and a portable MSYS2 are unpacked in `D:\dev\media`; Git Bash has no `make` and WSL has no distro. Installing the MSYS2 build packages (make, meson, ninja, cmake, autotools) needs the user's OK.
   - Budget: 31.4 MB now. Adding an LGPL FFmpeg (an estimated 10–14 MB) would pass the 32 MB download limit, so the user must choose the cuts or the budget first.
 - 2026-12-13 phase 8, before FFmpeg (2 tools): SRT ↔ VTT Converter and Subtitle Time Shifter, in TypeScript (`src/tools/_lib/subtitles.ts` reads and writes cues). They use the text template, not "file", because subtitles are text. The text template's Save now takes `saveName(out)`, so these save as `.srt` or `.vtt`. The shifter moves times by seconds, optionally only from a given time, and fixes frame rates (23.976/24/25/29.97); cues moved wholly before 0:00 are dropped. No new package. 866/1000.
+- 2026-12-14 phase 7 done (79/79, 867/1000): Wi-Fi File Transfer, approved by the user.
+  - **Server:** `crates/engine/src/wifi.rs`.
+    - Plain std `TcpListener` HTTP/1.1, no axum: three routes didn't justify a web framework, and the APK gains about nothing.
+    - Listens only on the LAN address: the default route's source, a private IPv4; refused when not on Wi-Fi. The port is picked by the system.
+    - Every path starts with a random 128-bit token carried in the QR code and address; anything else gets 404.
+    - The page lists the phone's files to download (with RFC 5987 file names) and takes uploads by drag and drop or a picker (PUT, streamed to the app cache).
+    - Upload names are flattened by `unique_name`, so paths can't escape the folder. A cut upload is deleted.
+    - Headers are capped at 16 KB, connections at 8, an upload at 20 GB.
+    - It stops when the screen closes, or after 30 idle minutes.
+  - **App:** `src-tauri/src/wifi.rs` has the commands `wifi_start/add/status/stop`. The studio is `src/studios/wifi/WifiTransfer.tsx` (QR, address, files sent, received files with Save to Downloads).
+  - **Tests:** engine `wifi::shares_receives_and_guards` and `percent_codes` cover the token guard, the page, downloading twice, upload name flattening, cut uploads, 411, and stopping.
+  - **Android:** at targetSdk 36 the INTERNET permission covers local network use. Targeting 37 will need `ACCESS_LOCAL_NETWORK`, a runtime permission in the NEARBY_DEVICES group (developer.android.com/privacy-and-security/local-network-permission); check this in phase 10.
+  - Known limit: a phone sharing its own hotspot picks the mobile-data address. This is marked as a shortcut in the code.

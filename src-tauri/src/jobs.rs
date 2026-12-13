@@ -72,12 +72,12 @@ pub struct JobResult {
     pub text: Option<String>,
 }
 
-fn cache(app: &AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn cache(app: &AppHandle) -> Result<PathBuf, String> {
     app.path().app_cache_dir().map_err(|e| e.to_string())
 }
 
 /// Takes ownership of the descriptor, or opens a path that must be inside the app cache.
-fn open(src: &Src, cache: &Path) -> Result<File, Error> {
+pub(crate) fn open(src: &Src, cache: &Path) -> Result<File, Error> {
     if let Some(fd) = src.fd {
         #[cfg(unix)]
         {
@@ -1193,7 +1193,7 @@ fn inside_cache(p: &Path, cache: &Path) -> Result<(), Error> {
 }
 
 /// The MIME type to save a file under, from its extension.
-fn mime_of(name: &str) -> &'static str {
+pub(crate) fn mime_of(name: &str) -> &'static str {
     let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
     match ext.as_str() {
         "txt" | "md" | "log" => "text/plain",

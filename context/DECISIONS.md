@@ -44,3 +44,7 @@ rpgp (the Rust `pgp` crate) brings many cipher and curve crates into the Android
 
 ## 2026-12-13: no qpdf
 lopdf 0.48 encrypts with AES-256 (R6) and decrypts RC4 and AES, so qpdf's main job is covered without an NDK CMake build or more APK size. Repair goes through PDFium's re-save plus lopdf's xref rebuild. Revisit only if a real file defeats both.
+
+## 2026-12-14: download limit 45 MB, Wi-Fi Transfer approved
+- The user raised the Android download limit from 32 MB to **45 MB**, to fit the LGPL FFmpeg that Phase 8 needs. Phase 7's +3.47 MB growth (to 31.36 MB) is accepted.
+- The user approved building Wi-Fi File Transfer. It opens a LAN socket only while its screen is open.

@@ -7,7 +7,7 @@ import { ToolError, type FileJob, type FileProgress, type FileRef, type FileResu
 let seq = 0;
 
 /** Rust reads a picked file through a fresh descriptor, and an earlier output by its cache path. */
-async function toSrc(f: FileRef) {
+export async function toSrc(f: FileRef) {
   return f.path ? { name: f.name, path: f.path } : { name: f.name, fd: await openFd(f.uri!) };
 }
 

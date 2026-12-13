@@ -6417,6 +6417,14 @@
   "line endings",
   "crlf"
  ],
+ "wi-fi-file-transfer-pc-phone-qr": [
+  "send files to pc",
+  "phone to computer",
+  "transfer without cable",
+  "share over wifi",
+  "local file sharing",
+  "qr transfer"
+ ],
  "wi-fi-qr-code": [
   "wifi qr code",
   "share wifi password",

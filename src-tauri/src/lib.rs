@@ -1,5 +1,6 @@
 mod jobs;
 mod store;
+mod wifi;
 
 use tauri::Manager;
 
@@ -24,6 +25,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             engine_version,
+            wifi::wifi_start,
+            wifi::wifi_add,
+            wifi::wifi_status,
+            wifi::wifi_stop,
             store::recents,
             store::touch_recent,
             store::clear_recents,

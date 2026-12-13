@@ -48,5 +48,5 @@ Start (or continue) phase 8 of Ultimate Tool Kit. Read context/PROGRESS.md, buil
 
 - [ ] The FFmpeg size and licence report has been approved by the user.
 - [ ] All 65 are ticked.
-- [ ] The total download is still ≤ 32 MB. If it is not, stop and propose cuts to the user.
+- [ ] The total download is still ≤ 45 MB (raised from 32 MB on 2026-12-14). If it is not, stop and propose cuts to the user.
 - [ ] Cancelling mid-encode leaves no partial file and no stuck job.

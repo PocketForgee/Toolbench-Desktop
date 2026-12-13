@@ -30,7 +30,7 @@ Start phase 10 of Ultimate Tool Kit. Read context/PROGRESS.md, build-plan/00-RUL
    - Startup JS ≤ 200 KB gzip, and no tool chunk over budget.
    - Baseline Profiles for the Kotlin side if they help. Check for jank with `adb shell dumpsys gfxinfo`.
 5. **Size:**
-   - Final AAB per-ABI download ≤ 32 MB, measured with `bundletool get-size total`.
+   - Final AAB per-ABI download ≤ 45 MB, measured with `bundletool get-size total`.
    - List the largest 10 contributors in context/LOG.md.
 6. **Offline and network decision (ask the user):**
    - The 3 online tools (currency rates, DNS lookup, password breach check) and Wi-Fi transfer (LAN) need network permissions.

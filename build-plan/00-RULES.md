@@ -137,7 +137,7 @@ Tick a tool (`node tools/progress.mjs done <id>`, which updates `context/TOOLS.m
 
 - [ ] Every tool in `build-plan/tools/phase-NN.json` is ticked in `context/TOOLS.md`.
 - [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `cargo test -p engine` and `cargo clippy -- -D warnings` are green.
-- [ ] `pnpm tauri android build --apk --target aarch64` succeeds, and the **download size is still ≤ 32 MB** (report the number).
+- [ ] `pnpm tauri android build --apk --target aarch64` succeeds, and the **download size is still ≤ 45 MB** (raised from 32 MB on 2026-12-14) (report the number).
 - [ ] E2E smoke (`pnpm e2e:android`) passes on the emulator. A manual pass on the real phone covers 10 random tools from this phase.
 - [ ] Cold start is under 1 s on the real phone (report the number).
 - [ ] No open bugs of severity P0 or P1 (crash, wrong output, data loss, blocked flow).
