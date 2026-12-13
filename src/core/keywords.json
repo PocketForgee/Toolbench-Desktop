@@ -1442,6 +1442,13 @@
   "pull pages out",
   "pdf page extractor"
  ],
+ "extract-pdf-images": [
+  "extract images from pdf",
+  "save pictures from pdf",
+  "pdf image extractor",
+  "get photos out of pdf",
+  "pdf embedded images"
+ ],
  "extract-phone-numbers": [
   "extract phone numbers",
   "find phone numbers",
@@ -1572,6 +1579,13 @@
   "study cards",
   "anki alternative",
   "memorize vocabulary"
+ ],
+ "flatten-pdf-form": [
+  "flatten pdf",
+  "flatten pdf form",
+  "lock form answers",
+  "make pdf form uneditable",
+  "burn in annotations"
  ],
  "flooring-calculator": [
   "flooring calculator",
@@ -3342,12 +3356,40 @@
   "spot colours pdf",
   "pdf icc profile"
  ],
+ "pdf-contact-sheet-page-thumbnails": [
+  "pdf contact sheet",
+  "pdf thumbnails",
+  "page overview pdf",
+  "all pages on one sheet",
+  "pdf proof sheet"
+ ],
+ "pdf-dark-mode-invert": [
+  "pdf dark mode",
+  "invert pdf colors",
+  "night mode pdf",
+  "white text on black pdf",
+  "dark pdf reader"
+ ],
  "pdf-font-inspector": [
   "pdf fonts",
   "fonts used in pdf",
   "embedded fonts check",
   "pdf missing fonts",
   "font list pdf"
+ ],
+ "pdf-highlights-export": [
+  "export pdf highlights",
+  "pdf annotations to text",
+  "kindle style highlights pdf",
+  "pdf notes export",
+  "copy highlighted text"
+ ],
+ "pdf-link-extractor": [
+  "pdf links",
+  "extract urls from pdf",
+  "list hyperlinks in pdf",
+  "check pdf links",
+  "pdf url finder"
  ],
  "pdf-metadata": [
   "pdf metadata",
@@ -3370,6 +3412,13 @@
   "pdf dimensions mm",
   "check pdf paper size"
  ],
+ "pdf-screenshot": [
+  "pdf screenshot",
+  "capture pdf page",
+  "pdf page snapshot",
+  "crop pdf page image",
+  "pdf to png sharp"
+ ],
  "pdf-size-analyzer": [
   "why is my pdf so big",
   "pdf size breakdown",
@@ -3384,12 +3433,68 @@
   "pdf xref",
   "pdf debugger"
  ],
+ "pdf-to-html": [
+  "pdf to html",
+  "pdf to web page",
+  "convert pdf to html",
+  "pdf as website",
+  "pdf to accessible html"
+ ],
+ "pdf-to-images": [
+  "pdf to images",
+  "pdf pages to pictures",
+  "export pdf as images",
+  "pdf to jpg png webp",
+  "rasterize pdf"
+ ],
+ "pdf-to-jpg": [
+  "pdf to jpg",
+  "pdf to jpeg",
+  "convert pdf pages to images",
+  "save pdf page as photo",
+  "pdf to picture"
+ ],
+ "pdf-to-markdown": [
+  "pdf to markdown",
+  "pdf to md",
+  "convert pdf for notes",
+  "pdf headings to markdown",
+  "pdf to obsidian"
+ ],
+ "pdf-to-png": [
+  "pdf to png",
+  "pdf page to png",
+  "lossless pdf image",
+  "pdf to transparent png",
+  "convert pdf to png"
+ ],
+ "pdf-to-text": [
+  "pdf to text",
+  "copy text from pdf",
+  "extract text pdf",
+  "pdf to txt",
+  "get words out of pdf"
+ ],
+ "pdf-to-webp": [
+  "pdf to webp",
+  "pdf page to webp",
+  "small pdf images for web",
+  "pdf to web picture",
+  "convert pdf webp"
+ ],
  "pdf-version-checker": [
   "pdf version",
   "pdf/a check",
   "is pdf linearized",
   "pdf compatibility",
   "pdf standard checker"
+ ],
+ "pdf-word-counter": [
+  "pdf word count",
+  "count words in pdf",
+  "pdf character count",
+  "how long is this pdf",
+  "reading time pdf"
  ],
  "percent-error-calculator": [
   "percent error",
@@ -3966,6 +4071,13 @@
   "remove pdf section",
   "trim pdf"
  ],
+ "remove-pdf-annotations": [
+  "remove pdf annotations",
+  "delete pdf comments",
+  "clear highlights pdf",
+  "remove sticky notes pdf",
+  "clean pdf markup"
+ ],
  "remove-pdf-metadata": [
   "remove pdf metadata",
   "strip pdf author",
@@ -4011,6 +4123,13 @@
   "move pdf pages",
   "change page order",
   "sort pdf pages"
+ ],
+ "repair-pdf": [
+  "repair pdf",
+  "fix corrupted pdf",
+  "pdf won't open",
+  "recover damaged pdf",
+  "rebuild pdf"
  ],
  "repeated-phrase-finder": [
   "repeated phrases",
@@ -4276,6 +4395,13 @@
   "tileable image",
   "repeating background",
   "seamless pattern from photo"
+ ],
+ "search-across-pdfs": [
+  "search pdfs",
+  "find text in many pdfs",
+  "search inside pdf files",
+  "pdf full text search",
+  "grep pdf"
  ],
  "secret-key-generator": [
   "secret key",

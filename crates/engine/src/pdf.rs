@@ -144,9 +144,89 @@ pub enum Op {
         #[serde(default)]
         allow: Vec<String>,
     },
+    /// Pages drawn as pictures: `format` jpg, png or webp at `dpi`; `pages` "" = all.
+    Render {
+        #[serde(default)]
+        pages: String,
+        format: String,
+        dpi: u32,
+        #[serde(default = "quality")]
+        quality: u8,
+    },
+    /// One page (from 1) as a PNG `scale` times its size; `trim` cuts the white round it.
+    Shot {
+        page: u32,
+        scale: f32,
+        #[serde(default)]
+        trim: bool,
+    },
+    /// Every page small on A4 sheets, `cols` across: JPGs, or one PDF.
+    Sheet {
+        cols: u32,
+        #[serde(default)]
+        labels: bool,
+        #[serde(default)]
+        pdf: bool,
+    },
+    Text {
+        #[serde(default)]
+        marks: bool,
+    },
+    Words,
+    Markdown,
+    Html,
+    Images,
+    Links {
+        #[serde(default)]
+        written: bool,
+    },
+    Search {
+        query: String,
+        #[serde(default)]
+        case: bool,
+        #[serde(default)]
+        whole: bool,
+    },
+    Highlights,
+    /// Removes annotations; `links` and `forms` keep those.
+    Unannotate {
+        #[serde(default)]
+        links: bool,
+        #[serde(default)]
+        forms: bool,
+    },
+    Flatten,
+    Repair,
+    Invert,
+}
+
+fn quality() -> u8 {
+    85
 }
 
 impl Op {
+    /// Ops done in `pdfx`: reading through PDFium, or fixes that report what they found.
+    pub fn exports(&self) -> bool {
+        matches!(
+            self,
+            Op::Render { .. }
+                | Op::Shot { .. }
+                | Op::Sheet { .. }
+                | Op::Text { .. }
+                | Op::Words
+                | Op::Markdown
+                | Op::Html
+                | Op::Images
+                | Op::Links { .. }
+                | Op::Search { .. }
+                | Op::Highlights
+                | Op::Unannotate { .. }
+                | Op::Flatten
+                | Op::Repair
+                | Op::Invert
+        )
+    }
+
     /// Ops that make one result from all the files together.
     pub fn combines(&self) -> bool {
         matches!(
@@ -156,18 +236,18 @@ impl Op {
     }
 }
 
-fn stem(name: &str) -> &str {
+pub(crate) fn stem(name: &str) -> &str {
     match name.rfind('.') {
         Some(i) if i > 0 => &name[..i],
         _ => name,
     }
 }
 
-fn user<T>(m: impl Into<String>) -> Result<T, Error> {
+pub(crate) fn user<T>(m: impl Into<String>) -> Result<T, Error> {
     Err(Error::User(m.into()))
 }
 
-fn lo(e: lopdf::Error) -> Error {
+pub(crate) fn lo(e: lopdf::Error) -> Error {
     Error::Engine(format!("PDF: {e}"))
 }
 
@@ -215,7 +295,10 @@ pub fn load(b: &[u8], password: &str) -> Result<Document, Error> {
 }
 
 /// Drops what nothing points at, compresses, and writes; with `enc`, encrypts first.
-fn save(d: &mut Document, enc: Option<(&str, &str, Permissions)>) -> Result<Vec<u8>, Error> {
+pub(crate) fn save(
+    d: &mut Document,
+    enc: Option<(&str, &str, Permissions)>,
+) -> Result<Vec<u8>, Error> {
     d.prune_objects();
     d.compress();
     if let Some((u, o, p)) = enc {
@@ -334,7 +417,7 @@ fn inherited(d: &Document, mut id: ObjectId, key: &[u8]) -> Option<Object> {
 }
 
 /// The visible area: CropBox inside MediaBox, Letter when a page names neither.
-fn page_box(d: &Document, id: ObjectId) -> [f32; 4] {
+pub(crate) fn page_box(d: &Document, id: ObjectId) -> [f32; 4] {
     let Ok(dict) = d.get_dictionary(id) else {
         return [0.0, 0.0, 612.0, 792.0];
     };
@@ -377,7 +460,7 @@ fn seen_size(d: &Document, id: ObjectId) -> (f32, f32) {
 }
 
 /// Copies inherited attributes onto every page and hangs them all from the root /Pages. Returns (root, pages).
-fn flatten(d: &mut Document) -> Result<(ObjectId, Vec<ObjectId>), Error> {
+pub(crate) fn flatten(d: &mut Document) -> Result<(ObjectId, Vec<ObjectId>), Error> {
     let ids: Vec<ObjectId> = d.get_pages().values().copied().collect();
     for &id in &ids {
         for key in INHERIT {
@@ -718,7 +801,7 @@ fn pdf_string(s: &str) -> Object {
     }
 }
 
-fn text_of(o: &Object) -> String {
+pub(crate) fn text_of(o: &Object) -> String {
     match o {
         Object::String(b, _) => {
             lopdf::decode_text_string(o).unwrap_or_else(|_| String::from_utf8_lossy(b).into_owned())
@@ -816,6 +899,7 @@ fn impose(
     cells: &[[f32; 4]],
     layout: &[Vec<Option<usize>>],
     border: bool,
+    labels: bool,
 ) -> Result<(), Error> {
     let (root, ids) = flatten(d)?;
     let forms: Vec<(ObjectId, [f32; 4], i64)> = ids
@@ -830,7 +914,27 @@ fn impose(
             if let Some(i) = slot {
                 let (fid, b, rot) = forms[*i];
                 let name = format!("P{k}");
-                place(&mut content, &name, b, rot, cells[k], border);
+                let [x, y, w, h] = cells[k];
+                if labels {
+                    // The page number under its picture, Helvetica 8 pt (digits are 4.45 pt wide).
+                    let t = (i + 1).to_string();
+                    let tx = x + (w - 4.45 * t.len() as f32) / 2.0;
+                    let _ = writeln!(
+                        content,
+                        "BT 0.35 g /F0 8 Tf {tx:.2} {:.2} Td ({t}) Tj ET",
+                        y + 2.0
+                    );
+                    place(
+                        &mut content,
+                        &name,
+                        b,
+                        rot,
+                        [x, y + 13.0, w, h - 13.0],
+                        border,
+                    );
+                } else {
+                    place(&mut content, &name, b, rot, cells[k], border);
+                }
                 xo.set(name, Object::Reference(fid));
             }
         }
@@ -840,7 +944,14 @@ fn impose(
         sheets.push(d.add_object(dictionary! {
             "Type" => "Page",
             "MediaBox" => box_obj([0.0, 0.0, sheet.0, sheet.1]),
-            "Resources" => dictionary! { "XObject" => xo },
+            "Resources" => if labels {
+                dictionary! {
+                    "XObject" => xo,
+                    "Font" => dictionary! { "F0" => dictionary! { "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica" } },
+                }
+            } else {
+                dictionary! { "XObject" => xo }
+            },
             "Contents" => Object::Reference(cid),
         }));
     }
@@ -897,7 +1008,36 @@ fn nup(d: &mut Document, per: u32, size: &str, border: bool) -> Result<(), Error
                 .collect()
         })
         .collect();
-    impose(d, sheet, &cells, &layout, border)
+    impose(d, sheet, &cells, &layout, border, false)
+}
+
+/// Every page small on portrait A4 sheets, `cols` × `rows`, each with its number when `labels`.
+pub(crate) fn contact(d: &mut Document, cols: u32, rows: u32, labels: bool) -> Result<(), Error> {
+    let n = d.get_pages().len();
+    let sheet = crate::doc::page_size("a4", false)?;
+    let (m, g) = (10.0 * MM, 4.0 * MM);
+    let cw = (sheet.0 - 2.0 * m - g * (cols - 1) as f32) / cols as f32;
+    let ch = (sheet.1 - 2.0 * m - g * (rows - 1) as f32) / rows as f32;
+    let mut cells = Vec::new();
+    for r in 0..rows {
+        for c in 0..cols {
+            cells.push([
+                m + c as f32 * (cw + g),
+                sheet.1 - m - (r + 1) as f32 * ch - r as f32 * g,
+                cw,
+                ch,
+            ]);
+        }
+    }
+    let per = (cols * rows) as usize;
+    let layout: Vec<Vec<Option<usize>>> = (0..n.div_ceil(per))
+        .map(|s| {
+            (0..per)
+                .map(|k| Some(s * per + k).filter(|i| *i < n))
+                .collect()
+        })
+        .collect();
+    impose(d, sheet, &cells, &layout, true, labels)
 }
 
 /// Saddle-stitch order: fold the printed stack in half and the pages run 1, 2, 3…
@@ -923,6 +1063,7 @@ fn booklet(d: &mut Document, size: &str) -> Result<(), Error> {
         sheet,
         &[[0.0, 0.0, half, sheet.1], [half, 0.0, half, sheet.1]],
         &layout,
+        false,
         false,
     )
 }
@@ -1036,7 +1177,12 @@ fn resize(d: &mut Document, size: &str, orient: &str) -> Result<(), Error> {
 }
 
 /// Puts `pre` before and `post` after a page's drawing.
-fn wrap_content(d: &mut Document, id: ObjectId, pre: &str, post: &str) -> Result<(), Error> {
+pub(crate) fn wrap_content(
+    d: &mut Document,
+    id: ObjectId,
+    pre: &str,
+    post: &str,
+) -> Result<(), Error> {
     let old: Vec<Object> = match d.get_dictionary(id).map_err(lo)?.get(b"Contents") {
         Ok(Object::Array(a)) => a.clone(),
         Ok(o @ Object::Reference(_)) => vec![o.clone()],
@@ -1841,7 +1987,7 @@ fn attachments(d: &Document) -> Vec<(String, Vec<u8>)> {
 
 // ---------- the ops ----------
 
-fn pdf_name(base: &str, suffix: &str) -> String {
+pub(crate) fn pdf_name(base: &str, suffix: &str) -> String {
     format!("{}{suffix}.pdf", stem(base))
 }
 
@@ -1860,6 +2006,7 @@ pub fn each(op: &Op, name: &str, b: &[u8]) -> Result<Out, Error> {
         })
     };
     match op {
+        op if op.exports() => crate::pdfx::each(op, name, b),
         Op::Unlock { password } => {
             // lopdf opens files that only limit printing or copying by itself; they count as locked too.
             let was = Document::load_mem(b)
@@ -2052,11 +2199,7 @@ pub fn each(op: &Op, name: &str, b: &[u8]) -> Result<Out, Error> {
                         text: Some(t),
                     })
                 }
-                Op::Merge { .. }
-                | Op::Interleave { .. }
-                | Op::Insert { .. }
-                | Op::Unlock { .. }
-                | Op::Protect { .. } => unreachable!("handled above or in combine"),
+                _ => unreachable!("handled above or in combine"),
             }
         }
     }
@@ -2462,7 +2605,7 @@ pub fn pdfium() -> Result<&'static pdfium_render::prelude::Pdfium, Error> {
     .map_err(|e| Error::Engine(format!("the PDF reader didn't load: {e}")))
 }
 
-fn pdfium_err(e: pdfium_render::prelude::PdfiumError) -> Error {
+pub(crate) fn pdfium_err(e: pdfium_render::prelude::PdfiumError) -> Error {
     use pdfium_render::prelude::{PdfiumError, PdfiumInternalError};
     match e {
         PdfiumError::PdfiumLibraryInternalError(PdfiumInternalError::PasswordError) => {
@@ -2534,7 +2677,7 @@ pub fn render(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// A small PDF made with our own writer: `n` pages, page k saying "Page k".

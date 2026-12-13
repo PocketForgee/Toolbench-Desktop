@@ -396,3 +396,235 @@ fn big_files_stay_quick() {
     assert_eq!(d.get_pages().len(), 2000);
     assert!(t.elapsed().as_secs() < 20, "{:?}", t.elapsed());
 }
+
+fn run(v: serde_json::Value, name: &str, b: &[u8]) -> Result<engine::pdf::Out, Error> {
+    each(&op(v), name, b)
+}
+
+#[test]
+fn exports_read_every_fixture() {
+    for name in GOOD {
+        let b = read(name);
+        let before = texts(&b, "").unwrap();
+        let n = before.len();
+        let has_text = before.iter().any(|t| !t.trim().is_empty());
+        let w = |s: &str| format!("{name} {s}");
+        // Page 1 as a picture, in each format.
+        for f in ["png", "jpg", "webp"] {
+            let out = run(
+                serde_json::json!({"op": "render", "pages": "1", "format": f, "dpi": 72}),
+                name,
+                &b,
+            )
+            .unwrap_or_else(|e| panic!("{}: {e}", w(f)));
+            assert_eq!(out.files.len(), 1, "{}", w(f));
+            assert!(out.files[0].0.ends_with(&format!(".{f}")), "{}", w(f));
+            let img = image::load_from_memory(&out.files[0].1).unwrap();
+            assert!(img.width() > 100 && img.height() > 100, "{}", w(f));
+        }
+        // Text, words, Markdown and HTML: text PDFs give it back; scans say they have none.
+        for o in ["text", "markdown", "html"] {
+            match run(serde_json::json!({"op": o}), name, &b) {
+                Ok(out) => {
+                    assert!(has_text, "{}", w(o));
+                    let s = String::from_utf8(out.files[0].1.clone()).unwrap();
+                    let first = before.iter().find(|t| !t.trim().is_empty()).unwrap();
+                    let word = first
+                        .split_whitespace()
+                        .find(|x| x.chars().count() > 3)
+                        .unwrap_or("");
+                    let word = word.trim_matches(|c: char| !c.is_alphanumeric());
+                    assert!(s.contains(word), "{}: {word:?} not in {s:.300}", w(o));
+                }
+                Err(Error::User(m)) => assert!(!has_text && m.contains("no text"), "{}: {m}", w(o)),
+                Err(e) => panic!("{}: {e}", w(o)),
+            }
+        }
+        let t = run(serde_json::json!({"op": "words"}), name, &b)
+            .unwrap()
+            .text
+            .unwrap();
+        assert!(
+            t.starts_with("Words: ") && t.contains(&format!("Pages: {n}")),
+            "{}: {t}",
+            w("words")
+        );
+        run(
+            serde_json::json!({"op": "search", "query": "page"}),
+            name,
+            &b,
+        )
+        .unwrap();
+        run(
+            serde_json::json!({"op": "links", "written": true}),
+            name,
+            &b,
+        )
+        .unwrap();
+        // Dark pages and repair keep every page and its text.
+        let dark = one(&op(serde_json::json!({"op": "invert"})), name, &b);
+        assert_eq!(reopen(&dark, n, &w("invert")), before);
+        let fixed = each(&op(serde_json::json!({"op": "repair"})), name, &b).unwrap();
+        assert_eq!(reopen(&fixed.files[0].1, n, &w("repair")), before);
+        // The contact sheet holds every page, 20 a sheet.
+        let sheet = one(
+            &op(serde_json::json!({"op": "sheet", "cols": 4, "labels": true, "pdf": true})),
+            name,
+            &b,
+        );
+        reopen(&sheet, n.div_ceil(20), &w("sheet"));
+    }
+}
+
+#[test]
+fn exports_find_what_is_in_the_pages() {
+    let notes = read("annotations.pdf");
+    let h = run(
+        serde_json::json!({"op": "highlights"}),
+        "annotations.pdf",
+        &notes,
+    )
+    .unwrap()
+    .text
+    .unwrap();
+    assert!(
+        h.contains("> quick brown fox") && h.contains("Check this") && h.contains("## Page 1"),
+        "{h}"
+    );
+    let l = run(
+        serde_json::json!({"op": "links", "written": true}),
+        "annotations.pdf",
+        &notes,
+    )
+    .unwrap()
+    .text
+    .unwrap();
+    assert!(
+        l.starts_with("1 link (1 to the web") && l.contains("p.1  https://example.com/"),
+        "{l}"
+    );
+    // Marks go, the link stays.
+    let out = run(
+        serde_json::json!({"op": "unannotate", "links": true, "forms": true}),
+        "annotations.pdf",
+        &notes,
+    )
+    .unwrap();
+    assert!(
+        out.text.as_deref().unwrap().contains("1 highlights")
+            && out.text.as_deref().unwrap().contains("1 notes"),
+        "{:?}",
+        out.text
+    );
+    let l = run(serde_json::json!({"op": "links"}), "a.pdf", &out.files[0].1)
+        .unwrap()
+        .text
+        .unwrap();
+    assert!(l.starts_with("1 link"), "{l}");
+    assert!(matches!(
+        run(
+            serde_json::json!({"op": "highlights"}),
+            "a.pdf",
+            &out.files[0].1
+        ),
+        Err(Error::User(_))
+    ));
+    // A flattened form keeps what was filled in, as part of the page.
+    let form = read("forms.pdf");
+    let flat = one(
+        &op(serde_json::json!({"op": "flatten"})),
+        "forms.pdf",
+        &form,
+    );
+    let d = lopdf::Document::load_mem(&flat).unwrap();
+    assert!(d.catalog().unwrap().get(b"AcroForm").is_err());
+    assert!(
+        reopen(&flat, 1, "flatten")[0].contains("Asha Rao"),
+        "{:?}",
+        texts(&flat, "")
+    );
+    assert!(matches!(
+        run(
+            serde_json::json!({"op": "flatten"}),
+            "one-page.pdf",
+            &read("one-page.pdf")
+        ),
+        Err(Error::User(_))
+    ));
+    // Repair says what it fixed.
+    let t = run(
+        serde_json::json!({"op": "repair"}),
+        "broken-xref.pdf",
+        &read("broken-xref.pdf"),
+    )
+    .unwrap()
+    .text
+    .unwrap();
+    assert!(t.contains("cross-reference"), "{t}");
+    let t = run(
+        serde_json::json!({"op": "repair"}),
+        "one-page.pdf",
+        &read("one-page.pdf"),
+    )
+    .unwrap()
+    .text
+    .unwrap();
+    assert!(t.starts_with("Nothing looked broken"), "{t}");
+    // The scan's photo comes out as the JPEG it is.
+    let imgs = run(
+        serde_json::json!({"op": "images"}),
+        "scanned.pdf",
+        &read("scanned.pdf"),
+    )
+    .unwrap();
+    assert!(
+        imgs.files
+            .iter()
+            .any(|f| f.0.ends_with(".jpg") && f.1.starts_with(&[0xFF, 0xD8])),
+        "{:?}",
+        imgs.files.iter().map(|f| &f.0).collect::<Vec<_>>()
+    );
+    assert!(matches!(
+        run(
+            serde_json::json!({"op": "images"}),
+            "one-page.pdf",
+            &read("one-page.pdf")
+        ),
+        Err(Error::User(_))
+    ));
+    // Dark mode: the white page turns black.
+    let dark = one(
+        &op(serde_json::json!({"op": "invert"})),
+        "one-page.pdf",
+        &read("one-page.pdf"),
+    );
+    let img = render(&dark, "", 0, 200).unwrap();
+    assert!(img.get_pixel(3, 3)[0] < 40, "{:?}", img.get_pixel(3, 3));
+    // A screenshot trims to the ink.
+    let shot = run(
+        serde_json::json!({"op": "shot", "page": 1, "scale": 1, "trim": true}),
+        "one-page.pdf",
+        &read("one-page.pdf"),
+    )
+    .unwrap();
+    let full = run(
+        serde_json::json!({"op": "shot", "page": 1, "scale": 1}),
+        "one-page.pdf",
+        &read("one-page.pdf"),
+    )
+    .unwrap();
+    let (a, z) = (
+        image::load_from_memory(&shot.files[0].1).unwrap(),
+        image::load_from_memory(&full.files[0].1).unwrap(),
+    );
+    assert!(a.width() < z.width() && a.height() < z.height());
+    // Contact sheet pictures: 500 pages at 20 a sheet.
+    let s = run(
+        serde_json::json!({"op": "sheet", "cols": 4, "labels": true}),
+        "500-pages.pdf",
+        &read("500-pages.pdf"),
+    )
+    .unwrap();
+    assert_eq!(s.files.len(), 25);
+    assert!(s.files[0].0 == "500-pages-sheet-01.jpg", "{}", s.files[0].0);
+}

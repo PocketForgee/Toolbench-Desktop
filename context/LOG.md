@@ -323,3 +323,15 @@ One entry per working session, newest at the bottom: what was built, what was de
   - Layout: crop, resize, margins, n-up, booklet.
   - Reports: page counter, sizes, version, structure, size analyzer, fonts, colour spaces, attachments, metadata, remove metadata.
   - Passwords: protect, unlock, change password, restrict.
+- **Phase 6a APK** `out/ToolKit-0.1.0-phase6a-arm64-release-testsigned.apk`, 24.5 MB (phase 5 was 15.8 MB).
+  - Growth is PDFium (`libpdfium.so`, 6.8 MB stored uncompressed for 16 KB alignment), lopdf (+1.45 MB) and ravif (+1.08 MB), all approved.
+  - Engine `.so` is 17.3 MB. Permissions unchanged: CAMERA, INTERNET.
+- **Batch 3, PDF exports (18)**, in `crates/engine/src/pdfx.rs`:
+  - Pages to pictures: JPG, PNG, WebP, images, screenshot with trim, contact sheet as JPG or PDF.
+  - Text: text, word counter, Markdown, HTML, search across PDFs.
+  - Inside the file: extract images (JPEG kept byte for byte), links (annotations plus addresses written in the text), highlights to Markdown.
+  - Fixes: remove annotations, flatten form, repair, dark mode.
+  - How layout is read: PDFium's characters are grouped into lines by baseline and into cells by gaps over 1.2 em. Headings come from size against the body's median size, or a bold short line. Lists come from bullet or number starts. Tables are two or more lines of cells in a row.
+  - Dark mode draws a white sheet under the page and a Difference blend on top, so text stays real text.
+  - Repair checks where `startxref` points, falls back to PDFium's recovery and save, and checks that the copy opens in both readers.
+  - Golden tests: `exports_read_every_fixture` and `exports_find_what_is_in_the_pages`.

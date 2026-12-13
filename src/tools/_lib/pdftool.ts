@@ -3,6 +3,7 @@
 import { runJob } from "../../core/jobs";
 import {
   ToolError,
+  type Category,
   type FileJob,
   type FileResult,
   type FileSpec,
@@ -32,6 +33,8 @@ interface Meta<Opt> {
   /** What it gives: PDFs by default, one PDF when `file.many`, or a report ("text"). */
   out?: IO;
   file?: Partial<FileSpec>;
+  /** "PDF" unless given. */
+  category?: Category;
   /** What the engine tests check, for the catalog's examples. */
   checks: [string, string, string];
 }
@@ -40,7 +43,7 @@ export function pdfTool<Opt extends object = Record<string, never>>(m: Meta<Opt>
   return {
     id: m.id,
     name: m.name,
-    category: "PDF",
+    category: m.category ?? "PDF",
     template: "file",
     keywords: m.keywords,
     io: { in: "pdf[]", out: m.out ?? (m.file?.many ? "pdf" : "pdf[]") },
@@ -84,3 +87,14 @@ export function need(v: unknown, what: string): string {
   if (!s) throw new ToolError(`Type ${what}.`);
   return s;
 }
+
+export const DPI_FIELD: OptionField = {
+  key: "dpi",
+  label: "Sharpness",
+  type: "chips",
+  choices: [
+    [72, "Screen (72 dpi)"],
+    [150, "Good (150 dpi)"],
+    [300, "Print (300 dpi)"],
+  ],
+};
