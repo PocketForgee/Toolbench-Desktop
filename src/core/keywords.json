@@ -157,6 +157,18 @@
   "range",
   "standard deviation"
  ],
+ "avif-to-jpg": [
+  "avif to jpg",
+  "convert avif",
+  "open avif image",
+  "avif converter offline"
+ ],
+ "avif-to-png": [
+  "avif to png",
+  "convert avif",
+  "open avif image",
+  "avif converter offline"
+ ],
  "axios-code-generator": [
   "axios",
   "axios post",
@@ -1093,6 +1105,12 @@
   "container",
   "convert"
  ],
+ "document-scanner-camera-pdf": [
+  "document scanner",
+  "scan to pdf",
+  "camera scanner",
+  "scan pages with phone"
+ ],
  "dot-case": [
   "dot case",
   "dot.case",
@@ -1781,6 +1799,18 @@
   "training zones",
   "zone 2",
   "target heart rate"
+ ],
+ "heic-to-jpg": [
+  "heic to jpg",
+  "iphone photo to jpg",
+  "convert heif",
+  "open heic on android"
+ ],
+ "heic-to-png": [
+  "heic to png",
+  "iphone photo to png",
+  "convert heif",
+  "open heic on android"
  ],
  "hex-decoder": [
   "hex",
@@ -4984,6 +5014,12 @@
   "add to home screen",
   "installable app",
   "app icons"
+ ],
+ "webcam-photo": [
+  "webcam photo",
+  "take a picture with webcam",
+  "selfie camera",
+  "camera with timer"
  ],
  "webp-to-jpg": [
   "webp to jpg",

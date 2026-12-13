@@ -236,6 +236,8 @@ pub async fn run_job(
             "images-pdf" => {
                 let o: pdfw::PdfOpts = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
                 let name = opts.get("name").and_then(|v| v.as_str()).unwrap_or("photos").to_string();
+                // Optional steps per page (a scan's own corners and clean-up), in input order.
+                let page_ops: Vec<Vec<ops::Op>> = serde_json::from_value(opts.get("pageOps").cloned().unwrap_or_else(|| serde_json::json!([]))).map_err(|e| Error::Engine(e.to_string()))?;
                 let total = inputs.len();
                 let mut files: Vec<Option<Result<File, Error>>> = inputs.into_iter().map(|(_, f)| Some(f)).collect();
                 let pdf = pdfw::images_pdf(
@@ -246,7 +248,11 @@ pub async fn run_job(
                         }
                         let b = files[i].take().ok_or_else(|| Error::Engine("file read twice".into()))?.and_then(read_all)?;
                         let _ = on_progress.send(Progress { index: i, done: i + 1, total, error: None });
-                        Ok(engine::image::decode(&b)?.to_rgba8())
+                        let img = image::decode(&b)?.to_rgba8();
+                        match page_ops.get(i) {
+                            Some(steps) => ops::apply_ops(img, steps),
+                            None => Ok(img),
+                        }
                     },
                     &o,
                 )?;

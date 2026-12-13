@@ -3,6 +3,8 @@ package com.ultimatetoolkit.toolkit
 import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -60,6 +62,15 @@ class TtsArgs {
     var voice: String? = null
     var rate: Float = 1f
     var pitch: Float = 1f
+}
+
+@InvokeArg
+class ConvertArgs {
+    lateinit var uri: String
+    var name: String = "photo"
+    var format: String = "jpg"
+    var quality: Int = 90
+    var maxSide: Int = 0
 }
 
 @InvokeArg
@@ -124,6 +135,53 @@ class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
         } catch (e: Exception) {
             invoke.reject("That file can't be opened. It may have been moved or deleted.", e)
         }
+    }
+
+    /**
+     * Opens a photo Android can decode but the engine can't (HEIC/HEIF, from Android 9) and saves it as JPG or PNG
+     * in the cache. The system decoder turns it upright from its EXIF, and adds nothing to the app's size.
+     */
+    @Command
+    fun convertImage(invoke: Invoke) {
+        val args = invoke.parseArgs(ConvertArgs::class.java)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return invoke.reject("Opening HEIC photos needs Android 9 or later.", "OLD_ANDROID")
+        }
+        Thread {
+            try {
+                val dir = File(activity.cacheDir, "converted").apply { mkdirs() }
+                // Results not saved within a day are cleared.
+                val stale = System.currentTimeMillis() - 86_400_000L
+                dir.listFiles()?.filter { it.lastModified() < stale }?.forEach { it.delete() }
+                val source = ImageDecoder.createSource(activity.contentResolver, Uri.parse(args.uri))
+                val bmp = ImageDecoder.decodeBitmap(source) { d, info, _ ->
+                    d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                    val (w, h) = info.size.width to info.size.height
+                    val long = maxOf(w, h)
+                    if (args.maxSide in 1 until long) {
+                        val s = args.maxSide.toDouble() / long
+                        d.setTargetSize(maxOf(1, Math.round(w * s).toInt()), maxOf(1, Math.round(h * s).toInt()))
+                    }
+                }
+                val png = args.format == "png"
+                val safe = args.name.replace(Regex("[^\\w. -]"), "_").take(80)
+                val out = File(dir, "${System.nanoTime()}-$safe.${if (png) "png" else "jpg"}")
+                out.outputStream().use {
+                    bmp.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, args.quality.coerceIn(1, 100), it)
+                }
+                val ret = JSObject()
+                ret.put("path", out.absolutePath)
+                ret.put("size", out.length())
+                ret.put("width", bmp.width)
+                ret.put("height", bmp.height)
+                bmp.recycle()
+                invoke.resolve(ret)
+            } catch (e: OutOfMemoryError) {
+                invoke.reject("This photo is too large to open on this phone. Pick a smaller size.")
+            } catch (e: Exception) {
+                invoke.reject("This photo can't be opened. It may be damaged, or this phone can't read its format.", e)
+            }
+        }.start()
     }
 
     /** "Save as": the user picks the folder and can rename. Resolves uri = null on back. */

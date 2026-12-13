@@ -228,3 +228,14 @@ One entry per working session, newest at the bottom: what was built, what was de
   - **svg-to-png:** renders in the webview through `<img>`, so SVG script never runs. It uses no resvg, so it adds 0 MB.
   - **Fix:** batch-watermark sent `fit:"inside"`, which isn't a Fit variant, so every run would have failed. Now `"fit"`.
   - **Moved to phase 6 (they need PDFium):** pdf-to-images and extract-pdf-images.
+- **Batch 21, HEIC/AVIF and camera (6):**
+  - **HEIC:** a Kotlin `convertImage` command uses ImageDecoder (Android 9+). It applies orientation, can shrink, and writes JPG/PNG to cache/converted, which is cleared after a day. It adds 0 MB.
+    - On Windows the tool explains that HEIC is Android-only for now. Windows TODO: WIC.
+  - **AVIF:** decoded by the webview (Chromium and WebView2 support it), then drawn to canvas, for 0 MB.
+    - `_lib/convert.ts` holds the shared per-file loop with per-file errors. svg-to-png moved onto it.
+  - **Studios:** Webcam Photo (front/back, 3/10 s timer, mirrored selfies saved as seen) and Document Scanner.
+    - The scanner takes camera pages or existing photos. A 4-corner editor lets you drag each handle (44 px targets) or move it with arrow keys.
+    - It offers B&W, gray or colour, then A4, Letter or the scan's own size.
+    - The `images-pdf` job now takes `pageOps` per page (perspective plus clean-up).
+    - `studios/camera.ts` holds the shared open, error, grab and writeOut helpers.
+  - **Still to do:** image-to-avif waits on the ravif size check (rule: ask if over 2 MB).
