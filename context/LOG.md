@@ -655,3 +655,44 @@ One entry per working session, newest at the bottom: what was built, what was de
 - **No biometric unlock, no sync and no autofill into other apps.**
 
 **Not done that a dedicated password manager would do:** FLAG_SECURE on this screen, keeping the guess count after a restart, importing a saved copy, Android autofill, and checking the master password against breach lists.
+
+## 2026-12-14 · Phase 9 APK, and Phase 10 work that needs no phone
+- **APK:**
+  - `out/ToolKit-1.0.0-phase9-arm64-release-testsigned.apk`: 26.2 MB, signed with the debug key, 16 KB aligned.
+  - The Kotlin plugin compiles.
+  - Permissions: camera, microphone, change audio settings, internet, foreground service (screen capture, microphone), and, new, precise and approximate location.
+- **AAB:** `app-universal-release.aab`, 26.9 MB, unsigned until `keystore.properties` exists.
+- **Not in this APK:** the Settings → Licences row, which was added after the build started.
+- **P0 bug fixed:** 28 text tools crashed when opened.
+  - Affected: YAML ⇄ JSON, Case Converter, JSON to Go, CSV to JSON and others.
+  - Cause: they were marked with the converter template, which needs unit groups they don't have.
+  - Fix: they now use the text template.
+  - Found by the new `tests/sendto.test.ts`.
+- **Send to:**
+  - `consumersOf` now lists only tools whose screen reads the handed-over value (the text and file templates).
+  - Before, 702 offered pairs opened an empty unit converter or studio.
+- **Release build settings:**
+  - Version 1.0.0, versionCode 1 (`tauri.conf.json`).
+  - Release signing from `src-tauri/gen/android/keystore.properties` (git-ignored) when it exists.
+  - Native debug symbols (FULL) in the AAB.
+  - R8 was already on.
+- **Licences:**
+  - `tools/licences.mjs` writes `src/data/licences.json`: 608 components (411 Rust crates, 185 npm packages, 9 native libraries, 2 fonts, 1 icon set).
+  - It fails on GPL; none found. LGPL: FFmpeg and LAME, shipped as separate shared libraries. MPL-2.0: 5 crates (file-level copyleft; nothing modified).
+  - Shown in Settings → About → Open-source licences. It loads on open (6.3 KB gzip).
+- **`pnpm audit --prod`:**
+  - 1 low advisory: KaTeX 0.16.47 inside Mermaid (GHSA-238p-pmpm-9mq7, prototype pollution that needs an already polluted page).
+  - The fix is KaTeX 0.18, which Mermaid 11.17 doesn't declare support for, so it isn't forced.
+- **`cargo audit`:** not run; cargo-audit isn't installed.
+- **Privacy policy:** `privacy/index.html`, in the AtmosSketch style with the app's Inter and Caveat fonts.
+  - The publisher name and support email are placeholders (marked TODO) for the user.
+- **Store listing draft:** `context/store-listing.md`.
+  - The title is changed from the plan's "1,000 offline tools" to "990 offline tools", because Android has 991 tools and 5 need internet.
+- **Still needs the user or a phone:**
+  - The device matrix and emulators (the user tests).
+  - Cold start, jank and memory on real phones.
+  - The airplane-mode pass.
+  - TalkBack and Switch Access.
+  - Screenshots, the feature graphic and the upload keystore.
+  - The network decision (step 6).
+  - The Play upload.

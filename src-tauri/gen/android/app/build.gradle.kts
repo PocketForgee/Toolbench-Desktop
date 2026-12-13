@@ -14,8 +14,25 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// The Play upload key: paths and passwords come from keystore.properties (never committed). Without it the
+// release build stays unsigned, as before.
+val keystoreProperties = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     compileSdk = 37
+    if (keystoreProperties.containsKey("storeFile")) {
+        signingConfigs {
+            create("upload") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
     namespace = "com.ultimatetoolkit.app"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
@@ -40,6 +57,9 @@ android {
             }
         }
         getByName("release") {
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
+            // Native debug symbols go into the AAB for Play's crash reports; they aren't in the download.
+            ndk { debugSymbolLevel = "FULL" }
             optimization {
                enable = true
             }

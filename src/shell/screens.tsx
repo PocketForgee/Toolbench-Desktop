@@ -7,6 +7,7 @@ import { search } from "../core/search";
 import { useApp, type ThemePref } from "../core/store";
 import { db, type DocMeta } from "../core/db";
 import { BackupRows } from "./backup";
+import { LicencesRow } from "./licences";
 import type { CatalogTool, Category } from "../core/types";
 import { CAT_ICON } from "../design/icons";
 import { Button, Card, Chip, Dot, DropArea, Empty, List, ListRow, Section, Segmented, Tile } from "../ui/kit";
@@ -605,6 +606,11 @@ export function Settings() {
               <span>Files uploaded</span>
               <span className="num">None</span>
             </div>
+            <List>
+              <li>
+                <LicencesRow />
+              </li>
+            </List>
           </Card>
         </Section>
       </main>
