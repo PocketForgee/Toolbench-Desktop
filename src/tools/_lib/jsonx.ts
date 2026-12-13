@@ -21,7 +21,10 @@ export function parseJson(text: string, what = "This"): Json {
     const pos = /position (\d+)/.exec(m)?.[1];
     const lc = /line (\d+) column (\d+)/.exec(m);
     const place = pos ? where(text, Number(pos)) : lc ? `line ${lc[1]}, column ${lc[2]}` : "";
-    const why = m.replace(/^JSON\.parse: /, "").replace(/ in JSON at position \d+.*$/, "").replace(/ at line \d+ column \d+.*$/, "");
+    const why = m
+      .replace(/^JSON\.parse: /, "")
+      .replace(/ in JSON at position \d+.*$/, "")
+      .replace(/ at line \d+ column \d+.*$/, "");
     throw new ToolError(`${what} isn't valid JSON${place ? ` (${place})` : ""}: ${why}.`);
   }
 }
@@ -57,7 +60,7 @@ export function flatten(v: Json, sep = ".", arrays: "brackets" | "dots" = "brack
 
 /** The reverse of flatten: keys split on the separator and [n] become nested objects and arrays. */
 export function unflatten(o: { [k: string]: Json }, sep = "."): Json {
-  if (!isObj(o)) throw new ToolError("Give a flat JSON object, like {\"a.b\": 1}.");
+  if (!isObj(o)) throw new ToolError('Give a flat JSON object, like {"a.b": 1}.');
   let root: Json = {};
   for (const [key, val] of Object.entries(o)) {
     const parts: (string | number)[] = [];
@@ -101,7 +104,15 @@ const FORMATS: [string, RegExp][] = [
 
 type Schema = { [k: string]: Json };
 const typeName = (v: Json) =>
-  v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "number" ? (Number.isInteger(v) ? "integer" : "number") : typeof v;
+  v === null
+    ? "null"
+    : Array.isArray(v)
+      ? "array"
+      : typeof v === "number"
+        ? Number.isInteger(v)
+          ? "integer"
+          : "number"
+        : typeof v;
 
 /** A JSON Schema that the sample (and others like it) passes: types, required keys, formats. */
 export function schemaOf(samples: Json[]): Schema {
@@ -247,13 +258,22 @@ function parsePath(p: string): Seg[] {
       const inner = s.slice(i + 1, j).trim();
       i = j + 1;
       if (inner === "*") out.push({ t: "all" });
-      else if (inner.startsWith("?")) out.push({ t: "filter", f: inner.slice(1).trim().replace(/^\(|\)$/g, "") });
+      else if (inner.startsWith("?"))
+        out.push({
+          t: "filter",
+          f: inner
+            .slice(1)
+            .trim()
+            .replace(/^\(|\)$/g, ""),
+        });
       else if (/^-?\d*:-?\d*(:-?\d+)?$/.test(inner)) {
         const [a, b, c] = inner.split(":");
         out.push({ t: "slice", s: a ? Number(a) : undefined, e: b ? Number(b) : undefined, st: c ? Number(c) : 1 });
       } else if (/^-?\d+(\s*,\s*-?\d+)*$/.test(inner)) out.push({ t: "index", i: inner.split(",").map(Number) });
       else {
-        const keys = [...inner.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)].map((m) => (m[1] ?? m[2])!.replace(/\\(.)/g, "$1"));
+        const keys = [...inner.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)].map((m) =>
+          (m[1] ?? m[2])!.replace(/\\(.)/g, "$1"),
+        );
         if (!keys.length) throw new ToolError(`[${inner}] isn't a key, an index, a slice or a filter.`);
         out.push({ t: "keys", k: keys });
       }
@@ -288,7 +308,7 @@ function lex(f: string): Tok[] {
       }
       out.push({ t: "str", v });
       i = j + 1;
-    } else if (c === "/" ) {
+    } else if (c === "/") {
       const m = /^\/((?:[^/\\]|\\.)*)\/([a-z]*)/.exec(f.slice(i));
       if (!m) throw new ToolError("A regular expression in the filter is never closed.");
       out.push({ t: "re", v: `${m[1]}\u0000${m[2]}` });
@@ -316,7 +336,11 @@ function evalFilter(f: string, at: Json, root: Json): boolean {
     if (t.t === "lit") return t.v === "null" ? null : t.v === "true";
     if (t.t === "re") {
       const [src, fl] = t.v.split("\u0000");
-      return new RegExp(src!, fl);
+      try {
+        return new RegExp(src!, fl);
+      } catch {
+        throw new ToolError(`/${src}/ isn't a valid regular expression.`);
+      }
     }
     if (t.t === "path") {
       const got = query(t.v.startsWith("@") ? "$" + t.v.slice(1) : t.v, t.v.startsWith("@") ? at : root);
@@ -416,10 +440,18 @@ export function query(path: string, root: Json): Hit[] {
         }
       } else if (s.t === "slice" && Array.isArray(v)) {
         const len = v.length;
-        const norm = (x: number | undefined, d: number) => (x === undefined ? d : x < 0 ? Math.max(0, len + x) : Math.min(len, x));
+        const norm = (x: number | undefined, d: number) =>
+          x === undefined ? d : x < 0 ? Math.max(0, len + x) : Math.min(len, x);
         if (s.st === 0) throw new ToolError("A slice step can't be 0.");
-        if (s.st > 0) for (let i = norm(s.s, 0); i < norm(s.e, len); i += s.st) next.push({ path: step(h.path, i), value: v[i]! });
-        else for (let i = s.s === undefined ? len - 1 : norm(s.s, 0); i > (s.e === undefined ? -1 : norm(s.e, 0)); i += s.st) if (i < len) next.push({ path: step(h.path, i), value: v[i]! });
+        if (s.st > 0)
+          for (let i = norm(s.s, 0); i < norm(s.e, len); i += s.st) next.push({ path: step(h.path, i), value: v[i]! });
+        else
+          for (
+            let i = s.s === undefined ? len - 1 : norm(s.s, 0);
+            i > (s.e === undefined ? -1 : norm(s.e, 0));
+            i += s.st
+          )
+            if (i < len) next.push({ path: step(h.path, i), value: v[i]! });
       } else if (s.t === "filter") {
         for (const c of kids(h)) if (evalFilter(s.f, c.value, root)) next.push(c);
       }

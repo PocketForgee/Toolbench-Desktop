@@ -1,6 +1,6 @@
 // JSON sample → type model → code in eight languages. Objects in one array merge into one type; a key
 // missing from some of them becomes optional, a null makes the field nullable, int + float gives float.
-import { ToolError, type Example, type ToolDef } from "../../core/types";
+import { ToolError, type Category, type Example, type ToolDef } from "../../core/types";
 
 export type T =
   | { k: "null" }
@@ -120,7 +120,7 @@ export function model(text: string, rootName: string): Model {
 }
 
 // ---------- emitters ----------
-export type Lang = "go" | "pydantic" | "rust" | "kotlin" | "java" | "csharp" | "swift" | "zod";
+export type Lang = "go" | "pydantic" | "rust" | "kotlin" | "java" | "csharp" | "swift" | "zod" | "typescript";
 
 const RESERVED: Record<Lang, Set<string>> = {
   go: new Set(),
@@ -151,6 +151,7 @@ const RESERVED: Record<Lang, Set<string>> = {
     ),
   ),
   zod: new Set(),
+  typescript: new Set(),
 };
 
 const q = JSON.stringify;
@@ -559,6 +560,35 @@ const EMIT: Record<Lang, (m: Model) => string> = {
       );
     return `import { z } from "zod";\n\n${body.join("\n\n")}`;
   },
+  typescript(m) {
+    const list = (s: string) => (/[| ]/.test(s) ? `(${s})[]` : `${s}[]`);
+    const ty = (t: T): string => {
+      const base =
+        t.k === "object"
+          ? t.name!
+          : t.k === "array"
+            ? list(ty(t.of))
+            : t.k === "string"
+              ? "string"
+              : t.k === "int" || t.k === "float"
+                ? "number"
+                : t.k === "bool"
+                  ? "boolean"
+                  : t.k === "null"
+                    ? "null"
+                    : "unknown";
+      return isNullable(t) && t.k !== "null" && t.k !== "any" ? `${base} | null` : base;
+    };
+    const ident = /^[A-Za-z_$][\w$]*$/;
+    const body = m.types.map((o) => {
+      const rows = [...o.fields].map(
+        ([key, f]) => `  ${ident.test(key) ? key : q(key)}${f.optional ? "?" : ""}: ${ty(f.type)};`,
+      );
+      return `export interface ${o.name} {\n${rows.join("\n")}\n}`;
+    });
+    if (m.root.k === "array") body.push(`export type ${m.rootName}List = ${ty(m.root)};`);
+    return body.join("\n\n");
+  },
 };
 
 // ---------- tool factory ----------
@@ -581,6 +611,7 @@ export function codeTool(t: {
   about: string;
   /** Lines the sample's output must contain. */
   sample: string[];
+  category?: Category;
 }): ToolDef<string, string, CodeOpt> {
   const examples: Example<string, string, CodeOpt>[] = [
     { name: "nested sample", input: SAMPLE, expect: (o) => t.sample.every((line) => o.includes(line)) },
@@ -596,7 +627,7 @@ export function codeTool(t: {
   return {
     id: t.id,
     name: t.name,
-    category: "Developer",
+    category: t.category ?? "Developer",
     template: "converter",
     keywords: t.keywords,
     io: { in: "json", out: "text" },

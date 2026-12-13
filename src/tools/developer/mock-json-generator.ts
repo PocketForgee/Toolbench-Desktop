@@ -128,6 +128,25 @@ function typeOf(field: string): [string, string] {
   return [name, guess];
 }
 
+/** Fake records for a field list like "id, name, email, price:price". Shared with the mock CSV and data tools. */
+export function mockRows(fields: unknown, count: number): Row[] {
+  const spec = (typeof fields === "string" ? fields : "")
+    .split(",")
+    .map((f) => f.trim())
+    .filter(Boolean)
+    .map(typeOf)
+    .filter(([name]) => name);
+  if (!spec.length) throw new ToolError("List at least one field, like: id, name, email.");
+  return Array.from({ length: count }, (_, i) => {
+    const scratch: Row = {};
+    // Null prototype: a field called "__proto__" is just a field.
+    const row: Row = Object.create(null);
+    for (const [name, t] of spec) row[name] = TYPES[t]!(i, scratch);
+    return row;
+  });
+}
+export const MOCK_TYPES = Object.keys(TYPES);
+
 type Opt = { fields: string; count: number; format: "array" | "ndjson" };
 
 const def: ToolDef<null, string, Opt> = {
@@ -163,20 +182,7 @@ const def: ToolDef<null, string, Opt> = {
     ],
   },
   async run(_, o) {
-    const spec = (typeof o.fields === "string" ? o.fields : "")
-      .split(",")
-      .map((f) => f.trim())
-      .filter(Boolean)
-      .map(typeOf)
-      .filter(([name]) => name);
-    if (!spec.length) throw new ToolError("List at least one field, like: id, name, email.");
-    const rows = Array.from({ length: int(o.count, 1, 1000, 5) }, (_, i) => {
-      const scratch: Row = {};
-      // Null prototype: a field called "__proto__" is just a field.
-      const row: Row = Object.create(null);
-      for (const [name, t] of spec) row[name] = TYPES[t]!(i, scratch);
-      return row;
-    });
+    const rows = mockRows(o.fields, int(o.count, 1, 1000, 5));
     return o.format === "ndjson" ? rows.map((r) => JSON.stringify(r)).join("\n") : JSON.stringify(rows, null, 2);
   },
   examples: [

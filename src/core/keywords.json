@@ -756,6 +756,20 @@
   "colour overlay",
   "monochrome tint"
  ],
+ "column-merger": [
+  "merge columns",
+  "combine columns csv",
+  "concatenate columns",
+  "join first last name",
+  "full address column"
+ ],
+ "column-splitter": [
+  "split column",
+  "split full name",
+  "text to columns",
+  "separate column csv",
+  "split by delimiter"
+ ],
  "commission-calculator": [
   "commission calculator",
   "sales commission",
@@ -1027,6 +1041,81 @@
   "css dots background",
   "css grid lines background"
  ],
+ "csv-analyzer": [
+  "analyze csv",
+  "csv summary",
+  "column types",
+  "csv profile",
+  "describe data",
+  "csv statistics"
+ ],
+ "csv-cleaner": [
+  "clean csv",
+  "tidy csv",
+  "trim spaces csv",
+  "remove empty rows",
+  "fix csv",
+  "remove duplicates csv"
+ ],
+ "csv-column-editor": [
+  "remove csv columns",
+  "reorder csv columns",
+  "rename csv column",
+  "select columns",
+  "delete column csv"
+ ],
+ "csv-delimiter-converter": [
+  "change csv delimiter",
+  "semicolon to comma",
+  "comma to semicolon",
+  "european csv",
+  "pipe delimited"
+ ],
+ "csv-formatter": [
+  "format csv",
+  "pretty csv",
+  "align csv columns",
+  "csv to table",
+  "quote csv",
+  "csv to markdown"
+ ],
+ "csv-join-vlookup": [
+  "vlookup",
+  "join csv",
+  "merge two csv by column",
+  "lookup table",
+  "xlookup",
+  "match csv"
+ ],
+ "csv-to-json": [
+  "csv to json",
+  "convert csv",
+  "spreadsheet to json",
+  "csv json array",
+  "table to json"
+ ],
+ "csv-to-sql-insert": [
+  "csv to sql",
+  "csv insert statements",
+  "import csv to database",
+  "csv to postgres",
+  "csv to mysql"
+ ],
+ "csv-to-tsv": [
+  "csv to tsv",
+  "comma to tab",
+  "csv for spreadsheet paste",
+  "tab separated values",
+  "convert csv"
+ ],
+ "csv-validator": [
+  "validate csv",
+  "csv checker",
+  "csv lint",
+  "broken csv",
+  "csv errors",
+  "check csv file"
+ ],
  "ctc-to-in-hand-salary": [
   "ctc to in hand",
   "take home salary",
@@ -1066,6 +1155,14 @@
   "handwriting font",
   "calligraphy text",
   "fancy cursive"
+ ],
+ "data-anonymizer-mask-pii": [
+  "anonymize data",
+  "mask pii",
+  "redact personal data",
+  "hide emails csv",
+  "gdpr anonymize",
+  "mask phone numbers"
  ],
  "data-rate-converter": [
   "mbps to mb/s",
@@ -1243,6 +1340,13 @@
   "repeat page pdf",
   "page copies",
   "clone pdf page"
+ ],
+ "duplicate-row-finder": [
+  "find duplicate rows",
+  "remove duplicates csv",
+  "dedupe csv",
+  "duplicate records",
+  "unique rows"
  ],
  "duplicate-word-finder": [
   "duplicate words",
@@ -1722,6 +1826,14 @@
   "how much to charge",
   "billable hours"
  ],
+ "frequency-table-and-histogram": [
+  "frequency table",
+  "histogram",
+  "count values",
+  "value counts",
+  "frequency distribution",
+  "bins"
+ ],
  "fuel-cost-calculator": [
   "fuel cost calculator",
   "petrol cost per month",
@@ -1737,6 +1849,14 @@
   "mileage converter",
   "fuel efficiency",
   "uk mpg vs us mpg"
+ ],
+ "fuzzy-match-and-dedupe": [
+  "fuzzy match",
+  "fuzzy dedupe",
+  "similar names",
+  "near duplicates",
+  "typo duplicates",
+  "clean company names"
  ],
  "gamma-correction": [
   "gamma correction",
@@ -2164,6 +2284,13 @@
   "ics generator",
   "calendar file"
  ],
+ "ics-to-csv": [
+  "ics to csv",
+  "calendar to excel",
+  "ical to csv",
+  "export calendar events",
+  "ics converter"
+ ],
  "ideal-gas-law-calculator": [
   "ideal gas law",
   "pv nrt",
@@ -2521,6 +2648,48 @@
   "webp converter",
   "smaller images for web"
  ],
+ "json-diff": [
+  "json diff",
+  "compare json",
+  "json difference",
+  "what changed in json",
+  "compare two json files"
+ ],
+ "json-escape": [
+  "escape json string",
+  "json stringify text",
+  "escape quotes for json",
+  "text to json string",
+  "escape newlines"
+ ],
+ "json-flatten": [
+  "flatten json",
+  "nested json to flat",
+  "json dot notation",
+  "json to key value",
+  "flat json keys"
+ ],
+ "json-formatter": [
+  "json formatter",
+  "pretty print json",
+  "beautify json",
+  "format json",
+  "indent json"
+ ],
+ "json-minifier": [
+  "minify json",
+  "compact json",
+  "json one line",
+  "remove whitespace json",
+  "shrink json"
+ ],
+ "json-schema-generator": [
+  "json schema from json",
+  "generate json schema",
+  "infer schema",
+  "json schema draft 2020",
+  "schema from sample"
+ ],
  "json-schema-validator": [
   "json schema",
   "validate json",
@@ -2528,6 +2697,13 @@
   "json validator",
   "draft 2020-12",
   "api payload check"
+ ],
+ "json-sort-keys": [
+  "sort json keys",
+  "alphabetize json",
+  "order json keys",
+  "canonical json",
+  "json key order"
  ],
  "json-to-c-class": [
   "json",
@@ -2537,6 +2713,13 @@
   "class",
   "system.text.json",
   "generate"
+ ],
+ "json-to-csv": [
+  "json to csv",
+  "convert json",
+  "json to spreadsheet",
+  "json to excel",
+  "flatten json table"
  ],
  "json-to-go-struct": [
   "json",
@@ -2583,6 +2766,13 @@
   "types",
   "generate"
  ],
+ "json-to-sql-insert": [
+  "json to sql",
+  "json insert statements",
+  "import json to database",
+  "json to postgres",
+  "json to mysql"
+ ],
  "json-to-swift-codable": [
   "json",
   "swift",
@@ -2591,6 +2781,13 @@
   "ios",
   "decodable",
   "generate"
+ ],
+ "json-to-typescript": [
+  "json to typescript",
+  "json to ts interface",
+  "typescript types from json",
+  "generate interface",
+  "infer types"
  ],
  "json-to-zod-schema": [
   "json",
@@ -2601,6 +2798,34 @@
   "infer",
   "generate"
  ],
+ "json-unescape": [
+  "unescape json string",
+  "json string to text",
+  "remove backslashes json",
+  "decode json escapes",
+  "parse json string"
+ ],
+ "json-unflatten": [
+  "unflatten json",
+  "dot notation to nested json",
+  "flat to nested json",
+  "expand json keys",
+  "key value to json"
+ ],
+ "json-validator": [
+  "validate json",
+  "json checker",
+  "is my json valid",
+  "json lint",
+  "find json error"
+ ],
+ "json-viewer": [
+  "json viewer",
+  "view json tree",
+  "json outline",
+  "explore json",
+  "read json file"
+ ],
  "json-xml": [
   "json",
   "xml",
@@ -2609,6 +2834,13 @@
   "xml to json",
   "soap",
   "rss"
+ ],
+ "jsonpath-tester": [
+  "jsonpath",
+  "jsonpath tester",
+  "query json",
+  "json path expression",
+  "filter json array"
  ],
  "jwt-decoder": [
   "jwt",
@@ -3085,6 +3317,30 @@
   "media type",
   "mime lookup",
   "application/octet-stream"
+ ],
+ "missing-value-analyzer": [
+  "missing values",
+  "null values csv",
+  "empty cells",
+  "na values",
+  "data completeness",
+  "fill missing"
+ ],
+ "mock-csv-generator": [
+  "mock csv",
+  "fake csv data",
+  "sample csv",
+  "test data csv",
+  "dummy spreadsheet",
+  "random csv"
+ ],
+ "mock-data-generator": [
+  "mock data",
+  "fake data generator",
+  "test data",
+  "dummy data",
+  "seed data",
+  "faker"
  ],
  "mock-json-generator": [
   "mock data",
@@ -3722,6 +3978,14 @@
   "growth percentage",
   "percentage difference"
  ],
+ "percentile-calculator": [
+  "percentile",
+  "percentile rank",
+  "90th percentile",
+  "quartile",
+  "p95",
+  "what percentile"
+ ],
  "periodic-table": [
   "periodic table",
   "element lookup",
@@ -3814,6 +4078,14 @@
   "4 digit",
   "6 digit",
   "passcode"
+ ],
+ "pivot-table": [
+  "pivot table",
+  "group by",
+  "summarize csv",
+  "sum by category",
+  "crosstab",
+  "aggregate data"
  ],
  "pixel-art-converter": [
   "pixel art",
@@ -4547,6 +4819,14 @@
   "payslip format",
   "net pay"
  ],
+ "sample-and-shuffle-rows": [
+  "shuffle csv rows",
+  "random sample csv",
+  "random rows",
+  "every nth row",
+  "subset csv",
+  "randomize order"
+ ],
  "sample-size-calculator": [
   "sample size calculator",
   "survey sample size",
@@ -4850,6 +5130,14 @@
   "psychedelic photo",
   "partial negative"
  ],
+ "sort-and-filter-data": [
+  "sort csv",
+  "filter csv",
+  "csv where",
+  "filter rows",
+  "sort by column",
+  "csv query"
+ ],
  "sort-lines": [
   "sort lines",
   "alphabetical order",
@@ -4977,6 +5265,13 @@
   "staircase",
   "steps"
  ],
+ "standard-deviation-calculator": [
+  "standard deviation",
+  "sample standard deviation",
+  "population standard deviation",
+  "variance calculator",
+  "sigma"
+ ],
  "startup-runway-and-burn-rate": [
   "runway calculator",
   "burn rate",
@@ -4984,6 +5279,14 @@
   "startup runway",
   "months of cash",
   "default alive"
+ ],
+ "statistics-calculator": [
+  "descriptive statistics",
+  "statistics calculator",
+  "quartiles",
+  "variance",
+  "skewness",
+  "summary statistics"
  ],
  "steganography-hide-text-in-image": [
   "steganography",
@@ -5454,6 +5757,13 @@
   "cost per person",
   "gas money"
  ],
+ "tsv-to-csv": [
+  "tsv to csv",
+  "tab separated to comma",
+  "spreadsheet paste to csv",
+  "tabs to commas",
+  "convert tsv"
+ ],
  "type-scale": [
   "type scale",
   "modular scale",
@@ -5669,6 +5979,14 @@
   "add gst",
   "remove gst",
   "cgst sgst igst"
+ ],
+ "vcard-vcf-csv": [
+  "vcf to csv",
+  "csv to vcf",
+  "contacts to excel",
+  "import contacts",
+  "vcard converter",
+  "export phone contacts"
  ],
  "vector-calculator": [
   "vector calculator",
@@ -5915,6 +6233,13 @@
   "rss",
   "pom"
  ],
+ "xml-to-csv": [
+  "xml to csv",
+  "convert xml",
+  "xml to spreadsheet",
+  "xml to excel",
+  "xml table"
+ ],
  "xml-validator": [
   "xml",
   "validate",
@@ -5932,6 +6257,13 @@
   "lint",
   "kubernetes",
   "compose"
+ ],
+ "yaml-json": [
+  "yaml to json",
+  "json to yaml",
+  "convert yaml",
+  "yml json",
+  "kubernetes yaml json"
  ],
  "youtube-banner-2560-1440": [
   "youtube banner size",
