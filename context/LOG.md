@@ -574,3 +574,25 @@ One entry per working session, newest at the bottom: what was built, what was de
   - The ID card has a photo box but no photo picker.
   - Without a canvas (tests), text widths are estimated.
 - **Left in batch 5:** Logo, Recipe Card, Nutrition Label, Calendar, Cover Letter, SVG Path Editor, Study Timetable, Quiz Maker. Then the Password Vault (threat model) and the 11 device tools.
+
+## 2026-12-14 · Phase 9 batch 5 (part 2): 8 more makers and planners
+- **Built on `_lib/design.ts`:**
+  - **Recipe Card:** 6×4, 7×5 or A5; ingredients and steps in two columns, clipped with "…" when too long.
+  - **Nutrition Label:**
+    - US Nutrition Facts with the FDA rounding rules and daily values (21 CFR 101.9, 2016).
+    - Or a per 100 g / per serving table, as used in India, the EU and the UK. Salt = sodium × 2.5.
+  - **Printable Calendar:** 1–12 months, Monday or Sunday start, weekends shaded, events in their days.
+- **Logo Maker:**
+  - Name, tagline and a Lucide icon found by a word, beside, above or in a badge.
+  - PNG or SVG; Inter is embedded unless the serif lettering is chosen. No PDF.
+- **Cover Letter Builder:** formal or friendly paragraphs from the role, why, skills and one proof; text or an A4 PDF.
+- **SVG Path Editor (text tool):**
+  - Absolute or relative output, move, scale or mirror (arcs flip their sweep), fit into 24 × 24, rounding.
+  - Arc flags written together are read; a drawn preview is shown.
+- **Study Timetable:** spreads each subject's sessions slot by slot across the days, avoiding repeats in a day; landscape PDF.
+- **Quiz Maker (MCQ):**
+  - The right answer can be marked three ways: `*a)`, `a) … *` or `Answer: b`.
+  - Shuffling with a set number keeps the answer key right.
+  - The PDF has name, date and score lines, and the key on its own page.
+- **Bug found by the new tests and fixed:** the calendar accepted month 13; it rolled over into January.
+- Tests: `tests/makers.test.ts` (8).

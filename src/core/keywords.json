@@ -1169,6 +1169,13 @@
   "voucher codes",
   "unique codes bulk"
  ],
+ "cover-letter-builder": [
+  "cover letter",
+  "job application letter",
+  "cover letter template",
+  "application letter",
+  "covering letter"
+ ],
  "cpc-calculator": [
   "cpc calculator",
   "cost per click",
@@ -3671,6 +3678,14 @@
   "log10",
   "natural log"
  ],
+ "logo-maker-text-icon": [
+  "logo maker",
+  "make a logo",
+  "text logo",
+  "icon logo",
+  "brand logo",
+  "simple logo generator"
+ ],
  "long-division-with-steps": [
   "long division",
   "division with remainder",
@@ -4170,6 +4185,14 @@
   "million in words",
   "ordinal words",
   "write number"
+ ],
+ "nutrition-label-maker": [
+  "nutrition label",
+  "nutrition facts",
+  "food label",
+  "fda label",
+  "nutrition table",
+  "food packaging label"
  ],
  "offer-and-experience-letter-generator": [
   "offer letter",
@@ -4937,6 +4960,14 @@
   "composite",
   "primality test"
  ],
+ "printable-calendar-maker": [
+  "printable calendar",
+  "monthly calendar",
+  "wall calendar",
+  "calendar pdf",
+  "year planner",
+  "calendar template"
+ ],
  "probability-calculator": [
   "probability calculator",
   "independent events",
@@ -5061,6 +5092,14 @@
   "decode query",
   "form urlencoded"
  ],
+ "quiz-maker-mcq": [
+  "quiz maker",
+  "mcq maker",
+  "multiple choice test",
+  "question paper",
+  "quiz with answer key",
+  "worksheet quiz"
+ ],
  "quote-estimate-generator": [
   "quote generator",
   "estimate generator",
@@ -5179,6 +5218,13 @@
   "cash receipt",
   "money received slip",
   "receipt pdf"
+ ],
+ "recipe-card-maker": [
+  "recipe card",
+  "printable recipe",
+  "recipe template",
+  "family recipe card",
+  "index card recipe"
  ],
  "recipe-scaler": [
   "recipe scaler",
@@ -6221,6 +6267,13 @@
   "clean",
   "extract text"
  ],
+ "study-timetable-maker": [
+  "study timetable",
+  "study planner",
+  "exam timetable",
+  "weekly study schedule",
+  "revision timetable"
+ ],
  "subnet-cidr-calculator": [
   "subnet calculator",
   "cidr",
@@ -6284,6 +6337,14 @@
   "svgo",
   "clean svg",
   "reduce svg size"
+ ],
+ "svg-path-editor": [
+  "svg path",
+  "path d attribute",
+  "svg path editor",
+  "absolute to relative path",
+  "scale svg path",
+  "translate svg path"
  ],
  "svg-to-jsx": [
   "svg",

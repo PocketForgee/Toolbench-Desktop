@@ -25,7 +25,7 @@ Last updated: 2026-12-12
 ## Tool counts
 
 <!-- counts:start -->
-Android: 970 of 991 built. All: 970 of 1000.
+Android: 978 of 991 built. All: 978 of 1000.
 
 | Phase | Built | Total | Left |
 |---|---|---|---|
@@ -36,9 +36,9 @@ Android: 970 of 991 built. All: 970 of 1000.
 | 6. PDF and documents | 97 | 97 | 0 |
 | 7. Data and files | 79 | 79 | 0 |
 | 8. Media (FFmpeg) | 65 | 65 | 0 |
-| 9. Studios, trackers and device tools | 40 | 60 | 20 |
+| 9. Studios, trackers and device tools | 48 | 60 | 12 |
 | Desktop later | 0 | 9 | 9 |
-| **All** | **970** | **1000** | **30** |
+| **All** | **978** | **1000** | **22** |
 <!-- counts:end -->
 
 ## What's made
