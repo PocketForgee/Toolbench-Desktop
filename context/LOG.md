@@ -285,3 +285,5 @@ One entry per working session, newest at the bottom: what was built, what was de
   - **Label sheet:** L7160/L7163/L7651/5160 presets with makers' mm. **Price tags:** 3 sizes, sale "was" price.
   - **Coupon codes** and **business names:** text only.
   - The 7 older doc tools (GST invoice, packing slip and others) still offer only PNG/SVG. Moving them onto `docTool` is a small follow-up.
+- **lopdf size probe:** a cdylib (fat LTO, opt-level s) using load, decrypt, extract_text, delete_pages, compress and save. With lopdf 0.48 (default features off, rayon on) it is 1,783,296 B; without, 334,336 B. That is **+1.45 MB**, past the 1 MB rule.
+- **Blocked:** the 83 phase 6 PDF file tools wait on the user's choice of PDF stack (PDFium + lopdf, or lopdf + platform renderers), and on ravif.
