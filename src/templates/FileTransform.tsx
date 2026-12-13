@@ -321,7 +321,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
         >
           <Card>
             <List>
-              {st.items.map((it) => (
+              {st.items.map((it, k) => (
                 <FileRow
                   key={it.key}
                   it={it}
@@ -329,6 +329,16 @@ export function FileTransform({ def }: { def: AnyDef }) {
                   locked={st.working}
                   onRemove={() =>
                     use.setState((cur) => ({ items: cur.items.filter((i) => i.key !== it.key), result: null }))
+                  }
+                  onUp={
+                    spec.ordered && k > 0
+                      ? () =>
+                          use.setState((cur) => {
+                            const items = [...cur.items];
+                            [items[k - 1], items[k]] = [items[k]!, items[k - 1]!];
+                            return { items, result: null };
+                          })
+                      : undefined
                   }
                 />
               ))}
@@ -436,7 +446,19 @@ export function FileTransform({ def }: { def: AnyDef }) {
   );
 }
 
-function FileRow({ it, spec, locked, onRemove }: { it: Item; spec: FileSpec; locked: boolean; onRemove(): void }) {
+function FileRow({
+  it,
+  spec,
+  locked,
+  onRemove,
+  onUp,
+}: {
+  it: Item;
+  spec: FileSpec;
+  locked: boolean;
+  onRemove(): void;
+  onUp?: () => void;
+}) {
   const thumb =
     it.status === "error" ? (
       <span className="thumb err">
@@ -485,7 +507,15 @@ function FileRow({ it, spec, locked, onRemove }: { it: Item; spec: FileSpec; loc
         {it.width ? ` · ${it.width} × ${it.height}` : ""}
       </span>
     );
-    if (!locked) trail = remove;
+    if (!locked)
+      trail = onUp ? (
+        <>
+          <IconButton icon="up" size={20} label={`Move ${it.file.name} up`} onClick={onUp} />
+          {remove}
+        </>
+      ) : (
+        remove
+      );
   }
   return (
     <li>

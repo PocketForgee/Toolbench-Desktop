@@ -153,6 +153,7 @@ fn one() -> f32 {
 
 pub fn page_size(name: &str, landscape: bool) -> Result<(f32, f32), Error> {
     let (w, h) = match name {
+        "a3" => (841.89, 1190.55),
         "a4" => (595.28, 841.89),
         "letter" => (612.0, 792.0),
         "legal" => (612.0, 1008.0),

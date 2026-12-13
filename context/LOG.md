@@ -291,3 +291,35 @@ One entry per working session, newest at the bottom: what was built, what was de
   - The engine's `Format::Avif` encodes at speed 7 and keeps alpha.
   - The engine can't decode AVIF; the webview does that.
   - A golden test checks the `ftypavif` brand and the size.
+- **PDF engine** `crates/engine/src/pdf.rs`, job `pdf`:
+  - **lopdf 0.48** (MIT): default features off plus rayon.
+    - Page structure: keep, delete, reorder, duplicate, split by ranges, every N, bookmarks or size; merge with a bookmark per file; front/back interleave; insert blank pages or another PDF; rotate.
+    - Boxes: crop, margins, resize with content scaled and links moved; n-up and booklet through Form XObjects.
+    - Reports: count, sizes, version/PDF/A claims, structure, size breakdown, fonts, colour spaces, attachments, metadata view/edit/strip.
+    - Passwords: AES-256 (V5/R6, PDF 1.7 ext 8) with permissions; unlock with the user's password.
+    - Size: +1.45 MB measured, user approved.
+  - **PDFium chromium/8179** (BSD-3/Apache-2.0), from bblanchon/pdfium-binaries, through **pdfium-render 0.9.7** (MIT/Apache), loaded at run time.
+    - Pinned SHA-256: android-arm64 `e74f8d3d…c9753`, android-x64 `fd7f3afd…ccf9`, win-x64 `836a77c9…41b6` (full values in `tools/fetch-pdfium.mjs`).
+    - Fetched to `D:\dev\pdfium\8179`.
+    - `src-tauri/build.rs` copies `libpdfium.so` into jniLibs (16 KB aligned, checked) or `pdfium.dll` next to the exe.
+    - Tests find it through `PDFIUM_DYLIB` in `.cargo/config.toml`.
+    - arm64 `.so` is 6.8 MB unpacked, about 3.5 MB compressed.
+  - **qpdf not built.** lopdf already encrypts with AES-256, decrypts RC4/AES, and rebuilds broken xrefs; repair will use PDFium's save. No NDK CMake build, and nothing added to the APK for it. Linearizing isn't needed by any tool.
+  - **pdfium-render quirk:** `text().all()` clips to the turned page size and returns "" on rotated pages. `pdf::texts` reads every character instead.
+  - `getrandom 0.4` (already in the tree via zip/lopdf) provides AES keys and random owner passwords.
+- **Fixtures** `fixtures/pdf/` (17 files, from `tools/make-pdf-fixtures.py` with PyMuPDF and pypdf, dev only):
+  - 1-page, 500-page, scanned, RC4, AES-256, restricted, forms, annotations, bookmarks, PDF/A claim, broken xref, linearized, mixed sizes with /Rotate, CJK, RTL, 0-byte, fake.
+  - Two are claims only, not real conforming files: linearized (this MuPDF can't write it) and PDF/A (an XMP claim, not validated).
+  - Golden `crates/engine/tests/pdf_golden.rs`:
+    - every fixture goes through every op and re-opens in PDFium and lopdf, with page counts and text checked;
+    - locked files need their password;
+    - not-PDFs fail cleanly;
+    - forms and bookmarks carry over;
+    - page 1 of 500 renders in under 1 s;
+    - 20 × 100 pages merge to 2,000 (lopdf holds the merged copy in memory; sources are loaded one at a time).
+- **UI:** `FileSpec.ordered` gives rows a move-up button (merge order). `_lib/pdftool.ts` provides the `pdfTool` factory, `pagesField`, `SIDES_FIELDS` and `need`.
+- **Batch 2, PDF pages, reports and passwords (32):**
+  - Pages: merge, split, split by bookmarks/size, extract, delete, remove range, reorder, rotate, duplicate, reverse, odd/even, front+back scans, insert.
+  - Layout: crop, resize, margins, n-up, booklet.
+  - Reports: page counter, sizes, version, structure, size analyzer, fonts, colour spaces, attachments, metadata, remove metadata.
+  - Passwords: protect, unlock, change password, restrict.

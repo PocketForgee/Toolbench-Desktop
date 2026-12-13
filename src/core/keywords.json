@@ -60,6 +60,13 @@
   "photo caption bar",
   "label a photo"
  ],
+ "add-margins-to-pdf": [
+  "add margins to pdf",
+  "pdf binding margin",
+  "add white space pdf",
+  "pdf border space",
+  "room for notes pdf"
+ ],
  "add-subtract-days": [
   "add days to date",
   "date after days",
@@ -543,6 +550,13 @@
   "convert cgpa",
   "sgpa to percentage"
  ],
+ "change-pdf-password": [
+  "change pdf password",
+  "new pdf password",
+  "update pdf password",
+  "reset pdf password",
+  "rekey pdf"
+ ],
  "character-counter": [
   "character count",
   "letter count",
@@ -877,6 +891,13 @@
   "next run",
   "cron to english"
  ],
+ "crop-pdf": [
+  "crop pdf",
+  "trim pdf margins",
+  "cut pdf edges",
+  "remove white border pdf",
+  "pdf cropper"
+ ],
  "css-blob-generator": [
   "css blob",
   "organic shape",
@@ -1052,6 +1073,13 @@
   "integral calculator",
   "improper integral"
  ],
+ "delete-pages": [
+  "delete pdf pages",
+  "remove pages from pdf",
+  "drop blank page pdf",
+  "pdf page remover",
+  "cut pages"
+ ],
  "delivery-challan-generator": [
   "delivery challan",
   "challan format",
@@ -1159,6 +1187,13 @@
   "two tone image",
   "two colour effect",
   "duotone poster"
+ ],
+ "duplicate-pages": [
+  "duplicate pdf page",
+  "copy page in pdf",
+  "repeat page pdf",
+  "page copies",
+  "clone pdf page"
  ],
  "duplicate-word-finder": [
   "duplicate words",
@@ -1392,6 +1427,20 @@
   "number extractor",
   "get digits",
   "pull figures"
+ ],
+ "extract-odd-or-even-pages": [
+  "odd pages pdf",
+  "even pages pdf",
+  "print odd pages",
+  "separate odd even",
+  "every other page"
+ ],
+ "extract-pages": [
+  "extract pdf pages",
+  "save some pages of pdf",
+  "copy pages from pdf",
+  "pull pages out",
+  "pdf page extractor"
  ],
  "extract-phone-numbers": [
   "extract phone numbers",
@@ -2155,6 +2204,13 @@
   "picture made of characters",
   "image to text art"
  ],
+ "image-to-avif": [
+  "image to avif",
+  "jpg to avif",
+  "png to avif",
+  "avif converter",
+  "smaller than webp"
+ ],
  "image-to-base64": [
   "image to base64",
   "data uri",
@@ -2214,6 +2270,13 @@
   "buttermilk substitute",
   "egg replacement",
   "cooking swaps"
+ ],
+ "insert-pages-blank-or-from-pdf": [
+  "insert page into pdf",
+  "add blank page pdf",
+  "insert pdf into pdf",
+  "add pages to pdf",
+  "pdf page insert"
  ],
  "instagram-grid-splitter": [
   "instagram grid",
@@ -2866,6 +2929,20 @@
   "top and bottom text",
   "meme maker offline"
  ],
+ "merge-front-and-back-scans": [
+  "merge front and back scans",
+  "duplex scan merge",
+  "interleave pdf pages",
+  "two sided scanning",
+  "collate scans"
+ ],
+ "merge-pdf": [
+  "merge pdf",
+  "combine pdf",
+  "join pdf files",
+  "pdf binder",
+  "put pdfs together"
+ ],
  "mesh-gradient-generator": [
   "mesh gradient",
   "blurry gradient background",
@@ -2953,6 +3030,13 @@
   "down payment",
   "pmi",
   "house payment"
+ ],
+ "n-up-pdf-pages-per-sheet": [
+  "n-up pdf",
+  "multiple pages per sheet",
+  "2 pages per page pdf",
+  "4 up pdf",
+  "print handouts pdf"
  ],
  "nano-id-generator": [
   "nanoid",
@@ -3237,6 +3321,76 @@
   "polka dot background",
   "geometric pattern"
  ],
+ "pdf-attachment-extractor": [
+  "pdf attachments",
+  "extract files from pdf",
+  "embedded files pdf",
+  "pdf portfolio",
+  "save pdf attachment"
+ ],
+ "pdf-booklet-maker": [
+  "pdf booklet",
+  "saddle stitch imposition",
+  "print as booklet",
+  "fold pdf booklet",
+  "zine maker pdf"
+ ],
+ "pdf-color-space-inspector": [
+  "pdf color space",
+  "is pdf cmyk or rgb",
+  "pdf print colours",
+  "spot colours pdf",
+  "pdf icc profile"
+ ],
+ "pdf-font-inspector": [
+  "pdf fonts",
+  "fonts used in pdf",
+  "embedded fonts check",
+  "pdf missing fonts",
+  "font list pdf"
+ ],
+ "pdf-metadata": [
+  "pdf metadata",
+  "edit pdf title",
+  "pdf author",
+  "pdf properties",
+  "change pdf info"
+ ],
+ "pdf-page-counter": [
+  "count pdf pages",
+  "how many pages pdf",
+  "pdf page count",
+  "page counter",
+  "number of pages"
+ ],
+ "pdf-page-size-and-orientation": [
+  "pdf page size",
+  "is pdf a4 or letter",
+  "pdf orientation",
+  "pdf dimensions mm",
+  "check pdf paper size"
+ ],
+ "pdf-size-analyzer": [
+  "why is my pdf so big",
+  "pdf size breakdown",
+  "pdf file size",
+  "analyze pdf size",
+  "large pdf"
+ ],
+ "pdf-structure-inspector": [
+  "pdf structure",
+  "pdf objects",
+  "inspect pdf internals",
+  "pdf xref",
+  "pdf debugger"
+ ],
+ "pdf-version-checker": [
+  "pdf version",
+  "pdf/a check",
+  "is pdf linearized",
+  "pdf compatibility",
+  "pdf standard checker"
+ ],
  "percent-error-calculator": [
   "percent error",
   "percentage error",
@@ -3520,6 +3674,13 @@
   "benjamin franklin method",
   "decision helper"
  ],
+ "protect-pdf": [
+  "password protect pdf",
+  "encrypt pdf",
+  "lock pdf",
+  "secure pdf with password",
+  "aes 256 pdf"
+ ],
  "punycode-idn-converter": [
   "punycode",
   "idn",
@@ -3798,6 +3959,20 @@
   "clean picture before sharing",
   "remove camera details"
  ],
+ "remove-pages-by-range": [
+  "remove page range pdf",
+  "delete pages 10 to 20",
+  "cut range from pdf",
+  "remove pdf section",
+  "trim pdf"
+ ],
+ "remove-pdf-metadata": [
+  "remove pdf metadata",
+  "strip pdf author",
+  "clean pdf before sharing",
+  "pdf privacy",
+  "delete pdf properties"
+ ],
  "remove-solid-background": [
   "remove background",
   "transparent background",
@@ -3830,6 +4005,13 @@
   "home ownership cost",
   "buy or rent calculator"
  ],
+ "reorder-pages": [
+  "reorder pdf pages",
+  "rearrange pdf",
+  "move pdf pages",
+  "change page order",
+  "sort pdf pages"
+ ],
  "repeated-phrase-finder": [
   "repeated phrases",
   "repetition",
@@ -3846,6 +4028,13 @@
   "4 band resistor",
   "5 band resistor"
  ],
+ "resize-pdf-pages": [
+  "resize pdf",
+  "change pdf page size",
+  "letter to a4 pdf",
+  "scale pdf to a4",
+  "pdf paper size"
+ ],
  "resolution-calculator": [
   "resolution calculator",
   "aspect ratio calculator",
@@ -3861,6 +4050,13 @@
   "vw font size",
   "clamp calculator",
   "fluid type"
+ ],
+ "restrict-pdf-permissions": [
+  "restrict pdf",
+  "disable pdf printing",
+  "prevent copying pdf",
+  "pdf permissions",
+  "no edit pdf"
  ],
  "retirement-calculator": [
   "retirement planning",
@@ -3884,6 +4080,13 @@
   "upside down list",
   "reverse text",
   "backwards"
+ ],
+ "reverse-pages": [
+  "reverse pdf pages",
+  "flip page order",
+  "last page first",
+  "backwards pdf",
+  "invert page order"
  ],
  "rhyme-finder": [
   "rhymes with",
@@ -3946,6 +4149,13 @@
   "batch rotate and crop",
   "fix photo orientation",
   "crop many photos"
+ ],
+ "rotate-pages": [
+  "rotate pdf",
+  "turn pdf pages",
+  "fix sideways pdf",
+  "rotate pdf page 90",
+  "flip pdf upside down"
  ],
  "rounded-corners": [
   "rounded corners",
@@ -4330,6 +4540,20 @@
   "restaurant bill split",
   "share bill",
   "itemised split"
+ ],
+ "split-pdf": [
+  "split pdf",
+  "separate pdf pages",
+  "cut pdf into parts",
+  "pdf splitter",
+  "break up pdf"
+ ],
+ "split-pdf-by-bookmarks-or-size": [
+  "split pdf by bookmarks",
+  "split pdf by chapter",
+  "split pdf by size",
+  "pdf too big for email",
+  "split pdf mb"
  ],
  "sprite-sheet-generator": [
   "sprite sheet",
@@ -4970,6 +5194,13 @@
   "now",
   "current time",
   "seconds since 1970"
+ ],
+ "unlock-pdf": [
+  "unlock pdf",
+  "remove pdf password",
+  "decrypt pdf",
+  "open locked pdf",
+  "pdf password remover"
  ],
  "upc-a-barcode": [
   "upc barcode",

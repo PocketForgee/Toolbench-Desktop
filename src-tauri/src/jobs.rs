@@ -288,6 +288,10 @@ pub async fn run_job(
                     Ok((format!("{}.svg", stem(name)), svg.into_bytes(), "image/svg+xml"))
                 })
             }
+            "pdf" => {
+                let op: engine::pdf::Op = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+                pdf_job(&op, inputs, &dir, &cancel, &on_progress)
+            }
             "doc-pdf" => {
                 // Documents laid out by the engine (invoices, letters, certificates): one PDF per entry in `docs`.
                 let docs = opts.get("docs").and_then(|v| v.as_array()).cloned().unwrap_or_default();
@@ -451,6 +455,70 @@ pub async fn run_job(
 
 /// One file a job made: name, bytes, MIME type.
 type Part = (String, Vec<u8>, &'static str);
+
+fn write_parts(out: &mut JobResult, dir: &Path, index: usize, parts: Vec<Part>, seen: &mut HashSet<String>) -> Result<(), Error> {
+    for (n, bytes, mime) in parts {
+        let n = archive::unique_name(&n, seen);
+        let path = dir.join(&n);
+        std::fs::write(&path, &bytes)?;
+        out.outputs.push(OutFile { index, path: path.to_string_lossy().into(), name: n, size: bytes.len() as u64, mime: mime.into() });
+    }
+    Ok(())
+}
+
+/// PDF ops (crates/engine/src/pdf.rs): one result from all files (merge), or each file in parallel.
+fn pdf_job(op: &engine::pdf::Op, inputs: Vec<(String, Result<File, Error>)>, dir: &Path, cancel: &AtomicBool, progress: &Channel<Progress>) -> Result<JobResult, Error> {
+    let total = inputs.len();
+    let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+    let mut seen = HashSet::new();
+    if op.combines() {
+        let mut files = Vec::with_capacity(total);
+        for (name, f) in inputs {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(Error::Cancelled);
+            }
+            files.push((name, f.and_then(read_all)?));
+        }
+        let r = engine::pdf::combine(op, files, |i| {
+            let _ = progress.send(Progress { index: i, done: i + 1, total, error: None });
+        })?;
+        out.text = r.text;
+        write_parts(&mut out, dir, 0, r.files, &mut seen)?;
+        return Ok(out);
+    }
+    let done = AtomicU32::new(0);
+    let results: Vec<(usize, String, Result<engine::pdf::Out, Error>)> = pool().install(|| {
+        inputs
+            .into_par_iter()
+            .enumerate()
+            .map(|(i, (name, file))| {
+                let r = if cancel.load(Ordering::Relaxed) { Err(Error::Cancelled) } else { file.and_then(read_all).and_then(|b| engine::pdf::each(op, &name, &b)) };
+                let d = done.fetch_add(1, Ordering::Relaxed) as usize + 1;
+                let error = r.as_ref().err().filter(|e| !matches!(e, Error::Cancelled)).map(|e| e.to_string());
+                let _ = progress.send(Progress { index: i, done: d, total, error });
+                (i, name, r)
+            })
+            .collect()
+    });
+    let mut texts = Vec::new();
+    for (i, name, r) in results {
+        match r {
+            Ok(o) => {
+                write_parts(&mut out, dir, i, o.files, &mut seen)?;
+                texts.extend(o.text.map(|t| (name, t)));
+            }
+            Err(Error::Cancelled) => return Err(Error::Cancelled),
+            Err(e) => out.errors.push((i, e.to_string())),
+        }
+    }
+    // One file's report as is; several under "## name" lines, as image-info does.
+    out.text = match texts.len() {
+        0 => None,
+        1 if total == 1 => texts.pop().map(|t| t.1),
+        _ => Some(texts.into_iter().map(|(n, t)| format!("## {n}\n{}", t.trim_end())).collect::<Vec<_>>().join("\n\n")),
+    };
+    Ok(out)
+}
 
 fn one_output(dir: &Path, name: &str, bytes: &[u8], mime: &str, text: Option<String>) -> Result<JobResult, Error> {
     let path = dir.join(name);

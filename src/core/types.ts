@@ -149,6 +149,8 @@ export interface FileSpec {
   estimate?: boolean;
   /** All inputs make one output (ZIP), rather than one output each. */
   many?: boolean;
+  /** The order of the files matters (merging): rows get a move-up button. */
+  ordered?: boolean;
 }
 
 /** A file a tool can read: picked or shared (content URI), or made by an earlier tool (app-cache path). */

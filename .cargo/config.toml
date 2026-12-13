@@ -8,3 +8,5 @@ rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
 # libdeflate (via oxipng) uses C11 atomics; MSVC defaults to an older C standard.
 [env]
 CFLAGS_x86_64_pc_windows_msvc = "/std:c11 /experimental:c11atomics"
+# Engine tests on this PC load PDFium from the pinned download (tools/fetch-pdfium.mjs); the app finds it beside itself.
+PDFIUM_DYLIB = "D:/dev/pdfium/8179/win-x64/bin/pdfium.dll"

@@ -13,6 +13,7 @@ pub mod layout;
 pub mod meta;
 pub mod ops;
 mod ops2;
+pub mod pdf;
 pub mod pdfw;
 pub mod stamp;
 pub mod stego;

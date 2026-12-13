@@ -41,3 +41,6 @@ rpgp (the Rust `pgp` crate) brings many cipher and curve crates into the Android
 - PDF: **PDFium (pdfium-render, prebuilt pdfium-binaries) + lopdf**, as the plan says. It costs about +6.5 MB; the user approved it past the 1 MB rule.
 - AVIF: **ravif** approved (+1.08 MB measured) for Image to AVIF.
 - Phase 5 growth of +1.44 MB (15.1 → 16.6 MB) is accepted as is.
+
+## 2026-12-13: no qpdf
+lopdf 0.48 encrypts with AES-256 (R6) and decrypts RC4 and AES, so qpdf's main job is covered without an NDK CMake build or more APK size. Repair goes through PDFium's re-save plus lopdf's xref rebuild. Revisit only if a real file defeats both.
