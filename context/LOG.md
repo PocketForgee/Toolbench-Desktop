@@ -419,3 +419,4 @@ One entry per working session, newest at the bottom: what was built, what was de
   - **Tests:** engine `wifi::shares_receives_and_guards` and `percent_codes` cover the token guard, the page, downloading twice, upload name flattening, cut uploads, 411, and stopping.
   - **Android:** at targetSdk 36 the INTERNET permission covers local network use. Targeting 37 will need `ACCESS_LOCAL_NETWORK`, a runtime permission in the NEARBY_DEVICES group (developer.android.com/privacy-and-security/local-network-permission); check this in phase 10.
   - Known limit: a phone sharing its own hotspot picks the mobile-data address. This is marked as a shortcut in the code.
+- 2026-12-14 phase 7 APK with Wi-Fi Transfer: **31.41 MB signed** (+57 KB). Permissions are unchanged (CAMERA, INTERNET). Verify and the 16 KB alignment check pass. `out/ToolKit-0.1.0-phase7-arm64-release-testsigned.apk` was replaced. Log: `D:\dev\build-phase7b.log`.
