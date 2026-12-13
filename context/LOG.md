@@ -335,3 +335,17 @@ One entry per working session, newest at the bottom: what was built, what was de
   - Dark mode draws a white sheet under the page and a Difference blend on top, so text stays real text.
   - Repair checks where `startxref` points, falls back to PDFium's recovery and save, and checks that the copy opens in both readers.
   - Golden tests: `exports_read_every_fixture` and `exports_find_what_is_in_the_pages`.
+- **Batch 3b, PDF conversions (6)**, in `crates/engine/src/pdfc.rs`: grayscale, compress, table to CSV, to Excel, to Word, to PowerPoint.
+  - Grayscale:
+    - `rg/RG/k/K` operators are rewritten to `g/G`.
+    - 8-bit RGB pictures stored as DCT or Flate are re-saved as gray JPEG.
+    - A Saturation-blend layer catches the rest (shadings, ICC colours).
+    - Golden test: renders within 6 levels of gray.
+  - Compress:
+    - 8-bit gray or RGB pictures are scaled to 2400/1700/1200 px and re-encoded at q85/70/50, kept only when at least 10% smaller.
+    - Saved with object streams and xref streams (`save_modern`).
+  - Office files are hand-written OOXML zipped with `layout::zip_tree`, no new crate (`docx-rs` from the plan wasn't needed):
+    - xlsx: inline strings, numbers as numbers, bold header row.
+    - docx: Heading1–3, lists, bordered tables, each page's pictures, page breaks.
+    - pptx: one picture slide per page at 150 dpi.
+    - Checked once: python-docx, openpyxl and python-pptx open all three.

@@ -750,6 +750,13 @@
   "image under 100kb",
   "target file size"
  ],
+ "compress-pdf": [
+  "compress pdf",
+  "reduce pdf size",
+  "make pdf smaller",
+  "shrink pdf for email",
+  "pdf size reducer"
+ ],
  "concrete-calculator": [
   "concrete calculator",
   "cubic yards",
@@ -1817,6 +1824,13 @@
   "black and white photo",
   "remove color",
   "monochrome"
+ ],
+ "grayscale-pdf": [
+  "grayscale pdf",
+  "black and white pdf",
+  "convert pdf to gray",
+  "remove color from pdf",
+  "save printer ink pdf"
  ],
  "green-screen-remover": [
   "green screen",
@@ -3433,6 +3447,20 @@
   "pdf xref",
   "pdf debugger"
  ],
+ "pdf-table-to-csv": [
+  "pdf table to csv",
+  "extract table from pdf",
+  "pdf to csv",
+  "copy pdf table",
+  "pdf data to spreadsheet"
+ ],
+ "pdf-to-excel-tables": [
+  "pdf to excel",
+  "pdf table to xlsx",
+  "convert pdf to spreadsheet",
+  "pdf to excel converter",
+  "extract pdf tables excel"
+ ],
  "pdf-to-html": [
   "pdf to html",
   "pdf to web page",
@@ -3468,6 +3496,13 @@
   "pdf to transparent png",
   "convert pdf to png"
  ],
+ "pdf-to-powerpoint": [
+  "pdf to powerpoint",
+  "pdf to pptx",
+  "pdf to slides",
+  "present a pdf",
+  "convert pdf to ppt"
+ ],
  "pdf-to-text": [
   "pdf to text",
   "copy text from pdf",
@@ -3481,6 +3516,13 @@
   "small pdf images for web",
   "pdf to web picture",
   "convert pdf webp"
+ ],
+ "pdf-to-word": [
+  "pdf to word",
+  "pdf to docx",
+  "convert pdf to editable word",
+  "edit pdf in word",
+  "pdf to doc"
  ],
  "pdf-version-checker": [
   "pdf version",

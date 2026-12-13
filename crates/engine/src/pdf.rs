@@ -198,6 +198,21 @@ pub enum Op {
     Flatten,
     Repair,
     Invert,
+    Grayscale,
+    /// Pictures re-encoded smaller: `level` light, balanced or strong.
+    Compress {
+        level: String,
+    },
+    /// Tables as CSV files, or one Excel workbook when `excel`.
+    Tables {
+        #[serde(default)]
+        excel: bool,
+    },
+    Word {
+        #[serde(default)]
+        pictures: bool,
+    },
+    Slides,
 }
 
 fn quality() -> u8 {
@@ -224,6 +239,14 @@ impl Op {
                 | Op::Flatten
                 | Op::Repair
                 | Op::Invert
+        )
+    }
+
+    /// Ops done in `pdfc`: colours and pictures rewritten, or Office files made.
+    pub fn converts(&self) -> bool {
+        matches!(
+            self,
+            Op::Grayscale | Op::Compress { .. } | Op::Tables { .. } | Op::Word { .. } | Op::Slides
         )
     }
 
@@ -1497,7 +1520,7 @@ fn strip(d: &mut Document) -> Result<Vec<String>, Error> {
     Ok(gone)
 }
 
-fn kb(n: usize) -> String {
+pub(crate) fn kb(n: usize) -> String {
     if n >= 1 << 20 {
         format!("{:.1} MB", n as f64 / (1 << 20) as f64)
     } else {
@@ -2007,6 +2030,7 @@ pub fn each(op: &Op, name: &str, b: &[u8]) -> Result<Out, Error> {
     };
     match op {
         op if op.exports() => crate::pdfx::each(op, name, b),
+        op if op.converts() => crate::pdfc::each(op, name, b),
         Op::Unlock { password } => {
             // lopdf opens files that only limit printing or copying by itself; they count as locked too.
             let was = Document::load_mem(b)

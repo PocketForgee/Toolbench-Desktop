@@ -48,7 +48,7 @@ fn page_at<'a>(doc: &'a PdfDocument, i: usize) -> Result<PdfPage<'a>, Error> {
 }
 
 /// A page drawn on white, `dpi` dots an inch.
-fn draw(page: &PdfPage, dpi: f32) -> Result<RgbaImage, Error> {
+pub(crate) fn draw(page: &PdfPage, dpi: f32) -> Result<RgbaImage, Error> {
     let cfg = PdfRenderConfig::new()
         .scale_page_by_factor(dpi / 72.0)
         .set_maximum_width(10_000)
@@ -1217,19 +1217,50 @@ fn grab(
     }
 }
 
-fn images(name: &str, b: &[u8]) -> Result<Out, Error> {
-    let found = with_pdfium(b, "", |doc| {
+/// Each page's pictures (repeats only where first seen): bytes and extension.
+/// A picture's bytes and extension.
+pub(crate) type Pic = (Vec<u8>, &'static str);
+
+pub(crate) fn page_images(b: &[u8]) -> Result<Vec<Vec<Pic>>, Error> {
+    with_pdfium(b, "", |doc| {
         let mut seen = HashSet::new();
-        let mut out = Vec::new();
-        for (pi, p) in doc.pages().iter().enumerate() {
-            let mut here = Vec::new();
-            for o in p.objects().iter() {
-                grab(&o, &mut here, &mut seen);
-            }
-            out.extend(here.into_iter().enumerate().map(|(k, x)| (pi, k, x)));
-        }
-        Ok(out)
-    })?;
+        Ok(doc
+            .pages()
+            .iter()
+            .map(|p| {
+                let mut here = Vec::new();
+                for o in p.objects().iter() {
+                    grab(&o, &mut here, &mut seen);
+                }
+                here.into_iter().map(|(b, ext, _)| (b, ext)).collect()
+            })
+            .collect())
+    })
+}
+
+fn images(name: &str, b: &[u8]) -> Result<Out, Error> {
+    type Found<'a> = (usize, usize, (Vec<u8>, &'a str, &'a str));
+    let found: Vec<Found> = page_images(b)?
+        .into_iter()
+        .enumerate()
+        .flat_map(|(pi, v)| {
+            v.into_iter().enumerate().map(move |(k, (b, ext))| {
+                (
+                    pi,
+                    k,
+                    (
+                        b,
+                        ext,
+                        if ext == "jpg" {
+                            "image/jpeg"
+                        } else {
+                            "image/png"
+                        },
+                    ),
+                )
+            })
+        })
+        .collect();
     if found.is_empty() {
         return user("This PDF has no pictures in it.");
     }

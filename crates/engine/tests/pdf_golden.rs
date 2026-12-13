@@ -628,3 +628,148 @@ fn exports_find_what_is_in_the_pages() {
     assert_eq!(s.files.len(), 25);
     assert!(s.files[0].0 == "500-pages-sheet-01.jpg", "{}", s.files[0].0);
 }
+
+fn zip_names(b: &[u8]) -> Vec<String> {
+    let z = zip::ZipArchive::new(std::io::Cursor::new(b)).unwrap();
+    z.file_names().map(|n| n.unwrap().to_string()).collect()
+}
+
+fn zip_text(b: &[u8], name: &str) -> String {
+    use std::io::Read;
+    let mut z = zip::ZipArchive::new(std::io::Cursor::new(b)).unwrap();
+    let mut s = String::new();
+    z.by_name(name).unwrap().read_to_string(&mut s).unwrap();
+    s
+}
+
+#[test]
+fn conversions_keep_pages_and_text() {
+    for name in GOOD {
+        let b = read(name);
+        let before = texts(&b, "").unwrap();
+        let n = before.len();
+        let gray = one(&op(serde_json::json!({"op": "grayscale"})), name, &b);
+        assert_eq!(reopen(&gray, n, &format!("{name} grayscale")), before);
+        match each(
+            &op(serde_json::json!({"op": "compress", "level": "strong"})),
+            name,
+            &b,
+        ) {
+            Ok(out) => {
+                assert!(out.files[0].1.len() < b.len(), "{name} compress");
+                assert_eq!(
+                    reopen(&out.files[0].1, n, &format!("{name} compress")),
+                    before
+                );
+            }
+            Err(Error::User(m)) => assert!(m.contains("already"), "{name}: {m}"),
+            Err(e) => panic!("{name} compress: {e}"),
+        }
+    }
+    // Gray means gray: the blue link text and the scan's photo.
+    for name in ["annotations.pdf", "scanned.pdf"] {
+        let gray = one(
+            &op(serde_json::json!({"op": "grayscale"})),
+            name,
+            &read(name),
+        );
+        let img = render(&gray, "", 0, 300).unwrap();
+        let worst = img
+            .pixels()
+            .map(|p| {
+                (p[0] as i32 - p[1] as i32)
+                    .abs()
+                    .max((p[1] as i32 - p[2] as i32).abs())
+            })
+            .max()
+            .unwrap();
+        assert!(worst <= 6, "{name}: colour left, {worst}");
+    }
+    // 500 pages pack smaller with object streams.
+    let big = read("500-pages.pdf");
+    let small = each(
+        &op(serde_json::json!({"op": "compress", "level": "balanced"})),
+        "500-pages.pdf",
+        &big,
+    )
+    .unwrap();
+    assert!(
+        small.files[0].1.len() < big.len() * 9 / 10,
+        "{} vs {}",
+        small.files[0].1.len(),
+        big.len()
+    );
+}
+
+#[test]
+fn office_files_hold_the_content() {
+    // A table drawn with our own writer.
+    let row = |a: &str, b: &str| serde_json::json!({"type": "row", "cols": [1, 1], "cells": [[{"type": "text", "text": a}], [{"type": "text", "text": b}]]});
+    let doc: engine::doc::Doc = serde_json::from_value(serde_json::json!({"blocks": [
+        {"type": "text", "text": "Sales by region", "size": 22},
+        row("Region", "Sales"), row("North", "1,200"), row("South", "980"),
+    ]}))
+    .unwrap();
+    let pdf = engine::doc::render(&doc).unwrap();
+    let csv = each(&op(serde_json::json!({"op": "tables"})), "sales.pdf", &pdf).unwrap();
+    assert_eq!(csv.files.len(), 1);
+    assert_eq!(
+        String::from_utf8(csv.files[0].1.clone()).unwrap(),
+        "Region,Sales\r\nNorth,\"1,200\"\r\nSouth,980\r\n"
+    );
+    let x = each(
+        &op(serde_json::json!({"op": "tables", "excel": true})),
+        "sales.pdf",
+        &pdf,
+    )
+    .unwrap();
+    let sheet = zip_text(&x.files[0].1, "xl/worksheets/sheet1.xml");
+    assert!(
+        sheet.contains("<v>1200</v>") && sheet.contains(">Region</t>"),
+        "{sheet}"
+    );
+    assert!(matches!(
+        each(
+            &op(serde_json::json!({"op": "tables"})),
+            "one-page.pdf",
+            &read("one-page.pdf")
+        ),
+        Err(Error::User(_))
+    ));
+    // Word: headings and text, and the pictures.
+    let w = each(
+        &op(serde_json::json!({"op": "word", "pictures": true})),
+        "sales.pdf",
+        &pdf,
+    )
+    .unwrap();
+    let body = zip_text(&w.files[0].1, "word/document.xml");
+    assert!(
+        body.contains("Heading1") && body.contains(">Sales by region<") && body.contains("<w:tbl>"),
+        "{body:.600}"
+    );
+    let w = each(
+        &op(serde_json::json!({"op": "word", "pictures": true})),
+        "bookmarks.pdf",
+        &read("bookmarks.pdf"),
+    )
+    .unwrap();
+    let body = zip_text(&w.files[0].1, "word/document.xml");
+    assert_eq!(body.matches("w:type=\"page\"").count(), 5);
+    // PowerPoint: a slide and a picture per page.
+    let p = each(
+        &op(serde_json::json!({"op": "slides"})),
+        "mixed-sizes.pdf",
+        &read("mixed-sizes.pdf"),
+    )
+    .unwrap();
+    let names = zip_names(&p.files[0].1);
+    for k in 1..=4 {
+        assert!(
+            names.contains(&format!("ppt/slides/slide{k}.xml"))
+                && names.contains(&format!("ppt/media/page{k}.jpg")),
+            "{names:?}"
+        );
+    }
+    assert!(zip_text(&p.files[0].1, "ppt/presentation.xml").contains("r:id=\"rId6\""));
+}

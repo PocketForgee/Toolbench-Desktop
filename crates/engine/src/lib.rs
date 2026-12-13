@@ -14,6 +14,7 @@ pub mod meta;
 pub mod ops;
 mod ops2;
 pub mod pdf;
+pub mod pdfc;
 pub mod pdfw;
 pub mod pdfx;
 pub mod stamp;
