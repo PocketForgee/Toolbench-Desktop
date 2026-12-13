@@ -15,7 +15,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "csv-delimiter-converter",
   name: "CSV Delimiter Converter",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: ["change csv delimiter", "semicolon to comma", "comma to semicolon", "european csv", "pipe delimited"],
   io: { in: "csv", out: "csv" },
   platforms: ["windows", "android"],

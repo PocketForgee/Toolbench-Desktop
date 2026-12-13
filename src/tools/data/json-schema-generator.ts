@@ -7,7 +7,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "json-schema-generator",
   name: "JSON Schema Generator",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: [
     "json schema from json",
     "generate json schema",

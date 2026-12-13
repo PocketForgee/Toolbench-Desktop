@@ -174,7 +174,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "docker-run-compose",
   name: "Docker Run ↔ Compose",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["docker", "docker run", "docker compose", "compose.yaml", "container", "convert"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

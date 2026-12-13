@@ -6,7 +6,7 @@ const def: ToolDef<string, string> = {
   id: "ip-range-to-cidr",
   name: "IP Range to CIDR",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["ip range to cidr", "cidr to range", "firewall rules", "ip block", "allowlist range"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

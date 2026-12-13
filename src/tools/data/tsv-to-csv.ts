@@ -6,7 +6,7 @@ const def: ToolDef<string, string, Record<string, never>> = {
   id: "tsv-to-csv",
   name: "TSV to CSV",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: ["tsv to csv", "tab separated to comma", "spreadsheet paste to csv", "tabs to commas", "convert tsv"],
   io: { in: "text", out: "csv" },
   platforms: ["windows", "android"],

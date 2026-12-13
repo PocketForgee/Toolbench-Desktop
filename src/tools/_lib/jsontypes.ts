@@ -628,7 +628,7 @@ export function codeTool(t: {
     id: t.id,
     name: t.name,
     category: t.category ?? "Developer",
-    template: "converter",
+    template: "text",
     keywords: t.keywords,
     io: { in: "json", out: "text" },
     platforms: ["windows", "android"],

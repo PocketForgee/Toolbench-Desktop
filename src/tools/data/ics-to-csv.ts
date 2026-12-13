@@ -24,7 +24,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "ics-to-csv",
   name: "ICS to CSV",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: ["ics to csv", "calendar to excel", "ical to csv", "export calendar events", "ics converter"],
   io: { in: "text", out: "csv" },
   platforms: ["windows", "android"],

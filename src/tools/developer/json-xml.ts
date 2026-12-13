@@ -72,7 +72,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "json-xml",
   name: "JSON ↔ XML",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["json", "xml", "convert", "json to xml", "xml to json", "soap", "rss"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

@@ -18,7 +18,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "line-endings-and-tabs-converter",
   name: "Line Endings & Tabs Converter",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["line endings", "crlf", "lf", "eol", "tabs to spaces", "indentation", "dos2unix"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

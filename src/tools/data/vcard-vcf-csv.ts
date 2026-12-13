@@ -153,7 +153,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "vcard-vcf-csv",
   name: "vCard (VCF) ↔ CSV",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: [
     "vcf to csv",
     "csv to vcf",

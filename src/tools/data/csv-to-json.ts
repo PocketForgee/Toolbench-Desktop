@@ -18,7 +18,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "csv-to-json",
   name: "CSV to JSON",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: ["csv to json", "convert csv", "spreadsheet to json", "csv json array", "table to json"],
   io: { in: "csv", out: "json" },
   platforms: ["windows", "android"],

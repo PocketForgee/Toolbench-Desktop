@@ -8,7 +8,7 @@ const def: ToolDef<string, Stat[], Opt> = {
   id: "px-rem-em-converter",
   name: "px ⇄ rem / em Converter",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["px to rem", "rem to px", "em to px", "css units", "font size converter", "pt to px"],
   io: { in: "text", out: "none" },
   platforms: ["windows", "android"],

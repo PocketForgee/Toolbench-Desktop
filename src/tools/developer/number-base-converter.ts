@@ -50,7 +50,7 @@ const def: ToolDef<string, Stat[], Opt> = {
   id: "number-base-converter",
   name: "Number Base Converter",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["binary", "hex", "octal", "decimal", "base 36", "radix", "convert", "number base"],
   io: { in: "text", out: "none" },
   platforms: ["windows", "android"],

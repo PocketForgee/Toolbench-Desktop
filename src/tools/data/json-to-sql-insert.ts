@@ -15,7 +15,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "json-to-sql-insert",
   name: "JSON to SQL INSERT",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: ["json to sql", "json insert statements", "import json to database", "json to postgres", "json to mysql"],
   io: { in: "json", out: "text" },
   platforms: ["windows", "android"],

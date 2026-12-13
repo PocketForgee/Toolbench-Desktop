@@ -7,7 +7,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "typescript-to-javascript",
   name: "TypeScript to JavaScript",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["typescript", "ts", "tsx", "javascript", "strip types", "transpile", "sucrase"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

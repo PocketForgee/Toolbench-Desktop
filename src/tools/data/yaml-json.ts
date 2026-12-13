@@ -6,7 +6,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "yaml-json",
   name: "YAML ⇄ JSON",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: ["yaml to json", "json to yaml", "convert yaml", "yml json", "kubernetes yaml json"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

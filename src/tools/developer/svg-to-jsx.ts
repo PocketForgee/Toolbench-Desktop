@@ -62,7 +62,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "svg-to-jsx",
   name: "SVG to JSX",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["svg", "jsx", "react", "component", "icon", "classname", "convert"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

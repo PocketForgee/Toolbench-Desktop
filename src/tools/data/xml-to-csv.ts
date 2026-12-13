@@ -32,7 +32,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "xml-to-csv",
   name: "XML to CSV",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: ["xml to csv", "convert xml", "xml to spreadsheet", "xml to excel", "xml table"],
   io: { in: "text", out: "csv" },
   platforms: ["windows", "android"],

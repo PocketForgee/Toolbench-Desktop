@@ -12,7 +12,7 @@ const def: ToolDef<string, Stat[]> = {
   id: "isbn-validator-and-converter",
   name: "ISBN Validator & Converter",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["isbn", "isbn 10 to 13", "isbn 13 to 10", "book number", "isbn check digit", "ean 13"],
   io: { in: "text", out: "none" },
   platforms: ["windows", "android"],

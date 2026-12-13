@@ -5,7 +5,7 @@ const def: ToolDef<string, Stat[]> = {
   id: "timestamp-converter",
   name: "Timestamp Converter",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["timestamp", "unix time", "epoch", "iso 8601", "date", "milliseconds", "convert"],
   io: { in: "text", out: "none" },
   platforms: ["windows", "android"],

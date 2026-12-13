@@ -90,7 +90,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "text-encoding-converter-utf-8-latin-1-utf-16",
   name: "Text Encoding Converter (UTF-8/Latin-1/UTF-16)",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["encoding", "utf-8", "latin-1", "utf-16", "mojibake", "windows-1252", "charset", "garbled text"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

@@ -13,7 +13,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "csv-to-sql-insert",
   name: "CSV to SQL INSERT",
   category: "Data",
-  template: "converter",
+  template: "text",
   keywords: ["csv to sql", "csv insert statements", "import csv to database", "csv to postgres", "csv to mysql"],
   io: { in: "csv", out: "text" },
   platforms: ["windows", "android"],

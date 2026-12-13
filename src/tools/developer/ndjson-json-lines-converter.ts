@@ -6,7 +6,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "ndjson-json-lines-converter",
   name: "NDJSON / JSON Lines Converter",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["ndjson", "json lines", "jsonl", "json array", "convert", "logs", "stream"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

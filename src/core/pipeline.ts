@@ -28,11 +28,14 @@ export function takeHandoff(toolId: string): Handoff | null {
 export const accepts = (inIo: IO, outIo: IO) =>
   inIo === outIo || (inIo === "file[]" && (outIo === "image[]" || outIo === "pdf" || outIo === "pdf[]"));
 
+/** Templates whose screen reads a handoff; others would open empty, so they aren't offered. */
+export const TAKES_HANDOFF = new Set(["text", "file"]);
+
 let ioCache: Map<string, ToolDef["io"]> | null = null;
 async function ioOfBuilt() {
   if (!ioCache) {
     const defs = await Promise.all(builtIds().map(loadTool));
-    ioCache = new Map(defs.filter((d) => d).map((d) => [d!.id, d!.io]));
+    ioCache = new Map(defs.filter((d) => d && TAKES_HANDOFF.has(d.template)).map((d) => [d!.id, d!.io]));
   }
   return ioCache;
 }

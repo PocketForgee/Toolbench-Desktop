@@ -7,7 +7,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "curl-converter",
   name: "cURL Converter",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["curl", "convert", "fetch", "axios", "python requests", "copy as curl", "http request"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

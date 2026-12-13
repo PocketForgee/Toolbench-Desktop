@@ -31,7 +31,7 @@ const def: ToolDef<string, string, Opt> = {
   id: "toml-json",
   name: "TOML ↔ JSON",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["toml", "json", "convert", "cargo.toml", "pyproject", "config"],
   io: { in: "text", out: "text" },
   platforms: ["windows", "android"],

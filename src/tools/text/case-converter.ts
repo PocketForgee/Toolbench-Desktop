@@ -19,7 +19,7 @@ const def: ToolDef<string, Stat[]> = {
   id: "case-converter",
   name: "Case Converter",
   category: "Text & writing",
-  template: "converter",
+  template: "text",
   keywords: ["case converter", "change case", "upper lower", "title case", "camelcase", "snake case", "capitalize"],
   io: { in: "text", out: "none" },
   platforms: ["windows", "android"],

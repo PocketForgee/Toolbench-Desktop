@@ -5,7 +5,7 @@ const def: ToolDef<string, Stat[]> = {
   id: "ip-address-converter",
   name: "IP Address Converter",
   category: "Developer",
-  template: "converter",
+  template: "text",
   keywords: ["ip address", "ipv4", "ipv6", "decimal", "hex", "binary", "reverse dns", "ip to number"],
   io: { in: "text", out: "none" },
   platforms: ["windows", "android"],
