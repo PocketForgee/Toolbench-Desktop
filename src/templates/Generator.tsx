@@ -1,5 +1,7 @@
 // Options → a fresh result, with Generate again (PHASE-02 step 5).
 import { useEffect, useState } from "react";
+import { saveFiles } from "../core/files";
+import { runJob } from "../core/jobs";
 import { ActionBar } from "../shell/frame";
 import { Button, Card, Section } from "../ui/kit";
 import {
@@ -21,6 +23,28 @@ export function Generator({ def }: { def: AnyDef }) {
   const [round, setRound] = useState(0);
   const [out, setOut] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  /** Document generators: the engine lays the pages out and writes one PDF per document. */
+  const savePdf = async () => {
+    if (!out || !def.pdf) return;
+    setBusy(true);
+    try {
+      const docs = def.pdf(out, opts);
+      const r = await runJob("doc-pdf", { files: [] }, { docs }, new AbortController().signal);
+      if (r.errors.length) throw new Error(r.errors[0]![1]);
+      await saveFiles(r.outputs);
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const pdfButton = def.pdf && (
+    <Button variant="primary" grow disabled={!out || busy} onClick={() => void savePdf()}>
+      {busy ? "Making PDF…" : "Save PDF"}
+    </Button>
+  );
 
   useEffect(() => {
     let live = true;
@@ -68,7 +92,10 @@ export function Generator({ def }: { def: AnyDef }) {
       </main>
       <ActionBar>
         {def.image && out ? (
-          <ImageSave def={def} svg={out} />
+          <>
+            <ImageSave def={def} svg={out} quiet={!!def.pdf} />
+            {pdfButton}
+          </>
         ) : (
           <>
             <Button icon="flow" onClick={() => setRound((r) => r + 1)}>
@@ -79,9 +106,11 @@ export function Generator({ def }: { def: AnyDef }) {
                 Save
               </Button>
             )}
-            <Button variant="primary" grow disabled={!out} onClick={() => out && copyText(out)}>
-              Copy
-            </Button>
+            {pdfButton ?? (
+              <Button variant="primary" grow disabled={!out} onClick={() => out && copyText(out)}>
+                Copy
+              </Button>
+            )}
           </>
         )}
       </ActionBar>

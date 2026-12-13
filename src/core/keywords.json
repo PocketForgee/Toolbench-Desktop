@@ -427,6 +427,13 @@
   "bubble font",
   "enclosed letters"
  ],
+ "business-name-generator": [
+  "business name generator",
+  "brand name ideas",
+  "company name ideas",
+  "startup name",
+  "shop name ideas"
+ ],
  "bytes-converter": [
   "bytes converter",
   "mb to gb",
@@ -504,6 +511,13 @@
   "closing balance",
   "cash planning",
   "13 week cash flow"
+ ],
+ "certificate-bulk-generator-csv": [
+  "bulk certificates",
+  "certificate from csv",
+  "participation certificate",
+  "mail merge certificates",
+  "certificate maker"
  ],
  "certificate-pem-and-csr-tool": [
   "ssl certificate decoder",
@@ -816,6 +830,13 @@
   "alarm timer",
   "egg timer"
  ],
+ "coupon-code-generator": [
+  "coupon code generator",
+  "discount codes",
+  "promo codes",
+  "voucher codes",
+  "unique codes bulk"
+ ],
  "cpc-calculator": [
   "cpc calculator",
   "cost per click",
@@ -1030,6 +1051,13 @@
   "numerical integration",
   "integral calculator",
   "improper integral"
+ ],
+ "delivery-challan-generator": [
+  "delivery challan",
+  "challan format",
+  "job work challan",
+  "goods dispatch note",
+  "rule 55 challan"
  ],
  "density-converter": [
   "density converter",
@@ -2246,6 +2274,13 @@
   "nbsp",
   "watermark"
  ],
+ "invoice-generator": [
+  "invoice generator",
+  "make an invoice",
+  "bill a client",
+  "freelance invoice pdf",
+  "invoice template"
+ ],
  "ip-address-converter": [
   "ip address",
   "ipv4",
@@ -2488,6 +2523,13 @@
   "displacement velocity acceleration",
   "free fall calculator",
   "physics motion"
+ ],
+ "label-sheet-maker": [
+  "label sheet",
+  "address labels",
+  "avery labels",
+  "print labels a4",
+  "sticker sheet"
  ],
  "lakh-crore-million-billion": [
   "lakh to million",
@@ -3009,6 +3051,13 @@
   "ordinal words",
   "write number"
  ],
+ "offer-and-experience-letter-generator": [
+  "offer letter",
+  "experience letter",
+  "job offer letter format",
+  "relieving letter",
+  "employment letter"
+ ],
  "ohm-s-law-calculator": [
   "ohms law calculator",
   "voltage current resistance",
@@ -3094,6 +3143,13 @@
   "triadic",
   "random palette",
   "css variables"
+ ],
+ "pandl-statement-builder": [
+  "profit and loss statement",
+  "p&l",
+  "income statement",
+  "profit loss account",
+  "net profit calculator"
  ],
  "panorama-carousel-splitter": [
   "panorama carousel",
@@ -3395,6 +3451,13 @@
   "mmhg",
   "tyre pressure"
  ],
+ "price-tag-maker": [
+  "price tag",
+  "price labels",
+  "shelf labels",
+  "sale price tags",
+  "printable price tags"
+ ],
  "prime-factorization": [
   "prime factorization",
   "prime factors",
@@ -3466,6 +3529,13 @@
   "homograph",
   "idna"
  ],
+ "purchase-order-generator": [
+  "purchase order",
+  "po generator",
+  "order to supplier",
+  "vendor order form",
+  "po pdf"
+ ],
  "px-rem-em-converter": [
   "px to rem",
   "rem to px",
@@ -3512,6 +3582,13 @@
   "search params",
   "decode query",
   "form urlencoded"
+ ],
+ "quote-estimate-generator": [
+  "quote generator",
+  "estimate generator",
+  "price quote",
+  "job estimate",
+  "quotation pdf"
  ],
  "random-base64-key-generator": [
   "base64 key",
@@ -3609,6 +3686,13 @@
   "speaking time",
   "speech length",
   "words per minute"
+ ],
+ "receipt-generator": [
+  "receipt generator",
+  "payment receipt",
+  "cash receipt",
+  "money received slip",
+  "receipt pdf"
  ],
  "recipe-scaler": [
   "recipe scaler",
@@ -3731,6 +3815,13 @@
   "white to transparent",
   "transparent logo",
   "delete white"
+ ],
+ "rent-receipt-generator-hra": [
+  "rent receipt",
+  "hra rent receipt",
+  "house rent receipt for employer",
+  "rent slip",
+  "hra proof"
  ],
  "rent-vs-buy": [
   "rent vs buy",
@@ -4072,6 +4163,13 @@
   "sig fig calculator",
   "significant digits",
   "precision rounding"
+ ],
+ "simple-bill-generator": [
+  "simple bill",
+  "cash memo",
+  "shop bill",
+  "kirana bill",
+  "bill book"
  ],
  "simple-interest": [
   "simple interest",

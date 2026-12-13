@@ -3,6 +3,7 @@
 
 pub mod archive;
 pub mod db;
+pub mod doc;
 pub mod exifdate;
 pub mod font;
 pub mod frame;

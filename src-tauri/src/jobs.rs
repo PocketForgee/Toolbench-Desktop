@@ -288,6 +288,35 @@ pub async fn run_job(
                     Ok((format!("{}.svg", stem(name)), svg.into_bytes(), "image/svg+xml"))
                 })
             }
+            "doc-pdf" => {
+                // Documents laid out by the engine (invoices, letters, certificates): one PDF per entry in `docs`.
+                let docs = opts.get("docs").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+                if docs.is_empty() {
+                    return Err(Error::User("There's nothing to put in the PDF yet.".into()));
+                }
+                let total = docs.len();
+                let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+                let mut seen = HashSet::new();
+                for (index, d) in docs.into_iter().enumerate() {
+                    if cancel.load(Ordering::Relaxed) {
+                        return Err(Error::Cancelled);
+                    }
+                    let base = d.get("name").and_then(|v| v.as_str()).unwrap_or("document").to_string();
+                    let doc: engine::doc::Doc = serde_json::from_value(d).map_err(|e| Error::Engine(e.to_string()))?;
+                    match engine::doc::render(&doc) {
+                        Ok(pdf) => {
+                            let name = engine::archive::unique_name(&format!("{base}.pdf"), &mut seen);
+                            let path = dir.join(&name);
+                            std::fs::write(&path, &pdf)?;
+                            out.outputs.push(OutFile { index, path: path.to_string_lossy().into(), name, size: pdf.len() as u64, mime: "application/pdf".into() });
+                        }
+                        Err(Error::User(m)) => out.errors.push((index, m)),
+                        Err(e) => return Err(e),
+                    }
+                    let _ = on_progress.send(Progress { index, done: index + 1, total, error: None });
+                }
+                Ok(out)
+            }
             "write-files" => {
                 // Files the app made itself (a canvas render): base64 in, saved like any job's outputs.
                 let items = opts.get("items").and_then(|v| v.as_array()).cloned().unwrap_or_default();

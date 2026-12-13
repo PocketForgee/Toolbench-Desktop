@@ -66,6 +66,22 @@ export function parseRows(text: unknown, what: string, nums: number, hint: strin
   return out;
 }
 
+/** Words packed into lines of at most `n` characters (long words are cut). */
+export function wrapText(text: string, n: number) {
+  const out: string[] = [];
+  let line = "";
+  for (const w of text.split(/\s+/).filter(Boolean)) {
+    const cand = line ? `${line} ${w}` : w;
+    if (cand.length <= n) line = cand;
+    else {
+      if (line) out.push(line);
+      line = w.length > n ? w.slice(0, n) : w;
+    }
+  }
+  if (line) out.push(line);
+  return out;
+}
+
 export const linesOf = (s: unknown, max = 5) =>
   String(s ?? "")
     .split("\n")
@@ -85,6 +101,8 @@ export type DocSpec = {
   widths: number[];
   right: boolean[];
   rows: string[][];
+  /** Letter paragraphs, after the address blocks. */
+  body?: string[];
   totals: [string, string][];
   /** The last total is the grand total, set large on a band. */
   words?: string;
@@ -133,6 +151,14 @@ export function docSvg(s: DocSpec) {
     tallest = Math.max(tallest, Math.min(b.lines.length, 6));
   });
   y += s.blocks.length ? 22 + tallest * 19 + 20 : 0;
+  // Letter text, wrapped at about 96 characters a line.
+  for (const para of s.body ?? []) {
+    for (const l of wrapText(para, 96)) {
+      p.push(t(L, y, esc(l), { size: 14 }));
+      y += 21;
+    }
+    y += 12;
+  }
   // Item table.
   const tw = R - L;
   const xs: number[] = [];
@@ -144,16 +170,18 @@ export function docSvg(s: DocSpec) {
       ? t(xs[c]! + width - 10, yy, esc(cut(str, max)), { anchor: "end", w })
       : t(xs[c]! + 10, yy, esc(cut(str, max)), { w });
   };
-  p.push(`<rect x="${L}" y="${y}" width="${tw}" height="34" fill="#F7F2E8"/>`);
-  s.head.forEach((h, c) => p.push(cell(c, y + 22, h, 700)));
-  y += 34;
-  s.rows.forEach((r, i) => {
-    if (i % 2) p.push(`<rect x="${L}" y="${y}" width="${tw}" height="30" fill="#FBF9F4"/>`);
-    r.forEach((v, c) => p.push(cell(c, y + 20, v)));
-    y += 30;
-  });
-  p.push(`<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${INK}" stroke-opacity=".2"/>`);
-  y += 28;
+  if (s.head.length) {
+    p.push(`<rect x="${L}" y="${y}" width="${tw}" height="34" fill="#F7F2E8"/>`);
+    s.head.forEach((h, c) => p.push(cell(c, y + 22, h, 700)));
+    y += 34;
+    s.rows.forEach((r, i) => {
+      if (i % 2) p.push(`<rect x="${L}" y="${y}" width="${tw}" height="30" fill="#FBF9F4"/>`);
+      r.forEach((v, c) => p.push(cell(c, y + 20, v)));
+      y += 30;
+    });
+    p.push(`<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${INK}" stroke-opacity=".2"/>`);
+    y += 28;
+  }
   // Totals, right side; the last one on a band.
   s.totals.forEach(([k, v], i) => {
     const last = i === s.totals.length - 1;

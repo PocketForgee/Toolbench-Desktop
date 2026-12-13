@@ -115,6 +115,8 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   image?: { name: string; scale?: number };
   /** Generators whose text is a file (an .ics, a .vcf): offer Save with this name and type. */
   save?: { name: string; mime: string };
+  /** Generators that make documents: the pages to save as PDF (one file each), laid out by the engine. */
+  pdf?(out: O, opts: Opt): import("./pdfdoc").PdfDoc[];
   /** Studio tools: their own screen, loaded when opened. */
   studio?: () => Promise<{
     default: import("react").ComponentType<{ def: ToolDef<unknown, unknown, Record<string, unknown>> }>;

@@ -318,7 +318,7 @@ export async function svgToPng(svg: string, scale = 1): Promise<Uint8Array> {
 }
 
 /** Save PNG / Save SVG for tools whose result is an SVG picture. */
-export function ImageSave({ def, svg }: { def: AnyDef; svg: string }) {
+export function ImageSave({ def, svg, quiet }: { def: AnyDef; svg: string; quiet?: boolean }) {
   const name = def.image!.name;
   const png = async () => {
     try {
@@ -332,8 +332,8 @@ export function ImageSave({ def, svg }: { def: AnyDef; svg: string }) {
       <Button icon="save" onClick={() => saveText(`${name}.svg`, svg, "image/svg+xml")}>
         SVG
       </Button>
-      <Button variant="primary" grow icon="save" onClick={png}>
-        Save PNG
+      <Button variant={quiet ? "secondary" : "primary"} grow={!quiet} icon="save" onClick={png}>
+        {quiet ? "PNG" : "Save PNG"}
       </Button>
     </>
   );
