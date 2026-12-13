@@ -226,3 +226,15 @@ fn truncated_and_random_bytes_never_panic() {
         }
     }
 }
+
+#[test]
+fn avif_output_has_the_avif_brand() {
+    for name in ["progressive.jpg", "alpha.png"] {
+        let out = run(&read(name), &pipe(serde_json::json!([]), "avif")).unwrap();
+        assert_eq!(&out.bytes[4..12], b"ftypavif", "{name}");
+        assert!(
+            out.bytes.len() > 100 && (out.width, out.height) == (96, 64),
+            "{name}"
+        );
+    }
+}

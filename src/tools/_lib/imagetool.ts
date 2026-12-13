@@ -13,7 +13,7 @@ import {
 } from "../../core/types";
 
 export type Op = { op: string } & Record<string, unknown>;
-export type OutFormat = "same" | "jpg" | "png" | "webp" | "bmp" | "gif" | "ico" | "tiff";
+export type OutFormat = "same" | "jpg" | "png" | "webp" | "bmp" | "gif" | "ico" | "tiff" | "avif";
 
 /** What the engine reads, besides the steps. */
 export interface Encode {

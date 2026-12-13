@@ -931,6 +931,7 @@ dependencies = [
  "image",
  "mozjpeg",
  "oxipng",
+ "ravif",
  "rusqlite",
  "serde",
  "serde_json",

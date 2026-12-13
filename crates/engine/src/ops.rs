@@ -294,6 +294,7 @@ pub enum OutFormat {
     Gif,
     Ico,
     Tiff,
+    Avif,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -411,6 +412,7 @@ pub fn finish(
         OutFormat::Gif => Format::Gif,
         OutFormat::Ico => Format::Ico,
         OutFormat::Tiff => Format::Tiff,
+        OutFormat::Avif => Format::Avif,
     };
     if format == Format::Ico && img.width().max(img.height()) > 256 {
         let (w, h) = crate::image::fit(img.width(), img.height(), 256);

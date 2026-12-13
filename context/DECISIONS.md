@@ -36,3 +36,8 @@ Locked decisions, newest first. Change one only when the user says so, and add a
 
 ## 2026-12-12 · PGP in TypeScript, not rpgp
 rpgp (the Rust `pgp` crate) brings many cipher and curve crates into the Android binary, likely well over the 1 MB growth limit. A small OpenPGP on the audited noble libraries covers what people actually exchange (GnuPG's default Ed25519/Curve25519 keys, RSA keys, password messages, GnuPG 2.4's OCB messages) in a 20.6 KB gzip chunk that loads only with the two PGP tools. Revisit if signing or RFC 9580 v6 keys are asked for.
+
+## 2026-12-13: PDF stack, AVIF, phase 5 size (user)
+- PDF: **PDFium (pdfium-render, prebuilt pdfium-binaries) + lopdf**, as the plan says. It costs about +6.5 MB; the user approved it past the 1 MB rule.
+- AVIF: **ravif** approved (+1.08 MB measured) for Image to AVIF.
+- Phase 5 growth of +1.44 MB (15.1 → 16.6 MB) is accepted as is.

@@ -287,3 +287,7 @@ One entry per working session, newest at the bottom: what was built, what was de
   - The 7 older doc tools (GST invoice, packing slip and others) still offer only PNG/SVG. Moving them onto `docTool` is a small follow-up.
 - **lopdf size probe:** a cdylib (fat LTO, opt-level s) using load, decrypt, extract_text, delete_pages, compress and save. With lopdf 0.48 (default features off, rayon on) it is 1,783,296 B; without, 334,336 B. That is **+1.45 MB**, past the 1 MB rule.
 - **Blocked:** the 83 phase 6 PDF file tools wait on the user's choice of PDF stack (PDFium + lopdf, or lopdf + platform renderers), and on ravif.
+- **image-to-avif:** uses `ravif 0.13` (BSD-3-Clause; rav1e 0.8 BSD-2-Clause, avif-serialize BSD-3-Clause), default features off plus threading. +1.08 MB was measured, and the user approved it.
+  - The engine's `Format::Avif` encodes at speed 7 and keeps alpha.
+  - The engine can't decode AVIF; the webview does that.
+  - A golden test checks the `ftypavif` brand and the size.

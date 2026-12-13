@@ -21,6 +21,7 @@ pub enum Format {
     Gif,
     Ico,
     Tiff,
+    Avif,
 }
 
 impl Format {
@@ -33,6 +34,7 @@ impl Format {
             Format::Gif => "gif",
             Format::Ico => "ico",
             Format::Tiff => "tiff",
+            Format::Avif => "avif",
         }
     }
     pub fn mime(self) -> &'static str {
@@ -44,6 +46,7 @@ impl Format {
             Format::Gif => "image/gif",
             Format::Ico => "image/x-icon",
             Format::Tiff => "image/tiff",
+            Format::Avif => "image/avif",
         }
     }
 }
@@ -238,6 +241,22 @@ fn encode_raw(
             raw.create_optimized_png(&oxipng::Options::from_preset(png_level))
                 .map_err(|e| Error::Engine(e.to_string()))
         }
+        Format::Avif => {
+            // rav1e at speed 7: a 12 MP photo in a few seconds on a phone, close to speed 4's size.
+            let enc = ravif::Encoder::new()
+                .with_quality(q as f32)
+                .with_alpha_quality(q as f32)
+                .with_speed(7);
+            let (w, h) = (w as usize, h as usize);
+            let r = if alpha {
+                let px: Vec<ravif::RGBA8> = data.as_chunks::<4>().0.iter().map(|c| ravif::RGBA8::new(c[0], c[1], c[2], c[3])).collect();
+                enc.encode_rgba(ravif::Img::new(&px[..], w, h))
+            } else {
+                let px: Vec<ravif::RGB8> = data.as_chunks::<3>().0.iter().map(|c| ravif::RGB8::new(c[0], c[1], c[2])).collect();
+                enc.encode_rgb(ravif::Img::new(&px[..], w, h))
+            };
+            r.map(|e| e.avif_file).map_err(|e| Error::Engine(format!("AVIF encode: {e}")))
+        }
         Format::Bmp | Format::Gif | Format::Ico | Format::Tiff => {
             let f = match format {
                 Format::Bmp => image::ImageFormat::Bmp,
@@ -263,7 +282,7 @@ pub(crate) fn encode_rgba(
     let opaque = img.pixels().all(|p| p[3] == 255);
     let alpha_ok = matches!(
         format,
-        Format::Png | Format::Webp | Format::Gif | Format::Ico | Format::Tiff
+        Format::Png | Format::Webp | Format::Gif | Format::Ico | Format::Tiff | Format::Avif
     );
     if alpha_ok && (!opaque || matches!(format, Format::Gif | Format::Ico)) {
         return encode_raw(

@@ -15,6 +15,7 @@ base64 = "0.23"
 fast_image_resize = "6.2"
 mozjpeg = { version = "0.10.13", default-features = false }
 webp = { version = "0.3.1", default-features = false }
+ravif = { version = "0.13", default-features = false, features = ["threading"] }
 oxipng = { version = "10.2.1", default-features = false, features = ["parallel"] }
 brotli = { version = "8", default-features = false, features = ["std"] }
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
