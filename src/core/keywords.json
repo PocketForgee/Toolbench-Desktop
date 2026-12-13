@@ -1289,6 +1289,14 @@
   "css dots background",
   "css grid lines background"
  ],
+ "css-playground": [
+  "css playground",
+  "try css",
+  "css editor",
+  "style tester",
+  "css sandbox",
+  "live css"
+ ],
  "csv-analyzer": [
   "analyze csv",
   "csv summary",
@@ -1405,6 +1413,14 @@
   "ad ctr",
   "email click rate",
   "search ctr"
+ ],
+ "cubic-bezier-editor": [
+  "cubic bezier",
+  "easing curve",
+  "css timing function",
+  "animation easing",
+  "ease in out",
+  "bezier curve editor"
  ],
  "curl-converter": [
   "curl",
@@ -2163,6 +2179,14 @@
   "make pdf form uneditable",
   "burn in annotations"
  ],
+ "flexbox-playground": [
+  "flexbox playground",
+  "css flexbox",
+  "flex layout",
+  "justify content",
+  "align items",
+  "learn flexbox"
+ ],
  "flooring-calculator": [
   "flooring calculator",
   "laminate",
@@ -2626,6 +2650,14 @@
   "hra tax",
   "rent receipt",
   "metro hra"
+ ],
+ "html-css-js-playground": [
+  "html css js playground",
+  "code playground",
+  "web editor",
+  "try html",
+  "frontend sandbox",
+  "codepen offline"
  ],
  "html-decoder": [
   "html",
@@ -3113,6 +3145,14 @@
   "terser",
   "compress",
   "smaller"
+ ],
+ "javascript-playground": [
+  "javascript playground",
+  "js console",
+  "run javascript",
+  "js sandbox",
+  "try js",
+  "javascript repl"
  ],
  "journal": [
   "journal",
@@ -3658,6 +3698,14 @@
   "document diff",
   "compare docs",
   "word diff"
+ ],
+ "markdown-editor": [
+  "markdown editor",
+  "md editor",
+  "write markdown",
+  "readme editor",
+  "markdown to html",
+  "markdown preview"
  ],
  "markdown-formatter": [
   "markdown",
@@ -6277,6 +6325,14 @@
   "extract tar",
   "zst",
   "tar.zst"
+ ],
+ "teleprompter": [
+  "teleprompter",
+  "autocue",
+  "scrolling script",
+  "prompter app",
+  "speech reader",
+  "video script"
  ],
  "temperature-converter": [
   "celsius to fahrenheit",

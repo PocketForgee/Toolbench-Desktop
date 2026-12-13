@@ -1,4 +1,5 @@
 mod jobs;
+mod sandbox;
 mod store;
 mod wifi;
 
@@ -14,6 +15,10 @@ fn engine_version() -> String {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_toolkit::init())
+        .manage(sandbox::Pages::default())
+        .register_uri_scheme_protocol("sandbox", |ctx, req| {
+            sandbox::serve(&ctx.app_handle().state::<sandbox::Pages>(), &req)
+        })
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -25,6 +30,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             engine_version,
+            sandbox::sandbox_put,
             wifi::wifi_start,
             wifi::wifi_add,
             wifi::wifi_status,

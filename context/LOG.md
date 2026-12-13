@@ -541,3 +541,19 @@ One entry per working session, newest at the bottom: what was built, what was de
 - The plan asks for snapping and 44 px selection handles. The canvas has `snap()`, but no studio moves objects yet (the Whiteboard erases and redraws), so there are no handles. Revisit if moving objects is wanted.
 - Files are named `*Model.ts` because Windows' case-insensitive file system clashes `gantt.ts` with `Gantt.tsx`.
 - Tests: `tests/diagrams.test.ts` (13).
+
+## 2026-12-14 · Phase 9 batch 4: developer and writing studios (7)
+- **Playgrounds (HTML/CSS/JS, CSS, JavaScript):** user code runs from a new custom URI scheme, `sandbox:` (`src-tauri/src/sandbox.rs`).
+  - Why: a `srcdoc` frame inherits the app's CSP, which blocks inline script.
+  - Each page is served with its own CSP: `default-src 'none'`, inline script and style only, `data:`/`blob:` images, no `connect-src`, so no network.
+  - The frame has `sandbox="allow-scripts allow-modals"` without same-origin, so it gets an opaque origin and no app IPC (capabilities cover only the main window's local origin).
+  - Console output comes back by `postMessage`, checked against the frame's `contentWindow`.
+  - The app CSP gains `frame-src sandbox: http(s)://sandbox.localhost`. Only the last 6 pages are kept; each is at most 2 MB.
+  - `getrandom` is added to the app crate; it was already in the tree.
+  - **On the phone:** check that the frame loads on Android WebView (`http://sandbox.localhost`).
+- **Markdown Editor:** a toolbar (heading, bold, italic, lists, task, quote, code, link, table; Ctrl+B/I/K), Write/Both/Preview, an outline, save as .md or .html.
+  - **Not CodeMirror:** the plan names CodeMirror 6. A textarea with a toolbar does the job without about 400 KB more JS. Revisit if syntax colouring is wanted.
+- **Flexbox Playground:** container and per-item settings; the CSS shows only what differs from the defaults.
+- **Cubic Bezier Editor:** draggable handles (arrow keys too), eight presets, paste a curve, a race against linear, copy the CSS.
+- **Teleprompter:** full-screen scrolling, mirror, speed and size, Space or tap to pause, screen wake lock. The script is kept in localStorage.
+- Tests: `tests/dev-studios.test.ts` (8) and the sandbox server's cargo test.
