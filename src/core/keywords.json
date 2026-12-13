@@ -2146,6 +2146,12 @@
   "png to svg",
   "vectorize logo"
  ],
+ "image-viewer": [
+  "image viewer",
+  "photo viewer",
+  "open heic tiff avif",
+  "slideshow viewer"
+ ],
  "image-watermark": [
   "watermark photo",
   "add copyright to image",
@@ -3259,6 +3265,12 @@
   "film camera date",
   "timestamp on picture"
  ],
+ "photo-editor": [
+  "photo editor",
+  "edit picture offline",
+  "crop rotate brightness",
+  "simple image editor"
+ ],
  "photo-mosaic": [
   "photo mosaic",
   "picture made of pictures",
@@ -3945,6 +3957,18 @@
   "engineering notation",
   "powers of ten",
   "convert to decimal"
+ ],
+ "screenshot-annotator-arrows-numbered-steps": [
+  "annotate screenshot",
+  "draw arrows on screenshot",
+  "numbered steps on image",
+  "blur part of screenshot"
+ ],
+ "screenshot-studio": [
+  "beautify screenshot",
+  "screenshot background",
+  "pretty screenshot for twitter",
+  "screenshot with shadow"
  ],
  "seamless-tile-maker": [
   "seamless texture",

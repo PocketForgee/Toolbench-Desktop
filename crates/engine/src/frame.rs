@@ -116,6 +116,8 @@ pub struct FrameOpts<'a> {
     pub shadow: bool,
     /// The address or window title, a PNG (base64) drawn by the app.
     pub label: &'a str,
+    /// Widen or heighten the backdrop to this width/height (16:9 for slides); 0 keeps it snug.
+    pub ratio: f32,
 }
 
 fn label_png(b64: &str, height: u32) -> Result<Option<RgbaImage>, Error> {
@@ -154,6 +156,10 @@ pub fn frame(shot: RgbaImage, o: &FrameOpts) -> Result<RgbaImage, Error> {
             };
             (w, h + bar, 0.0, bar, r, r)
         }
+        "plain" => {
+            let r = w.min(h) * 0.025;
+            (w, h, 0.0, 0.0, r, r)
+        }
         "phone" => {
             let e = w * 0.045;
             (w + 2.0 * e, h + 2.0 * e, e, e, w * 0.11, w * 0.11 + e)
@@ -166,20 +172,34 @@ pub fn frame(shot: RgbaImage, o: &FrameOpts) -> Result<RgbaImage, Error> {
         _ => return Err(Error::User("Pick a frame.".into())),
     };
     let pad = (dw.max(dh) * o.pad.clamp(0.0, 30.0) / 100.0).round();
-    let (cw, ch) = (
-        (dw + 2.0 * pad).ceil() as u32,
-        (dh + 2.0 * pad).ceil() as u32,
-    );
+    let (mut cwf, mut chf) = (dw + 2.0 * pad, dh + 2.0 * pad);
+    if o.ratio > 0.05 && o.ratio < 20.0 {
+        if cwf / chf < o.ratio {
+            cwf = chf * o.ratio;
+        } else {
+            chf = cwf / o.ratio;
+        }
+    }
+    let (cw, ch) = (cwf.ceil() as u32, chf.ceil() as u32);
     if cw as u64 * ch as u64 > 80_000_000 {
         return Err(Error::User(
             "The framed picture would be too large. Shrink the screenshot first.".into(),
         ));
     }
-    let mut c = match hex(o.bg) {
-        Some(bg) => RgbaImage::from_pixel(cw, ch, Rgba(bg)),
-        None => RgbaImage::new(cw, ch),
+    // "#aaaaaa,#bbbbbb" is a diagonal gradient; one colour is flat; anything else is transparent.
+    let mut c = match o.bg.split_once(',').map(|(a, b)| (hex(a), hex(b))) {
+        Some((Some(a), Some(b))) => RgbaImage::from_fn(cw, ch, |x, y| {
+            let t = (x as f32 / cw as f32 + y as f32 / ch as f32) / 2.0;
+            Rgba(std::array::from_fn(|k| {
+                (a[k] as f32 + (b[k] as f32 - a[k] as f32) * t).round() as u8
+            }))
+        }),
+        _ => match hex(o.bg) {
+            Some(bg) => RgbaImage::from_pixel(cw, ch, Rgba(bg)),
+            None => RgbaImage::new(cw, ch),
+        },
     };
-    let (ox, oy) = (pad, pad);
+    let (ox, oy) = (((cwf - dw) / 2.0).round(), ((chf - dh) / 2.0).round());
     let body = (ox, oy, dw, dh);
     let ink: [u8; 4] = if dark {
         [43, 42, 51, 255]
@@ -280,6 +300,13 @@ pub fn frame(shot: RgbaImage, o: &FrameOpts) -> Result<RgbaImage, Error> {
                 p[3] = (p[3] as f32 * cov).round() as u8;
             }
             imageops::overlay(&mut c, &s, ox.round() as i64, (oy + bar).round() as i64);
+        }
+        "plain" => {
+            if o.shadow {
+                shadow(&mut c, body, body_r, soft)?;
+            }
+            let s = clip_round(shot, shot_r);
+            imageops::overlay(&mut c, &s, ox.round() as i64, oy.round() as i64);
         }
         "phone" => {
             if o.shadow {
@@ -394,7 +421,7 @@ mod tests {
     #[test]
     fn every_frame_holds_the_screenshot_inside_it() {
         let shot = RgbaImage::from_pixel(300, 200, Rgba([0, 120, 255, 255]));
-        for kind in ["browser", "mac", "windows", "phone", "laptop"] {
+        for kind in ["browser", "mac", "windows", "phone", "laptop", "plain"] {
             for dark in [false, true] {
                 let o = FrameOpts {
                     kind,
@@ -403,6 +430,7 @@ mod tests {
                     pad: 8.0,
                     shadow: true,
                     label: "",
+                    ratio: 0.0,
                 };
                 let f = frame(shot.clone(), &o).unwrap();
                 assert!(f.width() > 300 && f.height() > 200, "{kind}");
@@ -423,10 +451,29 @@ mod tests {
                 pad: 5.0,
                 shadow: false,
                 label: "",
+                ratio: 0.0,
             },
         )
         .unwrap();
         assert_eq!(clear.get_pixel(0, 0)[3], 0);
+        let wide = frame(
+            shot.clone(),
+            &FrameOpts {
+                kind: "plain",
+                dark: false,
+                bg: "#000000,#ffffff",
+                pad: 5.0,
+                shadow: false,
+                label: "",
+                ratio: 16.0 / 9.0,
+            },
+        )
+        .unwrap();
+        assert!((wide.width() as f32 / wide.height() as f32 - 16.0 / 9.0).abs() < 0.01);
+        assert!(
+            wide.get_pixel(0, 0)[0] < 10
+                && wide.get_pixel(wide.width() - 1, wide.height() - 1)[0] > 245
+        );
         assert!(
             frame(
                 shot,
@@ -436,7 +483,8 @@ mod tests {
                     bg: "",
                     pad: 0.0,
                     shadow: false,
-                    label: ""
+                    label: "",
+                    ratio: 0.0
                 }
             )
             .is_err()

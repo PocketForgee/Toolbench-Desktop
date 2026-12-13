@@ -1,4 +1,5 @@
 // The TypeScript side of the image tools: how engine output is worded, and the built-in LUTs.
+import { colour, editOps, START } from "../src/tools/_lib/photoedit";
 import { svgSize } from "../src/tools/images/svg-to-png";
 import { exifDate } from "../src/tools/images/batch-exif-date-editor";
 import { describe, expect, it } from "vitest";
@@ -51,5 +52,20 @@ describe("image tool text", () => {
     expect(exifDate("2026-12-13 10:30")).toBe("2026:12:13 10:30:00");
     expect(exifDate("2026:1:2")).toBe("2026:01:02 00:00:00");
     expect(() => exifDate("13/12/2026")).toThrow(/like 2026-12-13/);
+  });
+  it("turns photo edits into engine steps, and previews colour as the engine does", () => {
+    expect(editOps(START)).toEqual([]);
+    expect(editOps({ ...START, rotate: 90, shape: "1:1", brightness: 10, look: "gray" }).map((o) => o.op)).toEqual([
+      "rotate",
+      "ratio",
+      "adjust",
+      "gray",
+    ]);
+    const px = new Uint8ClampedArray([10, 128, 250, 255]);
+    colour(px, START);
+    expect([...px]).toEqual([10, 128, 250, 255]);
+    colour(px, { ...START, look: "gray" });
+    expect(px[0]).toBe(px[1]);
+    expect(px[1]).toBe(px[2]);
   });
 });

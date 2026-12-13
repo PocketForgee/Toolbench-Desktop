@@ -245,6 +245,9 @@ pub enum Op {
         /// Address or window title, a PNG (base64) drawn by the app.
         #[serde(default)]
         label: String,
+        /// Backdrop shape, width/height; 0 keeps it snug.
+        #[serde(default)]
+        ratio: f32,
     },
     /// The orange film-camera date. `date` is filled from the photo's EXIF when left empty.
     DateStamp {
@@ -1064,6 +1067,7 @@ fn apply(img: RgbaImage, op: &Op) -> Result<RgbaImage, Error> {
             pad,
             shadow,
             label,
+            ratio,
         } => frame::frame(
             img,
             &frame::FrameOpts {
@@ -1073,6 +1077,7 @@ fn apply(img: RgbaImage, op: &Op) -> Result<RgbaImage, Error> {
                 pad: *pad,
                 shadow: *shadow,
                 label,
+                ratio: *ratio,
             },
         )?,
         Op::DateStamp {
@@ -1618,6 +1623,7 @@ mod tests {
                 pad: 6.0,
                 shadow: true,
                 label: String::new(),
+                ratio: 0.0,
             },
             Op::DateStamp {
                 date: "'26 12 13".into(),

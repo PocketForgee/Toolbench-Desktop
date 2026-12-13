@@ -239,3 +239,11 @@ One entry per working session, newest at the bottom: what was built, what was de
     - The `images-pdf` job now takes `pageOps` per page (perspective plus clean-up).
     - `studios/camera.ts` holds the shared open, error, grab and writeOut helpers.
   - **Still to do:** image-to-avif waits on the ravif size check (rule: ask if over 2 MB).
+- **Batch 22, image studios (4):**
+  - **Image Viewer:** zoom, pan, turn and slideshow. The webview decodes most formats. TIFF goes through an engine preview, and HEIC through Android's decoder. `converted/` was added to the asset scope.
+  - **Photo Editor:** a non-destructive stack with undo and redo; sliders merge one drag into one step. The canvas preview uses the engine's own Adjust, Gray and Sepia maths (`_lib/photoedit.ts`, tested). Save runs `image-ops` at full size.
+  - **Screenshot Studio:** engine `frame` gained the kind `plain` (rounded corners), two-colour diagonal gradient backdrops (`"#a,#b"`) and a `ratio` field (16:9, 1:1, 4:5, 9:16), with an engine test.
+  - **Screenshot Annotator:** a full-size canvas with arrows, boxes, self-numbering steps, text, highlight and pixelate-to-hide, plus undo. It saves a PNG.
+  - **ravif size probe:** a cdylib with fat LTO and opt-level s. With ravif 0.13 it is 1,367,040 B; without, 231,936 B. That is +1.08 MB.
+    - This is under the 2 MB ravif rule, but it would push phase growth past the 1 MB APK rule.
+    - image-to-avif is parked until the user decides, and asked at the end.

@@ -23,7 +23,8 @@
         "enable": true,
         "scope": [
           "$APPCACHE/thumbs/**",
-          "$APPCACHE/out/**"
+          "$APPCACHE/out/**",
+          "$APPCACHE/converted/**"
         ]
       }
     }
