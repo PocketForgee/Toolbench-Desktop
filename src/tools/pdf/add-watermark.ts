@@ -23,7 +23,7 @@ export default pdfTool<Opt>({
     "watermark every page",
   ],
   about:
-    "Write a word or line across the pages of a PDF, like CONFIDENTIAL or DRAFT: see-through, turned, once in the middle or tiled over the whole page. Any language works.",
+    "Write a word or line across the pages of a PDF, like CONFIDENTIAL or DRAFT: see-through, turned, once in the middle or tiled over the whole page. Accented letters (é, ü, ł) work too.",
   options: {
     defaults: {
       text: "CONFIDENTIAL",

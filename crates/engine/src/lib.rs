@@ -15,6 +15,7 @@ pub mod ops;
 mod ops2;
 pub mod pdf;
 pub mod pdfc;
+pub mod pdfin;
 pub mod pdfm;
 pub mod pdfw;
 pub mod pdfx;

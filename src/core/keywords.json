@@ -1395,6 +1395,13 @@
   "employee provident fund",
   "pf balance"
  ],
+ "epub-to-pdf": [
+  "epub to pdf",
+  "ebook to pdf",
+  "convert epub",
+  "print an ebook",
+  "epub converter"
+ ],
  "ev-charging-cost-and-time": [
   "ev charging cost",
   "electric car charging time",
@@ -1416,6 +1423,13 @@
   "signature resize 20kb",
   "photo for online form",
   "ssc ibps photo size"
+ ],
+ "excel-to-pdf": [
+  "excel to pdf",
+  "xlsx to pdf",
+  "spreadsheet to pdf",
+  "convert excel sheet to pdf",
+  "print excel as pdf"
  ],
  "exif-remover": [
   "remove exif",
@@ -2064,6 +2078,13 @@
   "web page to markdown",
   "html converter",
   "turndown"
+ ],
+ "html-to-pdf": [
+  "html to pdf",
+  "web page to pdf",
+  "save html as pdf",
+  "convert htm to pdf",
+  "html file to pdf"
  ],
  "http-client": [
   "http client",
@@ -2930,6 +2951,13 @@
   "readme to html",
   "markdown converter"
  ],
+ "markdown-to-pdf": [
+  "markdown to pdf",
+  "md to pdf",
+  "convert readme to pdf",
+  "markdown export pdf",
+  "md file to pdf"
+ ],
  "markdown-toc-generator": [
   "table of contents",
   "markdown toc",
@@ -3783,6 +3811,13 @@
   "watts to btu",
   "ps to hp",
   "ton to kw"
+ ],
+ "powerpoint-to-pdf": [
+  "powerpoint to pdf",
+  "pptx to pdf",
+  "slides to pdf",
+  "convert presentation to pdf",
+  "ppt to pdf"
  ],
  "ppf-calculator": [
   "ppf",
@@ -5161,6 +5196,13 @@
   "handwritten text image",
   "notebook page"
  ],
+ "text-to-pdf": [
+  "text to pdf",
+  "txt to pdf",
+  "convert notepad file to pdf",
+  "plain text to pdf",
+  "save text as pdf"
+ ],
  "text-to-speech": [
   "text to speech",
   "read aloud",
@@ -5733,6 +5775,13 @@
   "frequent words",
   "concordance",
   "overused words"
+ ],
+ "word-to-pdf": [
+  "word to pdf",
+  "docx to pdf",
+  "convert word document to pdf",
+  "doc to pdf",
+  "save word as pdf"
  ],
  "working-days-calculator": [
   "working days",

@@ -30,6 +30,8 @@ interface Meta<Opt> {
   options?: { defaults: Opt; fields: OptionField[] };
   /** The engine op for these options; throw ToolError for a missing value. */
   op: (o: Opt) => Record<string, unknown>;
+  /** What it takes: PDFs unless given ("file[]" for documents made into PDFs). */
+  in?: IO;
   /** What it gives: PDFs by default, one PDF when `file.many`, or a report ("text"). */
   out?: IO;
   file?: Partial<FileSpec>;
@@ -46,7 +48,7 @@ export function pdfTool<Opt extends object = Record<string, never>>(m: Meta<Opt>
     category: m.category ?? "PDF",
     template: "file",
     keywords: m.keywords,
-    io: { in: "pdf[]", out: m.out ?? (m.file?.many ? "pdf" : "pdf[]") },
+    io: { in: m.in ?? "pdf[]", out: m.out ?? (m.file?.many ? "pdf" : "pdf[]") },
     platforms: ["windows", "android"],
     about: m.about,
     file: { ...PDF_SPEC, ...m.file },

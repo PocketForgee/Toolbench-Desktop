@@ -916,3 +916,159 @@ fn marks_across_files_and_secure_redaction() {
         Err(Error::User(_))
     ));
 }
+
+#[test]
+fn documents_become_pdfs() {
+    let doc = |name: &str| {
+        std::fs::read(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../fixtures/docs")
+                .join(name),
+        )
+        .unwrap()
+    };
+    let to = serde_json::json!({"op": "toPdf"});
+    // Each file, its page count and text that must come across (all pages joined).
+    for (name, pages, want) in [
+        (
+            "report.docx",
+            2,
+            &[
+                "Quarterly Report",
+                "Summary",
+                "Sales grew in every region",
+                "First point",
+                "1.",
+                "Step two",
+                "North",
+                "1,200",
+                "Details",
+                "Café prices rose 3%",
+                "Kraków",
+            ][..],
+        ),
+        (
+            "slides.pptx",
+            4,
+            &[
+                "Launch Plan",
+                "December 2026",
+                "Goals",
+                "Ship the app",
+                "Android first",
+                "Numbers",
+                "767",
+            ],
+        ),
+        (
+            "sales.xlsx",
+            2,
+            &[
+                "Sales",
+                "Region",
+                "North",
+                "1200.5",
+                "2026-12-01",
+                "TRUE",
+                "Notes",
+                "Checked by finance",
+            ],
+        ),
+        (
+            "book.epub",
+            2,
+            &[
+                "Chapter One",
+                "It was a quiet morning.",
+                "Chapter Two",
+                "The end came soon after.",
+            ],
+        ),
+        (
+            "page.html",
+            1,
+            &[
+                "Price List",
+                "All prices include tax.",
+                "Tea",
+                "Coffee",
+                "Item",
+                "2.50",
+            ],
+        ),
+        (
+            "notes.md",
+            1,
+            &[
+                "Meeting Notes",
+                "We agreed on three things:",
+                "3.",
+                "Rest",
+                "Asha",
+                "npm run build",
+            ],
+        ),
+        (
+            "letter.txt",
+            1,
+            &["Dear Sam,", "Thank you for the café visit.", "Asha"],
+        ),
+    ] {
+        let out = each(&op(to.clone()), name, &doc(name)).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let t = reopen(&out.files[0].1, pages, name).join("\n");
+        for w in want {
+            assert!(t.contains(w), "{name}: no {w:?} in {t}");
+        }
+        assert!(
+            !t.contains("alert(")
+                && !t.contains("Not in reading order")
+                && !t.contains("Hidden")
+                && !t.contains("color:red"),
+            "{name}: {t}"
+        );
+        assert_eq!(
+            out.files[0].0,
+            format!("{}.pdf", name.rsplit_once('.').unwrap().0)
+        );
+    }
+    // Pictures come across: the Word file's photo and the EPUB's are drawn on the page.
+    for name in ["report.docx", "book.epub", "slides.pptx"] {
+        let pdf = one(&op(to.clone()), name, &doc(name));
+        let d = lopdf::Document::load_mem(&pdf).unwrap();
+        let images = d
+            .objects
+            .values()
+            .filter(|o| {
+                o.as_stream().is_ok_and(|s| {
+                    s.dict.get(b"Subtype").and_then(|v| v.as_name()).ok() == Some(b"Image")
+                })
+            })
+            .count();
+        assert!(images >= 1, "{name}: no picture");
+    }
+    // Slides keep their shape: pages are 16:9 or 4:3 landscape.
+    let pdf = one(&op(to.clone()), "slides.pptx", &doc("slides.pptx"));
+    let d = lopdf::Document::load_mem(&pdf).unwrap();
+    let mb = d
+        .get_dictionary(*d.get_pages().get(&1).unwrap())
+        .unwrap()
+        .get(b"MediaBox")
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_float().unwrap())
+        .collect::<Vec<_>>();
+    assert!(mb[2] > mb[3], "{mb:?}");
+    // Not a document, an empty file, a damaged Word file.
+    for (name, b) in [
+        ("photo.docx", b"not a zip".to_vec()),
+        ("empty.txt", vec![]),
+        ("bin.txt", vec![0, 1, 2, 0]),
+    ] {
+        assert!(
+            matches!(each(&op(to.clone()), name, &b), Err(Error::User(_))),
+            "{name}"
+        );
+    }
+}

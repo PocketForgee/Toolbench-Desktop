@@ -263,6 +263,29 @@ pub enum Op {
         first: bool,
     },
     Compare,
+    /// A document (text, Markdown, HTML, EPUB, Word, PowerPoint, Excel) laid out as a PDF; `from` empty picks by file type.
+    ToPdf {
+        #[serde(default)]
+        from: String,
+        #[serde(default = "a4")]
+        page: String,
+        #[serde(default)]
+        landscape: bool,
+        #[serde(default = "body_size")]
+        size: f32,
+        #[serde(default = "margin")]
+        margin: f32,
+    },
+}
+
+fn a4() -> String {
+    "a4".into()
+}
+fn body_size() -> f32 {
+    10.5
+}
+fn margin() -> f32 {
+    18.0
 }
 
 fn one() -> u32 {
@@ -2106,6 +2129,7 @@ pub fn each(op: &Op, name: &str, b: &[u8]) -> Result<Out, Error> {
         op if op.exports() => crate::pdfx::each(op, name, b),
         op if op.converts() => crate::pdfc::each(op, name, b),
         op if op.marks() => crate::pdfm::each(op, name, b),
+        Op::ToPdf { .. } => crate::pdfin::each(op, name, b),
         Op::Unlock { password } => {
             // lopdf opens files that only limit printing or copying by itself; they count as locked too.
             let was = Document::load_mem(b)
