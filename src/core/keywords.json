@@ -5493,6 +5493,14 @@
   "sql browser",
   "app database"
  ],
+ "srt-vtt-converter": [
+  "srt to vtt",
+  "vtt to srt",
+  "webvtt",
+  "subtitle converter",
+  "caption format",
+  "html5 video subtitles"
+ ],
  "ssh-key-generator": [
   "ssh key",
   "ssh-keygen",
@@ -5627,6 +5635,14 @@
   "vlsm",
   "cidr split",
   "subnet planner"
+ ],
+ "subtitle-time-shifter": [
+  "subtitle delay",
+  "sync subtitles",
+  "shift srt",
+  "subtitles out of sync",
+  "fix subtitle timing",
+  "frame rate"
  ],
  "sunrise-and-sunset-times": [
   "sunrise time",

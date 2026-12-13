@@ -176,7 +176,7 @@ export function TextTransform({ def }: { def: AnyDef }) {
               {def.action}
             </Button>
           )}
-          <Button icon="save" onClick={() => saveText(`${def.id}.txt`, out)}>
+          <Button icon="save" onClick={() => saveText(def.saveName?.(out) ?? `${def.id}.txt`, out)}>
             Save
           </Button>
           {!manual && (
