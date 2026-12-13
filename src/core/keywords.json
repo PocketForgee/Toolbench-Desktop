@@ -811,6 +811,14 @@
   "line graph",
   "chart for slides"
  ],
+ "checklist-maker": [
+  "checklist maker",
+  "packing list",
+  "printable checklist",
+  "moving checklist",
+  "checklist template",
+  "tick list"
+ ],
  "chemical-equation-balancer": [
   "balance chemical equation",
   "equation balancer",
@@ -1421,6 +1429,14 @@
   "handwriting font",
   "calligraphy text",
   "fancy cursive"
+ ],
+ "daily-planner": [
+  "daily planner",
+  "day planner",
+  "schedule my day",
+  "hourly planner",
+  "top three priorities",
+  "printable planner"
  ],
  "data-anonymizer-mask-pii": [
   "anonymize data",
@@ -3082,6 +3098,14 @@
   "compress",
   "smaller"
  ],
+ "journal": [
+  "journal",
+  "diary",
+  "daily journal",
+  "private diary",
+  "mood journal",
+  "gratitude journal"
+ ],
  "jpg-to-png": [
   "jpg to png",
   "jpeg to png",
@@ -3970,6 +3994,14 @@
   "even out volume",
   "podcast loudness",
   "same volume all songs"
+ ],
+ "notes-markdown-local": [
+  "notes",
+  "notepad",
+  "markdown notes",
+  "private notes",
+  "offline notes",
+  "note taking"
  ],
  "nps-calculator": [
   "nps",
@@ -6436,6 +6468,14 @@
   "capitalize words",
   "chicago style",
   "ap style"
+ ],
+ "to-do-list": [
+  "to do list",
+  "todo",
+  "task list",
+  "tasks",
+  "due dates",
+  "things to do"
  ],
  "token-inspector": [
   "api key",

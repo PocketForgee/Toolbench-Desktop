@@ -78,3 +78,15 @@ export function localInput(ms: number) {
   return d.toISOString().slice(0, 16);
 }
 export const fromLocalInput = (s: string) => new Date(s).getTime();
+
+/** A local date as YYYY-MM-DD. */
+export const isoDay = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** "Monday, 14 December 2026" for a YYYY-MM-DD date. */
+export const longDay = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00`);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+};

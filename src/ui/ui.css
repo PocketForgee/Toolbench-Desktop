@@ -1207,3 +1207,17 @@ textarea.field {
   gap: 12px;
   align-items: center;
 }
+/* A label above its field, in studio forms. */
+.lf {
+  display: grid;
+  gap: 6px;
+}
+.lf > span:first-child {
+  font-weight: 500;
+}
+.lf.inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}

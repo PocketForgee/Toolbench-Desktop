@@ -74,10 +74,10 @@ export function useDoc<T>(spec: DocSpec<T>, id: string) {
           value = d.schema === s.schema || !s.migrate ? (raw as T) : s.migrate(raw, d.schema);
         }
         hist.current = new History(value);
-        dirty.current = !d;
+        // A new document is first written on its first edit, so opening New and leaving makes no empty file.
+        dirty.current = false;
         setState("saved");
         show();
-        if (!d) void flush();
       },
       (e: unknown) => {
         if (!live) return;
@@ -88,7 +88,7 @@ export function useDoc<T>(spec: DocSpec<T>, id: string) {
     return () => {
       live = false;
     };
-  }, [id, flush, show]);
+  }, [id, show]);
 
   useEffect(() => {
     const hide = () => {

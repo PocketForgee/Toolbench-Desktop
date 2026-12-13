@@ -85,10 +85,10 @@ export function BackupRows() {
               ? "The file is encrypted with this password (Argon2id and AES-256-GCM). Without it the backup can't be opened, by you or anyone else."
               : "Type the password the backup was made with, then pick the file."}
           </p>
-          <label className="field">
+          <label className="lf">
             <span>Password</span>
             <input
-              className="input"
+              className="field"
               type="password"
               autoComplete={mode === "make" ? "new-password" : "current-password"}
               value={pw}
@@ -96,10 +96,10 @@ export function BackupRows() {
             />
           </label>
           {mode === "make" && (
-            <label className="field">
+            <label className="lf">
               <span>Password again</span>
               <input
-                className="input"
+                className="field"
                 type="password"
                 autoComplete="new-password"
                 value={pw2}

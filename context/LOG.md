@@ -507,3 +507,14 @@ One entry per working session, newest at the bottom: what was built, what was de
 - The Medicine Schedule's local notifications need tauri-plugin-notification, plus the POST_NOTIFICATIONS and exact-alarm permissions. They come with the device tools batch.
 - The Period Tracker's optional biometric lock also comes with the device tools batch.
 - The data-loss kill test (`adb shell am kill`) is for the user to run on the phone.
+
+## 2026-12-14 · Phase 9 batch 2: notes and lists (5)
+- **Notes (Markdown, local):** a sandboxed preview frame with a CSP that blocks network images, plus Copy and Save .md.
+- **To-Do List:** due dates (overdue shown in red), All/To do/Done filter, reorder, Clear done.
+- **Checklist Maker:** six starter lists, sections, Untick all, and a PDF page through the doc-pdf engine.
+- **Journal:** date, mood, a daily prompt; save as text or PDF.
+- **Daily Planner:** top three, an hourly schedule, notes, and a printable A4 page.
+- All five use `DocStudio` and `useDoc` (autosave, undo, Your files).
+- A new document is now first written on its first edit, so tapping New and going back leaves no empty file.
+- Time Blocker is not in phase 9's list; it was built before as a generator.
+- Tests: `tests/notes.test.ts` (8).

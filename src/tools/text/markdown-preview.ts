@@ -3,7 +3,7 @@ import { mdToHtml } from "./markdown-to-html";
 
 type Opt = { theme: "light" | "dark" };
 
-const CSS = (dark: boolean) => `
+export const CSS = (dark: boolean) => `
 body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:16px 20px;color:${dark ? "#e6e6e6" : "#1f2328"};background:${dark ? "#0d1117" : "#fff"};overflow-wrap:break-word}
 h1,h2{border-bottom:1px solid ${dark ? "#30363d" : "#d1d9e0"};padding-bottom:.3em}h1,h2,h3,h4{line-height:1.25;margin:1.2em 0 .6em}
 a{color:${dark ? "#4493f8" : "#0969da"}}code,pre{font-family:ui-monospace,Consolas,monospace;font-size:85%;background:${dark ? "#161b22" : "#f6f8fa"};border-radius:6px}

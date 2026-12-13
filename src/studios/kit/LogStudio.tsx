@@ -197,10 +197,10 @@ export default function LogStudio({ def }: { def: AnyDef }) {
       >
         {editing && (
           <div style={{ display: "grid", gap: 12 }}>
-            <label className="field">
+            <label className="lf">
               <span>When</span>
               <input
-                className="input num"
+                className="field num"
                 type="datetime-local"
                 value={editing.at}
                 onChange={(e) => setEditing({ ...editing, at: e.target.value })}
@@ -211,16 +211,16 @@ export default function LogStudio({ def }: { def: AnyDef }) {
               const set = (x: string | boolean) => setEditing({ ...editing, form: { ...editing.form, [f.key]: x } });
               if (f.type === "toggle")
                 return (
-                  <label key={f.key} className="field" style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <label key={f.key} className="lf inline">
                     <input type="checkbox" checked={!!v} onChange={(e) => set(e.target.checked)} />
                     <span>{f.label}</span>
                   </label>
                 );
               if (f.type === "select")
                 return (
-                  <label key={f.key} className="field">
+                  <label key={f.key} className="lf">
                     <span>{f.label}</span>
-                    <select className="input" value={String(v)} onChange={(e) => set(e.target.value)}>
+                    <select className="field" value={String(v)} onChange={(e) => set(e.target.value)}>
                       <option value="">Choose…</option>
                       {f.choices!.map(([k, l]) => (
                         <option key={k} value={k}>
@@ -231,13 +231,13 @@ export default function LogStudio({ def }: { def: AnyDef }) {
                   </label>
                 );
               return (
-                <label key={f.key} className="field">
+                <label key={f.key} className="lf">
                   <span>
                     {f.label}
                     {f.unit ? ` (${f.unit})` : ""}
                   </span>
                   <input
-                    className={f.type === "number" ? "input num" : "input"}
+                    className={f.type === "number" ? "field num" : "field"}
                     inputMode={f.type === "number" ? "decimal" : undefined}
                     placeholder={f.placeholder}
                     value={String(v)}
