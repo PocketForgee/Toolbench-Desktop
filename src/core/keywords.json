@@ -635,6 +635,13 @@
   "permanent subtitles",
   "subtitles for instagram"
  ],
+ "business-card-maker": [
+  "business card",
+  "visiting card",
+  "card maker",
+  "printable business card",
+  "contact card"
+ ],
  "business-name-generator": [
   "business name generator",
   "brand name ideas",
@@ -734,6 +741,13 @@
   "participation certificate",
   "mail merge certificates",
   "certificate maker"
+ ],
+ "certificate-maker": [
+  "certificate maker",
+  "certificate of completion",
+  "award certificate",
+  "appreciation certificate",
+  "printable certificate"
  ],
  "certificate-pem-and-csr-tool": [
   "ssl certificate decoder",
@@ -2203,6 +2217,14 @@
   "flow diagram",
   "yes no chart"
  ],
+ "flyer-and-poster-maker": [
+  "flyer maker",
+  "poster maker",
+  "event poster",
+  "sale flyer",
+  "printable poster",
+  "notice board poster"
+ ],
  "folder-overview": [
   "folder contents",
   "what's in this folder",
@@ -2786,6 +2808,14 @@
   "export calendar events",
   "ics converter"
  ],
+ "id-card-maker": [
+  "id card",
+  "identity card",
+  "employee id card",
+  "student id card",
+  "badge maker",
+  "printable id"
+ ],
  "id3-tag-and-album-art-editor": [
   "edit mp3 tags",
   "id3 editor",
@@ -3071,6 +3101,14 @@
   "trojan source",
   "nbsp",
   "watermark"
+ ],
+ "invitation-card-maker": [
+  "invitation card",
+  "party invitation",
+  "birthday invite",
+  "wedding invitation",
+  "event invite maker",
+  "printable invitation"
  ],
  "invoice-generator": [
   "invoice generator",
@@ -3525,6 +3563,14 @@
   "sick leave email",
   "refund request letter",
   "letter format"
+ ],
+ "letterhead-maker": [
+  "letterhead",
+  "company letterhead",
+  "letter pad",
+  "business letterhead",
+  "printable letterhead",
+  "official letter format"
  ],
  "line-break-formatter": [
   "line breaks",

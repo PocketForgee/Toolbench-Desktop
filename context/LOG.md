@@ -557,3 +557,20 @@ One entry per working session, newest at the bottom: what was built, what was de
 - **Cubic Bezier Editor:** draggable handles (arrow keys too), eight presets, paste a curve, a race against linear, copy the CSS.
 - **Teleprompter:** full-screen scrolling, mirror, speed and size, Space or tap to pause, screen wake lock. The script is kept in localStorage.
 - Tests: `tests/dev-studios.test.ts` (8) and the sandbox server's cargo test.
+
+## 2026-12-14 · Phase 9 batch 5 (part 1): maker layout engine and 6 makers
+- **Engine (`doc.rs`):** two new blocks for designs.
+  - `at` places a block from the page's top-left corner.
+  - `shape` draws a box (rounded corners optional), an ellipse or a line.
+  - Test: `placed_blocks_and_shapes_draw_without_moving_the_flow`.
+- **`src/tools/_lib/design.ts`:** one design, in millimetres, gives both the SVG preview and the print PDF.
+  - Text is wrapped once in TypeScript and sent line by line, so the preview and the PDF wrap alike.
+  - The SVG embeds Inter, so PNGs match the PDF.
+  - PDF options: trimmed; 3 mm bleed with crop marks (edge boxes run into the bleed); or tiled on A4 with cut guides.
+- **`src/tools/_lib/maker.ts`:** the generator factory the makers use.
+- **Built:** Business Card, ID Card, Invitation, Certificate, Letterhead, Flyer & Poster.
+- **Shortcuts:**
+  - Only Inter is available; the plan's 25 font families are not bundled.
+  - The ID card has a photo box but no photo picker.
+  - Without a canvas (tests), text widths are estimated.
+- **Left in batch 5:** Logo, Recipe Card, Nutrition Label, Calendar, Cover Letter, SVG Path Editor, Study Timetable, Quiz Maker. Then the Password Vault (threat model) and the 11 device tools.

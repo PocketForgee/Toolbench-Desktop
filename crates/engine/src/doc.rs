@@ -119,6 +119,35 @@ pub enum Block {
         mm: f32,
     },
     Break,
+    /// A block placed at a spot measured from the page's top-left corner (not the margin), for designs such as
+    /// cards and posters. It doesn't move the flow.
+    #[serde(rename_all = "camelCase")]
+    At {
+        x_mm: f32,
+        y_mm: f32,
+        w_mm: f32,
+        block: Box<Block>,
+    },
+    /// A rectangle (corners rounded by `radius_mm`), an ellipse, or a line from (x, y) to (x + w, y + h), placed
+    /// from the page's top-left corner.
+    #[serde(rename_all = "camelCase")]
+    Shape {
+        #[serde(default)]
+        kind: String,
+        x_mm: f32,
+        y_mm: f32,
+        w_mm: f32,
+        h_mm: f32,
+        #[serde(default)]
+        fill: String,
+        #[serde(default)]
+        stroke: String,
+        /// Stroke width in points.
+        #[serde(default = "one")]
+        width: f32,
+        #[serde(default)]
+        radius_mm: f32,
+    },
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -1021,7 +1050,171 @@ impl<'a> Ctx<'a> {
             }
             Block::Space { mm } => mm.clamp(0.0, 500.0) * MM,
             Block::Break => 0.0,
+            Block::At {
+                x_mm,
+                y_mm,
+                w_mm,
+                block,
+            } => {
+                if matches!(**block, Block::At { .. }) {
+                    return Err(Error::User(
+                        "A placed block can't hold another placed block.".into(),
+                    ));
+                }
+                if draw {
+                    let w = w_mm.clamp(1.0, 2000.0) * MM;
+                    self.place(
+                        block,
+                        x_mm.clamp(-100.0, 2000.0) * MM,
+                        w,
+                        y_mm.clamp(-100.0, 2000.0) * MM,
+                        true,
+                    )?;
+                }
+                0.0
+            }
+            Block::Shape {
+                kind,
+                x_mm,
+                y_mm,
+                w_mm,
+                h_mm,
+                fill,
+                stroke,
+                width,
+                radius_mm,
+            } => {
+                if draw {
+                    let [x, y] = [x_mm, y_mm].map(|v| v.clamp(-100.0, 2000.0) * MM);
+                    let [w, h] = [w_mm, h_mm].map(|v| v.clamp(-2000.0, 2000.0) * MM);
+                    self.shape(
+                        kind,
+                        x,
+                        y,
+                        w,
+                        h,
+                        fill,
+                        stroke,
+                        width.clamp(0.0, 50.0),
+                        radius_mm.max(0.0) * MM,
+                    );
+                }
+                0.0
+            }
         })
+    }
+
+    /// Fills and strokes a rectangle, rounded rectangle, ellipse or line; y runs down from the top.
+    #[allow(clippy::too_many_arguments)]
+    fn shape(
+        &mut self,
+        kind: &str,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        fill: &str,
+        stroke: &str,
+        lw: f32,
+        r: f32,
+    ) {
+        let py = |v: f32| self.ph - v;
+        let mut path = String::new();
+        match kind {
+            "line" => {
+                let _ = write!(
+                    path,
+                    "{x:.2} {:.2} m {:.2} {:.2} l",
+                    py(y),
+                    x + w,
+                    py(y + h)
+                );
+            }
+            "ellipse" => {
+                // Four cubic arcs; 0.5523 puts the control points on the circle's tangents.
+                let (cx, cy, rx, ry) = (x + w / 2.0, py(y + h / 2.0), w.abs() / 2.0, h.abs() / 2.0);
+                let (kx, ky) = (rx * 0.5523, ry * 0.5523);
+                let _ = write!(
+                    path,
+                    "{:.2} {cy:.2} m {:.2} {:.2} {:.2} {:.2} {cx:.2} {:.2} c {:.2} {:.2} {:.2} {:.2} {:.2} {cy:.2} c \
+                     {:.2} {:.2} {:.2} {:.2} {cx:.2} {:.2} c {:.2} {:.2} {:.2} {:.2} {:.2} {cy:.2} c h",
+                    cx + rx,
+                    cx + rx,
+                    cy + ky,
+                    cx + kx,
+                    cy + ry,
+                    cy + ry,
+                    cx - kx,
+                    cy + ry,
+                    cx - rx,
+                    cy + ky,
+                    cx - rx,
+                    cx - rx,
+                    cy - ky,
+                    cx - kx,
+                    cy - ry,
+                    cy - ry,
+                    cx + kx,
+                    cy - ry,
+                    cx + rx,
+                    cy - ky,
+                    cx + rx,
+                );
+            }
+            _ => {
+                let (w, h) = (w.abs(), h.abs());
+                let r = r.min(w / 2.0).min(h / 2.0);
+                if r <= 0.0 {
+                    let _ = write!(path, "{x:.2} {:.2} {w:.2} {h:.2} re", py(y + h));
+                } else {
+                    let k = r * 0.4477;
+                    let (l, t, rt, b) = (x, py(y), x + w, py(y + h));
+                    let _ = write!(
+                        path,
+                        "{:.2} {t:.2} m {:.2} {t:.2} l {:.2} {t:.2} {rt:.2} {:.2} {rt:.2} {:.2} c {rt:.2} {:.2} l \
+                         {rt:.2} {:.2} {:.2} {b:.2} {:.2} {b:.2} c {:.2} {b:.2} l {:.2} {b:.2} {l:.2} {:.2} {l:.2} {:.2} c \
+                         {l:.2} {:.2} l {l:.2} {:.2} {:.2} {t:.2} {:.2} {t:.2} c h",
+                        l + r,
+                        rt - r,
+                        rt - k,
+                        t - k,
+                        t - r,
+                        b + r,
+                        b + k,
+                        rt - k,
+                        rt - r,
+                        l + r,
+                        l + k,
+                        b + k,
+                        b + r,
+                        t - r,
+                        t - k,
+                        l + k,
+                        l + r,
+                    );
+                }
+            }
+        }
+        let has_fill = !fill.is_empty() && kind != "line";
+        let has_stroke = !stroke.is_empty() && lw > 0.0;
+        if !has_fill && !has_stroke {
+            return;
+        }
+        let mut op = String::from("q ");
+        if has_fill {
+            let (r, g, b) = rgb(fill, (1.0, 1.0, 1.0));
+            let _ = write!(op, "{r:.3} {g:.3} {b:.3} rg ");
+        }
+        if has_stroke {
+            let (r, g, b) = rgb(stroke, INK);
+            let _ = write!(op, "{r:.3} {g:.3} {b:.3} RG {lw:.2} w 1 J ");
+        }
+        let paint = match (has_fill, has_stroke) {
+            (true, true) => "B",
+            (true, false) => "f",
+            _ => "S",
+        };
+        let _ = writeln!(self.ops(), "{op}{path} {paint} Q");
     }
 
     /// Top-level flow: text and tables split across pages line by line and row by row.
@@ -1323,6 +1516,24 @@ mod tests {
             let d: Doc = serde_json::from_str(&std::fs::read_to_string(src).unwrap()).unwrap();
             std::fs::write(out, render(&d).unwrap()).unwrap();
         }
+    }
+
+    #[test]
+    fn placed_blocks_and_shapes_draw_without_moving_the_flow() {
+        let d = doc(serde_json::json!([
+            { "type": "shape", "xMm": 0, "yMm": 0, "wMm": 85, "hMm": 55, "fill": "#2b4c7e", "radiusMm": 3 },
+            { "type": "shape", "kind": "ellipse", "xMm": 5, "yMm": 5, "wMm": 10, "hMm": 10, "stroke": "#ffffff" },
+            { "type": "shape", "kind": "line", "xMm": 5, "yMm": 40, "wMm": 70, "hMm": 0, "stroke": "#ffffff" },
+            { "type": "at", "xMm": 10, "yMm": 20, "wMm": 65, "block": { "type": "text", "text": "Asha Verma", "size": 14, "bold": true, "align": "center" } },
+            { "type": "text", "text": "flow" }
+        ]));
+        let pdf = render(&d).unwrap();
+        let s = String::from_utf8_lossy(&pdf);
+        assert!(s.contains("/Count 1"));
+        let nested = doc(serde_json::json!([
+            { "type": "at", "xMm": 0, "yMm": 0, "wMm": 10, "block": { "type": "at", "xMm": 0, "yMm": 0, "wMm": 10, "block": { "type": "break" } } }
+        ]));
+        assert!(matches!(render(&nested), Err(Error::User(_))));
     }
 
     #[test]
