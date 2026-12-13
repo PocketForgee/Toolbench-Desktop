@@ -18,3 +18,7 @@ opt-level = "s"
 # pdf:    [profile.release.package.pdfium-render]
 # crypto: [profile.release.package.sha2] / [profile.release.package.blake3] / [profile.release.package.aes-gcm]
 #   opt-level = 3
+
+[patch.crates-io]
+# unrar_sys 0.5.8 with a build script that follows the target OS (see its build.rs).
+unrar_sys = { path = "third_party/unrar_sys" }

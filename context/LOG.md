@@ -395,3 +395,13 @@ One entry per working session, newest at the bottom: what was built, what was de
     - engine 94 (+21): encodings and separators, the index matching a straight read, query, xlsx round trip, Excel dates, SQL over two CSVs, merge/split, SQLite read-only, Parquet, AES zip, zip slip (zip and absolute tar), zip bomb, tar.gz, 7z LZMA2, damaged archives, encryption round trip and tampering, split/join, Office metadata;
     - vitest 5,820, including `tests/files-tools.test.ts`.
   - Not covered by tests: RAR5 (no RAR maker here), a 500 MB CSV and a 2 GB zip on the phone.
+- 2026-12-13 phase 7 APK: release arm64, 31.30 MB unsigned and **31.36 MB signed**.
+  - Up 3.47 MB from phase 6 (27.89). `libtoolkit_lib.so` is 22.9 MB; the growth is the phase 7 crates (Parquet with Zstd, calamine, rust_xlsxwriter, sevenz, UnRAR with static libc++, encoding_rs tables).
+  - This is over the 1 MB-per-step rule, so the user is asked about it.
+  - Permissions are unchanged: CAMERA, INTERNET.
+  - `zipalign -c -P 16` and `apksigner verify` pass.
+  - The APK is `out/ToolKit-0.1.0-phase7-arm64-release-testsigned.apk`, signed with the debug key. The build log is `D:\dev\build-phase7.log`.
+  - Build fix: `unrar_sys` 0.5.8 picks its Windows-only source by the build machine, not the target, so it is vendored as `third_party/unrar_sys` (1.4 MB, UnRAR licence) through `[patch.crates-io]`. That copy's build script follows the target, skips `-lpthread` on Android, and links `c++_static` and `c++abi` there.
+  - Phase 7 is 78 of 79 done; Wi-Fi File Transfer waits for the user.
+- 2026-12-13 phase 8 step 0 is blocked before the FFmpeg build. The FFmpeg 7.1.1 source and a portable MSYS2 are unpacked in `D:\dev\media`; Git Bash has no `make` and WSL has no distro. Installing the MSYS2 build packages (make, meson, ninja, cmake, autotools) needs the user's OK.
+  - Budget: 31.4 MB now. Adding an LGPL FFmpeg (an estimated 10–14 MB) would pass the 32 MB download limit, so the user must choose the cuts or the budget first.
