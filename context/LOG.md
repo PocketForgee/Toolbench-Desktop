@@ -596,3 +596,62 @@ One entry per working session, newest at the bottom: what was built, what was de
   - The PDF has name, date and score lines, and the key on its own page.
 - **Bug found by the new tests and fixed:** the calendar accepted month 13; it rolled over into January.
 - Tests: `tests/makers.test.ts` (8).
+
+## 2026-12-14 · Phase 9 batch 6: device tools and the Password Vault
+- **Kotlin plugin (`ToolkitPlugin.kt`):**
+  - New commands: torch, sensor_list, sensor_start, sensor_stop, location_start, location_stop, device_info, open_settings.
+  - Sensors and GPS stop when the app goes to the background (`onPause`). The flashlight turns off when its screen closes.
+- **New permission:** ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION, used only by the GPS Speedometer.
+  - It is asked for only when you tap Start in that tool.
+  - The GPS, flash, compass and accelerometer are listed as optional hardware, so phones without them can still install the app.
+- **Built:**
+  - Travel: Compass, Bubble Level, GPS Speedometer.
+  - Device:
+    - Android only: Flashlight & SOS, Magnifier, Touchscreen Test, Sensor Viewer.
+    - Windows and Android: Device & Battery Info, Dead Pixel & Screen Test, Click Speed Test, Display Refresh Rate Test.
+- **Bug found by the new tests and fixed:** after a GPS jump, the speedometer measured from the jumped point, so it also dropped the next good fix.
+- **Password Vault:** described under its threat model below.
+- **New crate:** `zeroize` 1 (MIT/Apache-2.0). It was already in the build through `aes-gcm`, so it adds no size.
+- **Shortcuts:**
+  - The Magnifier uses the camera's own zoom when it has one. Otherwise it enlarges the picture on screen, which is blurrier.
+  - Click Speed keeps one best score for each length, with no history.
+- **Tests:** `tests/device.test.ts` (6), `tests/vault.test.ts` (2), engine `vault::` (1).
+
+### Password Vault: threat model (for the user to review)
+**What it protects:** the entries (name, user, password, web address, note) on a lost or stolen phone or PC, or from anyone who copies the vault file.
+
+**How:**
+- **File:** one file, `vault.utkvault`, in the app's private data folder. The app never uploads it. Android's own device backup may include it, as it does all app data (the app doesn't opt out). It stays encrypted there.
+- **Key:**
+  - The key comes from the master password through Argon2id: 64 MiB of memory, 3 passes, a random 16-byte salt.
+  - That makes each guess cost about a second on a phone, and memory-hard for graphics cards.
+- **Encryption:**
+  - The whole entry list is encrypted with AES-256-GCM, using a fresh random nonce on every save.
+  - The file's header is authenticated too, so any change to the file, or a wrong password, opens nothing.
+- **Where the key lives:**
+  - The key is kept only in the Rust side of the app while unlocked, and is wiped from memory when the vault locks.
+  - The screen gets the entries, never the key.
+- **Saving:**
+  - It writes a temporary file and then renames it, keeping the previous file as `.bak`.
+  - A crash mid-save can't destroy the vault.
+- **Locking:**
+  - After 2 minutes without a touch.
+  - After 30 seconds in the background.
+  - In Rust, after 5 minutes without a call, whatever the screen does.
+  - When the screen is left.
+- **Guessing:** after 3 wrong passwords, each further try waits 2 seconds longer, up to 30 seconds. The count resets when the app restarts. The real protection is Argon2's cost.
+- **Copying:** a copied user name or password is wiped from the clipboard after 30 seconds.
+- **Master password rules:**
+  - At least 8 characters; the screen recommends four random words.
+  - Changing it re-encrypts the vault with a new salt.
+
+**What it does NOT protect against:**
+- **No recovery:** if the master password is forgotten, the vault can't be opened. This is by design.
+- **A weak master password:** an 8-character common word can be guessed offline from a copied file in hours to days. There is no strength check beyond the minimum length.
+- **A compromised device:** malware, a rooted phone, or an accessibility service can read the screen, the keyboard or memory while the vault is open. Strings in the web view can't be reliably wiped from memory.
+- **Clipboard readers:** another app, or a keyboard's clipboard history, can read a copied password within the 30 seconds. On Android 13 and later, the system shows a preview of copied text.
+- **Screenshots and the recent-apps preview:** these are not blocked; the app doesn't set FLAG_SECURE.
+- **Lost data:** with no backup, a lost phone loses the vault. "Save an encrypted copy" exports the file, which opens only with the master password, but there is no import button yet.
+- **No biometric unlock, no sync and no autofill into other apps.**
+
+**Not done that a dedicated password manager would do:** FLAG_SECURE on this screen, keeping the guess count after a restart, importing a saved copy, Android autofill, and checking the master password against breach lists.

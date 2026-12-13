@@ -26,6 +26,41 @@ import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSArray
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import app.tauri.PermissionState
+import app.tauri.annotation.Permission
+import app.tauri.annotation.PermissionCallback
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.ActivityManager
+import android.content.Context
+import android.content.IntentFilter
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.BatteryManager
+import android.os.Bundle
+import android.os.Looper
+import android.os.StatFs
+import android.os.SystemClock
+import android.util.DisplayMetrics
+
+@InvokeArg
+class TorchArgs {
+    var on: Boolean = false
+}
+
+@InvokeArg
+class SensorArgs {
+    var types: Array<Int> = arrayOf()
+    /** At most one reading per sensor this often, so the bridge isn't flooded. */
+    var everyMs: Int = 50
+}
 
 @InvokeArg
 class ScreenArgs {
@@ -91,7 +126,11 @@ class SaveArgs {
  * Android abilities the web view lacks. Files stay content:// URIs (Storage Access Framework):
  * Rust gets a detached file descriptor and owns it from then on, so no broad storage permission is needed.
  */
-@TauriPlugin
+@TauriPlugin(
+    permissions = [
+        Permission(strings = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION], alias = "location"),
+    ],
+)
 class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
     /** Files shared to the app before the web view asked for them (cold start). */
     private var pendingShare: JSArray? = null
@@ -464,6 +503,243 @@ class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
         ret.put("files", pendingShare ?: JSArray())
         pendingShare = null
         invoke.resolve(ret)
+    }
+
+    // ---------- device tools: flash, sensors, location, device info ----------
+
+    private var sensorListener: SensorEventListener? = null
+    private var locationListener: LocationListener? = null
+
+    @Command
+    fun torch(invoke: Invoke) {
+        val args = invoke.parseArgs(TorchArgs::class.java)
+        try {
+            val cm = activity.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val id = cm.cameraIdList.firstOrNull {
+                cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            } ?: return invoke.reject("This phone has no flash.", "noflash")
+            cm.setTorchMode(id, args.on)
+            invoke.resolve()
+        } catch (e: Exception) {
+            invoke.reject("The flash couldn't be switched: ${e.message ?: "it may be in use by the camera"}.", "busy")
+        }
+    }
+
+    @Command
+    fun sensorList(invoke: Invoke) {
+        val sm = activity.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val arr = JSArray()
+        for (x in sm.getSensorList(Sensor.TYPE_ALL)) {
+            val o = JSObject()
+            o.put("name", x.name)
+            o.put("vendor", x.vendor)
+            o.put("type", x.type)
+            o.put("kind", x.stringType)
+            o.put("range", x.maximumRange.toDouble())
+            o.put("resolution", x.resolution.toDouble())
+            o.put("power", x.power.toDouble())
+            arr.put(o)
+        }
+        val ret = JSObject()
+        ret.put("sensors", arr)
+        invoke.resolve(ret)
+    }
+
+    /** Streams readings as "sensor" events. A rotation vector also carries azimuth, pitch and roll in degrees. */
+    @Command
+    fun sensorStart(invoke: Invoke) {
+        val args = invoke.parseArgs(SensorArgs::class.java)
+        stopSensors()
+        val sm = activity.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val last = HashMap<Int, Long>()
+        val every = args.everyMs.coerceIn(10, 2000).toLong()
+        val l = object : SensorEventListener {
+            val rot = FloatArray(9)
+            val ang = FloatArray(3)
+            override fun onSensorChanged(e: SensorEvent) {
+                val now = SystemClock.elapsedRealtime()
+                if (now - (last[e.sensor.type] ?: 0L) < every) return
+                last[e.sensor.type] = now
+                val o = JSObject()
+                o.put("type", e.sensor.type)
+                o.put("values", JSArray(e.values.map { it.toDouble() }))
+                o.put("accuracy", e.accuracy)
+                if (e.sensor.type == Sensor.TYPE_ROTATION_VECTOR) {
+                    SensorManager.getRotationMatrixFromVector(rot, e.values)
+                    SensorManager.getOrientation(rot, ang)
+                    o.put("angles", JSArray(ang.map { Math.toDegrees(it.toDouble()) }))
+                }
+                trigger("sensor", o)
+            }
+
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        var found = 0
+        for (t in args.types) {
+            sm.getDefaultSensor(t)?.let {
+                sm.registerListener(l, it, SensorManager.SENSOR_DELAY_GAME)
+                found++
+            }
+        }
+        sensorListener = l
+        val ret = JSObject()
+        ret.put("found", found)
+        invoke.resolve(ret)
+    }
+
+    @Command
+    fun sensorStop(invoke: Invoke) {
+        stopSensors()
+        invoke.resolve()
+    }
+
+    private fun stopSensors() {
+        val l = sensorListener ?: return
+        (activity.getSystemService(Context.SENSOR_SERVICE) as SensorManager).unregisterListener(l)
+        sensorListener = null
+    }
+
+    /** GPS fixes as "location" events, once a second. Asks for location the first time, in context. */
+    @Command
+    fun locationStart(invoke: Invoke) {
+        if (getPermissionState("location") != PermissionState.GRANTED) {
+            requestPermissionForAlias("location", invoke, "locationAsked")
+            return
+        }
+        startLocation(invoke)
+    }
+
+    @PermissionCallback
+    private fun locationAsked(invoke: Invoke) {
+        if (getPermissionState("location") == PermissionState.GRANTED) startLocation(invoke)
+        else invoke.reject("Location permission was refused.", "denied")
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startLocation(invoke: Invoke) {
+        stopLocation()
+        val lm = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        if (!lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            return invoke.reject("Location is turned off. Turn it on in quick settings, then try again.", "off")
+        }
+        // All four methods, because before Android 11 the others have no default and a lambda would crash.
+        val l = object : LocationListener {
+            override fun onLocationChanged(loc: Location) {
+                val o = JSObject()
+                o.put("lat", loc.latitude)
+                o.put("lon", loc.longitude)
+                o.put("speed", if (loc.hasSpeed()) loc.speed.toDouble() else -1.0)
+                o.put("bearing", if (loc.hasBearing()) loc.bearing.toDouble() else -1.0)
+                o.put("accuracy", if (loc.hasAccuracy()) loc.accuracy.toDouble() else -1.0)
+                o.put("altitude", if (loc.hasAltitude()) loc.altitude else -1.0)
+                o.put("time", loc.time)
+                trigger("location", o)
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+
+            override fun onProviderEnabled(provider: String) {}
+
+            override fun onProviderDisabled(provider: String) {
+                val o = JSObject()
+                o.put("off", true)
+                trigger("location", o)
+            }
+        }
+        lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, l, Looper.getMainLooper())
+        locationListener = l
+        invoke.resolve()
+    }
+
+    /** The app's page in system settings, to allow a permission that was refused. */
+    @Command
+    fun openSettings(invoke: Invoke) {
+        val i = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null))
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        activity.startActivity(i)
+        invoke.resolve()
+    }
+
+    @Command
+    fun locationStop(invoke: Invoke) {
+        stopLocation()
+        invoke.resolve()
+    }
+
+    private fun stopLocation() {
+        val l = locationListener ?: return
+        (activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager).removeUpdates(l)
+        locationListener = null
+    }
+
+    override fun onPause() {
+        // Sensors and GPS drain the battery: nothing keeps running once the app is in the background.
+        stopSensors()
+        stopLocation()
+        trigger("paused", JSObject())
+    }
+
+    @Suppress("DEPRECATION")
+    @Command
+    fun deviceInfo(invoke: Invoke) {
+        val o = JSObject()
+        o.put("maker", Build.MANUFACTURER)
+        o.put("model", Build.MODEL)
+        o.put("device", Build.DEVICE)
+        o.put("android", Build.VERSION.RELEASE)
+        o.put("sdk", Build.VERSION.SDK_INT)
+        o.put("patch", Build.VERSION.SECURITY_PATCH)
+        o.put("abis", Build.SUPPORTED_ABIS.joinToString(", "))
+        o.put("cores", Runtime.getRuntime().availableProcessors())
+        val mi = ActivityManager.MemoryInfo()
+        (activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(mi)
+        o.put("ramTotal", mi.totalMem)
+        o.put("ramFree", mi.availMem)
+        val st = StatFs(Environment.getDataDirectory().path)
+        o.put("storageTotal", st.totalBytes)
+        o.put("storageFree", st.availableBytes)
+        val dm = DisplayMetrics()
+        val display = activity.windowManager.defaultDisplay
+        display.getRealMetrics(dm)
+        o.put("screenW", dm.widthPixels)
+        o.put("screenH", dm.heightPixels)
+        o.put("dpi", dm.densityDpi)
+        o.put("xdpi", dm.xdpi.toDouble())
+        o.put("ydpi", dm.ydpi.toDouble())
+        o.put("refresh", display.refreshRate.toDouble())
+        o.put("refreshModes", JSArray(display.supportedModes.map { Math.round(it.refreshRate * 10) / 10.0 }.distinct().sorted()))
+        val b = activity.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        if (b != null) {
+            val level = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+            val scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+            o.put("battery", if (level >= 0 && scale > 0) level * 100 / scale else -1)
+            o.put("status", when (b.getIntExtra(BatteryManager.EXTRA_STATUS, -1)) {
+                BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
+                BatteryManager.BATTERY_STATUS_FULL -> "Full"
+                BatteryManager.BATTERY_STATUS_DISCHARGING, BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "On battery"
+                else -> "Unknown"
+            })
+            o.put("plug", when (b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)) {
+                BatteryManager.BATTERY_PLUGGED_AC -> "Charger"
+                BatteryManager.BATTERY_PLUGGED_USB -> "USB"
+                BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Wireless"
+                else -> "Not plugged in"
+            })
+            o.put("health", when (b.getIntExtra(BatteryManager.EXTRA_HEALTH, 0)) {
+                BatteryManager.BATTERY_HEALTH_GOOD -> "Good"
+                BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Overheating"
+                BatteryManager.BATTERY_HEALTH_DEAD -> "Dead"
+                BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Over voltage"
+                BatteryManager.BATTERY_HEALTH_COLD -> "Cold"
+                else -> "Unknown"
+            })
+            o.put("tempC", b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0)
+            o.put("voltageMv", b.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0))
+            o.put("technology", b.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY) ?: "")
+        }
+        o.put("uptimeMs", SystemClock.elapsedRealtime())
+        invoke.resolve(o)
     }
 
     override fun load(webView: WebView) {

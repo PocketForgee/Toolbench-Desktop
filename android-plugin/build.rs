@@ -17,6 +17,14 @@ const COMMANDS: &[&str] = &[
     "screen_start",
     "screen_stop",
     "screen_status",
+    "torch",
+    "sensor_list",
+    "sensor_start",
+    "sensor_stop",
+    "location_start",
+    "location_stop",
+    "device_info",
+    "open_settings",
 ];
 
 fn main() {

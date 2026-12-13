@@ -1,6 +1,7 @@
 mod jobs;
 mod sandbox;
 mod store;
+mod vault;
 mod wifi;
 
 use tauri::Manager;
@@ -16,6 +17,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_toolkit::init())
         .manage(sandbox::Pages::default())
+        .manage(vault::Vault::default())
         .register_uri_scheme_protocol("sandbox", |ctx, req| {
             sandbox::serve(&ctx.app_handle().state::<sandbox::Pages>(), &req)
         })
@@ -31,6 +33,13 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             engine_version,
             sandbox::sandbox_put,
+            vault::vault_status,
+            vault::vault_create,
+            vault::vault_unlock,
+            vault::vault_save,
+            vault::vault_lock,
+            vault::vault_change,
+            vault::vault_export,
             wifi::wifi_start,
             wifi::wifi_add,
             wifi::wifi_status,

@@ -29,6 +29,7 @@ encoding_rs = "0.8.44"
 tar = "0.4.46"
 ruzstd = "0.9.1"
 aes-gcm = "0.11.1"
+zeroize = "1"
 argon2 = "0.6.0"
 calamine = { version = "0.40.0", default-features = false }
 rust_xlsxwriter = { version = "0.106.0", default-features = false }

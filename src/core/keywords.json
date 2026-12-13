@@ -621,6 +621,14 @@
   "browser window frame",
   "screenshot in browser"
  ],
+ "bubble-level": [
+  "bubble level",
+  "spirit level",
+  "level tool",
+  "angle finder",
+  "inclinometer",
+  "check if straight"
+ ],
  "bubble-text": [
   "bubble text",
   "circle letters",
@@ -912,6 +920,14 @@
   "cite a website mla",
   "mla in-text citation"
  ],
+ "click-speed-test-cps": [
+  "click speed test",
+  "cps test",
+  "clicks per second",
+  "tap speed",
+  "click test",
+  "jitter click"
+ ],
  "code-to-image": [
   "code screenshot",
   "code to png",
@@ -1017,6 +1033,14 @@
   "find differences between pdfs",
   "compare two pdf versions",
   "what changed in pdf"
+ ],
+ "compass": [
+  "compass",
+  "direction finder",
+  "north direction",
+  "digital compass",
+  "heading",
+  "qibla direction"
  ],
  "complex-number-calculator": [
   "complex number calculator",
@@ -1499,6 +1523,14 @@
   "months between dates",
   "date duration"
  ],
+ "dead-pixel-and-screen-test": [
+  "dead pixel test",
+  "stuck pixel",
+  "screen test",
+  "display test",
+  "backlight bleed",
+  "banding test"
+ ],
  "debt-payoff-planner-snowball-avalanche": [
   "debt snowball",
   "debt avalanche",
@@ -1584,6 +1616,14 @@
   "romanize hindi",
   "hinglish"
  ],
+ "device-and-battery-info": [
+  "device info",
+  "battery info",
+  "phone specs",
+  "battery health",
+  "ram and storage",
+  "android version"
+ ],
  "dice-roller-and-coin-flip": [
   "dice roller",
   "roll dice",
@@ -1607,6 +1647,14 @@
   "how much do i save",
   "extra discount",
   "price after discount"
+ ],
+ "display-refresh-rate-test": [
+  "refresh rate test",
+  "hz test",
+  "120hz test",
+  "fps test",
+  "screen refresh rate",
+  "frame rate test"
  ],
  "distance-between-coordinates": [
   "distance between coordinates",
@@ -2193,6 +2241,14 @@
   "anki alternative",
   "memorize vocabulary"
  ],
+ "flashlight-and-sos": [
+  "flashlight",
+  "torch",
+  "sos light",
+  "strobe light",
+  "emergency light",
+  "morse sos"
+ ],
  "flatten-pdf-form": [
   "flatten pdf",
   "flatten pdf form",
@@ -2459,6 +2515,14 @@
   "semester gpa",
   "college gpa",
   "4.0 scale"
+ ],
+ "gps-speedometer": [
+  "speedometer",
+  "gps speed",
+  "speed meter",
+  "trip meter",
+  "cycling speed",
+  "running speed"
  ],
  "gradient-generator": [
   "css gradient",
@@ -3752,6 +3816,14 @@
   "keto macros",
   "grams of protein"
  ],
+ "magnifier": [
+  "magnifier",
+  "magnifying glass",
+  "zoom camera",
+  "read small text",
+  "loupe",
+  "magnify"
+ ],
  "markdown-diff": [
   "markdown diff",
   "compare markdown",
@@ -4397,6 +4469,14 @@
   "password checker",
   "crack time",
   "password meter"
+ ],
+ "password-vault-local-encrypted": [
+  "password manager",
+  "password vault",
+  "save passwords",
+  "encrypted passwords",
+  "offline password manager",
+  "password safe"
  ],
  "path-case": [
   "path case",
@@ -5780,6 +5860,14 @@
   "prerelease",
   "npm version"
  ],
+ "sensor-viewer": [
+  "sensor viewer",
+  "phone sensors",
+  "accelerometer",
+  "gyroscope",
+  "magnetometer",
+  "light sensor"
+ ],
  "sentence-case": [
   "sentence case",
   "capitalize first letter",
@@ -6704,6 +6792,14 @@
   "test tone",
   "hearing test",
   "hz generator"
+ ],
+ "touchscreen-test": [
+  "touchscreen test",
+  "touch test",
+  "dead zone test",
+  "multi touch test",
+  "screen touch check",
+  "digitizer test"
  ],
  "travel-budget-planner": [
   "travel budget",
