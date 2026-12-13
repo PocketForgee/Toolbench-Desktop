@@ -421,6 +421,28 @@ export default function Markup({ def }: { def: AnyDef }) {
   const [doc, setDoc] = useState<Opened | null>(null);
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<Item[]>([]);
+  // Undo and redo over every change to the marks, a move included.
+  const [past, setPast] = useState<Item[][]>([]);
+  const [future, setFuture] = useState<Item[][]>([]);
+  const commit = (next: Item[]) => {
+    setPast([...past, items]);
+    setFuture([]);
+    setItems(next);
+  };
+  const undo = () => {
+    if (!past.length) return;
+    setFuture([items, ...future]);
+    setItems(past.at(-1)!);
+    setPast(past.slice(0, -1));
+    setPicked(null);
+  };
+  const redo = () => {
+    if (!future.length) return;
+    setPast([...past, items]);
+    setItems(future[0]!);
+    setFuture(future.slice(1));
+    setPicked(null);
+  };
   const [tool, setTool] = useState<Tool>(TOOLS[mode][0]![0]);
   const [color, setColor] = useState(mode === "annotate" ? "#ffd400" : mode === "sign" ? "#0d1b4c" : "#1a1a1a");
   const [size, setSize] = useState(12);
@@ -446,6 +468,8 @@ export default function Markup({ def }: { def: AnyDef }) {
       setDoc(d);
       setPage(1);
       setItems([]);
+      setPast([]);
+      setFuture([]);
       setPicked(null);
     } catch (e) {
       setErr(errorText(e));
@@ -481,7 +505,13 @@ export default function Markup({ def }: { def: AnyDef }) {
     start.current = p;
     setErr(null);
     if (tool === "move") {
-      setPicked(pick(p));
+      const k = pick(p);
+      setPicked(k);
+      // One undo step for the whole drag.
+      if (k != null) {
+        setPast([...past, items]);
+        setFuture([]);
+      }
       return;
     }
     const it = blank(page, tool === "date" ? "text" : tool, color);
@@ -497,7 +527,7 @@ export default function Markup({ def }: { def: AnyDef }) {
         return;
       }
       Object.assign(it, { x: p[0], y: p[1], text: words });
-      setItems([...items, it]);
+      commit([...items, it]);
       setPicked(items.length);
       return;
     }
@@ -510,7 +540,7 @@ export default function Markup({ def }: { def: AnyDef }) {
       const w = Math.min(size0.w * 0.4, mode === "sign" ? 150 : 220);
       const h = (w * picture.h) / picture.w;
       Object.assign(it, { x: p[0] - w / 2, y: p[1] - h / 2, w, h, data: picture.url });
-      setItems([...items, it]);
+      commit([...items, it]);
       setPicked(items.length);
       return;
     }
@@ -551,7 +581,7 @@ export default function Markup({ def }: { def: AnyDef }) {
     if (!draft) return;
     const [, , w, h] = boxOf(draft);
     if (draft.kind === "ink" ? draft.points[0]!.length > 1 : Math.hypot(w, h) > 4) {
-      setItems([...items, draft]);
+      commit([...items, draft]);
       setPicked(null);
     }
     setDraft(null);
@@ -634,14 +664,14 @@ export default function Markup({ def }: { def: AnyDef }) {
                   <>
                     <Button
                       onClick={() =>
-                        setItems(items.map((it, i) => (i === picked ? { ...it, w: it.w / 1.15, h: it.h / 1.15 } : it)))
+                        commit(items.map((it, i) => (i === picked ? { ...it, w: it.w / 1.15, h: it.h / 1.15 } : it)))
                       }
                     >
                       Smaller
                     </Button>
                     <Button
                       onClick={() =>
-                        setItems(items.map((it, i) => (i === picked ? { ...it, w: it.w * 1.15, h: it.h * 1.15 } : it)))
+                        commit(items.map((it, i) => (i === picked ? { ...it, w: it.w * 1.15, h: it.h * 1.15 } : it)))
                       }
                     >
                       Bigger
@@ -651,7 +681,7 @@ export default function Markup({ def }: { def: AnyDef }) {
                 <Button
                   variant="danger"
                   onClick={() => {
-                    setItems(items.filter((_, i) => i !== picked));
+                    commit(items.filter((_, i) => i !== picked));
                     setPicked(null);
                   }}
                 >
@@ -709,6 +739,34 @@ export default function Markup({ def }: { def: AnyDef }) {
                 </Button>
               </div>
             )}
+            {n > 1 && (
+              <div
+                role="list"
+                aria-label="Pages"
+                style={{ display: "flex", gap: 8, overflowX: "auto", maxWidth: "100%", padding: "4px 2px 8px" }}
+              >
+                {doc.map.pages.map((sz, k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="listitem"
+                    aria-current={k + 1 === page ? "page" : undefined}
+                    aria-label={`Page ${k + 1}`}
+                    onClick={() => (setPage(k + 1), setPicked(null))}
+                    style={{
+                      border: 0,
+                      padding: 2,
+                      borderRadius: 4,
+                      background: "none",
+                      outline: k + 1 === page ? "3px solid var(--accent, #6a5acd)" : "none",
+                      flex: "none",
+                    }}
+                  >
+                    <Page file={doc.file} page={k + 1} size={sz} width={56} />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </main>
@@ -729,8 +787,11 @@ export default function Markup({ def }: { def: AnyDef }) {
         </Button>
         {doc && (
           <>
-            <Button disabled={!items.length} onClick={() => (setItems(items.slice(0, -1)), setPicked(null))}>
+            <Button disabled={!past.length} onClick={undo}>
               Undo
+            </Button>
+            <Button disabled={!future.length} onClick={redo}>
+              Redo
             </Button>
             <Button variant="primary" grow disabled={busy || !items.length} onClick={() => void save()}>
               {busy ? "Saving…" : "Save PDF"}
