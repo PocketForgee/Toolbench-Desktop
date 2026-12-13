@@ -32,7 +32,7 @@ export default imageTool<Opt>({
     ],
   },
   async ops(o) {
-    const shrink = o.maxSide > 0 ? [{ op: "resize", width: o.maxSide, height: o.maxSide, fit: "inside" }] : [];
+    const shrink = o.maxSide > 0 ? [{ op: "resize", width: o.maxSide, height: o.maxSide, fit: "fit" }] : [];
     return [...shrink, ...(await watermarkOps(o))];
   },
   encode: (o) => ({ format: o.format, quality: o.quality }),

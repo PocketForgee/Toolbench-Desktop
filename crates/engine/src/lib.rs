@@ -3,6 +3,7 @@
 
 pub mod archive;
 pub mod db;
+pub mod exifdate;
 pub mod font;
 pub mod frame;
 pub mod image;
@@ -11,8 +12,10 @@ pub mod layout;
 pub mod meta;
 pub mod ops;
 mod ops2;
+pub mod pdfw;
 pub mod stamp;
 pub mod stego;
+pub mod trace;
 
 /// A failed tool run. `User` messages are shown as written; `Engine` ones are bugs, shown with a plain lead-in.
 #[derive(Debug)]

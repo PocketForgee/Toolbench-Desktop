@@ -1,4 +1,6 @@
 // The TypeScript side of the image tools: how engine output is worded, and the built-in LUTs.
+import { svgSize } from "../src/tools/images/svg-to-png";
+import { exifDate } from "../src/tools/images/batch-exif-date-editor";
 import { describe, expect, it } from "vitest";
 import { perFile } from "../src/tools/_lib/imagetool";
 import { describeColors } from "../src/tools/images/color-extractor";
@@ -38,5 +40,16 @@ describe("image tool text", () => {
     expect(ratioText(1920, 1080)).toBe("16:9");
     expect(ratioText(1000, 1000)).toBe("1:1");
     expect(ratioText(4033, 3024)).toMatch(/^≈ 4:3/);
+  });
+  it("reads an SVG's size from width/height or its viewBox", () => {
+    expect(svgSize('<svg width="64" height="32">')).toEqual([64, 32]);
+    expect(svgSize('<svg viewBox="0 0 24 12">')).toEqual([24, 12]);
+    expect(svgSize('<svg width="48px" viewBox="0 0 24 12">')).toEqual([48, 24]);
+    expect(svgSize("<svg>")).toEqual([300, 150]);
+  });
+  it("writes EXIF dates", () => {
+    expect(exifDate("2026-12-13 10:30")).toBe("2026:12:13 10:30:00");
+    expect(exifDate("2026:1:2")).toBe("2026:01:02 00:00:00");
+    expect(() => exifDate("13/12/2026")).toThrow(/like 2026-12-13/);
   });
 });

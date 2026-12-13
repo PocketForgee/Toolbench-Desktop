@@ -228,6 +228,18 @@
   "crop square",
   "crop 16:9"
  ],
+ "batch-exif-date-editor": [
+  "change photo date",
+  "fix camera date",
+  "shift exif time",
+  "edit date taken"
+ ],
+ "batch-image-processor": [
+  "batch image processor",
+  "bulk edit photos",
+  "resize crop convert many images",
+  "process photos in one go"
+ ],
  "batch-resize": [
   "batch resize",
   "resize many photos",
@@ -2098,11 +2110,23 @@
   "make icon file",
   "windows icon"
  ],
+ "image-to-svg-trace": [
+  "image to svg",
+  "trace bitmap to vector",
+  "png to svg",
+  "vectorize logo"
+ ],
  "image-watermark": [
   "watermark photo",
   "add copyright to image",
   "protect photos watermark",
   "tiled watermark"
+ ],
+ "images-to-pdf": [
+  "images to pdf",
+  "jpg to pdf",
+  "photos to one pdf",
+  "combine pictures into pdf"
  ],
  "income-tax-calculator-india-old-vs-new-regime": [
   "income tax india",
@@ -4355,6 +4379,12 @@
   "icon",
   "classname",
   "convert"
+ ],
+ "svg-to-png": [
+  "svg to png",
+  "convert svg to image",
+  "rasterize svg",
+  "svg icon to png"
  ],
  "svg-viewer": [
   "svg viewer",

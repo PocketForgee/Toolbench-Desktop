@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use engine::{archive, font, image, info, layout, meta, ops, stego, Error};
+use base64::Engine as _;
+use engine::{archive, exifdate, font, image, info, layout, meta, ops, pdfw, stego, trace, Error};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
@@ -231,6 +232,73 @@ pub async fn run_job(
                     (o.bytes, o.format.ext(), o.format.mime())
                 };
                 one_output(&dir, &format!("{name}.{ext}"), &bytes, mime, None)
+            }
+            "images-pdf" => {
+                let o: pdfw::PdfOpts = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+                let name = opts.get("name").and_then(|v| v.as_str()).unwrap_or("photos").to_string();
+                let total = inputs.len();
+                let mut files: Vec<Option<Result<File, Error>>> = inputs.into_iter().map(|(_, f)| Some(f)).collect();
+                let pdf = pdfw::images_pdf(
+                    total,
+                    |i| {
+                        if cancel.load(Ordering::Relaxed) {
+                            return Err(Error::Cancelled);
+                        }
+                        let b = files[i].take().ok_or_else(|| Error::Engine("file read twice".into()))?.and_then(read_all)?;
+                        let _ = on_progress.send(Progress { index: i, done: i + 1, total, error: None });
+                        Ok(engine::image::decode(&b)?.to_rgba8())
+                    },
+                    &o,
+                )?;
+                one_output(&dir, &format!("{name}.pdf"), &pdf, "application/pdf", None)
+            }
+            "exif-dates" => {
+                let set = opts.get("set").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+                let shift = opts.get("seconds").and_then(|v| v.as_i64()).unwrap_or(0);
+                let step = opts.get("step").and_then(|v| v.as_i64()).unwrap_or(0);
+                let base = if set.is_empty() {
+                    None
+                } else {
+                    Some(exifdate::parse(&set).ok_or_else(|| Error::User("Write the date as 2026:12:13 10:30:00.".into()))?)
+                };
+                // In "set" mode each photo gets the date plus its place in the list times the step.
+                let order: Vec<String> = inputs.iter().map(|(n, _)| n.clone()).collect();
+                each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
+                    let change = match base {
+                        Some(t) => exifdate::Change::Set(t + step * order.iter().position(|n| n == name).unwrap_or(0) as i64),
+                        None => exifdate::Change::Shift(shift),
+                    };
+                    let (out, _) = exifdate::change_dates(&b, &change)?;
+                    let (ext, mime) = if out.starts_with(&[0xFF, 0xD8]) { ("jpg", "image/jpeg") } else { ("tif", "image/tiff") };
+                    Ok((format!("{}-redated.{ext}", stem(name)), out, mime))
+                })
+            }
+            "image-trace" => {
+                let colors = opts.get("colors").and_then(|v| v.as_u64()).unwrap_or(2) as usize;
+                let detail = opts.get("detail").and_then(|v| v.as_u64()).unwrap_or(500) as u32;
+                let smooth = opts.get("smooth").and_then(|v| v.as_bool()).unwrap_or(true);
+                each_file(inputs, &dir, &cancel, &on_progress, |name, b| {
+                    let svg = trace::trace(&b, colors, detail, smooth)?;
+                    Ok((format!("{}.svg", stem(name)), svg.into_bytes(), "image/svg+xml"))
+                })
+            }
+            "write-files" => {
+                // Files the app made itself (a canvas render): base64 in, saved like any job's outputs.
+                let items = opts.get("items").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+                let mut out = JobResult { outputs: vec![], errors: vec![], text: None };
+                let mut seen = HashSet::new();
+                for it in items {
+                    let index = it.get("index").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                    let name = engine::archive::unique_name(it.get("name").and_then(|v| v.as_str()).unwrap_or("file"), &mut seen);
+                    let mime = it.get("mime").and_then(|v| v.as_str()).unwrap_or("application/octet-stream").to_string();
+                    let bytes = base64::engine::general_purpose::STANDARD
+                        .decode(it.get("data").and_then(|v| v.as_str()).unwrap_or(""))
+                        .map_err(|_| Error::Engine("bad file data".into()))?;
+                    let path = dir.join(&name);
+                    std::fs::write(&path, &bytes)?;
+                    out.outputs.push(OutFile { index, path: path.to_string_lossy().into(), name, size: bytes.len() as u64, mime });
+                }
+                Ok(out)
             }
             "image-split" => {
                 let p: ops::Pipeline = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;

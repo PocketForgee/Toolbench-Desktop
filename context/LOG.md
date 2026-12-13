@@ -218,3 +218,13 @@ One entry per working session, newest at the bottom: what was built, what was de
     - photo date stamp (4 styles, 4 colours; type a date for photos with no EXIF);
     - 5 mockups.
   - **Not done:** a logo-image watermark. It needs a second file input, which FileTransform lacks.
+- **Batch 20, converters, PDF and trace (5):**
+  - **New engine code:**
+    - `pdfw.rs`: a hand-written PDF with one JPEG page per photo. Pages are A4, Letter, Legal, A5 or the photo's own shape, turned to fit, with a margin. Each photo is loaded, encoded and dropped in turn, so memory stays flat. Images to PDF moved here from phase 6; it needs no PDFium.
+    - `exifdate.rs`: rewrites the DateTime, DateTimeOriginal and DateTimeDigitized strings in place in JPEG or TIFF (shift, or set plus a step per photo). The file size never changes.
+    - `trace.rs`: quantises the colours (Otsu for black and white, NeuQuant for colour), joins the directed pixel edges into loops (holes run the other way, so the nonzero fill works), then Douglas–Peucker with an optional quadratic smoothing.
+  - **New jobs:** images-pdf, exif-dates, image-trace, and write-files (base64 outputs drawn by the webview).
+  - **Dependency:** `base64 0.23` added to the app crate too (already in the binary).
+  - **svg-to-png:** renders in the webview through `<img>`, so SVG script never runs. It uses no resvg, so it adds 0 MB.
+  - **Fix:** batch-watermark sent `fit:"inside"`, which isn't a Fit variant, so every run would have failed. Now `"fit"`.
+  - **Moved to phase 6 (they need PDFium):** pdf-to-images and extract-pdf-images.
