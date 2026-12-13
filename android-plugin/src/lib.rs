@@ -2,8 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 use tauri::{
-    plugin::{Builder, TauriPlugin},
     Runtime,
+    plugin::{Builder, TauriPlugin},
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -16,7 +16,7 @@ pub struct Ping {
 #[cfg(mobile)]
 mod mobile {
     use super::Ping;
-    use tauri::{plugin::PluginHandle, Runtime};
+    use tauri::{Runtime, plugin::PluginHandle};
 
     pub struct Toolkit<R: Runtime>(pub PluginHandle<R>);
 
@@ -32,10 +32,15 @@ fn ping<R: Runtime>(_app: tauri::AppHandle<R>) -> Result<Ping, String> {
     #[cfg(mobile)]
     {
         use tauri::Manager;
-        return _app.state::<mobile::Toolkit<R>>().ping().map_err(|e| e.to_string());
+        return _app
+            .state::<mobile::Toolkit<R>>()
+            .ping()
+            .map_err(|e| e.to_string());
     }
     #[cfg(not(mobile))]
-    Ok(Ping { platform: "desktop".into() })
+    Ok(Ping {
+        platform: "desktop".into(),
+    })
 }
 
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
@@ -45,7 +50,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             #[cfg(target_os = "android")]
             {
                 use tauri::Manager;
-                let handle = _api.register_android_plugin("com.ultimatetoolkit.toolkit", "ToolkitPlugin")?;
+                let handle =
+                    _api.register_android_plugin("com.ultimatetoolkit.toolkit", "ToolkitPlugin")?;
                 _app.manage(mobile::Toolkit(handle));
             }
             Ok(())

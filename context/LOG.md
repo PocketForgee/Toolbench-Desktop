@@ -441,3 +441,40 @@ One entry per working session, newest at the bottom: what was built, what was de
   - **Jobs:** `media` takes FFmpeg arguments with placeholders `{in}`/`{inN}`/`{out}`/`{v}`. Paths, URLs and `..` in the arguments are refused. `{v}` is MediaCodec H.264 first, then MPEG-4 software. `media-probe` returns ffprobe JSON.
   - **New crate:** libc 0.2 (MIT/Apache, already in the tree), for unix targets only.
   - **Tests:** engine `media::makes_probes_and_cancels` (encode, probe, a damaged input's message, cancel). It runs against the developer's FFmpeg on PATH and skips when there is none.
+- 2026-12-14 phase 8 tools: all 65 Media tools are built and ticked (930 of 1000 overall).
+  - **File tools (51):** each builds FFmpeg arguments in TypeScript (`src/tools/_lib/media.ts`: `perFile`, `audioJob`, `videoJob`, `h264`, `kbpsFor`, `shownSize`, `ffmetadata`, `readRef`, `analyse`).
+    - Normalize uses two-pass `loudnorm` (it measures, then applies with linear=true).
+    - Compress-to-size works out the bitrate from the length, caps it with maxrate/bufsize, and scales the frame down when the budget is tight.
+    - BPM detector: FFmpeg decodes to raw 11 kHz PCM, then onset-strength autocorrelation in TS, folded to 70–180 BPM.
+    - ID3 editor: tags go through an `ffmetadata` file in the cache, so titles with `..` or `://` pass the argument guard. The cover is re-encoded to JPEG at ≤ 1000 px.
+    - Burn subtitles: each cue is drawn by the web view as a same-size PNG, with an ffconcat list timing them, over one overlay. No libass and no drawtext.
+    - Text, titles and the text watermark: the web view draws the PNG (`src/tools/_lib/text-image.ts`), so any script works.
+  - **Live studios (10):**
+    - Tuner: YIN in TS, 4096 samples about 20 times a second, median of 5.
+    - Sound level meter: dBFS plus an offset the user can calibrate, labelled uncalibrated.
+    - Mic/speaker/camera test.
+    - Voice, webcam and screen recorders.
+    - Frequency sweep, binaural beats and DTMF (synthesis in `src/studios/audio/dsp.ts`, stereo WAV).
+    - Subtitle editor: a cache remux of the video for playback, a showwavespic waveform timeline, and cue editing.
+  - **Screen recorder (Android):** `android-plugin/.../ScreenRecordService.kt` is a MediaProjection foreground service.
+    - MediaRecorder writes H.264/AAC to `cache/made`, through a VirtualDisplay at 720p or 1080p.
+    - It stops from the notification, the status bar or the app.
+    - New plugin commands: `screen_start/stop/status`.
+  - **New permissions:**
+    - RECORD_AUDIO and MODIFY_AUDIO_SETTINGS (app manifest). The WebView asks at runtime when a studio opens the mic.
+    - FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PROJECTION and FOREGROUND_SERVICE_MICROPHONE (plugin manifest), for the screen recorder only.
+  - **FFmpeg rebuilt twice (+84 KB, 12.27 MB):**
+    - New filters: asetrate, alimiter, silenceremove, adelay, aloop, loop, acompressor, showfreqs and drawbox.
+    - New pieces: pcm_s24le encoder, bmp decoder, ffmetadata demuxer, s16le muxer.
+  - **Engine:** `write_cache` (raw bytes become a file in `cache/made`). Single outputs are listed only if the file exists, for `-f null` analysis runs.
+  - **Tests:**
+    - `tests/media-tools.test.ts` (9 groups) runs every file tool's real arguments through the developer's FFmpeg 8.1 (`tests/media-harness.ts`, same argument guard as the engine) and checks codec, duration, size, channels and tags with ffprobe.
+    - `tests/mic.test.ts` covers YIN to ±5 cents on 82–880 Hz, note names and dBFS.
+    - `tests/audio.test.ts` covers the sweep, binaural and DTMF additions.
+    - Totals: vitest 6042 passing; engine 97+6+16; clippy clean; index 190.2 KB gzip.
+  - **Deviations:**
+    - The tuner runs YIN in TS through WebAudio, not in Rust through Kotlin. No per-frame IPC is needed.
+    - The ringtone maker saves to Downloads (MP3, or M4R for iPhone), not to MediaStore Ringtones.
+    - The photo slideshow is a file tool (xfade), not a studio.
+    - Remove Silence: FFmpeg 7's `silenceremove` shortens each long pause to `stop_duration`, so the option is "Shorten pauses to".
+    - Screen recording takes the mic only; other apps' sound isn't recorded.

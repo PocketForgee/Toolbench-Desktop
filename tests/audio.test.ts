@@ -1,5 +1,14 @@
-import { expect, test } from "vitest";
-import { encodeWav, noiseSamples, tapBpm, toneSamples } from "../src/studios/audio/dsp";
+import { describe, expect, it, test } from "vitest";
+import {
+  encodeWav,
+  noiseSamples,
+  tapBpm,
+  toneSamples,
+  sweepSamples,
+  binauralSamples,
+  dtmfSamples,
+  DTMF,
+} from "../src/studios/audio/dsp";
 
 test("a 440 Hz sine crosses zero 880 times a second", () => {
   const s = toneSamples(440, "sine", 1, 0.5, 44100);
@@ -36,4 +45,37 @@ test("tap tempo", () => {
   expect(tapBpm([0, 500, 1010, 1500, 2000])).toBe(120);
   expect(tapBpm([0])).toBeNull();
   expect(tapBpm([0, 5000, 5600])).toBe(100);
+});
+
+describe("sweep, binaural and DTMF synthesis", () => {
+  const zeroCrossings = (x: Float32Array, from: number, to: number) => {
+    let n = 0;
+    for (let i = from + 1; i < to; i++) if (x[i - 1]! < 0 && x[i]! >= 0) n++;
+    return n;
+  };
+  it("sweeps from start to end frequency", () => {
+    const rate = 44100;
+    for (const log of [false, true]) {
+      const s = sweepSamples(100, 1000, 2, log, 0.5, rate);
+      expect(s.length).toBe(2 * rate);
+      // Over the first and last 0.1 s, the crossing rate is the frequency there.
+      expect(zeroCrossings(s, 0, rate / 10) * 10).toBeLessThan(130);
+      expect(zeroCrossings(s, s.length - rate / 10, s.length) * 10).toBeGreaterThan(900);
+    }
+  });
+  it("puts beat/2 Hz either side of the base in left and right", () => {
+    const s = binauralSamples(200, 10, 2, 0.5, 44100);
+    const left = s.filter((_, i) => i % 2 === 0);
+    const right = s.filter((_, i) => i % 2 === 1);
+    expect(zeroCrossings(left, 22050, 66150)).toBeCloseTo(195, -1);
+    expect(zeroCrossings(right, 22050, 66150)).toBeCloseTo(205, -1);
+    const wav = encodeWav(s, 44100, 2);
+    expect(new DataView(wav.buffer).getUint16(22, true)).toBe(2);
+    expect(wav.length).toBe(44 + s.length * 2);
+  });
+  it("makes DTMF keys of the set length and skips unknown characters", () => {
+    expect(dtmfSamples("1", 100, 80, 0.5, 8000).length).toBe(800 + 640);
+    expect(dtmfSamples("1x2,", 100, 80, 0.5, 8000).length).toBe(2 * 1440 + 4000);
+    expect(DTMF["5"]).toEqual([770, 1336]);
+  });
 });

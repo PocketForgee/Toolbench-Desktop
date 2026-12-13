@@ -64,7 +64,14 @@ fn media(target: &str) {
     let root = PathBuf::from(&home);
     let dest = PathBuf::from("gen/android/app/src/main/jniLibs/arm64-v8a");
     std::fs::create_dir_all(&dest).expect("making the library folder");
-    let libs = ["avutil", "avcodec", "avformat", "avfilter", "swscale", "swresample"];
+    let libs = [
+        "avutil",
+        "avcodec",
+        "avformat",
+        "avfilter",
+        "swscale",
+        "swresample",
+    ];
     let files = libs
         .iter()
         .map(|l| (root.join(format!("lib/lib{l}.so")), format!("lib{l}.so")))
@@ -75,7 +82,10 @@ fn media(target: &str) {
     for (src, name) in files {
         println!("cargo:rerun-if-changed={}", src.display());
         if !src.exists() {
-            panic!("FFmpeg is missing at {}. Run third_party/ffmpeg/build-android.sh in MSYS2.", src.display());
+            panic!(
+                "FFmpeg is missing at {}. Run third_party/ffmpeg/build-android.sh in MSYS2.",
+                src.display()
+            );
         }
         std::fs::copy(&src, dest.join(name)).expect("copying FFmpeg");
     }

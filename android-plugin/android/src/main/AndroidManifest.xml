@@ -3,9 +3,19 @@
     <!-- For the 4 online tools only (DNS Lookup, Password Breach Check, HTTP Client, WebSocket Client); each calls out only on a tap. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 11+ hides apps that aren't declared: this finds the text-to-speech engine. -->
+    <!-- Screen Recorder only: MediaProjection must run in a foreground service (Android 10+), with the mic if the user allows it. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
+    <application>
+        <service
+            android:name="com.ultimatetoolkit.toolkit.ScreenRecordService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone" />
+    </application>
 </manifest>

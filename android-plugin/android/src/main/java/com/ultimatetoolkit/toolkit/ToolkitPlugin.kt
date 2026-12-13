@@ -28,6 +28,12 @@ import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 
 @InvokeArg
+class ScreenArgs {
+    var mic: Boolean = false
+    var size: Int = 1280
+}
+
+@InvokeArg
 class PickArgs {
     var mimes: Array<String> = arrayOf()
     var multiple: Boolean = true
@@ -120,6 +126,54 @@ class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
         }
         val ret = JSObject()
         ret.put("files", describe(uris))
+        invoke.resolve(ret)
+    }
+
+    private var screenArgs = ScreenArgs()
+
+    /** Asks for screen capture (the system dialog), then starts ScreenRecordService. */
+    @Command
+    fun screenStart(invoke: Invoke) {
+        screenArgs = invoke.parseArgs(ScreenArgs::class.java)
+        if (ScreenRecordService.state == "recording") return invoke.reject("Already recording.")
+        val mpm = activity.getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE) as android.media.projection.MediaProjectionManager
+        startActivityForResult(invoke, mpm.createScreenCaptureIntent(), "screenGranted")
+    }
+
+    @ActivityCallback
+    fun screenGranted(invoke: Invoke, result: ActivityResult) {
+        val ret = JSObject()
+        if (result.resultCode != Activity.RESULT_OK || result.data == null) {
+            ret.put("started", false)
+            return invoke.resolve(ret)
+        }
+        ScreenRecordService.state = "starting"
+        val i = Intent(activity, ScreenRecordService::class.java)
+            .putExtra("code", result.resultCode)
+            .putExtra("data", result.data)
+            .putExtra("mic", screenArgs.mic)
+            .putExtra("size", screenArgs.size)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) activity.startForegroundService(i) else activity.startService(i)
+        ret.put("started", true)
+        invoke.resolve(ret)
+    }
+
+    @Command
+    fun screenStop(invoke: Invoke) {
+        if (ScreenRecordService.state == "recording") {
+            activity.startService(Intent(activity, ScreenRecordService::class.java).setAction(ScreenRecordService.STOP))
+        }
+        invoke.resolve(JSObject())
+    }
+
+    @Command
+    fun screenStatus(invoke: Invoke) {
+        val ret = JSObject()
+        ret.put("state", ScreenRecordService.state)
+        ret.put("path", ScreenRecordService.path)
+        ret.put("error", ScreenRecordService.error)
+        ret.put("startedAt", ScreenRecordService.startedAt)
+        ret.put("mic", ScreenRecordService.withMic)
         invoke.resolve(ret)
     }
 

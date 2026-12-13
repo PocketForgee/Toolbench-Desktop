@@ -22,23 +22,23 @@ Used unchanged:
 
 | File | Bytes |
 |---|---|
-| libavcodec.so | 8,352,872 |
-| libavformat.so | 886,672 |
-| libavfilter.so | 830,824 |
-| libswscale.so | 755,736 |
-| libavutil.so | 719,112 |
-| libswresample.so | 99,104 |
-| libffmpeg.so (the `ffmpeg` program) | 312,496 |
-| libffprobe.so (the `ffprobe` program) | 228,848 |
-| **Total** | **12,185,664 (11.6 MiB)** |
+| libavcodec.so | 8,362,584 |
+| libavformat.so | 889,600 |
+| libavfilter.so | 900,920 |
+| libswscale.so | 755,848 |
+| libavutil.so | 719,240 |
+| libswresample.so | 99,232 |
+| libffmpeg.so (the `ffmpeg` program) | 312,784 |
+| libffprobe.so (the `ffprobe` program) | 229,104 |
+| **Total** | **12,269,312 (11.7 MiB)** |
 
 ## Enabled components
 
-- **Demuxers:** mov/mp4/m4a/3gp, matroska/webm, avi, mp3, aac, ogg, flac, wav, gif, image2, jpeg/png/webp pipes, srt, webvtt, concat, amr, mpegts.
-- **Decoders:** h264, hevc, vp8, vp9, AV1 (libdav1d), mpeg4, h263, aac, aac_latm, mp3, opus, vorbis, flac, alac, amr-nb/wb, PCM (s16/s24/s32/f32/u8/alaw/mulaw), gif, png, mjpeg, webp, srt/subrip, webvtt, mov_text, ass, plus h264/hevc MediaCodec.
-- **Encoders:** aac, MP3 (libmp3lame), Opus (libopus), flac, pcm_s16le, VP9 (libvpx), mpeg4, gif, png, mjpeg, srt/subrip, webvtt, mov_text, plus **h264_mediacodec** and hevc_mediacodec (the NDK MediaCodec API; no JVM needed in a separate process).
-- **Muxers:** mp4, mov, ipod (m4a), webm, matroska, mp3, ogg, opus, flac, wav, gif, adts, srt, webvtt, image2, null.
-- **Filters:** scale, crop, pad, transpose, rotate, hflip, vflip, fps, trim, atrim, concat, setpts, asetpts, atempo, volume, loudnorm, ebur128, volumedetect, astats, silencedetect, afade, fade, xfade, aresample, aformat, format, amix, amerge, pan, channelsplit, apad, tpad, highpass, lowpass, equalizer, afftdn, areverse, reverse, overlay, palettegen, paletteuse, hue, lutyuv, colorlevels, colorchannelmixer, gblur, showwaves, showwavespic, showspectrum, showspectrumpic, setsar, setdar, select, thumbnail, tile, zoompan, scale2ref, color, anullsrc, aevalsrc, split, asplit, null, anull. All bitstream filters are on.
+- **Demuxers:** mov/mp4/m4a/3gp, matroska/webm, avi, mp3, aac, ogg, flac, wav, gif, image2, jpeg/png/webp/bmp pipes, srt, webvtt, concat (and ffconcat lists), ffmetadata, amr, mpegts.
+- **Decoders:** h264, hevc, vp8, vp9, AV1 (libdav1d), mpeg4, h263, aac, aac_latm, mp3, opus, vorbis, flac, alac, amr-nb/wb, PCM (s16/s24/s32/f32/u8/alaw/mulaw), gif, png, mjpeg, webp, bmp, srt/subrip, webvtt, mov_text, ass, plus h264/hevc MediaCodec.
+- **Encoders:** aac, MP3 (libmp3lame), Opus (libopus), flac, pcm_s16le, pcm_s24le, VP9 (libvpx), mpeg4, gif, png, mjpeg, srt/subrip, webvtt, mov_text, plus **h264_mediacodec** and hevc_mediacodec (the NDK MediaCodec API; no JVM needed in a separate process).
+- **Muxers:** mp4, mov, ipod (m4a), webm, matroska, mp3, ogg, opus, flac, wav, gif, adts, srt, webvtt, image2, null, s16le (raw PCM for the BPM detector).
+- **Filters:** scale, crop, pad, transpose, rotate, hflip, vflip, fps, trim, atrim, concat, setpts, asetpts, atempo, volume, loudnorm, ebur128, volumedetect, astats, silencedetect, afade, fade, xfade, aresample, aformat, format, amix, amerge, pan, channelsplit, apad, tpad, highpass, lowpass, equalizer, afftdn, areverse, reverse, overlay, palettegen, paletteuse, hue, lutyuv, colorlevels, colorchannelmixer, gblur, showwaves, showwavespic, showspectrum, showspectrumpic, setsar, setdar, select, thumbnail, tile, zoompan, scale2ref, color, anullsrc, aevalsrc, split, asplit, null, anull, asetrate, alimiter, silenceremove, adelay, aloop, loop, acompressor, showfreqs, drawbox. All bitstream filters are on.
 - **Protocols:** file, pipe. No network.
 
 ## Left out, and what the app does instead

@@ -79,12 +79,12 @@ vpx() { # BSD-3. VP9 encoder only (FFmpeg decodes VP8/VP9 itself), real-time mod
 
 ffmpeg() { # LGPL 2.1+. Shared libraries plus the ffmpeg and ffprobe programs, packed as lib*.so to run from the app.
   rm -rf "$WORK/ffmpeg" && mkdir -p "$WORK/ffmpeg" && cd "$WORK/ffmpeg"
-  local demux="mov,matroska,avi,mp3,aac,ogg,flac,wav,gif,image2,srt,webvtt,concat,amr,mpegts,image_jpeg_pipe,image_png_pipe,image_webp_pipe"
-  local dec="h264,hevc,vp8,vp9,libdav1d,mpeg4,h263,aac,aac_latm,mp3float,mp3,opus,vorbis,flac,alac,amrnb,amrwb,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s32le,pcm_f32le,pcm_u8,pcm_alaw,pcm_mulaw,gif,png,mjpeg,webp,subrip,srt,webvtt,mov_text,ass,h264_mediacodec,hevc_mediacodec"
-  local enc="aac,libmp3lame,libopus,flac,pcm_s16le,libvpx_vp9,mpeg4,gif,png,mjpeg,h264_mediacodec,hevc_mediacodec,subrip,srt,webvtt,mov_text"
-  local mux="mp4,mov,ipod,webm,matroska,mp3,ogg,opus,flac,wav,gif,adts,srt,webvtt,image2,null"
+  local demux="mov,matroska,avi,mp3,aac,ogg,flac,wav,gif,image2,srt,webvtt,concat,amr,mpegts,image_jpeg_pipe,image_png_pipe,image_webp_pipe,image_bmp_pipe,ffmetadata"
+  local dec="h264,hevc,vp8,vp9,libdav1d,mpeg4,h263,aac,aac_latm,mp3float,mp3,opus,vorbis,flac,alac,amrnb,amrwb,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s32le,pcm_f32le,pcm_u8,pcm_alaw,pcm_mulaw,gif,png,mjpeg,webp,bmp,subrip,srt,webvtt,mov_text,ass,h264_mediacodec,hevc_mediacodec"
+  local enc="aac,libmp3lame,libopus,flac,pcm_s16le,pcm_s24le,libvpx_vp9,mpeg4,gif,png,mjpeg,h264_mediacodec,hevc_mediacodec,subrip,srt,webvtt,mov_text"
+  local mux="mp4,mov,ipod,webm,matroska,mp3,ogg,opus,flac,wav,gif,adts,srt,webvtt,image2,null,s16le"
   local parse="h264,hevc,aac,aac_latm,mpegaudio,vp8,vp9,av1,opus,vorbis,flac,png,mjpeg,gif,webp"
-  local filt="scale,crop,transpose,fps,trim,atrim,concat,volume,loudnorm,afade,fade,aresample,setpts,asetpts,atempo,overlay,palettegen,paletteuse,lutyuv,colorlevels,gblur,areverse,reverse,hflip,vflip,pad,highpass,lowpass,afftdn,equalizer,showwaves,showwavespic,showspectrum,showspectrumpic,format,aformat,null,anull,split,asplit,amix,pan,apad,tpad,setsar,setdar,xfade,color,anullsrc,volumedetect,astats,silencedetect,ebur128,hue,colorchannelmixer,rotate,amerge,channelsplit,aevalsrc,select,thumbnail,tile,zoompan,scale2ref"
+  local filt="scale,crop,transpose,fps,trim,atrim,concat,volume,loudnorm,afade,fade,aresample,setpts,asetpts,atempo,overlay,palettegen,paletteuse,lutyuv,colorlevels,gblur,areverse,reverse,hflip,vflip,pad,highpass,lowpass,afftdn,equalizer,showwaves,showwavespic,showspectrum,showspectrumpic,format,aformat,null,anull,split,asplit,amix,pan,apad,tpad,setsar,setdar,xfade,color,anullsrc,volumedetect,astats,silencedetect,ebur128,hue,colorchannelmixer,rotate,amerge,channelsplit,aevalsrc,select,thumbnail,tile,zoompan,scale2ref,asetrate,alimiter,silenceremove,adelay,aloop,loop,acompressor,showfreqs,drawbox"
   "$SRC/ffmpeg-7.1.1/configure" --prefix="$OUT" --target-os=android --arch=aarch64 --cpu=armv8-a --enable-cross-compile \
     --cc="$TC/clang.exe" --cxx="$TC/clang++.exe" --host-cc=/mingw64/bin/gcc.exe --ar="$AR" --ranlib="$RANLIB" --nm="$NM" --strip="$STRIP" \
     --pkg-config=pkg-config --pkg-config-flags=--static \

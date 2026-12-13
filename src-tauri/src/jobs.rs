@@ -1117,6 +1117,32 @@ pub fn write_bytes_fd(app: AppHandle, request: tauri::ipc::Request<'_>) -> Resul
         .map_err(|e| e.to_string())
 }
 
+/// Bytes the web view made (a PNG of a title, a list for FFmpeg) into a fresh app-cache folder; returns the path,
+/// which later jobs take as an input. The name travels in a header and is flattened to a plain file name.
+#[tauri::command]
+pub fn write_cache(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let cache = cache(&app)?;
+    let name = request
+        .headers()
+        .get("name")
+        .and_then(|v| v.to_str().ok())
+        .map(|n| archive::unique_name(n, &mut HashSet::new()))
+        .ok_or("no file name")?;
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("expected raw bytes".into());
+    };
+    static SEQ: AtomicU32 = AtomicU32::new(0);
+    let dir = cache.join("made").join(format!(
+        "{}-{}",
+        std::process::id(),
+        SEQ.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join(name);
+    std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
 /// Text from a picked file, for the text tools' Open file. Up to 10 MB; must be UTF-8.
 #[tauri::command]
 pub async fn read_text(app: AppHandle, src: Src) -> Result<String, String> {
@@ -1510,7 +1536,11 @@ fn media_job(
                 })
                 .collect()
         } else {
+            // Analysis runs (-f null) make no file.
             vec![target.clone()]
+                .into_iter()
+                .filter(|p| p.exists())
+                .collect()
         };
         made_now.sort();
         for p in made_now {

@@ -48,3 +48,6 @@ lopdf 0.48 encrypts with AES-256 (R6) and decrypts RC4 and AES, so qpdf's main j
 ## 2026-12-14: download limit 45 MB, Wi-Fi Transfer approved
 - The user raised the Android download limit from 32 MB to **45 MB**, to fit the LGPL FFmpeg that Phase 8 needs. Phase 7's +3.47 MB growth (to 31.36 MB) is accepted.
 - The user approved building Wi-Fi File Transfer. It opens a LAN socket only while its screen is open.
+
+## 2026-12-14: Phase 8 live audio without Kotlin
+The plan put the tuner's YIN in Rust behind a Kotlin mic plugin. Instead the WebView's getUserMedia and WebAudio feed YIN in TypeScript (`src/studios/audio/pitch.ts`), about 20 frames a second. Tauri's WebChromeClient already requests RECORD_AUDIO at that moment, and there's no per-frame IPC. Only the screen recorder needs Kotlin (MediaProjection has no web API on Android).

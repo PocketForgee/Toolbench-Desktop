@@ -5,6 +5,9 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <!-- QR Code Scanner and other camera tools: asked for only when the camera is first used -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Asked only when a live audio tool (tuner, meter, recorders, mic test) opens the microphone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application

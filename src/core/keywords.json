@@ -89,6 +89,13 @@
   "pdf border space",
   "room for notes pdf"
  ],
+ "add-music-to-video": [
+  "add music to video",
+  "background music",
+  "song on video",
+  "replace audio",
+  "soundtrack"
+ ],
  "add-page-numbers": [
   "add page numbers to pdf",
   "number pdf pages",
@@ -103,6 +110,14 @@
   "subtract days",
   "business days later",
   "date calculator"
+ ],
+ "add-text-and-titles-to-video": [
+  "text on video",
+  "video title",
+  "caption video",
+  "add words to video",
+  "lower third",
+  "intro title"
  ],
  "add-text-to-image": [
   "add text to photo",
@@ -194,6 +209,87 @@
   "bunk calculator",
   "attendance percentage",
   "how many classes can i miss"
+ ],
+ "audio-converter-mp3-m4a-ogg-flac": [
+  "convert audio",
+  "m4a to mp3",
+  "flac to mp3",
+  "ogg to mp3",
+  "wav to mp3",
+  "opus converter"
+ ],
+ "audio-equalizer": [
+  "bass boost",
+  "equalizer",
+  "eq",
+  "treble",
+  "clearer voice",
+  "tone control"
+ ],
+ "audio-fade-in-out": [
+  "fade in",
+  "fade out",
+  "smooth ending",
+  "song fade",
+  "audio transition"
+ ],
+ "audio-inspector": [
+  "audio info",
+  "bitrate",
+  "sample rate",
+  "audio details",
+  "is it clipping",
+  "mp3 info"
+ ],
+ "audio-joiner": [
+  "join audio",
+  "merge mp3",
+  "combine songs",
+  "audio merger",
+  "join voice notes"
+ ],
+ "audio-noise-reduction": [
+  "remove background noise",
+  "reduce hiss",
+  "clean audio",
+  "denoise voice",
+  "fan noise"
+ ],
+ "audio-spectrogram": [
+  "spectrogram",
+  "frequency picture",
+  "fake flac check",
+  "audio analysis",
+  "see frequencies"
+ ],
+ "audio-splitter": [
+  "split audio",
+  "cut mp3 into parts",
+  "divide recording",
+  "split audiobook",
+  "chop audio"
+ ],
+ "audio-to-wav-converter": [
+  "mp3 to wav",
+  "convert to wav",
+  "pcm",
+  "uncompressed audio",
+  "wav 16 bit 44100"
+ ],
+ "audio-trimmer": [
+  "cut audio",
+  "trim mp3",
+  "shorten song",
+  "audio cutter",
+  "clip recording"
+ ],
+ "audio-visualizer-video": [
+  "audio to video",
+  "podcast video",
+  "song visualizer",
+  "audiogram",
+  "music video from mp3",
+  "waveform video"
  ],
  "auto-enhance": [
   "auto enhance",
@@ -369,6 +465,13 @@
   "big integer",
   "many digits"
  ],
+ "binaural-beats": [
+  "binaural beats",
+  "focus sounds",
+  "sleep tones",
+  "meditation tones",
+  "brainwave"
+ ],
  "binomial-distribution": [
   "binomial distribution",
   "binomial probability",
@@ -441,6 +544,13 @@
   "radius shorthand",
   "rounded box"
  ],
+ "bpm-detector": [
+  "bpm",
+  "tempo finder",
+  "beats per minute",
+  "song tempo",
+  "dj bpm"
+ ],
  "braille-translator": [
   "braille",
   "braille translator",
@@ -493,6 +603,13 @@
   "circled text",
   "bubble font",
   "enclosed letters"
+ ],
+ "burn-subtitles-into-video": [
+  "hardcode subtitles",
+  "burn srt",
+  "captions on video",
+  "permanent subtitles",
+  "subtitles for instagram"
  ],
  "business-name-generator": [
   "business name generator",
@@ -610,12 +727,41 @@
   "convert cgpa",
   "sgpa to percentage"
  ],
+ "change-audio-speed": [
+  "speed up audio",
+  "slow down song",
+  "playback speed",
+  "nightcore",
+  "slowed audio",
+  "1.5x lecture"
+ ],
+ "change-audio-volume": [
+  "make louder",
+  "increase volume mp3",
+  "reduce volume",
+  "boost audio",
+  "quiet recording"
+ ],
  "change-pdf-password": [
   "change pdf password",
   "new pdf password",
   "update pdf password",
   "reset pdf password",
   "rekey pdf"
+ ],
+ "change-tempo-keep-pitch": [
+  "change bpm",
+  "tempo changer",
+  "practice slower",
+  "time stretch",
+  "same key different speed"
+ ],
+ "change-video-speed": [
+  "speed up video",
+  "slow motion",
+  "timelapse",
+  "fast forward video",
+  "2x video"
  ],
  "character-counter": [
   "character count",
@@ -846,6 +992,20 @@
   "shrink pdf for email",
   "pdf size reducer"
  ],
+ "compress-video": [
+  "compress video",
+  "reduce video size",
+  "smaller mp4",
+  "shrink video for whatsapp",
+  "video compressor"
+ ],
+ "compress-video-to-target-size": [
+  "video under 16mb",
+  "compress to size",
+  "fit email limit",
+  "whatsapp limit",
+  "target file size"
+ ],
  "concrete-calculator": [
   "concrete calculator",
   "cubic yards",
@@ -993,6 +1153,13 @@
   "cut pdf edges",
   "remove white border pdf",
   "pdf cropper"
+ ],
+ "crop-video": [
+  "crop video",
+  "square video",
+  "instagram 4:5",
+  "remove black bars",
+  "cut edges video"
  ],
  "css-blob-generator": [
   "css blob",
@@ -1401,6 +1568,13 @@
   "ppi",
   "photo print quality"
  ],
+ "dtmf-tone-generator": [
+  "dtmf",
+  "phone keypad tones",
+  "touch tones",
+  "dial tones",
+  "telephone beeps"
+ ],
  "duotone-effect": [
   "duotone",
   "two tone image",
@@ -1694,6 +1868,13 @@
   "cube root",
   "nth root",
   "x to the power"
+ ],
+ "extract-audio-from-video": [
+  "get audio from video",
+  "save sound from video",
+  "video soundtrack",
+  "rip audio",
+  "mp4 to m4a"
  ],
  "extract-emails": [
   "extract emails",
@@ -1999,6 +2180,13 @@
   "how much to charge",
   "billable hours"
  ],
+ "frequency-sweep": [
+  "frequency sweep",
+  "sine sweep",
+  "speaker test tone",
+  "hearing range test",
+  "chirp"
+ ],
  "frequency-table-and-histogram": [
   "frequency table",
   "histogram",
@@ -2045,6 +2233,13 @@
   "least common multiple",
   "highest common factor"
  ],
+ "gif-compressor": [
+  "compress gif",
+  "smaller gif",
+  "reduce gif size",
+  "gif optimizer",
+  "gif for discord"
+ ],
  "gif-frame-extractor": [
   "extract gif frames",
   "gif to images",
@@ -2056,6 +2251,13 @@
   "photos to gif",
   "animated gif from images",
   "make a gif"
+ ],
+ "gif-to-mp4": [
+  "gif to mp4",
+  "gif to video",
+  "convert gif",
+  "share gif on instagram",
+  "gif to whatsapp video"
  ],
  "gif-to-png": [
   "gif to png",
@@ -2209,6 +2411,14 @@
   "gst bill format",
   "hsn invoice",
   "b2b invoice india"
+ ],
+ "guitar-and-chromatic-tuner": [
+  "guitar tuner",
+  "tune guitar",
+  "chromatic tuner",
+  "ukulele tuner",
+  "bass tuner",
+  "pitch detector"
  ],
  "habit-tracker": [
   "habit",
@@ -2464,6 +2674,14 @@
   "export calendar events",
   "ics converter"
  ],
+ "id3-tag-and-album-art-editor": [
+  "edit mp3 tags",
+  "id3 editor",
+  "album art",
+  "change song title",
+  "music metadata",
+  "add cover"
+ ],
  "ideal-gas-law-calculator": [
   "ideal gas law",
   "pv nrt",
@@ -2639,6 +2857,13 @@
   "add copyright to image",
   "protect photos watermark",
   "tiled watermark"
+ ],
+ "images-to-gif": [
+  "pictures to gif",
+  "photos to animated gif",
+  "gif from images",
+  "make gif slideshow",
+  "frames to gif"
  ],
  "images-to-pdf": [
   "images to pdf",
@@ -3477,6 +3702,13 @@
   "pdf binder",
   "put pdfs together"
  ],
+ "merge-videos": [
+  "join videos",
+  "combine clips",
+  "merge mp4",
+  "video joiner",
+  "put videos together"
+ ],
  "mesh-gradient-generator": [
   "mesh gradient",
   "blurry gradient background",
@@ -3499,6 +3731,14 @@
   "tap tempo",
   "practice tempo",
   "beat keeper"
+ ],
+ "mic-speaker-webcam-test": [
+  "mic test",
+  "microphone test",
+  "speaker test",
+  "left right test",
+  "webcam test",
+  "camera test"
  ],
  "mime-type-lookup": [
   "mime type",
@@ -3658,6 +3898,14 @@
   "percentile from z",
   "standard score",
   "normal cdf"
+ ],
+ "normalize-audio": [
+  "normalize volume",
+  "loudness",
+  "lufs",
+  "even out volume",
+  "podcast loudness",
+  "same volume all songs"
  ],
  "nps-calculator": [
   "nps",
@@ -4271,6 +4519,13 @@
   "multiple photos on one page",
   "wallet size prints"
  ],
+ "photo-slideshow-maker": [
+  "slideshow",
+  "photos to video",
+  "picture video with music",
+  "memories video",
+  "birthday slideshow"
+ ],
  "photo-to-pencil-sketch": [
   "pencil sketch",
   "photo to drawing",
@@ -4284,6 +4539,14 @@
   "4 digit",
   "6 digit",
   "passcode"
+ ],
+ "pitch-shifter": [
+  "change key",
+  "transpose song",
+  "pitch up",
+  "pitch down",
+  "semitones",
+  "karaoke key"
  ],
  "pivot-table": [
   "pivot table",
@@ -4755,6 +5018,13 @@
   "humanize date",
   "from now"
  ],
+ "remove-audio-from-video": [
+  "mute video",
+  "remove sound",
+  "silent video",
+  "delete audio track",
+  "no audio"
+ ],
  "remove-duplicate-lines": [
   "remove duplicates",
   "dedupe",
@@ -4809,6 +5079,13 @@
   "pdf watermark remover",
   "take off draft stamp",
   "erase confidential stamp pdf"
+ ],
+ "remove-silence": [
+  "remove silence",
+  "cut pauses",
+  "trim dead air",
+  "tighten podcast",
+  "skip silence"
  ],
  "remove-solid-background": [
   "remove background",
@@ -4879,6 +5156,13 @@
   "scale pdf to a4",
   "pdf paper size"
  ],
+ "resize-video": [
+  "resize video",
+  "change resolution",
+  "1080p to 720p",
+  "smaller video",
+  "downscale video"
+ ],
  "resolution-calculator": [
   "resolution calculator",
   "aspect ratio calculator",
@@ -4918,6 +5202,13 @@
   "units times price",
   "returns and discounts"
  ],
+ "reverse-audio": [
+  "play backwards",
+  "reverse song",
+  "backmasking",
+  "reverse sound effect",
+  "backwards audio"
+ ],
  "reverse-lines": [
   "reverse lines",
   "flip order",
@@ -4931,6 +5222,13 @@
   "last page first",
   "backwards pdf",
   "invert page order"
+ ],
+ "reverse-video": [
+  "reverse video",
+  "play backwards",
+  "rewind effect",
+  "backwards clip",
+  "boomerang"
  ],
  "rhyme-finder": [
   "rhymes with",
@@ -4947,6 +5245,13 @@
   "ring size mm",
   "ring diameter",
   "eu ring size"
+ ],
+ "ringtone-maker": [
+  "make ringtone",
+  "song to ringtone",
+  "notification sound",
+  "iphone m4r",
+  "custom ringtone"
  ],
  "roas-calculator": [
   "roas calculator",
@@ -4993,6 +5298,13 @@
   "batch rotate and crop",
   "fix photo orientation",
   "crop many photos"
+ ],
+ "rotate-flip-video": [
+  "rotate video",
+  "video sideways",
+  "flip video",
+  "mirror video",
+  "turn video 90"
  ],
  "rotate-pages": [
   "rotate pdf",
@@ -5110,6 +5422,13 @@
   "engineering notation",
   "powers of ten",
   "convert to decimal"
+ ],
+ "screen-recorder": [
+  "screen recorder",
+  "record screen",
+  "screen capture video",
+  "record gameplay",
+  "tutorial recording"
  ],
  "screenshot-annotator-arrows-numbered-steps": [
   "annotate screenshot",
@@ -5375,6 +5694,13 @@
   "natural sort",
   "order"
  ],
+ "sound-level-meter-db": [
+  "decibel meter",
+  "noise level",
+  "db meter",
+  "how loud",
+  "sound meter"
+ ],
  "spacing-calculator": [
   "spacing scale",
   "8pt grid",
@@ -5436,6 +5762,13 @@
   "split pdf by size",
   "pdf too big for email",
   "split pdf mb"
+ ],
+ "split-video": [
+  "split video",
+  "cut into parts",
+  "whatsapp status 30 seconds",
+  "divide video",
+  "chop video"
  ],
  "sprite-sheet-generator": [
   "sprite sheet",
@@ -5564,6 +5897,13 @@
   "step length",
   "walking calories"
  ],
+ "stereo-mono": [
+  "stereo to mono",
+  "mono to stereo",
+  "left channel only",
+  "swap channels",
+  "one earbud"
+ ],
  "stitch-images-side-by-side": [
   "images side by side",
   "before and after photo",
@@ -5635,6 +5975,13 @@
   "vlsm",
   "cidr split",
   "subnet planner"
+ ],
+ "subtitle-editor-srt-vtt": [
+  "subtitle editor",
+  "edit srt",
+  "make subtitles",
+  "caption editor",
+  "vtt editor"
  ],
  "subtitle-time-shifter": [
   "subtitle delay",
@@ -6019,6 +6366,13 @@
   "missing side",
   "missing angle"
  ],
+ "trim-video": [
+  "cut video",
+  "trim mp4",
+  "shorten video",
+  "clip video",
+  "video cutter"
+ ],
  "trim-whitespace": [
   "trim",
   "whitespace",
@@ -6274,6 +6628,79 @@
   "angle between vectors",
   "vector projection"
  ],
+ "video-color-and-brightness": [
+  "brighten video",
+  "dark video fix",
+  "video contrast",
+  "saturation",
+  "color correct video",
+  "warm video"
+ ],
+ "video-converter-webm-mp4": [
+  "webm to mp4",
+  "mp4 to webm",
+  "mkv to mp4",
+  "mov to mp4",
+  "convert video format"
+ ],
+ "video-frame-extractor": [
+  "extract frames",
+  "video to images",
+  "save frame",
+  "frames to jpg",
+  "screenshot video"
+ ],
+ "video-metadata": [
+  "video info",
+  "resolution",
+  "frame rate",
+  "codec",
+  "video details",
+  "when was it recorded"
+ ],
+ "video-thumbnail-maker": [
+  "video thumbnail",
+  "youtube thumbnail",
+  "grab frame",
+  "cover image from video",
+  "poster frame"
+ ],
+ "video-thumbnails": [
+  "contact sheet",
+  "video preview grid",
+  "thumbnail sheet",
+  "storyboard",
+  "scenes overview"
+ ],
+ "video-to-gif": [
+  "video to gif",
+  "make gif",
+  "mp4 to gif",
+  "gif maker",
+  "animated gif from video"
+ ],
+ "video-to-mp3": [
+  "mp4 to mp3",
+  "video to audio",
+  "convert video to mp3",
+  "music from video",
+  "whatsapp video to mp3"
+ ],
+ "video-to-vertical-9-16": [
+  "reels",
+  "shorts",
+  "tiktok format",
+  "landscape to portrait",
+  "9:16 video",
+  "vertical video"
+ ],
+ "video-watermark": [
+  "watermark video",
+  "logo on video",
+  "brand video",
+  "copyright text video",
+  "channel name overlay"
+ ],
  "viewport-unit-calculator": [
   "vw to px",
   "px to vw",
@@ -6287,6 +6714,20 @@
   "dark corners",
   "fade edges",
   "photo vignette"
+ ],
+ "vocal-remover-karaoke": [
+  "remove vocals",
+  "karaoke track",
+  "instrumental",
+  "minus one",
+  "sing along"
+ ],
+ "voice-recorder": [
+  "voice recorder",
+  "record audio",
+  "voice memo",
+  "dictaphone",
+  "record lecture"
  ],
  "volume-converter": [
   "volume converter",
@@ -6320,6 +6761,13 @@
   "overhead tank",
   "sump capacity"
  ],
+ "waveform-viewer": [
+  "waveform",
+  "audio wave image",
+  "sound wave picture",
+  "see audio",
+  "podcast waveform"
+ ],
  "web-app-manifest-generator": [
   "manifest.json",
   "pwa",
@@ -6333,6 +6781,13 @@
   "take a picture with webcam",
   "selfie camera",
   "camera with timer"
+ ],
+ "webcam-recorder": [
+  "record video",
+  "webcam recorder",
+  "selfie video",
+  "camera recorder",
+  "video message"
  ],
  "webp-to-jpg": [
   "webp to jpg",
