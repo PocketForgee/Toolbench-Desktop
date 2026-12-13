@@ -467,6 +467,15 @@ fn inline_md(s: &str) -> String {
                 let after = j < c.len() && !c[j].is_whitespace();
                 if !before && !after || c[i] == '_' && before && after {
                     out.extend(&c[i..j]);
+                } else if c[i] == '*' || c[i] == '_' {
+                    // * italic, ** bold, *** both: switches the PDF writer reads inside text.
+                    let n = j - i;
+                    if n >= 2 {
+                        out.push(crate::doc::BOLD);
+                    }
+                    if n != 2 {
+                        out.push(crate::doc::ITALIC);
+                    }
                 }
                 i = j;
             }
@@ -959,9 +968,11 @@ fn rels(z: &mut zip::ZipArchive<std::io::Cursor<&[u8]>>, part: &str) -> HashMap<
 
 // ---------- EPUB ----------
 
-fn epub(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
-    let mut z = open_zip(bytes, "EPUB")?;
-    let container = zip_text(&mut z, "META-INF/container.xml").ok_or_else(|| {
+type Zip<'a> = zip::ZipArchive<std::io::Cursor<&'a [u8]>>;
+
+/// An EPUB's title and its chapter files in reading order.
+fn epub_spine(z: &mut Zip) -> Result<(String, Vec<String>), Error> {
+    let container = zip_text(z, "META-INF/container.xml").ok_or_else(|| {
         Error::User("This EPUB has no table of contents file, so it can't be read.".into())
     })?;
     let opf_path = tokens(&container)
@@ -973,7 +984,7 @@ fn epub(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
             _ => None,
         })
         .ok_or_else(|| Error::User("This EPUB doesn't say where its chapters are.".into()))?;
-    let opf = zip_text(&mut z, &opf_path)
+    let opf = zip_text(z, &opf_path)
         .ok_or_else(|| Error::User("This EPUB's chapter list is missing.".into()))?;
     let mut items = HashMap::new();
     let mut spine = Vec::new();
@@ -999,13 +1010,20 @@ fn epub(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
             _ => {}
         }
     }
-    if spine.is_empty() {
+    let paths: Vec<String> = spine
+        .iter()
+        .filter_map(|id| items.get(id).cloned())
+        .collect();
+    if paths.is_empty() {
         return user("This EPUB has no chapters.");
     }
-    for id in spine {
-        let Some(path) = items.get(&id).cloned() else {
-            continue;
-        };
+    Ok((squash_ws(&title).trim().to_string(), paths))
+}
+
+fn epub(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
+    let mut z = open_zip(bytes, "EPUB")?;
+    let (title, paths) = epub_spine(&mut z)?;
+    for path in paths {
         let Some(page) = zip_text(&mut z, &path) else {
             continue;
         };
@@ -1013,7 +1031,191 @@ fn epub(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
         let mut fetch = |src: &str| zip_read(&mut z, &join(&path, src));
         html(b, &page, &mut fetch);
     }
-    Ok(squash_ws(&title).trim().to_string())
+    Ok(title)
+}
+
+// ---------- EPUB to read ----------
+
+/// Tags a chapter keeps, with nothing else: no scripts, styles, links, forms or outside pictures.
+const KEEP: [&str; 30] = [
+    "p",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "em",
+    "i",
+    "strong",
+    "b",
+    "u",
+    "s",
+    "sub",
+    "sup",
+    "small",
+    "ul",
+    "ol",
+    "li",
+    "blockquote",
+    "pre",
+    "code",
+    "table",
+    "thead",
+    "tbody",
+    "tr",
+    "td",
+    "th",
+    "figcaption",
+    "dl",
+];
+/// Pictures a book carries inline, at most this many bytes in all (the rest show their description).
+const BOOK_PICTURES: usize = 40 << 20;
+
+fn esc_html(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+fn picture_mime(path: &str) -> Option<&'static str> {
+    let ext = path.rsplit('.').next()?.to_ascii_lowercase();
+    Some(match ext.as_str() {
+        "jpg" | "jpeg" => "image/jpeg",
+        "png" => "image/png",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "svg" => "image/svg+xml",
+        _ => return None,
+    })
+}
+
+/// Reads a picture a chapter names: its bytes and type.
+type BookFetch<'a> = dyn FnMut(&str) -> Option<(Vec<u8>, &'static str)> + 'a;
+
+/// One chapter as clean HTML from the allow-list above, with its pictures inlined; and its title.
+fn clean_chapter(page: &str, fetch: &mut BookFetch) -> (String, String) {
+    let mut out = String::new();
+    let mut head = String::new();
+    let mut in_head = 0usize;
+    let mut heading: Option<String> = None;
+    let mut title = String::new();
+    for t in tokens(page) {
+        match t {
+            Tok::Open(n, _, false) if local(&n) == "head" => in_head += 1,
+            Tok::Close(n) if local(&n) == "head" => in_head = in_head.saturating_sub(1),
+            _ if in_head > 0 => {
+                if let Tok::Text(s) = t {
+                    head.push_str(&s);
+                }
+            }
+            Tok::Open(n, a, selfc) => {
+                let n = local(&n).to_string();
+                match n.as_str() {
+                    "br" => out.push_str("<br>"),
+                    "hr" => out.push_str("<hr>"),
+                    "img" | "image" => {
+                        let src = attr(&a, "src")
+                            .or_else(|| attr(&a, "xlink:href"))
+                            .or_else(|| attr(&a, "href"));
+                        let alt = attr(&a, "alt").unwrap_or("");
+                        match src.and_then(&mut *fetch) {
+                            Some((bytes, mime)) => {
+                                let data = base64::engine::general_purpose::STANDARD.encode(&bytes);
+                                out.push_str(&format!(
+                                    "<img src=\"data:{mime};base64,{data}\" alt=\"{}\">",
+                                    esc_html(alt)
+                                ));
+                            }
+                            None if !alt.is_empty() => out.push_str(&format!(
+                                "<span class=\"alt\">[{}]</span>",
+                                esc_html(alt)
+                            )),
+                            None => {}
+                        }
+                    }
+                    "td" | "th" if !selfc => {
+                        out.push('<');
+                        out.push_str(&n);
+                        for k in ["colspan", "rowspan"] {
+                            if let Some(v) =
+                                attr(&a, k).filter(|v| v.chars().all(|c| c.is_ascii_digit()))
+                            {
+                                out.push_str(&format!(" {k}=\"{v}\""));
+                            }
+                        }
+                        out.push('>');
+                    }
+                    _ if KEEP.contains(&n.as_str()) && !selfc => {
+                        if n.len() == 2
+                            && n.starts_with('h')
+                            && title.is_empty()
+                            && heading.is_none()
+                        {
+                            heading = Some(String::new());
+                        }
+                        out.push_str(&format!("<{n}>"));
+                    }
+                    "div" | "section" | "article" | "aside" | "figure" if !selfc => out.push('\n'),
+                    _ => {}
+                }
+            }
+            Tok::Close(n) => {
+                let n = local(&n);
+                if KEEP.contains(&n) {
+                    if n.len() == 2
+                        && n.starts_with('h')
+                        && let Some(h) = heading.take()
+                    {
+                        title = squash_ws(&h).trim().to_string();
+                    }
+                    out.push_str(&format!("</{n}>"));
+                }
+            }
+            Tok::Text(s) => {
+                if let Some(h) = heading.as_mut() {
+                    h.push_str(&s);
+                }
+                out.push_str(&esc_html(&s));
+            }
+        }
+    }
+    if title.is_empty() {
+        title = squash_ws(&head).trim().to_string();
+    }
+    (title, out)
+}
+
+/// An EPUB as JSON for the reader: {"title", "chapters": [{"title", "html"}]}.
+pub fn book(bytes: &[u8]) -> Result<String, Error> {
+    let mut z = open_zip(bytes, "EPUB")?;
+    let (title, paths) = epub_spine(&mut z)?;
+    let mut left = BOOK_PICTURES;
+    let mut chapters = Vec::new();
+    for path in paths {
+        let Some(page) = zip_text(&mut z, &path) else {
+            continue;
+        };
+        let mut fetch = |src: &str| {
+            let p = join(&path, src);
+            let mime = picture_mime(&p)?;
+            let b = zip_read(&mut z, &p)?;
+            (b.len() <= left).then(|| {
+                left -= b.len();
+                (b, mime)
+            })
+        };
+        let (t, html) = clean_chapter(&page, &mut fetch);
+        if html.trim().is_empty() {
+            continue;
+        }
+        chapters.push(serde_json::json!({ "title": t, "html": html }));
+    }
+    if chapters.is_empty() {
+        return user("This EPUB has no text to read.");
+    }
+    Ok(serde_json::json!({ "title": title, "chapters": chapters }).to_string())
 }
 
 // ---------- Word ----------
@@ -1615,6 +1817,12 @@ fn decode_text(b: &[u8]) -> String {
 }
 
 pub fn each(op: &Op, name: &str, b: &[u8]) -> Result<Out, Error> {
+    if let Op::Book = op {
+        return Ok(Out {
+            files: vec![],
+            text: Some(book(b)?),
+        });
+    }
     let Op::ToPdf {
         from,
         page,
@@ -1749,7 +1957,7 @@ mod tests {
             texts(&b),
             [
                 "Title",
-                "Some bold and a link text wrapped.",
+                "Some \u{E001}bold\u{E001} and a link text wrapped.",
                 "•",
                 "one",
                 "•",

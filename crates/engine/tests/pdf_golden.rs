@@ -1382,3 +1382,63 @@ fn base64_of(b: &[u8]) -> String {
     use base64::Engine as _;
     base64::engine::general_purpose::STANDARD.encode(b)
 }
+
+#[test]
+fn epub_reads_as_clean_chapters() {
+    let b = std::fs::read(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/docs/book.epub"),
+    )
+    .unwrap();
+    let out = each(&op(serde_json::json!({"op": "book"})), "book.epub", &b).unwrap();
+    assert!(out.files.is_empty());
+    let v: serde_json::Value = serde_json::from_str(out.text.as_deref().unwrap()).unwrap();
+    assert_eq!(v["title"], "The Small Book");
+    let ch = v["chapters"].as_array().unwrap();
+    // The linear="no" extra is left out; chapters keep their order and titles.
+    let titles: Vec<_> = ch.iter().map(|c| c["title"].as_str().unwrap()).collect();
+    assert_eq!(titles, ["Chapter One", "Chapter Two"]);
+    let one = ch[0]["html"].as_str().unwrap();
+    assert!(one.contains("<p>It was a quiet morning.</p>"), "{one}");
+    assert!(
+        one.contains("<img src=\"data:image/jpeg;base64,/9j/"),
+        "picture inlined"
+    );
+    let two = ch[1]["html"].as_str().unwrap();
+    assert!(two.contains("The end came soon after."), "{two}");
+    assert!(two.contains("<td colspan=\"2\">Wide</td>"), "{two}");
+    for bad in ["script", "steal", "onclick", "href", "style"] {
+        assert!(!two.contains(bad), "{bad} left in: {two}");
+    }
+    assert!(
+        each(
+            &op(serde_json::json!({"op": "book"})),
+            "x.epub",
+            b"not a zip"
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn greek_cyrillic_and_maths_read_back() {
+    // The PDF font carries Greek, Cyrillic, Vietnamese and the common maths signs, not only Latin.
+    let words = "Ωμέγα αβγ Жук привет Tiếng Việt x² ≤ y ≠ ∞ √2 ∑ → ∂";
+    let pdf = one(
+        &op(serde_json::json!({"op": "toPdf", "from": "txt"})),
+        "w.txt",
+        words.as_bytes(),
+    );
+    let t = reopen(&pdf, 1, "maths").join(" ");
+    for w in words.split(' ') {
+        assert!(t.contains(w), "{w} missing from {t}");
+    }
+    let marked = one(
+        &op(
+            serde_json::json!({"op": "stamp", "marks": [{"text": "Черновик Σχέδιο", "at": "c", "size": 30}]}),
+        ),
+        "one-page.pdf",
+        &read("one-page.pdf"),
+    );
+    let t = reopen(&marked, 1, "stamp").join(" ");
+    assert!(t.contains("Черновик") && t.contains("Σχέδιο"), "{t}");
+}

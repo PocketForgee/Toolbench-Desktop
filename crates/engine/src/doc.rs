@@ -376,6 +376,24 @@ impl Face {
     }
 }
 
+/// Inside text, U+E001 switches bold on or off and U+E002 italic (drawn as the upright face slanted).
+pub const BOLD: char = '\u{E001}';
+pub const ITALIC: char = '\u{E002}';
+
+/// Text cut where its style switches: (bold, italic, text), starting from `bold` and upright.
+fn runs(s: &str, bold: bool) -> Vec<(bool, bool, String)> {
+    let mut out = vec![(bold, false, String::new())];
+    for c in s.chars() {
+        let (b, i) = out.last().map(|r| (r.0, r.1)).unwrap_or((bold, false));
+        match c {
+            BOLD => out.push((!b, i, String::new())),
+            ITALIC => out.push((b, !i, String::new())),
+            _ => out.last_mut().unwrap().2.push(c),
+        }
+    }
+    out
+}
+
 pub(crate) fn faces() -> Result<&'static [Face; 2], Error> {
     static F: OnceLock<Result<[Face; 2], String>> = OnceLock::new();
     F.get_or_init(|| {
@@ -641,9 +659,39 @@ impl<'a> Ctx<'a> {
         self.pages.last_mut().expect("a page")
     }
 
+    /// Width of text that may switch bold and italic on and off inside it.
+    fn mixed_width(&self, s: &str, size: f32, bold: bool) -> f32 {
+        runs(s, bold)
+            .iter()
+            .map(|(b, _, t)| self.faces[*b as usize].width(t, size))
+            .sum()
+    }
+
+    /// Lines no wider than `width`. Each line starts with the style switches still on from the line before, so
+    /// it can be drawn on its own.
     fn wrap(&self, text: &str, size: f32, bold: bool, width: f32) -> Vec<String> {
-        let f = &self.faces[bold as usize];
         let mut lines = Vec::new();
+        // Switches on at the start of the current line.
+        let mut pre = String::new();
+        let push = |lines: &mut Vec<String>, pre: &mut String, line: String| {
+            let full = format!("{pre}{line}");
+            let (mut b, mut i) = (false, false);
+            for c in full.chars() {
+                match c {
+                    BOLD => b = !b,
+                    ITALIC => i = !i,
+                    _ => {}
+                }
+            }
+            pre.clear();
+            if b {
+                pre.push(BOLD);
+            }
+            if i {
+                pre.push(ITALIC);
+            }
+            lines.push(full);
+        };
         for para in text.replace('\r', "").replace('\t', "    ").split('\n') {
             let mut line = String::new();
             for word in para.split(' ') {
@@ -652,24 +700,26 @@ impl<'a> Ctx<'a> {
                 } else {
                     format!("{line} {word}")
                 };
-                if f.width(&cand, size) <= width {
+                if self.mixed_width(&format!("{pre}{cand}"), size, bold) <= width {
                     line = cand;
                     continue;
                 }
                 if !line.is_empty() {
-                    lines.push(std::mem::take(&mut line));
+                    push(&mut lines, &mut pre, std::mem::take(&mut line));
                 }
                 // A word wider than the column breaks between letters.
                 for ch in word.chars() {
                     line.push(ch);
-                    if f.width(&line, size) > width && line.chars().count() > 1 {
+                    if self.mixed_width(&format!("{pre}{line}"), size, bold) > width
+                        && line.chars().count() > 1
+                    {
                         line.pop();
-                        lines.push(std::mem::take(&mut line));
+                        push(&mut lines, &mut pre, std::mem::take(&mut line));
                         line.push(ch);
                     }
                 }
             }
-            lines.push(line);
+            push(&mut lines, &mut pre, line);
         }
         lines
     }
@@ -679,25 +729,38 @@ impl<'a> Ctx<'a> {
         if s.is_empty() {
             return;
         }
-        let k = bold as usize;
-        let f = &self.faces[k];
-        let mut hex = String::with_capacity(s.len() * 4);
-        for c in s.chars() {
-            let g = f.gid(c);
-            self.used[k].entry(g).or_insert(c);
-            let _ = write!(hex, "{g:04X}");
-        }
-        let base = self.ph - (y + size * 0.055 + size * f.ascent / f.upem);
+        let f0 = &self.faces[bold as usize];
+        let base = self.ph - (y + size * 0.055 + size * f0.ascent / f0.upem);
         let (r, g, b) = color;
-        let _ = writeln!(
-            self.ops(),
-            "BT /F{} {size:.2} Tf {r:.3} {g:.3} {b:.3} rg {x:.2} {base:.2} Td <{hex}> Tj ET",
-            k + 1
-        );
+        let mut out = format!("BT {r:.3} {g:.3} {b:.3} rg");
+        let mut cx = x;
+        for (bd, it, t) in runs(s, bold) {
+            if t.is_empty() {
+                continue;
+            }
+            let k = bd as usize;
+            let f = &self.faces[k];
+            let mut hex = String::with_capacity(t.len() * 4);
+            for c in t.chars() {
+                let g = f.gid(c);
+                self.used[k].entry(g).or_insert(c);
+                let _ = write!(hex, "{g:04X}");
+            }
+            // Italic is the upright face slanted about 12 degrees.
+            let skew = if it { 0.21 } else { 0.0 };
+            let _ = write!(
+                out,
+                " /F{} {size:.2} Tf 1 0 {skew} 1 {cx:.2} {base:.2} Tm <{hex}> Tj",
+                k + 1
+            );
+            cx += f.width(&t, size);
+        }
+        out.push_str(" ET");
+        let _ = writeln!(self.ops(), "{out}");
     }
 
     fn aligned_x(&self, s: &str, size: f32, bold: bool, x: f32, w: f32, align: &str) -> f32 {
-        let tw = self.faces[bold as usize].width(s, size);
+        let tw = self.mixed_width(s, size, bold);
         match align {
             "right" => x + w - tw,
             "center" => x + (w - tw) / 2.0,

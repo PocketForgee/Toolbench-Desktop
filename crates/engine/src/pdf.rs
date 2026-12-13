@@ -299,6 +299,8 @@ pub enum Op {
         #[serde(default)]
         keep_form: bool,
     },
+    /// An EPUB as clean chapter HTML for the reader (text only, no file).
+    Book,
     /// A document (text, Markdown, HTML, EPUB, Word, PowerPoint, Excel) laid out as a PDF; `from` empty picks by file type.
     ToPdf {
         #[serde(default)]
@@ -2166,7 +2168,7 @@ pub fn each(op: &Op, name: &str, b: &[u8]) -> Result<Out, Error> {
         op if op.exports() => crate::pdfx::each(op, name, b),
         op if op.converts() => crate::pdfc::each(op, name, b),
         op if op.marks() => crate::pdfm::each(op, name, b),
-        Op::ToPdf { .. } => crate::pdfin::each(op, name, b),
+        Op::ToPdf { .. } | Op::Book => crate::pdfin::each(op, name, b),
         Op::Describe
         | Op::Find { .. }
         | Op::Fill { .. }

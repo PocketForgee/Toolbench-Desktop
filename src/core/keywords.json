@@ -1395,6 +1395,13 @@
   "employee provident fund",
   "pf balance"
  ],
+ "epub-reader": [
+  "epub reader",
+  "read epub offline",
+  "ebook reader",
+  "open epub file",
+  "read ebook on phone"
+ ],
  "epub-to-pdf": [
   "epub to pdf",
   "ebook to pdf",
@@ -2707,6 +2714,13 @@
   "macbook style mockup",
   "screenshot in laptop"
  ],
+ "latex-editor": [
+  "latex editor offline",
+  "write latex on phone",
+  "latex to pdf",
+  "tex document",
+  "math homework pdf"
+ ],
  "led-resistor-calculator": [
   "led resistor",
   "current limiting resistor",
@@ -3304,6 +3318,13 @@
   "order slip",
   "dispatch note"
  ],
+ "page-organizer": [
+  "reorder pdf pages",
+  "rotate pdf pages",
+  "delete pdf pages",
+  "duplicate pdf page",
+  "add blank page to pdf"
+ ],
  "paint-calculator": [
   "paint calculator",
   "how much paint",
@@ -3419,6 +3440,13 @@
   "polka dot background",
   "geometric pattern"
  ],
+ "pdf-annotator": [
+  "annotate pdf",
+  "highlight pdf",
+  "comment on pdf",
+  "sticky note pdf",
+  "underline pdf text"
+ ],
  "pdf-attachment-extractor": [
   "pdf attachments",
   "extract files from pdf",
@@ -3461,12 +3489,33 @@
   "white text on black pdf",
   "dark pdf reader"
  ],
+ "pdf-editor": [
+  "edit pdf",
+  "add text to pdf",
+  "white out pdf",
+  "insert image into pdf",
+  "draw on pdf"
+ ],
  "pdf-font-inspector": [
   "pdf fonts",
   "fonts used in pdf",
   "embedded fonts check",
   "pdf missing fonts",
   "font list pdf"
+ ],
+ "pdf-form-builder": [
+  "create fillable pdf",
+  "add form fields to pdf",
+  "make pdf form",
+  "add checkbox to pdf",
+  "pdf text field"
+ ],
+ "pdf-form-filler": [
+  "fill pdf form",
+  "fill in pdf",
+  "pdf form fields",
+  "complete pdf application",
+  "flatten pdf form"
  ],
  "pdf-header-and-footer": [
   "pdf header and footer",
@@ -3489,6 +3538,13 @@
   "check pdf links",
   "pdf url finder"
  ],
+ "pdf-mail-merge-csv-pdfs": [
+  "pdf mail merge",
+  "fill pdf form from csv",
+  "bulk fill pdf forms",
+  "csv to pdf certificates",
+  "one pdf per row"
+ ],
  "pdf-metadata": [
   "pdf metadata",
   "edit pdf title",
@@ -3510,6 +3566,13 @@
   "pdf dimensions mm",
   "check pdf paper size"
  ],
+ "pdf-presentation-mode": [
+  "present pdf full screen",
+  "pdf slideshow",
+  "pdf presenter",
+  "use pdf as slides",
+  "clicker pdf"
+ ],
  "pdf-screenshot": [
   "pdf screenshot",
   "capture pdf page",
@@ -3530,6 +3593,13 @@
   "inspect pdf internals",
   "pdf xref",
   "pdf debugger"
+ ],
+ "pdf-studio": [
+  "combine pages from several pdfs",
+  "pdf workspace",
+  "rearrange pages across pdfs",
+  "extract pages from pdfs",
+  "pdf page studio"
  ],
  "pdf-table-to-csv": [
   "pdf table to csv",
@@ -3614,6 +3684,13 @@
   "is pdf linearized",
   "pdf compatibility",
   "pdf standard checker"
+ ],
+ "pdf-viewer": [
+  "open pdf",
+  "read pdf offline",
+  "pdf reader",
+  "search inside pdf",
+  "pdf night mode"
  ],
  "pdf-word-counter": [
   "pdf word count",
@@ -4632,6 +4709,13 @@
   "pick random",
   "draw names",
   "raffle"
+ ],
+ "sign-pdf": [
+  "sign pdf",
+  "add signature to pdf",
+  "e-sign pdf offline",
+  "draw signature",
+  "type signature pdf"
  ],
  "signature-extractor": [
   "signature extractor",
