@@ -714,3 +714,12 @@ One entry per working session, newest at the bottom: what was built, what was de
   - The shell now lists the tools for the platform it runs on (`PLATFORM` in `src/core/catalog.ts`), so the Windows app shows these 9.
   - Checked by clippy on the Windows target and one engine test; not run in a real Windows window yet.
 - **Final APK:** `out/ToolKit-1.0.0-final-arm64-release-testsigned.apk`, 26,217,141 bytes, signed with the debug key, verified and 16 KB aligned. Permissions are unchanged. The AAB is 26,976,229 bytes (unsigned).
+
+## 2026-12-14 · Fix: video tools failed on files from shared storage
+- **Symptom (user's phone):** "Not a media file this can read. /proc/self/fd/158: Permission denied".
+- **Cause:** FFmpeg runs as a child process and reopened the picked file as `/proc/self/fd/N`. For files in shared storage, Android resolves that link to the real path, and the app has no permission to open it. It holds only the descriptor the picker granted.
+- **Fix:**
+  - FFmpeg is rebuilt with its `fd` protocol (`--enable-protocol=file,pipe,fd`).
+  - Jobs name a descriptor input `fd:N`, and `engine::media::fd_args` turns it into `-fd N -i fd:`.
+  - Each child starts by seeking the shared descriptor back to 0, because a probe moves the read position.
+- **RAR:** the extractor had the same reopen. It now checks that the reopen works and otherwise copies the archive to cache first.

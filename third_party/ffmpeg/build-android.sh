@@ -95,7 +95,7 @@ ffmpeg() { # LGPL 2.1+. Shared libraries plus the ffmpeg and ffprobe programs, p
     --disable-everything --enable-jni --enable-mediacodec --enable-libmp3lame --enable-libopus --enable-libvpx --enable-libdav1d \
     --enable-zlib \
     --enable-demuxer=$demux --enable-decoder=$dec --enable-encoder=$enc --enable-muxer=$mux --enable-parser=$parse \
-    --enable-filter=$filt --enable-bsfs --enable-protocol=file,pipe
+    --enable-filter=$filt --enable-bsfs --enable-protocol=file,pipe,fd
   # Dependency files would hold C:/ paths that MSYS make reads as rules; a one-shot build doesn't need them.
   sed -i 's/^\(CC\|CXX\|AS\)_DEPFLAGS=.*/\1_DEPFLAGS=/' ffbuild/config.mak
   make -j8 && make install

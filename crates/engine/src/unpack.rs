@@ -514,13 +514,14 @@ pub fn extract(
     Ok(out)
 }
 
-/// unrar opens archives by path. A regular file's descriptor has one under /proc; anything else is copied to `copy`.
+/// unrar opens archives by path. A regular file's descriptor has one under /proc when it can be reopened there
+/// (not for shared storage, where Android denies it); anything else is copied to `copy`.
 fn rar_source(f: &mut File, copy: &Path) -> Result<(PathBuf, bool), Error> {
     #[cfg(any(target_os = "linux", target_os = "android"))]
     if f.metadata().is_ok_and(|m| m.is_file()) {
         use std::os::fd::AsRawFd;
         let p = PathBuf::from(format!("/proc/self/fd/{}", f.as_raw_fd()));
-        if p.exists() {
+        if File::open(&p).is_ok() {
             return Ok((p, false));
         }
     }

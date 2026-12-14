@@ -80,12 +80,14 @@ fn command(ff: &Ff, prog: &Path, keep_fds: &[i32]) -> Command {
         // SAFETY: only fcntl between fork and exec, which is async-signal-safe.
         unsafe {
             c.pre_exec(move || {
-                // The picked files' descriptors pass to FFmpeg, which opens them as /proc/self/fd/N.
+                // The picked files' descriptors pass to FFmpeg (its fd protocol, see `fd_args`). They share the
+                // read position with earlier runs (a probe), so each child starts from the top.
                 for &fd in &fds {
                     let flags = libc::fcntl(fd, libc::F_GETFD);
                     if flags >= 0 {
                         libc::fcntl(fd, libc::F_SETFD, flags & !libc::FD_CLOEXEC);
                     }
+                    libc::lseek(fd, 0, libc::SEEK_SET);
                 }
                 Ok(())
             });
@@ -96,12 +98,33 @@ fn command(ff: &Ff, prog: &Path, keep_fds: &[i32]) -> Command {
     c
 }
 
-/// The input as FFmpeg should name it: a descriptor kept open for the child, or a path.
+/// The input as the job names it: "fd:N" for a descriptor kept open for the child (see `fd_args`), or a path.
 pub fn input_name(fd: Option<i32>, path: &Path) -> String {
     match fd {
-        Some(fd) => format!("/proc/self/fd/{fd}"),
+        Some(fd) => format!("fd:{fd}"),
         None => path.to_string_lossy().into_owned(),
     }
+}
+
+/// "fd:N" becomes FFmpeg's "-fd N … fd:", which reads the descriptor itself. Reopening it as /proc/self/fd/N
+/// fails for files in shared storage: Android resolves that to the real path, which the app may not open
+/// ("Permission denied"). The number goes before a preceding "-i", as the protocol takes it only as an option.
+pub fn fd_args(args: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::with_capacity(args.len() + 4);
+    for a in args {
+        match a
+            .strip_prefix("fd:")
+            .filter(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+        {
+            Some(n) => {
+                let at = out.len() - usize::from(out.last().is_some_and(|x| x == "-i"));
+                out.splice(at..at, ["-fd".to_string(), n.to_string()]);
+                out.push("fd:".into());
+            }
+            None => out.push(a.clone()),
+        }
+    }
+    out
 }
 
 /// `ffprobe` as JSON: format and streams.
@@ -115,8 +138,8 @@ pub fn probe(ff: &Ff, input: &str, keep_fds: &[i32]) -> Result<serde_json::Value
             "-show_format",
             "-show_streams",
             "-show_chapters",
-            input,
         ])
+        .args(fd_args(&[input.to_string()]))
         .output()
         .map_err(|e| Error::Engine(format!("ffprobe didn't start: {e}")))?;
     if !out.status.success() {
@@ -165,7 +188,7 @@ pub fn run(
             "-progress",
             "pipe:1",
         ])
-        .args(args)
+        .args(fd_args(args))
         .spawn()
         .map_err(|e| Error::Engine(format!("ffmpeg didn't start: {e}")))?;
     let out_us = Arc::new(AtomicU64::new(0));
@@ -239,6 +262,26 @@ fn friendly(log: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn descriptors_use_the_fd_protocol() {
+        let a: Vec<String> = [
+            "-ss", "5", "-i", "fd:158", "-i", "/c/x.png", "-c", "copy", "out.mp4",
+        ]
+        .map(String::from)
+        .to_vec();
+        assert_eq!(
+            fd_args(&a),
+            [
+                "-ss", "5", "-fd", "158", "-i", "fd:", "-i", "/c/x.png", "-c", "copy", "out.mp4"
+            ]
+        );
+        assert_eq!(fd_args(&["fd:7".to_string()]), ["-fd", "7", "fd:"]);
+        assert_eq!(
+            fd_args(&["fd:".to_string(), "fd:x".to_string()]),
+            ["fd:", "fd:x"]
+        );
+    }
 
     fn have_ffmpeg() -> Option<Ff> {
         let ff = locate().ok()?;
