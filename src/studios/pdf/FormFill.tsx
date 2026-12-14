@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { ActionBar } from "../../shell/frame";
 import { About, errorText, type AnyDef } from "../../templates/common";
-import { Button, Card } from "../../ui/kit";
+import { Button, Card, Select } from "../../ui/kit";
 import { openPdf, pdfJob, saveResult, type FieldInfo, type Opened } from "./core";
 import Page, { useWidth } from "./Page";
 
@@ -84,14 +84,14 @@ export default function FormFill({ def }: { def: AnyDef }) {
         return (
           <label key={f.name} className="field">
             <span>{f.name}</span>
-            <select className="input" value={v} onChange={(e) => set(f.name, e.target.value)} {...common}>
-              <option value="">—</option>
-              {choicesOf(f).map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
+            <Select
+              label={f.name}
+              value={v}
+              options={[["", "None"], ...choicesOf(f).map((o): [string, string] => [o, o])]}
+              onChange={(x) => set(f.name, x)}
+              disabled={common.disabled}
+              onFocus={common.onFocus}
+            />
           </label>
         );
       case "signature":
@@ -126,8 +126,8 @@ export default function FormFill({ def }: { def: AnyDef }) {
     : [];
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={!!doc} />
         {doc && doc.map.fields.length > 0 && (
           <Card>
             <p className="what">

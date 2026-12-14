@@ -1,5 +1,5 @@
 // The UI kit (build-plan/PHASE-02.md step 4). Class names match src/ui/ui.css, ported from the Android prototype.
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Icon } from "../design/Icon";
 import type { IconName } from "../design/icons";
@@ -478,9 +478,86 @@ export function BottomSheet({
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
     >
-      <div className="handle" />
-      <h2 id={id}>{title}</h2>
-      {children}
+      {/* The padding sits inside, so a tap on it isn't taken for a tap outside the sheet. */}
+      <div className="sheet-in">
+        <div className="handle" />
+        <h2 id={id}>{title}</h2>
+        {children}
+      </div>
     </dialog>
+  );
+}
+
+// ---------- dropdown ----------
+/**
+ * The app's dropdown: a pill that shows the choice, opening a rounded sheet of choices with a check on the
+ * current one. It stands in for every native <select>, whose Android dialog ignores the theme.
+ */
+export function Select<V extends string | number>({
+  value,
+  options,
+  onChange,
+  label,
+  placeholder = "Choose…",
+  disabled,
+  id,
+  onFocus,
+  className,
+}: {
+  value: V;
+  options: Choice<V>[];
+  onChange(v: V): void;
+  /** Names the control and titles the sheet. */
+  label: string;
+  placeholder?: string;
+  disabled?: boolean;
+  id?: string;
+  onFocus?: () => void;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  const cur = options.find(([v]) => v === value);
+  useEffect(() => {
+    if (open) list.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView({ block: "center" });
+  }, [open]);
+  return (
+    <>
+      <button
+        type="button"
+        id={id}
+        className={cx("selpill", className)}
+        aria-haspopup="dialog"
+        aria-label={`${label}: ${cur?.[1] ?? placeholder}`}
+        disabled={disabled}
+        onFocus={onFocus}
+        onClick={() => setOpen(true)}
+      >
+        <span className={cur ? undefined : "ph"}>{cur?.[1] ?? placeholder}</span>
+        <Icon name="chevdown" size={18} />
+      </button>
+      {open && (
+        <BottomSheet open onClose={() => setOpen(false)} title={label}>
+          <ul ref={list} className="picklist" role="radiogroup" aria-label={label}>
+            {options.map(([v, l]) => (
+              <li key={String(v)}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={v === value}
+                  onClick={() => {
+                    onChange(v);
+                    setOpen(false);
+                  }}
+                >
+                  <span>{l}</span>
+                  {v === value && <Icon name="check" size={20} />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </BottomSheet>
+      )}
+    </>
   );
 }

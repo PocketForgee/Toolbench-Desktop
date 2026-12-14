@@ -117,7 +117,7 @@ export default function QrScanner({ def }: { def: AnyDef }) {
   const p = found && readPayload(found.text);
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <canvas ref={canvas} hidden />
         {stream && (

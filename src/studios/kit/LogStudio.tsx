@@ -5,7 +5,7 @@ import type { LogRecord, LogSpec } from "../../core/types";
 import { ActionBar } from "../../shell/frame";
 import { About, errorText, saveText, type AnyDef } from "../../templates/common";
 import { confirmBox } from "../../ui/feedback";
-import { BottomSheet, Button, Card, Empty, Section } from "../../ui/kit";
+import { BottomSheet, Button, Card, Empty, Section, Select } from "../../ui/kit";
 import { fromLocalInput, localInput, readForm, series, toCsv } from "./log";
 
 /** Read outside render, so the add form opens at the current time. */
@@ -135,7 +135,7 @@ export default function LogStudio({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         {spec.note && <p className="what">{spec.note}</p>}
         {summary.length > 0 && (
@@ -220,14 +220,12 @@ export default function LogStudio({ def }: { def: AnyDef }) {
                 return (
                   <label key={f.key} className="lf">
                     <span>{f.label}</span>
-                    <select className="field" value={String(v)} onChange={(e) => set(e.target.value)}>
-                      <option value="">Choose…</option>
-                      {f.choices!.map(([k, l]) => (
-                        <option key={k} value={k}>
-                          {l}
-                        </option>
-                      ))}
-                    </select>
+                    <Select<string>
+                      label={f.label}
+                      value={String(v)}
+                      options={f.choices!.map(([k, l]): [string, string] => [String(k), l])}
+                      onChange={set}
+                    />
                   </label>
                 );
               return (

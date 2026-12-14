@@ -90,7 +90,7 @@ export default function Metronome({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <div style={{ textAlign: "center", padding: "8px 0" }}>
           <div className="big num">{bpm}</div>

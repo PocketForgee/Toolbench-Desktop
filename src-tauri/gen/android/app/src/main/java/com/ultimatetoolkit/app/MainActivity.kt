@@ -1,6 +1,7 @@
 package com.ultimatetoolkit.app
 
 import android.os.Bundle
+import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
@@ -20,9 +21,13 @@ class MainActivity : TauriActivity() {
     super.onCreate(savedInstanceState)
     ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { v, insets ->
       val i = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+      // Edge to edge, Android no longer shrinks the page for the keyboard: the content is padded by its height,
+      // so the page (and any sheet on it) ends above the keyboard, and the gesture bar under it needs no room.
+      val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+      findViewById<View>(android.R.id.content)?.setPadding(0, 0, 0, ime)
       val d = resources.displayMetrics.density
       top = i.top / d
-      bottom = i.bottom / d
+      bottom = if (ime > 0) 0f else i.bottom / d
       web?.evaluateJavascript("window.dispatchEvent(new Event('toolkit-insets'))", null)
       ViewCompat.onApplyWindowInsets(v, insets)
     }

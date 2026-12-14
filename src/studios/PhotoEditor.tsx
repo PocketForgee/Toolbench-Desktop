@@ -109,8 +109,8 @@ export default function PhotoEditor({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={!!file} />
         {file && (
           <>
             <Card>

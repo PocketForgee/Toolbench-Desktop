@@ -115,8 +115,8 @@ export default function FormBuild({ def }: { def: AnyDef }) {
   const n = doc?.map.pages.length ?? 0;
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 220 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={!!doc} />
         {doc && (
           <Card>
             <Chips<Kind>

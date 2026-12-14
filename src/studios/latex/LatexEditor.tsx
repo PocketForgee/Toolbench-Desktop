@@ -65,7 +65,7 @@ export default function LatexEditor({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <Card>
           <Segmented<"both" | "write" | "preview">

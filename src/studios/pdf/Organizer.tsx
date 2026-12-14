@@ -140,8 +140,8 @@ export default function Organizer({ def }: { def: AnyDef }) {
   const shown = drag ? moveItem(tiles, drag.from, drag.over) : tiles;
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 220 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={tiles.length > 0} />
         {tiles.length > 0 && (
           <Card>
             <p className="what" role="status">

@@ -118,7 +118,7 @@ export default function SubtitleEditor({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 220 }}>
+      <main className="main screen">
         <About def={def} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Button onClick={() => void openSubs()}>Open .srt / .vtt</Button>

@@ -5,7 +5,7 @@ import { saveFiles } from "../../core/files";
 import { fmtInt } from "../../core/format";
 import type { FileRef } from "../../core/types";
 import { errorText } from "../../templates/common";
-import { Button, Card } from "../../ui/kit";
+import { Button, Card, Select } from "../../ui/kit";
 import {
   cacheRef,
   firstRows,
@@ -159,32 +159,18 @@ export default function Table({ src, name }: { src: FileRef; name: string }) {
           </Button>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-          <select
-            className="input"
-            style={{ width: "auto", maxWidth: 160 }}
-            aria-label="Column"
+          <Select
+            label="Column"
             value={draft.col}
-            onChange={(e) => setDraft({ ...draft, col: Number(e.target.value) })}
-          >
-            {head.map((h, i) => (
-              <option key={i} value={i}>
-                {h || `Column ${i + 1}`}
-              </option>
-            ))}
-          </select>
-          <select
-            className="input"
-            style={{ width: "auto" }}
-            aria-label="Test"
+            options={head.map((h, i): [number, string] => [i, h || `Column ${i + 1}`])}
+            onChange={(col) => setDraft({ ...draft, col })}
+          />
+          <Select
+            label="Test"
             value={draft.op}
-            onChange={(e) => setDraft({ ...draft, op: e.target.value })}
-          >
-            {OPS.map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
+            options={OPS as [string, string][]}
+            onChange={(op) => setDraft({ ...draft, op })}
+          />
           {!draft.op.endsWith("empty") && (
             <input
               className="input"

@@ -77,7 +77,7 @@ export default function WifiTransfer({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         {err && (
           <p className="err-inline" role="alert">

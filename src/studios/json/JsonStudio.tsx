@@ -138,7 +138,7 @@ export default function JsonStudio({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <Card>
           <Segmented<"tree" | "text">

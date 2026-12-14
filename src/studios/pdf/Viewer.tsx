@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ActionBar } from "../../shell/frame";
 import { About, errorText, type AnyDef } from "../../templates/common";
-import { Button, Card } from "../../ui/kit";
+import { Button, Card, Select } from "../../ui/kit";
 import { openPdf, pdfJob, type Opened, type Rect } from "./core";
 import Page, { useWidth } from "./Page";
+import { usePinch } from "../../ui/ZoomView";
 
 type Hit = { page: number; rect: Rect };
 
@@ -30,6 +31,8 @@ export default function Viewer({
   const [current, setCurrent] = useState(1);
   const host = useRef<HTMLDivElement>(null);
   const width = useWidth(host);
+  const pages = useRef<HTMLDivElement>(null);
+  usePinch(pages, zoom, setZoom, !!doc);
 
   const open = async () => {
     setErr(null);
@@ -88,8 +91,8 @@ export default function Viewer({
   const pageW = Math.max(120, width * zoom);
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={!!doc} />
         {doc && (
           <Card>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -123,41 +126,35 @@ export default function Viewer({
               <Button onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))} aria-label="Zoom out">
                 −
               </Button>
-              <Button onClick={() => setZoom(1)}>Fit</Button>
-              <Button onClick={() => setZoom((z) => Math.min(4, z * 1.25))} aria-label="Zoom in">
+              <Button onClick={() => setZoom(1)} aria-label="Fit to width">
+                {zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}
+              </Button>
+              <Button onClick={() => setZoom((z) => Math.min(5, z * 1.25))} aria-label="Zoom in">
                 +
               </Button>
               <Button aria-pressed={dark} onClick={() => setDark(!dark)}>
                 {dark ? "Day" : "Night"}
               </Button>
-              <select
-                className="input"
-                style={{ width: "auto" }}
-                aria-label="Go to page"
+              <Select
+                label="Go to page"
                 value={current}
-                onChange={(e) => go(Number(e.target.value))}
-              >
-                {doc.map.pages.map((_, i) => (
-                  <option key={i} value={i + 1}>
-                    Page {i + 1} of {doc.map.pages.length}
-                  </option>
-                ))}
-              </select>
+                options={doc.map.pages.map((_, i): [number, string] => [
+                  i + 1,
+                  `Page ${i + 1} of ${doc.map.pages.length}`,
+                ])}
+                onChange={go}
+              />
               {doc.map.outline.length > 0 && (
-                <select
-                  className="input"
-                  style={{ width: "auto", maxWidth: 220 }}
-                  aria-label="Go to bookmark"
-                  value=""
-                  onChange={(e) => e.target.value && go(Number(e.target.value))}
-                >
-                  <option value="">Bookmarks</option>
-                  {doc.map.outline.map((o, i) => (
-                    <option key={i} value={o.page}>
-                      {" ".repeat((o.level - 1) * 2) + o.title}
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  label="Go to bookmark"
+                  placeholder="Bookmarks"
+                  value={-1}
+                  options={doc.map.outline.map((o): [number, string] => [
+                    o.page,
+                    "\u2003".repeat(o.level - 1) + o.title,
+                  ])}
+                  onChange={go}
+                />
               )}
             </div>
           </Card>
@@ -170,6 +167,8 @@ export default function Viewer({
         <div ref={host} style={{ width: "100%" }} />
         {doc && (
           <div
+            ref={pages}
+            className="pdfpages"
             style={{
               overflowX: zoom > 1 ? "auto" : "visible",
               display: "flex",

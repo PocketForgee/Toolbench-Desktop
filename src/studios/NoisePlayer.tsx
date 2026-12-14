@@ -83,7 +83,7 @@ export default function NoisePlayer({ def }: { def: AnyDef }) {
   const left = endsAt && endsAt !== Infinity ? Math.max(0, Math.ceil((endsAt - now) / 60000)) : null;
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <Segmented<Noise>
           label="Noise"

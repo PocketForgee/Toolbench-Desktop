@@ -123,7 +123,7 @@ export default function ScreenRecorder({ def }: { def: AnyDef }) {
   const live = status.state === "recording" || status.state === "starting";
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         {live && (
           <div style={{ textAlign: "center", padding: "12px 0" }} role="status">

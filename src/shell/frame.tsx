@@ -1,5 +1,5 @@
 // App frame: app bar, bottom navigation, action bar (DESIGN.md §4.2, 07-android/app.html).
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useCanGoBack, useLocation, useRouter } from "@tanstack/react-router";
 import { Icon } from "../design/Icon";
 import type { IconName } from "../design/icons";
@@ -107,12 +107,21 @@ export function BottomNav() {
 
 /** Replaces the bottom nav on tool screens: a status note and the main actions. */
 export function ActionBar({ note, children }: { note?: ReactNode; children?: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     document.body.classList.add("has-act");
-    return () => document.body.classList.remove("has-act");
+    // The page keeps its last option clear of the bar, however tall the bar grows (two rows of buttons, a note).
+    const el = ref.current;
+    const ro = el && new ResizeObserver(() => document.body.style.setProperty("--actbar-h", `${el.offsetHeight}px`));
+    if (el) ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      document.body.classList.remove("has-act");
+      document.body.style.removeProperty("--actbar-h");
+    };
   }, []);
   return (
-    <div className="actbar">
+    <div ref={ref} className="actbar">
       {note}
       {children && <div className="btns">{children}</div>}
     </div>

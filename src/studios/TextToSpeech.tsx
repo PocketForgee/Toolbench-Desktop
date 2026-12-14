@@ -7,7 +7,7 @@ import { ActionBar } from "../shell/frame";
 import { isAndroid } from "../tools/_lib/online";
 import { About, errorText, type AnyDef } from "../templates/common";
 import { toast } from "../ui/feedback";
-import { Button, Section, Slider } from "../ui/kit";
+import { Button, Section, Slider, Select } from "../ui/kit";
 
 type Voice = { name: string; lang: string; label: string; online?: boolean; default?: boolean };
 const MAX = 3900; // Android's TextToSpeech limit is 4000 characters per utterance.
@@ -99,7 +99,7 @@ export default function TextToSpeech({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <textarea
           className="field"
@@ -118,14 +118,15 @@ export default function TextToSpeech({ def }: { def: AnyDef }) {
           {list === null ? (
             <p style={{ color: "var(--ink2)" }}>Finding voices…</p>
           ) : list.length ? (
-            <select className="field" aria-label="Voice" value={voice} onChange={(e) => setVoice(e.target.value)}>
-              {list.map((v) => (
-                <option key={v.name} value={v.name}>
-                  {v.label} · {v.lang}
-                  {v.online ? " · needs internet" : ""}
-                </option>
-              ))}
-            </select>
+            <Select<string>
+              label="Voice"
+              value={voice}
+              options={list.map((v): [string, string] => [
+                v.name,
+                `${v.label}, ${v.lang}${v.online ? ", needs internet" : ""}`,
+              ])}
+              onChange={setVoice}
+            />
           ) : (
             <p className="err-inline" role="alert">
               No voices on this device. On Android, install Speech Services by Google.

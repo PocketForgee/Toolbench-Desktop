@@ -93,8 +93,8 @@ export default function Present({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={!!doc} />
         {doc && !on && (
           <Card>
             <p className="what">

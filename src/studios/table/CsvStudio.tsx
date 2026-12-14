@@ -24,8 +24,8 @@ export default function CsvStudio({ def }: { def: AnyDef }) {
   };
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={!!file} />
         {file && <Table key={file.uri ?? file.path ?? file.name} src={file} name={file.name} />}
       </main>
       <ActionBar>

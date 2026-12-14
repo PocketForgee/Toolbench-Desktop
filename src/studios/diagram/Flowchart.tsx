@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { ActionBar } from "../../shell/frame";
 import { saveText, type AnyDef } from "../../templates/common";
-import { Button, Section, Segmented } from "../../ui/kit";
+import { Button, Section, Segmented, Select } from "../../ui/kit";
 import { DocBar, DocStudio, type EditorProps } from "../kit/DocStudio";
 import { fileName } from "../kit/export";
 import type { DocSpec } from "../kit/useDoc";
@@ -39,16 +39,17 @@ function Target({
   return (
     <label className="lf">
       <span>{label}</span>
-      <select className="field" value={s[k] ?? ""} onChange={(e) => pick(s.id, k, e.target.value || undefined)}>
-        <option value="">Nowhere</option>
-        {f.steps
-          .filter((o) => o.id !== s.id)
-          .map((o, i) => (
-            <option key={o.id} value={o.id}>
-              {i + 1}. {o.text || "untitled"}
-            </option>
-          ))}
-      </select>
+      <Select
+        label={label}
+        value={s[k] ?? ""}
+        options={[
+          ["", "Nowhere"],
+          ...f.steps
+            .filter((o) => o.id !== s.id)
+            .map((o, i): [string, string] => [o.id, `${i + 1}. ${o.text || "untitled"}`]),
+        ]}
+        onChange={(v) => pick(s.id, k, v || undefined)}
+      />
     </label>
   );
 }
@@ -104,17 +105,12 @@ function Editor({ api, close }: EditorProps<F.Flow>) {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 <label className="lf">
                   <span>Shape</span>
-                  <select
-                    className="field"
+                  <Select
+                    label="Shape"
                     value={s.shape}
-                    onChange={(e) => set(s.id, { shape: e.target.value as F.Shape })}
-                  >
-                    {SHAPES.map(([k, l]) => (
-                      <option key={k} value={k}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
+                    options={SHAPES as [F.Shape, string][]}
+                    onChange={(shape) => set(s.id, { shape })}
+                  />
                 </label>
                 {s.shape === "decision" ? (
                   <>

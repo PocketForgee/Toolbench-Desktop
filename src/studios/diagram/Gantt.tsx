@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { ActionBar } from "../../shell/frame";
 import { saveText, type AnyDef } from "../../templates/common";
-import { Button, Section } from "../../ui/kit";
+import { Button, Section, Select } from "../../ui/kit";
 import { DocBar, DocStudio, type EditorProps } from "../kit/DocStudio";
 import { fileName } from "../kit/export";
 import { isoDay } from "../kit/log";
@@ -93,20 +93,17 @@ function Editor({ api, close }: EditorProps<GanttDoc>) {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 <label className="lf">
                   <span>Starts</span>
-                  <select
-                    className="field"
+                  <Select
+                    label="Starts"
                     value={t.after ?? ""}
-                    onChange={(e) => set(t.id, { after: e.target.value || undefined })}
-                  >
-                    <option value="">On a date</option>
-                    {d.tasks
-                      .filter((o) => o.id !== t.id)
-                      .map((o) => (
-                        <option key={o.id} value={o.id}>
-                          After {o.name || "untitled"}
-                        </option>
-                      ))}
-                  </select>
+                    options={[
+                      ["", "On a date"],
+                      ...d.tasks
+                        .filter((o) => o.id !== t.id)
+                        .map((o): [string, string] => [o.id, `After ${o.name || "untitled"}`]),
+                    ]}
+                    onChange={(v) => set(t.id, { after: v || undefined })}
+                  />
                 </label>
                 {!t.after ? (
                   <label className="lf">

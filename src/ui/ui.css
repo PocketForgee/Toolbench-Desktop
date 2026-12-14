@@ -725,7 +725,7 @@ a.row:active {
   margin-top: 6px;
 }
 .opt {
-  padding: 16px;
+  padding: 12px 16px;
 }
 .opt + .opt {
   box-shadow: inset 0 1px 0 var(--line);
@@ -953,9 +953,13 @@ dialog.sheet {
   margin: auto auto 0;
   border-bottom: 0;
   border-radius: 24px 28px 0 0/28px 24px 0 0;
-  padding: 8px 0 calc(16px + var(--sab));
-  max-height: 85vh;
+  padding: 0;
+  max-height: calc(100% - var(--sat) - 24px);
   overflow: auto;
+  overscroll-behavior: contain;
+}
+.sheet-in {
+  padding: 12px 20px calc(24px + var(--sab));
 }
 dialog.sheet[open] {
   animation: up 0.28s var(--ease);
@@ -975,21 +979,25 @@ dialog.sheet[open] {
   height: 4px;
   border-radius: 2px;
   background: var(--line2);
-  margin: 4px auto 12px;
+  margin: 0 auto 16px;
 }
 .sheet h2 {
-  margin: 0 20px 4px;
+  margin: 0 0 8px;
   font-weight: 600;
   font-size: 20px;
   line-height: 28px;
 }
 .sheet .sub {
-  margin: 0 20px 12px;
+  margin: 0 0 12px;
   color: var(--ink2);
   font-size: 15px;
 }
+/* Tailwind's reset zeroes every margin, so the dialog is centred again here, clear of the system bars. */
 dialog.confirm {
-  width: min(360px, calc(100% - 48px));
+  margin: auto;
+  width: min(380px, calc(100% - 40px));
+  max-height: calc(100% - var(--sat) - var(--sab) - 40px);
+  overflow: auto;
   border-radius: 20px 24px 19px 25px/24px 19px 25px 20px;
   padding: 24px;
   box-shadow: 5px 6px 0 var(--shadow);
@@ -1328,8 +1336,15 @@ textarea.field {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.appbar > :not(h1) {
+.appbar > :not(h1):not(.sfield) {
   flex: none;
+}
+/* The search screen: the field runs from the back button to the same 16px edge as the page. */
+.appbar:has(> .sfield) {
+  padding-right: 16px;
+}
+.appbar > .sfield {
+  min-width: 0;
 }
 .badge-ok,
 .countpill,
@@ -1764,4 +1779,278 @@ textarea.field {
   margin-right: 8px;
   font-size: 15px;
   box-shadow: 2px 3px 0 var(--shadow);
+}
+
+/* ---------- polish pass: dropdowns, zoom, lightbox, room for the action bar ---------- */
+/* Tool screens leave room for the action bar (its height is measured: src/shell/frame.tsx) and the gesture bar. */
+body.has-act .main {
+  padding-bottom: calc(var(--actbar-h, 96px) + 24px);
+}
+.about {
+  margin: 4px 4px 16px;
+  color: var(--ink2);
+}
+
+/* Option rows stay on one line: chips and segments slide sideways instead of wrapping or squeezing. */
+.opt .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 2px 16px;
+}
+.opt .chips::-webkit-scrollbar,
+.opt .seg::-webkit-scrollbar {
+  display: none;
+}
+.opt .chip {
+  flex: none;
+}
+.opt .seg {
+  grid-auto-columns: minmax(max-content, 1fr);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.opt .seg button {
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+/* The dropdown: a pill with the choice and a chevron; the choices open in a sheet. */
+.selpill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  transition: border-color 0.15s var(--ease);
+}
+.selpill > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.selpill > span.ph {
+  color: var(--ink3);
+}
+.selpill > svg {
+  flex: none;
+  color: var(--ink2);
+}
+.selpill:hover {
+  border-color: var(--ink3);
+}
+.selpill:disabled {
+  opacity: 0.5;
+}
+.picklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+}
+.picklist li + li {
+  border-top: 1px solid var(--line);
+}
+.picklist button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  text-align: left;
+  color: var(--ink);
+}
+.picklist button > span {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+}
+.picklist button > svg {
+  flex: none;
+}
+.picklist button[aria-checked="true"] {
+  background: var(--raised);
+  font-weight: 500;
+}
+.picklist button:active {
+  background: var(--line);
+}
+
+/* Zoom and pan (src/ui/ZoomView.tsx). */
+.zoomwrap {
+  min-width: 0;
+}
+.zoomview {
+  position: relative;
+  overflow: hidden;
+  outline-offset: 2px;
+}
+.zoominner {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.zoombar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.zoomfit {
+  min-width: 64px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.iv-view {
+  height: min(62vh, 560px);
+  border-radius: 12px;
+  background: #1b1a1d;
+}
+.iv-view .zoominner,
+.iv-fit {
+  width: 100%;
+  height: 100%;
+}
+.iv-fit {
+  display: grid;
+  place-items: center;
+}
+.iv-fit img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.pdfpages {
+  touch-action: pan-x pan-y;
+}
+
+/* The full-screen look at one picture. */
+dialog.lightbox {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: #141316;
+  color: #efece4;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sat) 0 calc(12px + var(--sab));
+}
+dialog.lightbox:not([open]) {
+  display: none;
+}
+dialog.lightbox::backdrop {
+  background: #141316;
+}
+.lb-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 16px;
+}
+.lb-head > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.lb-head .ibtn {
+  color: #efece4;
+}
+dialog.lightbox .zoomwrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lb-view {
+  flex: 1;
+  min-height: 0;
+}
+.lb-view .zoominner {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.lb-pic {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.lb-msg {
+  color: #c9c5bb;
+}
+.zoomwrap.dark .zoomfit {
+  background: #2e2c31;
+  border-color: #3a383e;
+  color: #efece4;
+}
+.zoomwrap.dark .ibtn {
+  color: #efece4;
+}
+.zoomwrap.dark .ibtn:hover {
+  background: #2e2c31;
+}
+
+/* A file's thumbnail opens it full screen. */
+.thumbbtn {
+  position: relative;
+  flex: none;
+  border-radius: 8px;
+}
+.thumbbtn .thumb {
+  display: block;
+}
+.thumbzoom {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+  background: var(--card);
+  color: var(--ink);
+}
+.peek {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.peek img {
+  display: block;
+  width: 100%;
+}
+.stage-box > .zoominner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }

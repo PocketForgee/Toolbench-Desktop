@@ -66,7 +66,7 @@ export default function ToneGenerator({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <div className="big num" style={{ textAlign: "center", padding: "12px 0" }} role="status">
           {hz.toLocaleString("en-US")} Hz

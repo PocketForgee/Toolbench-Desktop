@@ -9,6 +9,7 @@ import type { FileRef, FileResult, Rect } from "../core/types";
 import { videoFrame } from "../tools/_lib/media";
 import { errorText, type AnyDef } from "./common";
 import { dragRect, type Grip } from "./stagebox";
+import { Lightbox, ZoomView } from "../ui/ZoomView";
 
 const shown = new Map<string, { src: string; aspect: number }>();
 
@@ -100,15 +101,15 @@ export function Stage({
 
   return (
     // A preview with nothing to drag or turn stays small, so the file, options and button stay in view.
-    <section className={spec ? "stage" : "stage compact"} aria-label="Preview">
-      <div className="stage-box">
+    <section className="stage" aria-label="Preview">
+      <ZoomView bar={false} className="stage-box">
         {!pic && !err && <div className="stage-wait skel" aria-hidden />}
         {err && <p className="what">{err}</p>}
         {pic && (
           <div
             ref={frame}
             className="stage-pic"
-            style={{ aspectRatio: String(aspect), width: `min(100%, calc(${spec ? 38 : 18}vh * ${aspect}))` }}
+            style={{ aspectRatio: String(aspect), width: `min(100%, calc(30vh * ${aspect}))` }}
             onPointerMove={move}
             onPointerUp={up}
             onPointerCancel={up}
@@ -117,6 +118,7 @@ export function Stage({
             {box && (
               <div
                 className={"stage-crop" + (spec?.round ? " round" : "") + (movable ? " movable" : "")}
+                data-nozoom={movable || undefined}
                 style={{
                   left: `${box.x * 100}%`,
                   top: `${box.y * 100}%`,
@@ -133,45 +135,92 @@ export function Stage({
             )}
           </div>
         )}
-      </div>
+      </ZoomView>
       <p className="cap">
         {movable
           ? "Drag the box to move it; drag a corner to resize it."
           : video
             ? "A frame from the video."
-            : "Preview."}
+            : "Preview. Pinch or double tap to zoom."}
         {count > 1 ? ` Showing the first of ${count}; the same settings apply to all.` : ""}
       </p>
     </section>
   );
 }
 
-/** The finished files, at the top of the screen: pictures, a playable video, a player for sound. */
+/** The finished files, at the top of the screen: pictures, a playable video, a player for sound. Each zooms. */
 export function Outputs({ result }: { result: FileResult }) {
+  const [open, setOpen] = useState<string | null>(null);
   if (!inTauri()) return null;
   const shown = result.outputs.filter((o) => /^(image|video|audio)\//.test(o.mime)).slice(0, 12);
   if (!shown.length) return null;
   const pics = shown.filter((o) => o.mime.startsWith("image/"));
+  const big = pics.find((o) => o.path === open);
   return (
     <section className="stage" aria-label="Result">
-      {pics.length > 0 && (
-        <div className={pics.length > 1 ? "stage-grid" : "stage-box"}>
+      {pics.length === 1 && (
+        <ZoomView className="stage-box">
+          <img className="stage-out" src={convertFileSrc(pics[0]!.path)} alt={pics[0]!.name} draggable={false} />
+        </ZoomView>
+      )}
+      {pics.length > 1 && (
+        <div className="stage-grid">
           {pics.map((o) => (
-            <img key={o.path} className="stage-out" src={convertFileSrc(o.path)} alt={o.name} />
+            <button
+              key={o.path}
+              type="button"
+              className="peek"
+              aria-label={`Look closer at ${o.name}`}
+              onClick={() => setOpen(o.path)}
+            >
+              <img src={convertFileSrc(o.path)} alt="" />
+            </button>
           ))}
         </div>
+      )}
+      {big && (
+        <Lightbox open onClose={() => setOpen(null)} title={big.name}>
+          <img className="lb-pic" src={convertFileSrc(big.path)} alt={big.name} draggable={false} />
+        </Lightbox>
       )}
       {shown
         .filter((o) => !o.mime.startsWith("image/"))
         .map((o) =>
           o.mime.startsWith("video/") ? (
-            <div key={o.path} className="stage-box">
-              <video className="stage-out" src={convertFileSrc(o.path)} controls playsInline preload="metadata" />
-            </div>
+            <ZoomView key={o.path} className="stage-box">
+              {/* Zoomed in, a drag moves the picture, so the video's own bar steps aside until it is fitted again. */}
+              {(scale) => (
+                <video
+                  className="stage-out"
+                  src={convertFileSrc(o.path)}
+                  controls={scale === 1}
+                  playsInline
+                  loop={scale > 1}
+                  preload="metadata"
+                  onClick={(e) =>
+                    scale > 1 && (e.currentTarget.paused ? void e.currentTarget.play() : e.currentTarget.pause())
+                  }
+                />
+              )}
+            </ZoomView>
           ) : (
             <audio key={o.path} src={convertFileSrc(o.path)} controls preload="metadata" style={{ width: "100%" }} />
           ),
         )}
     </section>
+  );
+}
+
+/** A tap on a picked file's thumbnail: the picture (or a frame of the video) full screen, zoomable. */
+export function Peek({ file, video, onClose }: { file: FileRef; video: boolean; onClose(): void }) {
+  const { pic, err } = usePicture(file, video);
+  return (
+    <Lightbox open onClose={onClose} title={file.name}>
+      {pic ? (
+        <img className="lb-pic" src={pic.src} alt={file.name} draggable={false} />
+      ) : (
+        <p className="what lb-msg">{err ?? "Loading…"}</p>
+      )}
+    </Lightbox>
   );
 }

@@ -71,7 +71,7 @@ export default function WebcamPhoto({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         {stream && (
           <Card>

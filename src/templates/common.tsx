@@ -12,7 +12,7 @@ import { Icon } from "../design/Icon";
 import { lookOf } from "../design/toolIcon";
 import { parseNum } from "../core/format";
 import { toast } from "../ui/feedback";
-import { Button, Card, Chips, Section, Segmented, Slider } from "../ui/kit";
+import { Button, Card, Chips, Section, Segmented, Slider, Select } from "../ui/kit";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyDef = ToolDef<any, any, any>;
@@ -27,8 +27,10 @@ export const lightCtx = (signal = new AbortController().signal): RunContext => (
 export const errorText = (e: unknown) =>
   e instanceof ToolError ? e.message : e instanceof Error ? `Something went wrong: ${e.message}` : String(e);
 
-export function About({ def }: { def: AnyDef }) {
-  return <p style={{ margin: "4px 4px 16px", color: "var(--ink2)" }}>{def.about}</p>;
+/** The tool's one-paragraph intro. Viewers and editors pass `hide` once a file is open, so the page gets the room. */
+export function About({ def, hide }: { def: AnyDef; hide?: boolean }) {
+  if (hide) return null;
+  return <p className="about">{def.about}</p>;
 }
 
 /** Renders a ToolDef's option fields. */
@@ -111,13 +113,14 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
         <label className="opt-h" htmlFor={id}>
           {f.label}
         </label>
-        <select id={id} className="field" value={v as string} onChange={(e) => set(e.target.value)} disabled={locked}>
-          {f.choices.map(([c, l]) => (
-            <option key={c} value={c}>
-              {l}
-            </option>
-          ))}
-        </select>
+        <Select
+          id={id}
+          label={f.label}
+          value={v as string}
+          options={f.choices as [string, string][]}
+          onChange={set}
+          disabled={locked}
+        />
       </div>
     );
   if (f.type === "color") {

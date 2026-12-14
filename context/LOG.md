@@ -785,3 +785,31 @@ One entry per working session, newest at the bottom: what was built, what was de
   - Group and Library rows use `content-visibility: auto`. Icon lookups are memoised.
 - **Tests:** 6,386 pass, including new ones for icon coverage, rule spot checks, chips and the day dividers. Lint, tsc and clippy are clean.
 - **APK:** `out/ToolKit-1.0.0-redesign-arm64-release-testsigned.apk`, 26,282,677 bytes, verified and 16 KB aligned. The permissions are the same 10 as before.
+
+## 2026-12-14: polish pass (dropdowns, dialogs, zoom, workspace room)
+Checked by reading the code only; nothing was run on a phone or emulator.
+- **Dropdowns:** all 15 native `<select>` are replaced by `Select` (`ui/kit.tsx`).
+  - It is a pill with the choice and a chevron. Tapping it opens a bottom sheet: a 16px-radius list with dividers and a check on the current choice.
+  - Android's own select dialog ignored the theme.
+- **Dialogs and sheets:**
+  - Confirm dialogs are centred again (`margin: auto`; Tailwind's reset had zeroed it, so they sat at the top). They have 20px outer margins and 24px padding, and their height is kept clear of both system bars.
+  - Sheet content sits in `.sheet-in`, padded 12/20/24px plus the gesture bar, so a tap on the padding no longer closes the sheet.
+  - **Keyboard:** edge to edge, Android no longer resizes the page for the keyboard. `MainActivity` now pads the content view by the IME inset, so the page and its sheets end above the keyboard.
+- **Search screen:** the field spans from the back button to a 16px right edge. The app bar's "extras don't shrink" rule had also caught the field.
+- **Settings tab:** the gear icon is now a real cog; it was a sun-like ray icon.
+- **Zoom (`ui/ZoomView.tsx`):**
+  - `ZoomView`: pinch 1–5×, double tap 2.5× at the tap point, drag only when zoomed (one finger scrolls the page at 1×), Ctrl+wheel, keys + − 0, and a − / Fit·% / + bar.
+  - `Lightbox`: a full-screen dialog around a ZoomView.
+  - `usePinch`: for the PDF pages, which zoom by re-laying out sharp. It gives pinch, double tap and scroll anchoring on top of native scrolling at every zoom.
+  - **Where it's used:**
+    - The Image Viewer (replacing its own pan code), the PDF/DOCX/PPTX viewer, tool previews (no bar; the crop box opts out with `data-nozoom`), single result pictures and result videos.
+    - Zoomed in, a result video hides its controls and a tap plays or pauses it.
+    - Several result pictures are a grid of thumbnails, each opening a lightbox.
+- **Workspace:**
+  - The big inline preview is kept only for tools with a `stage` (crop, turn, blur box…), capped at 30vh.
+  - Every other image or video tool shows a tappable thumbnail in the file row (a film icon for video) that opens a lightbox with a large picture or a frame.
+  - The run button reads "Make MP3 (1 video)".
+  - The tool intro is hidden once a file is open in the viewers and editors (PDF, image, EPUB, CSV, Excel, Parquet, photo editor, markup, organiser, present, annotator, form fill/build).
+  - Room for the bar: `ActionBar` measures its height into `--actbar-h`, and tool pages pad by it plus 24px. The fixed 200/220px paddings in studios are gone.
+  - Option cards are padded 12/16px, and chip and segment rows stay on one line, sliding sideways.
+- **Tests:** 6,389 pass (new `tests/zoom.test.ts` for the bounds). Lint and tsc are clean. The startup JS is 195.2 KB gzip.

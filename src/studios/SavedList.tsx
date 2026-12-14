@@ -65,7 +65,7 @@ export default function SavedList({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         {draft ? (
           <Section title={draft.id ? "Edit" : links ? "New bookmark" : "New snippet"}>

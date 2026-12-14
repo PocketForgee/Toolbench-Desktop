@@ -611,8 +611,8 @@ export default function Markup({ def }: { def: AnyDef }) {
   const needsText = tool === "text" || tool === "note";
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 220 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={!!doc} />
         {doc && size0 && (
           <Card>
             <Chips<Tool> value={tool} choices={TOOLS[mode]} onChange={setTool} />

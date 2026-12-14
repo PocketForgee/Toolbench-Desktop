@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from "react";
 import { ActionBar } from "../../shell/frame";
 import { About, copyText, type AnyDef } from "../../templates/common";
-import { Button, Card, Section } from "../../ui/kit";
+import { Button, Card, Section, Select } from "../../ui/kit";
 import { PASTELS } from "../diagram/svg";
 import { BOX, flexCss, ITEM, okBasis, type FlexBox, type FlexItem } from "./flex";
 
@@ -38,11 +38,7 @@ function Pick<T extends string>({
       <span className="mono" style={{ fontSize: 14 }}>
         {label}
       </span>
-      <select className="field" value={value} onChange={(e) => onChange(e.target.value as T)}>
-        {values.map((v) => (
-          <option key={v}>{v}</option>
-        ))}
-      </select>
+      <Select label={label} value={value} options={values.map((v) => [v, v])} onChange={onChange} />
     </label>
   );
 }

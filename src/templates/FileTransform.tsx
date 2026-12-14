@@ -1,7 +1,7 @@
 // Files in → files out, with options, a live estimate, per-file progress, cancel, save and Send to
 // (PHASE-02 step 5; the Image Compressor screen of 07-android). A running batch outlives the screen, so it
 // keeps going when the user goes back and a toast says when it is done; otherwise leaving starts the tool afresh.
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { byId, hue, PLATFORM } from "../core/catalog";
@@ -32,6 +32,7 @@ import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } fr
 // The preview window loads with the first image or video tool, not at startup.
 const Stage = lazy(() => import("./Stage").then((m) => ({ default: m.Stage })));
 const Outputs = lazy(() => import("./Stage").then((m) => ({ default: m.Outputs })));
+const Peek = lazy(() => import("./Stage").then((m) => ({ default: m.Peek })));
 
 type Status = "loading" | "ready" | "error" | "working" | "done";
 interface Item {
@@ -306,7 +307,10 @@ export function FileTransform({ def }: { def: AnyDef }) {
   };
   const t = totals(st);
   const outIo = def.io.out;
-  const stageable = def.io.in === "image[]" || def.io.in === "video";
+  // Only tools that draw on the picture (crop, turn, blur a box) get the big preview; the rest show a thumbnail
+  // in the file's row that opens full screen, so the options and the button stay in view.
+  const stageable = !!def.stage && (def.io.in === "image[]" || def.io.in === "video");
+  const peekable = inTauri() && (def.io.in === "image[]" || def.io.in === "video");
   const art = dropKind(def.io.in, spec.exts);
   const options = def.options && (
     <Section title="Options">
@@ -441,6 +445,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
                       it={it}
                       spec={spec}
                       locked={st.working}
+                      video={peekable ? def.io.in === "video" : undefined}
                       onRemove={() =>
                         use.setState((cur) => ({ items: cur.items.filter((i) => i.key !== it.key), result: null }))
                       }
@@ -543,7 +548,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
           }
         >
           <Button variant="primary" grow disabled={loading || !ready.length} onClick={() => run(def)}>
-            {spec.verb[1]} {plural(spec, ready.length)}
+            {spec.verb[1]} ({plural(spec, ready.length)})
           </Button>
         </ActionBar>
       )}
@@ -557,10 +562,13 @@ function FileRow({
   locked,
   onRemove,
   onUp,
+  video,
 }: {
   it: Item;
   spec: FileSpec;
   locked: boolean;
+  /** Set when the thumbnail opens the file full screen: whether it is a video. */
+  video?: boolean;
   onRemove(): void;
   onUp?: () => void;
 }) {
@@ -622,10 +630,37 @@ function FileRow({
         remove
       );
   }
+  const [peek, setPeek] = useState(false);
+  const canPeek = video !== undefined && it.status !== "error" && it.status !== "loading";
   return (
     <li>
       <div className="row">
-        {thumb}
+        {canPeek ? (
+          <button
+            type="button"
+            className="thumbbtn"
+            aria-label={`Look at ${it.file.name}`}
+            onClick={() => setPeek(true)}
+          >
+            {video && !it.thumb ? (
+              <span className="thumb" style={{ display: "grid", placeItems: "center" }}>
+                <Icon name="film" size={22} />
+              </span>
+            ) : (
+              thumb
+            )}
+            <span className="thumbzoom" aria-hidden="true">
+              <Icon name="zoom" size={14} />
+            </span>
+          </button>
+        ) : (
+          thumb
+        )}
+        {peek && (
+          <Suspense>
+            <Peek file={it.file} video={!!video} onClose={() => setPeek(false)} />
+          </Suspense>
+        )}
         <span className="tx">
           <span className="t">{it.file.name}</span>
           {sub}

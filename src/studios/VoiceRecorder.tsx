@@ -109,7 +109,7 @@ export default function VoiceRecorder({ def }: { def: AnyDef }) {
   const bar = Math.max(0, Math.min(1, (level + 60) / 60));
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <div style={{ textAlign: "center", padding: "12px 0" }} role="status">
           <div className="big num" style={{ fontSize: 56 }}>

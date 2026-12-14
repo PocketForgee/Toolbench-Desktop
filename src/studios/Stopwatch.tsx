@@ -54,7 +54,7 @@ export default function Stopwatch({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <Card className="result">
           <div role="timer" style={{ textAlign: "center", padding: "16px 0" }}>

@@ -86,7 +86,7 @@ export default function WorldClock({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <Card className="result">
           <div style={{ textAlign: "center" }} role="timer">

@@ -1,7 +1,7 @@
 // A value in one unit → the same value in every unit of its group (PHASE-02 step 5).
 import { useEffect, useId, useState } from "react";
 import { fmtSig } from "../core/format";
-import { Card, IconButton, List, Section, Segmented } from "../ui/kit";
+import { Card, IconButton, List, Section, Segmented, Select } from "../ui/kit";
 import { About, copyText, errorText, lightCtx, type AnyDef } from "./common";
 
 export interface ConvertInput {
@@ -50,13 +50,7 @@ export function Converter({ def }: { def: AnyDef }) {
   const select = (label: string, v: string, set: (v: string) => void) => (
     <label style={{ flex: 1 }}>
       <span className="vh">{label}</span>
-      <select className="field" value={v} onChange={(e) => set(e.target.value)} aria-label={label}>
-        {units.map(([u, l]) => (
-          <option key={u} value={u}>
-            {l}
-          </option>
-        ))}
-      </select>
+      <Select label={label} value={v} options={units} onChange={set} />
     </label>
   );
 

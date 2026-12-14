@@ -5,7 +5,7 @@ import { db } from "../../core/db";
 import { fmtNum, parseNum } from "../../core/format";
 import { About, copyText, errorText, type AnyDef } from "../../templates/common";
 import { toast } from "../../ui/feedback";
-import { Button, Card, Section } from "../../ui/kit";
+import { Button, Card, Section, Select } from "../../ui/kit";
 import { ageDays, convert, fetchRates, parseRates, SEED, type Rates } from "./fx";
 
 const KEY = "fx:rates";
@@ -73,13 +73,7 @@ export default function Currency({ def }: { def: AnyDef }) {
   const pick = (label: string, v: string, set: (c: string) => void) => (
     <label className="lf" style={{ flex: 1, minWidth: 0 }}>
       <span>{label}</span>
-      <select className="field" value={v} onChange={(e) => set(e.target.value)}>
-        {codes.map((c) => (
-          <option key={c} value={c}>
-            {c} · {nameOf(c)}
-          </option>
-        ))}
-      </select>
+      <Select label={label} value={v} options={codes.map((c) => [c, `${c}, ${nameOf(c)}`])} onChange={set} />
     </label>
   );
 

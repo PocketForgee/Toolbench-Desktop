@@ -69,7 +69,7 @@ export default function SoundMeter({ def }: { def: AnyDef }) {
     .join("");
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <div style={{ textAlign: "center", padding: "12px 0" }} role="status" aria-live="off">
           <div className="big num" style={{ fontSize: 64, lineHeight: 1.1 }}>

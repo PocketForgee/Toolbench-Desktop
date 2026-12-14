@@ -6,7 +6,7 @@ import { pickFiles } from "../../core/files";
 import type { FileRef } from "../../core/types";
 import { ActionBar } from "../../shell/frame";
 import { About, errorText, type AnyDef } from "../../templates/common";
-import { Button, Card, Chips } from "../../ui/kit";
+import { Button, Card, Chips, Select } from "../../ui/kit";
 import { pdfJob } from "./core";
 
 type Book = { title: string; chapters: { title: string; html: string }[] };
@@ -99,20 +99,19 @@ export default function Epub({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={!!book} />
         {book && ch && (
           <Card>
             <p className="what">
               {book.title || file?.name} · chapter {i + 1} of {book.chapters.length}
             </p>
-            <select className="input" aria-label="Chapter" value={i} onChange={(e) => go(Number(e.target.value))}>
-              {book.chapters.map((c, k) => (
-                <option key={k} value={k}>
-                  {c.title || `Chapter ${k + 1}`}
-                </option>
-              ))}
-            </select>
+            <Select
+              label="Chapter"
+              value={i}
+              options={book.chapters.map((c, k): [number, string] => [k, c.title || `Chapter ${k + 1}`])}
+              onChange={go}
+            />
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 8 }}>
               <Button onClick={() => setSize((s) => Math.max(12, s - 2))} aria-label="Smaller text">
                 A−

@@ -57,7 +57,7 @@ function Sweep({ def }: { def: AnyDef }) {
   const make = () => sweepSamples(Math.max(1, f0), Math.max(1, f1), secs, log, vol / 100, RATE);
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <Section title="Sweep">
           <label className="field">
@@ -126,7 +126,7 @@ function Binaural({ def }: { def: AnyDef }) {
   const make = (secs: number) => binauralSamples(base, beat, secs, vol / 100, RATE);
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <Section title="Beat">
           <div className="chips">
@@ -182,7 +182,7 @@ function Dtmf({ def }: { def: AnyDef }) {
   const clean = seq.toUpperCase().replace(/[^0-9A-D*#,]/g, "");
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         <Section title="Keypad">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>

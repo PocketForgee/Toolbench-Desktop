@@ -41,8 +41,8 @@ export default function ExcelViewer({ def }: { def: AnyDef }) {
   const sheet = book?.sheets[at];
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
-        <About def={def} />
+      <main className="main screen">
+        <About def={def} hide={!!book} />
         {err && (
           <p className="err-inline" role="alert">
             {err}

@@ -70,7 +70,7 @@ export default function Flashcards({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 200 }}>
+      <main className="main screen">
         <About def={def} />
         {mode.kind === "edit" && (
           <Section title={mode.id ? "Edit deck" : "New deck"}>
