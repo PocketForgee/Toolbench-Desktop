@@ -9,8 +9,10 @@ import {
   type FileResult,
   type FileSpec,
   type OptionField,
+  type StageSpec,
   type ToolDef,
 } from "../../core/types";
+import { pct1, ratioOf, ratioRect } from "../../templates/stagebox";
 
 export type Op = { op: string } & Record<string, unknown>;
 export type OutFormat = "same" | "jpg" | "png" | "webp" | "bmp" | "gif" | "ico" | "tiff" | "avif";
@@ -59,6 +61,8 @@ interface Meta<Opt> {
   file?: Partial<FileSpec>;
   /** What the engine tests check, for the catalog's examples. */
   checks?: [string, string, string];
+  /** The preview window's box or turn (templates/Stage.tsx). */
+  stage?: StageSpec<Opt>;
 }
 
 export function imageTool<Opt extends object = Record<string, never>>(m: Meta<Opt>): ToolDef<FileJob, FileResult, Opt> {
@@ -88,6 +92,7 @@ export function imageTool<Opt extends object = Record<string, never>>(m: Meta<Op
       ...m.file,
     },
     options: m.options as ToolDef<FileJob, FileResult, Opt>["options"],
+    stage: m.stage,
     async run(input, opts, ctx) {
       const o = opts as Opt & { format?: OutFormat };
       if (m.job) {
@@ -137,6 +142,20 @@ export const BOX_FIELDS: OptionField[] = [
   { key: "w", label: "Box width", type: "slider", min: 1, max: 100 },
   { key: "h", label: "Box height", type: "slider", min: 1, max: 100 },
 ];
+/** The box in the preview window, dragged and resized there; hidden when the tool works on the whole photo. */
+export const boxStage = <O extends BoxOpt & { where?: string }>(): StageSpec<O> => ({
+  box: (o) => (o.where === "all" ? null : box(o)),
+  set: (o, r) => ({ ...o, x: pct1(r.x), y: pct1(r.y), w: pct1(r.w), h: pct1(r.h) }),
+});
+
+/** The crop a "16:9" + focus option pair makes, drawn in the preview window. */
+export const ratioStage = <O extends { ratio: string; focus?: string }>(): StageSpec<O> => ({
+  box: (o, aspect) => {
+    const r = ratioOf(o.ratio);
+    return r ? ratioRect(aspect, r, o.focus) : null;
+  },
+});
+
 export const box = (o: BoxOpt) => ({ x: o.x / 100, y: o.y / 100, w: o.w / 100, h: o.h / 100 });
 
 /** The engine's per-file text ("## name" then lines) as [name, lines][]. */

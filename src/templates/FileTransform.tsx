@@ -1,7 +1,7 @@
 // Files in → files out, with options, a live estimate, per-file progress, cancel, save and Send to
-// (PHASE-02 step 5; the Image Compressor screen of 07-android). The session outlives the screen,
-// so a long batch keeps running when the user goes back, and a toast says when it is done.
-import { useEffect } from "react";
+// (PHASE-02 step 5; the Image Compressor screen of 07-android). A running batch outlives the screen, so it
+// keeps going when the user goes back and a toast says when it is done; otherwise leaving starts the tool afresh.
+import { lazy, Suspense, useEffect } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { byId } from "../core/catalog";
@@ -16,6 +16,9 @@ import { ActionBar } from "../shell/frame";
 import { confirmBox, toast } from "../ui/feedback";
 import { Button, Card, ChainLine, DropArea, IconButton, List, Progress, ResultBars, Section } from "../ui/kit";
 import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
+// The preview window loads with the first image or video tool, not at startup.
+const Stage = lazy(() => import("./Stage").then((m) => ({ default: m.Stage })));
+const Outputs = lazy(() => import("./Stage").then((m) => ({ default: m.Outputs })));
 
 type Status = "loading" | "ready" | "error" | "working" | "done";
 interface Item {
@@ -44,6 +47,19 @@ interface Session {
 
 let keys = 0;
 const sessions = new Map<string, UseBoundStore<StoreApi<Session>>>();
+const resets = new Map<string, ReturnType<typeof setTimeout>>();
+
+/** Leaving the screen forgets the files and result, unless a batch is still running. Deferred a tick, so a
+ * remount in the same tick (React's dev double mount) keeps it. */
+function forgetLater(id: string) {
+  resets.set(
+    id,
+    setTimeout(() => {
+      resets.delete(id);
+      if (!sessions.get(id)?.getState().working) sessions.delete(id);
+    }, 0),
+  );
+}
 function sessionOf(def: AnyDef) {
   let s = sessions.get(def.id);
   if (!s) {
@@ -177,8 +193,13 @@ function totals(st: Session) {
 
 export function FileTransform({ def }: { def: AnyDef }) {
   const spec = def.file!;
+  clearTimeout(resets.get(def.id));
   const use = sessionOf(def);
   const st = use();
+  useEffect(() => {
+    clearTimeout(resets.get(def.id));
+    return () => forgetLater(def.id);
+  }, [def.id]);
 
   // Files handed over by Open with, Share, or Send to.
   useEffect(() => {
@@ -246,8 +267,19 @@ export function FileTransform({ def }: { def: AnyDef }) {
       use.setState({ lastError: errorText(e) });
     }
   };
+  /** A fresh start with new files; the settings stay. */
+  const again = async () => {
+    if (st.result?.outputs.length && !st.saved) {
+      const n = st.result.outputs.length;
+      if (!(await confirmBox(`Start again?`, `${plural(spec, n)} made here haven't been saved yet.`, "Start again")))
+        return;
+    }
+    use.setState({ items: [], result: null, saved: false, lastError: undefined, from: undefined, estimate: null });
+    scrollTo(0, 0);
+  };
   const t = totals(st);
   const outIo = def.io.out;
+  const stageable = def.io.in === "image[]" || def.io.in === "video";
 
   if (phase === "empty")
     return (
@@ -263,13 +295,18 @@ export function FileTransform({ def }: { def: AnyDef }) {
 
   return (
     <>
-      <main className="main screen">
+      <main className="main screen" style={done ? { paddingBottom: 200 } : undefined}>
         {st.from && <ChainLine from={st.from} what={plural(spec, valid.length)} />}
         {st.lastError && (
           <div className="errcard" role="alert" style={{ marginTop: 8 }}>
             <b>Stopped. </b>
             {st.lastError}
           </div>
+        )}
+        {done && st.result && (
+          <Suspense>
+            <Outputs result={st.result} />
+          </Suspense>
         )}
         {done && t.count > 0 && (
           <>
@@ -284,7 +321,6 @@ export function FileTransform({ def }: { def: AnyDef }) {
               </p>
               <ResultBars before={t.before} after={t.after} format={fmtBytes} />
             </Card>
-            <SendTo from={def.id} io={outIo} value={st.result!.outputs} what={() => plural(spec, t.count)} />
           </>
         )}
         {done && st.result?.text != null && (
@@ -300,6 +336,17 @@ export function FileTransform({ def }: { def: AnyDef }) {
               </Button>
             )}
           </Section>
+        )}
+        {phase === "ready" && stageable && (
+          <Suspense>
+            <Stage
+              def={def}
+              file={valid[0]?.file}
+              count={valid.length}
+              opts={st.opts}
+              setOpts={(opts) => use.setState({ opts })}
+            />
+          </Suspense>
         )}
         <Section
           title={plural(spec, valid.length)}
@@ -373,6 +420,9 @@ export function FileTransform({ def }: { def: AnyDef }) {
             </button>
           </p>
         )}
+        {done && t.count > 0 && (
+          <SendTo from={def.id} io={outIo} value={st.result!.outputs} what={() => plural(spec, t.count)} />
+        )}
       </main>
       {phase === "working" && (
         <ActionBar
@@ -402,17 +452,22 @@ export function FileTransform({ def }: { def: AnyDef }) {
             </p>
           }
         >
-          {t.count === 0 && st.result?.text != null ? (
-            <Button variant="primary" grow onClick={() => copyText(st.result!.text!)}>
-              Copy
+          <div style={{ display: "grid", gap: 10, flex: 1 }}>
+            {t.count === 0 && st.result?.text != null ? (
+              <Button variant="primary" grow onClick={() => copyText(st.result!.text!)}>
+                Copy
+              </Button>
+            ) : (
+              <Button variant="primary" grow icon="save" onClick={save}>
+                {spec.many
+                  ? `Save ${(st.result?.outputs[0]?.name.split(".").pop() ?? "file").toUpperCase()}`
+                  : `Save ${plural(spec, t.count)}`}
+              </Button>
+            )}
+            <Button grow onClick={again}>
+              Use {shortName(def.name)} again
             </Button>
-          ) : (
-            <Button variant="primary" grow icon="save" onClick={save}>
-              {spec.many
-                ? `Save ${(st.result?.outputs[0]?.name.split(".").pop() ?? "file").toUpperCase()}`
-                : `Save ${plural(spec, t.count)}`}
-            </Button>
-          )}
+          </div>
         </ActionBar>
       )}
       {phase === "ready" && (
@@ -530,3 +585,6 @@ function FileRow({
     </li>
   );
 }
+
+/** "Compress Image to Target Size (20/50/100 KB)" as "Compress Image to Target Size". */
+const shortName = (name: string) => name.replace(/\s*\(.*\)\s*$/, "");

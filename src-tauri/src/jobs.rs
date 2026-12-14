@@ -988,11 +988,11 @@ pub struct ProbeOut {
 }
 
 #[tauri::command]
-pub async fn probe_image(app: AppHandle, src: Src) -> Result<ProbeOut, String> {
+pub async fn probe_image(app: AppHandle, src: Src, side: Option<u32>) -> Result<ProbeOut, String> {
     let cache = cache(&app)?;
     tauri::async_runtime::spawn_blocking(move || -> Result<ProbeOut, Error> {
         static SEQ: AtomicU32 = AtomicU32::new(0);
-        let p = image::probe(&read_all(open(&src, &cache)?)?)?;
+        let p = image::probe_at(&read_all(open(&src, &cache)?)?, side.unwrap_or(104))?;
         let dir = cache.join("thumbs");
         std::fs::create_dir_all(&dir)?;
         let path = dir.join(format!("{}.jpg", SEQ.fetch_add(1, Ordering::Relaxed)));

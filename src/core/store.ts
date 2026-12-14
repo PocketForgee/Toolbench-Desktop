@@ -81,6 +81,24 @@ export function applyTheme(pref: ThemePref) {
   const t = pref === "system" ? (dark() ? "dark" : "light") : pref;
   document.documentElement.dataset.theme = t;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "dark" ? "#161A2E" : "#F7F2E8");
+  shell()?.lightBars(t !== "dark");
+}
+
+/** The Android shell (MainActivity.kt): system bar heights and icon colours. Absent in the browser and on Windows. */
+const shell = () =>
+  (globalThis as { ToolkitShell?: { insets(): string; lightBars(light: boolean): void } }).ToolkitShell;
+
+/** The status and navigation bars' heights as --sat/--sab, so bars and sheets clear them. */
+function applyInsets() {
+  const [top, bottom] = (shell()?.insets() ?? "").split(",").map(Number);
+  if (top === undefined || bottom === undefined || Number.isNaN(top) || Number.isNaN(bottom)) return;
+  document.documentElement.style.setProperty("--sat", `${top}px`);
+  document.documentElement.style.setProperty("--sab", `${bottom}px`);
+}
+if (typeof window !== "undefined") {
+  applyInsets();
+  addEventListener("toolkit-insets", applyInsets);
+  addEventListener("resize", applyInsets);
 }
 if (typeof matchMedia !== "undefined")
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {

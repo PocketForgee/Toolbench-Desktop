@@ -42,6 +42,13 @@ const def: ToolDef<FileJob, FileResult, Opt> = {
       },
     ],
   },
+  stage: {
+    turn: (o) => ({
+      deg: o.turn === "cw" ? 90 : o.turn === "ccw" ? -90 : o.turn === "180" ? 180 : 0,
+      h: o.flip === "h",
+      v: o.flip === "v",
+    }),
+  },
   async run(input, o, ctx) {
     const f = [...(TURN[o.turn] ?? []), ...(o.flip === "h" ? ["hflip"] : o.flip === "v" ? ["vflip"] : [])];
     if (!f.length) throw new ToolError("Pick a turn or a mirror.");

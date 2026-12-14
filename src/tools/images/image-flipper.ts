@@ -24,5 +24,6 @@ export default imageTool<Opt>({
       FORMAT_FIELD,
     ],
   },
+  stage: { turn: (o) => ({ deg: 0, h: o.dir !== "v", v: o.dir !== "h" }) },
   ops: (o) => [{ op: "flip", h: o.dir !== "v", v: o.dir !== "h" }],
 });

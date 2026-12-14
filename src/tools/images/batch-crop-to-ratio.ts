@@ -1,4 +1,4 @@
-import { FORMAT_FIELD, imageTool, type OutFormat, ratioOp } from "../_lib/imagetool";
+import { FORMAT_FIELD, imageTool, type OutFormat, ratioOp, ratioStage } from "../_lib/imagetool";
 
 type Opt = { ratio: string; focus: string; format: OutFormat };
 
@@ -7,6 +7,7 @@ export default imageTool<Opt>({
   name: "Batch Crop to Ratio",
   keywords: ["crop to aspect ratio", "batch crop", "crop square", "crop 16:9"],
   about: "Crop many photos to the same shape (square, 4:5, 16:9 and more), keeping the middle or the side you choose.",
+  stage: ratioStage(),
   suffix: "-cropped",
   options: {
     defaults: { ratio: "1:1", focus: "center", format: "same" },

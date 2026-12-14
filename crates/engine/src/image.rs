@@ -517,13 +517,18 @@ pub struct Probe {
 
 /// Size (as displayed, orientation applied) and a 104 px thumbnail.
 pub fn probe(bytes: &[u8]) -> Result<Probe, Error> {
+    probe_at(bytes, 104)
+}
+
+/// The same with the thumbnail's longest side `side` px (the tool screen's preview asks for a big one).
+pub fn probe_at(bytes: &[u8], side: u32) -> Result<Probe, Error> {
     let img = decode(bytes)?;
-    let (tw, th) = fit(img.width(), img.height(), 104);
+    let (tw, th) = fit(img.width(), img.height(), side.clamp(16, 2048));
     let px = prepare(&img, Format::Jpg, tw, th)?;
     Ok(Probe {
         width: img.width(),
         height: img.height(),
-        thumb: encode(&px, Format::Jpg, 70, 1)?,
+        thumb: encode(&px, Format::Jpg, if side > 104 { 82 } else { 70 }, 1)?,
     })
 }
 

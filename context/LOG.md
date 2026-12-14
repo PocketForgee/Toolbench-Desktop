@@ -724,3 +724,23 @@ One entry per working session, newest at the bottom: what was built, what was de
   - Each child starts by seeking the shared descriptor back to 0, because a probe moves the read position.
 - **RAR:** the extractor had the same reopen. It now checks that the reopen works and otherwise copies the archive to cache first.
 - **APK with the fix:** `out/ToolKit-1.0.0-fdfix-arm64-release-testsigned.apk`, 26,221,237 bytes, verified and 16 KB aligned. Its libavformat contains the fd protocol.
+
+## 2026-12-14 · Preview window, results on top, Use again, system bars, no zoom (user's phone feedback)
+- **Preview window** (`src/templates/Stage.tsx`, box maths in `stagebox.ts`), for every image and video file tool:
+  - Before running, the first file is shown large. Photos come from a 1280 px probe thumbnail (`probe_image` takes `side`); videos use a frame FFmpeg picks with its `thumbnail` filter (`videoFrame`).
+  - Tools describe what to draw with `ToolDef.stage`:
+    - A box: crop, blur, pixelate, redact, watermark removal.
+    - A box that can be dragged and resized from its corners: Image Cropper, Crop Video, and the three box tools.
+    - A shape held while resizing: Crop Video's ratios.
+    - A circle: Circle Crop.
+    - A CSS turn or flip: Image Flipper, Batch Rotate, Rotate Flip and Crop, Rotate & Flip Video.
+  - Crop Video gained "Free" and a dragged `box` (fractions of the picture); with no box it keeps the largest centred crop as before. Image Cropper's sliders now go to 95 %, and a crop that leaves nothing is refused.
+  - It loads lazily (2.8 KB gzip), so startup JS stays at 195.5 KB. The CSP gained `media-src` for the asset protocol (video and audio players).
+- **After running:** the results show at the top: pictures, a playable video, or a player for sound. Send to moved to the bottom. Under Save is "Use <tool> again", which starts afresh with new files and keeps the settings (it asks first if nothing was saved).
+- **Leaving a file tool forgets its files and result,** unless a batch is still running. Deferred a tick so React's dev double mount doesn't lose a handoff.
+- **System bars:**
+  - Android's WebView leaves `env(safe-area-inset-*)` at 0 under edge-to-edge. `MainActivity.kt` now passes the status and navigation bar heights through a `ToolkitShell` JavaScript interface, read into `--sat`/`--sab`.
+  - The app bar grows by `--sat`; the bottom bars, sheets and toasts use `--sab`.
+  - Bar icons follow the app's theme (`lightBars`), not the system's: on a light app in system dark mode they were white on paper.
+- **No zoom:** the viewport has `user-scalable=no, maximum-scale=1`, and the WebView's zoom support is off.
+- **APK:** `out/ToolKit-1.0.0-preview-arm64-release-testsigned.apk`, 26,229,429 bytes, verified and 16 KB aligned. The 6,381 tests pass and clippy is clean.

@@ -1,3 +1,4 @@
+import { ratioRect } from "../../templates/stagebox";
 import { ToolError, type FileJob, type FileResult, type ToolDef } from "../../core/types";
 import { checked, done, perFile, shownSize, videoFiles, h264 } from "../_lib/media";
 
@@ -38,6 +39,7 @@ const def: ToolDef<FileJob, FileResult, Opt> = {
       },
     ],
   },
+  stage: { box: (o, aspect) => (o.fill === "crop" ? ratioRect(aspect, 9 / 16) : null) },
   async run(input, o, ctx) {
     const W = +o.size === 720 ? 720 : 1080;
     const H = (W * 16) / 9;

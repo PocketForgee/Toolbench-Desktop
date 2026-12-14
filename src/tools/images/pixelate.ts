@@ -1,4 +1,13 @@
-import { BOX_DEFAULTS, BOX_FIELDS, box, FORMAT_FIELD, imageTool, type BoxOpt, type OutFormat } from "../_lib/imagetool";
+import {
+  BOX_DEFAULTS,
+  BOX_FIELDS,
+  box,
+  FORMAT_FIELD,
+  imageTool,
+  type BoxOpt,
+  type OutFormat,
+  boxStage,
+} from "../_lib/imagetool";
 
 type Opt = BoxOpt & { where: "box" | "all"; size: number; format: OutFormat };
 
@@ -7,6 +16,7 @@ export default imageTool<Opt>({
   name: "Pixelate",
   keywords: ["pixelate face", "pixelate part of image", "mosaic censor", "hide number plate"],
   about: "Pixelate a part of a photo (a face, a number plate, an address) or the whole picture into square blocks.",
+  stage: boxStage<Opt>(),
   suffix: "-pixelated",
   options: {
     defaults: { where: "box", size: 8, ...BOX_DEFAULTS, format: "same" },

@@ -18,7 +18,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self' ipc: http://ipc.localhost; connect-src 'self' ipc: http://ipc.localhost https://cloudflare-dns.com https://dns.google https://dns.quad9.net:5053 https://api.pwnedpasswords.com https://api.frankfurter.dev ws: wss:; img-src 'self' asset: http://asset.localhost blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src sandbox: http://sandbox.localhost https://sandbox.localhost",
+      "csp": "default-src 'self' ipc: http://ipc.localhost; connect-src 'self' ipc: http://ipc.localhost https://cloudflare-dns.com https://dns.google https://dns.quad9.net:5053 https://api.pwnedpasswords.com https://api.frankfurter.dev ws: wss:; img-src 'self' asset: http://asset.localhost blob: data:; media-src 'self' asset: http://asset.localhost blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src sandbox: http://sandbox.localhost https://sandbox.localhost",
       "assetProtocol": {
         "enable": true,
         "scope": [

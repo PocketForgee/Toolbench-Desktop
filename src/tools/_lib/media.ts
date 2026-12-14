@@ -428,3 +428,30 @@ export function ffmetadata(tags: Record<string, string>) {
 }
 
 export const IMAGE_EXTS = ["jpg", "jpeg", "png", "webp", "bmp"];
+
+/** A representative frame of the video (first seconds), at most 1280 px wide, for the preview window. */
+export async function videoFrame(f: FileRef, signal: AbortSignal): Promise<string> {
+  const r = await media(
+    { files: [f] },
+    {
+      args: [
+        "-i",
+        "{in}",
+        "-vf",
+        "thumbnail=30,scale='min(1280,iw)':-2",
+        "-frames:v",
+        "1",
+        "-update",
+        "1",
+        "-q:v",
+        "4",
+        "{out}",
+      ],
+      out: "{stem}-preview.jpg",
+    },
+    signal,
+  );
+  const path = r.outputs[0]?.path;
+  if (!path) throw new ToolError(r.errors[0]?.[1] ?? "No picture in this video.");
+  return path;
+}

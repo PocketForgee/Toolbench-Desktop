@@ -1,4 +1,5 @@
 import { imageTool } from "../_lib/imagetool";
+import { ratioRect } from "../../templates/stagebox";
 
 type Opt = { format: "png" | "webp" };
 
@@ -22,5 +23,6 @@ export default imageTool<Opt>({
       },
     ],
   },
+  stage: { box: (_o, aspect) => ratioRect(aspect, 1), round: true },
   ops: () => [{ op: "circle" }],
 });

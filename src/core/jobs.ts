@@ -38,9 +38,10 @@ export interface Probe {
   height: number;
   thumb: string;
 }
-export async function probeImage(f: FileRef): Promise<Probe> {
+/** Size and a thumbnail; `side` asks for a bigger one (the preview window). */
+export async function probeImage(f: FileRef, side?: number): Promise<Probe> {
   try {
-    return await invoke<Probe>("probe_image", { src: await toSrc(f) });
+    return await invoke<Probe>("probe_image", { src: await toSrc(f), side });
   } catch (e) {
     throw new ToolError(String(e));
   }

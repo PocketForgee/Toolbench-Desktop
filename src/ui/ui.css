@@ -65,15 +65,20 @@ svg {
 }
 
 /* ---------- app bar ---------- */
+/* System bar heights: Android's shell sets these (src/core/store.ts); elsewhere env() or 0. */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
 .appbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  height: 64px;
+  height: calc(64px + var(--sat));
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0 8px 0 16px;
+  padding: var(--sat) 8px 0 16px;
   background: var(--paper);
   border-bottom: 1px solid transparent;
   transition: border-color 0.15s var(--ease);
@@ -416,8 +421,8 @@ a.row:active {
   z-index: 30;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(72px + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(72px + var(--sab));
+  padding-bottom: var(--sab);
   background: var(--paper);
   border-top: 1px solid var(--line2);
 }
@@ -471,7 +476,7 @@ a.row:active {
   transform: translateX(-50%);
   width: min(480px, 100%);
   z-index: 30;
-  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: 12px 16px calc(16px + var(--sab));
   background: var(--paper);
   border-top: 1px solid var(--line2);
 }
@@ -965,7 +970,7 @@ dialog.sheet {
   margin: auto auto 0;
   border-bottom: 0;
   border-radius: 24px 28px 0 0/28px 24px 0 0;
-  padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+  padding: 8px 0 calc(16px + var(--sab));
   max-height: 85vh;
   overflow: auto;
 }
@@ -1028,7 +1033,7 @@ dialog.confirm[open] {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(88px + env(safe-area-inset-bottom));
+  bottom: calc(88px + var(--sab));
   z-index: 60;
   width: min(448px, calc(100% - 32px));
   padding: 12px 16px;
@@ -1057,7 +1062,7 @@ dialog.confirm[open] {
   font-size: 14px;
 }
 body.has-act .toast {
-  bottom: calc(150px + env(safe-area-inset-bottom));
+  bottom: calc(150px + var(--sab));
 }
 
 /* ---------- additions for the app (not in the prototype) ---------- */
@@ -1220,4 +1225,104 @@ textarea.field {
   align-items: center;
   gap: 10px;
   min-height: 44px;
+}
+
+/* ---------- preview window of image and video tools (templates/Stage.tsx) ---------- */
+.stage {
+  margin: 8px 0 12px;
+}
+.stage-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--raised);
+}
+.stage-pic {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.stage-wait {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+}
+.stage-crop {
+  position: absolute;
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 9999px rgba(22, 20, 32, 0.5),
+    inset 0 0 0 1px rgba(22, 20, 32, 0.45);
+}
+.stage-crop.round {
+  border-radius: 50%;
+}
+.stage-crop.movable {
+  cursor: move;
+}
+.stage-crop .grip {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+}
+.stage-crop .grip::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(22, 20, 32, 0.6);
+  border-radius: 3px;
+  background: #fff;
+}
+.stage-crop .grip.nw {
+  left: -18px;
+  top: -18px;
+  cursor: nwse-resize;
+}
+.stage-crop .grip.ne {
+  right: -18px;
+  top: -18px;
+  cursor: nesw-resize;
+}
+.stage-crop .grip.sw {
+  left: -18px;
+  bottom: -18px;
+  cursor: nesw-resize;
+}
+.stage-crop .grip.se {
+  right: -18px;
+  bottom: -18px;
+  cursor: nwse-resize;
+}
+.stage-out {
+  display: block;
+  max-width: 100%;
+  max-height: 55vh;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+.stage-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
 }

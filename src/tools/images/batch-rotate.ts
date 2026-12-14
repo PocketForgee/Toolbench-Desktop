@@ -24,5 +24,6 @@ export default imageTool<Opt>({
       FORMAT_FIELD,
     ],
   },
+  stage: { turn: (o) => ({ deg: Number(o.deg) }) },
   ops: (o) => [{ op: "rotate", deg: o.deg }],
 });

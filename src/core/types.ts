@@ -127,6 +127,8 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   converter?: { groups: Record<string, { label: string; units: [id: string, label: string][] }> };
   /** File tools: what they accept and how the screen talks about it. */
   file?: FileSpec;
+  /** Image and video file tools: what the preview window draws over the first picture. */
+  stage?: StageSpec<Opt>;
   /** Inspect tools: one picked file, read in the web view, shown as text or figures. */
   inspect?: { accept: string[]; exts: string[]; hint: string };
   /** Tracker: what one series is and how a day is recorded. */
@@ -206,6 +208,28 @@ export interface FileJob {
   files: FileRef[];
   onFile?(p: FileProgress): void;
 }
+/** A box on a picture, in fractions of its width and height (0–1). */
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** The preview window of an image or video tool. `aspect` is the picture's width / height. */
+export interface StageSpec<Opt> {
+  /** The box the tool will use (crop, blur, redact), or null for none. */
+  box?(o: Opt, aspect: number): Rect | null;
+  /** With this, the box can be dragged and resized; it returns the options for the new box. */
+  set?(o: Opt, r: Rect, aspect: number): Opt;
+  /** A shape the box must keep, as width / height in pixels; null or absent for any shape. */
+  ratio?(o: Opt): number | null;
+  /** Draw the box as a circle. */
+  round?: boolean;
+  /** A turn and flips to show on the picture. */
+  turn?(o: Opt): { deg: number; h?: boolean; v?: boolean };
+}
+
 export interface FileResult {
   outputs: (FileRef & { index: number; path: string })[];
   /** [input index, message] for inputs that failed; the rest finished. */
