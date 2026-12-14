@@ -723,3 +723,4 @@ One entry per working session, newest at the bottom: what was built, what was de
   - Jobs name a descriptor input `fd:N`, and `engine::media::fd_args` turns it into `-fd N -i fd:`.
   - Each child starts by seeking the shared descriptor back to 0, because a probe moves the read position.
 - **RAR:** the extractor had the same reopen. It now checks that the reopen works and otherwise copies the archive to cache first.
+- **APK with the fix:** `out/ToolKit-1.0.0-fdfix-arm64-release-testsigned.apk`, 26,221,237 bytes, verified and 16 KB aligned. Its libavformat contains the fd protocol.
