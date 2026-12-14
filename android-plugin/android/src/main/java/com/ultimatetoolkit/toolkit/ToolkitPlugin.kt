@@ -1,6 +1,7 @@
 package com.ultimatetoolkit.toolkit
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
@@ -18,6 +19,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import androidx.activity.result.ActivityResult
+import androidx.core.content.FileProvider
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -83,6 +85,18 @@ class FdArgs {
 @InvokeArg
 class ShareArgs {
     lateinit var text: String
+    var title: String? = null
+}
+
+@InvokeArg
+class ShareFile {
+    lateinit var path: String
+    lateinit var mime: String
+}
+
+@InvokeArg
+class ShareFilesArgs {
+    lateinit var files: Array<ShareFile>
     var title: String? = null
 }
 
@@ -341,6 +355,34 @@ class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
         }
         try {
             activity.startActivity(Intent.createChooser(send, args.title))
+            invoke.resolve()
+        } catch (e: Exception) {
+            invoke.reject("Couldn't open the share sheet.", e)
+        }
+    }
+
+    /**
+     * Android share sheet with a tool's finished files. They sit in the app's cache, so the app's FileProvider
+     * (res/xml/file_paths.xml, cache-path) hands out read-only links to them for the chosen app.
+     */
+    @Command
+    fun shareFiles(invoke: Invoke) {
+        val args = invoke.parseArgs(ShareFilesArgs::class.java)
+        try {
+            val auth = activity.packageName + ".fileprovider"
+            val uris = ArrayList(args.files.map { FileProvider.getUriForFile(activity, auth, File(it.path)) })
+            if (uris.isEmpty()) return invoke.reject("Nothing to share.")
+            val send = if (uris.size == 1) {
+                Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
+            } else {
+                Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            }
+            val types = args.files.map { it.mime }.distinct()
+            send.type = types.singleOrNull() ?: (types.map { it.substringBefore('/') }.distinct().singleOrNull()?.let { "$it/*" } ?: "*/*")
+            // The grant has to ride on ClipData to reach the app picked in the chooser.
+            send.clipData = ClipData.newRawUri(null, uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            activity.startActivity(Intent.createChooser(send, args.title).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
             invoke.resolve()
         } catch (e: Exception) {
             invoke.reject("Couldn't open the share sheet.", e)

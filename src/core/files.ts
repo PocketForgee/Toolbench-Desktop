@@ -97,6 +97,11 @@ export async function shareText(text: string, title: string) {
   throw new Error("Sharing isn't available here. Copy the result instead.");
 }
 
+/** The Android share sheet with finished files (Android only: the app's FileProvider serves them). */
+export async function shareFiles(files: { path: string; mime: string }[], title: string) {
+  return invoke("plugin:toolkit|share_files", { files: files.map(({ path, mime }) => ({ path, mime })), title });
+}
+
 // ---------- browser fallback (vite dev only; heavy tools need the app) ----------
 export const browserFiles = new Map<string, File>();
 

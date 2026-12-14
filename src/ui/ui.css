@@ -420,7 +420,7 @@ a.row:active {
   width: min(480px, 100%);
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   height: calc(72px + var(--sab));
   padding-bottom: var(--sab);
   background: var(--paper);
@@ -451,23 +451,6 @@ a.row:active {
 .bnav a[aria-current="page"] .pill {
   background: var(--raised);
 }
-.bnav a.find .pill {
-  width: 52px;
-  height: 40px;
-  border: 2px solid var(--outline);
-  border-radius: 12px 14px 11px 15px/14px 11px 15px 12px;
-  background: var(--p-blue);
-  color: var(--on-pastel);
-  box-shadow: 2px 3px 0 var(--shadow);
-}
-.bnav a.find:active .pill {
-  transform: translate(2px, 3px);
-  box-shadow: none;
-}
-.bnav a.find[aria-current="page"] .pill {
-  background: var(--p-blue);
-}
-
 /* ---------- action bar on tool screens ---------- */
 .actbar {
   position: fixed;
@@ -1311,7 +1294,7 @@ textarea.field {
 .stage-out {
   display: block;
   max-width: 100%;
-  max-height: 55vh;
+  max-height: 40vh;
   margin: 0 auto;
   border-radius: 8px;
 }
@@ -1325,4 +1308,460 @@ textarea.field {
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 8px;
+}
+
+/* ---------- 2026-12 redesign: shell, lists, tool workspace ---------- */
+/* Titles: big on the four tabs, a name plus a quiet line on sub screens. */
+.appbar h1.big {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.appbar h1 small {
+  display: block;
+  color: var(--ink3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.appbar > :not(h1) {
+  flex: none;
+}
+.badge-ok,
+.countpill,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  white-space: nowrap;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.badge-ok {
+  margin-right: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line2);
+  background: var(--card);
+  color: var(--ink2);
+  font-weight: 500;
+}
+.badge-ok svg {
+  color: var(--ok);
+}
+.countpill {
+  margin-right: 8px;
+  padding: 4px 12px;
+  background: var(--raised);
+  color: var(--ink2);
+}
+.countpill.sm {
+  margin: 0;
+  padding: 0 8px;
+  font-size: 13px;
+  line-height: 22px;
+  border: 1px solid var(--line2);
+  background: var(--paper);
+}
+.pill {
+  padding: 3px 10px;
+  background: var(--raised);
+  color: var(--ink2);
+  font-size: 13px;
+}
+.pill.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-weight: 500;
+}
+
+/* A tool's icon on its group's pastel, softened so the icon stays the thing you read. */
+.ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--h) 55%, var(--card));
+  color: var(--on-pastel);
+}
+:root[data-theme="dark"] .ico {
+  background: color-mix(in srgb, var(--h) 30%, var(--card));
+  color: var(--ink);
+}
+.row {
+  min-height: 60px;
+}
+.row .ico + .tx {
+  padding: 2px 0;
+}
+
+/* Rows with a trailing star or button: the text gives way, the button never moves off screen. */
+.pinrow {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+}
+.pinrow > .row {
+  flex: 1;
+  min-width: 0;
+}
+.pinrow > .ibtn,
+.row .w,
+.row > .ibtn,
+.row > svg {
+  flex: none;
+}
+/* Long lists stay quick: the browser skips drawing rows that are off screen. */
+.pinrow {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+.cardrows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.cardrows > li {
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+}
+.day-sec + .day-sec {
+  margin-top: 20px;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 4px 8px;
+  color: var(--ink3);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line2);
+}
+
+/* Browse: groups as a two-column grid. */
+.sfield.big {
+  height: 52px;
+  border-radius: 26px;
+  padding-left: 18px;
+  margin-top: 4px;
+}
+.cats {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cat {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  height: 100%;
+  min-height: 92px;
+  padding: 14px 12px;
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  background: var(--card);
+  transition: background-color 0.15s var(--ease);
+}
+.cat:active {
+  background: var(--raised);
+}
+.cat-tx {
+  flex: 1;
+  min-width: 0;
+}
+.cat-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.cat-h b {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 22px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cat-d {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 4px;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 18px;
+}
+@media (max-width: 340px) {
+  .cats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* A strip that scrolls sideways: filter chips, Continue with. */
+.strip {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 2px 16px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+.strip > li,
+.strip > .chip {
+  flex: none;
+}
+.strip .chip {
+  min-height: 40px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.strip .chip svg {
+  color: var(--ink3);
+}
+.chips-row {
+  margin-top: 12px;
+}
+
+/* Tiles on Home: the tool's own icon, the name under it. */
+.tile svg {
+  color: var(--ink);
+}
+.tile span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Settings: label left, control right; stacks when the control needs the width. */
+.setrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 12px 12px 16px;
+}
+.setrow + .setrow {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.setrow > span {
+  font-weight: 500;
+}
+.setrow .seg {
+  flex: 0 1 auto;
+  grid-auto-columns: auto;
+  border-radius: 999px;
+}
+.setrow .seg button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.kv span:last-child {
+  text-align: right;
+}
+
+/* Drop areas inside a tool: smaller, with art that matches the file it takes. */
+.drop.compact {
+  padding: 16px 18px;
+}
+.drop.compact h2 {
+  font-size: 21px;
+  line-height: 28px;
+}
+.drop.compact .btns {
+  margin-top: 14px;
+}
+.drop.compact .hand {
+  margin-top: 10px;
+}
+.drop.compact .papers {
+  transform: scale(0.82);
+  transform-origin: top right;
+}
+.papers.one .pp {
+  left: auto;
+  right: 6px;
+}
+.papers.one .pp.photo {
+  top: 16px;
+  width: 92px;
+}
+.papers.one .pp.photo.back {
+  top: 4px;
+  right: 22px;
+  height: 60px;
+  transform: rotate(6deg);
+  background: var(--p-amber);
+}
+.pp.film,
+.pp.wavecard {
+  top: 18px;
+  width: 104px;
+  padding: 4px;
+  border-radius: 6px 8px 5px 9px;
+  transform: rotate(-5deg);
+}
+.pp.film svg,
+.pp.wavecard svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+.pp.wavecard {
+  background: var(--p-mint);
+}
+.papers.one .pp.doc {
+  top: 10px;
+  width: 68px;
+  height: 88px;
+}
+.pp.doc .tag[data-k="sheet"] {
+  background: var(--p-sage);
+}
+.pp.doc .tag[data-k="text"] {
+  background: var(--p-amber);
+}
+.pp.doc .tag[data-k="archive"] {
+  background: var(--p-slate);
+}
+.pp.doc .tag[data-k="file"] {
+  background: var(--p-blue);
+}
+.pp.doc .g {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 8px;
+  border: 1px solid var(--line2);
+}
+.pp.doc .g b {
+  height: 9px;
+  border-right: 1px solid var(--line2);
+  border-bottom: 1px solid var(--line2);
+}
+.pp.doc .g b:nth-child(-n + 3) {
+  background: var(--p-sage);
+}
+
+/* Preview window: a white card; small when there is nothing to drag. */
+.stage-box {
+  background: var(--card);
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  padding: 10px;
+}
+.stage .cap {
+  margin: 6px 4px 0;
+  color: var(--ink3);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.stage.compact .stage-box {
+  flex-direction: row;
+  justify-content: center;
+  padding: 8px;
+}
+.stage-wait {
+  max-height: 30vh;
+}
+
+/* The result card at the top of a finished tool. */
+.rescard {
+  padding: 4px 0 14px;
+}
+.rescard .row {
+  min-height: 64px;
+}
+.rescard .badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 16px;
+}
+.rescard .found {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 16px 0;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 20px;
+}
+.rescard .found svg {
+  margin-top: 2px;
+  color: var(--ink3);
+}
+.lnk.edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 16px 0;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 14px;
+}
+.errnote {
+  margin: 12px 4px 0;
+  color: var(--bad);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Finished: Share and Save side by side, starting again under them. */
+.donebar {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+}
+.donebar .pair {
+  display: flex;
+  gap: 10px;
+}
+.donebar .pair:empty {
+  display: none;
+}
+.ink.quiet {
+  min-height: 44px;
+  border: 1px solid var(--line2);
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink2);
+}
+.ink.small {
+  min-height: 38px;
+  padding: 0 16px;
+  margin-right: 8px;
+  font-size: 15px;
+  box-shadow: 2px 3px 0 var(--shadow);
 }

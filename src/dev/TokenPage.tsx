@@ -6,7 +6,7 @@ import { ICON, type IconName } from "../design/icons";
 const SURFACES = ["paper", "side", "card", "raised"];
 const INKS = ["ink", "ink2", "ink3", "accent", "ok", "bad"];
 const PASTELS = ["p-blue", "p-peach", "p-sage", "p-lavender", "p-amber", "p-rose"];
-const THEME_COLOR = { light: "#F7F2E8", dark: "#161A2E" } as const;
+const THEME_COLOR = { light: "#F6F4EC", dark: "#1B1A1D" } as const;
 
 // DESIGN.md §3.2 Android scale.
 const TYPE: [string, string][] = [

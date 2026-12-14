@@ -67,14 +67,16 @@ export function BackupRows() {
           icon="save"
           title="Back up all data"
           sub="Trackers, documents and settings, in one encrypted file"
+          chev
           onClick={() => setMode("make")}
         />
       </li>
       <li>
         <ListRow
-          icon="up"
+          icon="upload"
           title="Restore from a backup"
           sub="Replaces what's here now"
+          chev
           onClick={() => setMode("restore")}
         />
       </li>

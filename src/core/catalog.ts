@@ -12,6 +12,10 @@ export const loadKeywords = () =>
     for (const t of catalog.tools) t.keywords = (m.default as Record<string, string[]>)[t.id];
   }));
 
+// One line under each tool's name in a group's list (the first sentence of its about), loaded with the group.
+let blurbs: Promise<Record<string, string>> | null = null;
+export const loadBlurbs = () => (blurbs ??= import("./blurbs.json").then((m) => m.default as Record<string, string>));
+
 export const byId = new Map(catalog.tools.map((t) => [t.id, t]));
 
 /** DESIGN.md §2.2: group order, and the pastel each group keeps everywhere. */
@@ -63,8 +67,31 @@ export const DESC: Record<Category, string> = {
   Device: "Screen, touch and sensor tests",
 };
 
-const HUES = ["blue", "peach", "sage", "lavender", "amber", "rose"] as const;
-export const hue = (g: Category) => `var(--p-${HUES[Math.max(0, ORDER.indexOf(g)) % HUES.length]})`;
+/** The pastel each group keeps everywhere: its badge in Browse and the tint behind its tools' icons. */
+const HUE: Record<Category, string> = {
+  Images: "blue",
+  PDF: "peach",
+  Data: "sage",
+  Developer: "lavender",
+  "Text & writing": "amber",
+  Media: "rose",
+  Files: "slate",
+  Design: "apricot",
+  Utilities: "mint",
+  Finance: "periwinkle",
+  Business: "amber",
+  Security: "slate",
+  Social: "blue",
+  Health: "rose",
+  Student: "periwinkle",
+  Math: "lavender",
+  Productivity: "mint",
+  "Home & DIY": "apricot",
+  Kitchen: "peach",
+  Travel: "sage",
+  Device: "slate",
+};
+export const hue = (g: Category) => `var(--p-${HUE[g] ?? "blue"})`;
 
 export const groups: Record<Category, CatalogTool[]> = Object.fromEntries(ORDER.map((g) => [g, []])) as never;
 for (const t of catalog.tools) groups[t.category].push(t);

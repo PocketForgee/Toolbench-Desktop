@@ -4,17 +4,30 @@
 import { lazy, Suspense, useEffect } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
-import { byId } from "../core/catalog";
-import { pickFiles, saveFiles } from "../core/files";
+import { byId, hue, PLATFORM } from "../core/catalog";
+import { pickFiles, saveFiles, shareFiles, shareText } from "../core/files";
 import { fmtBytes, fmtPct } from "../core/format";
 import { inTauri } from "../core/ipc";
 import { estimateImages, probeImage } from "../core/jobs";
 import { takeHandoff } from "../core/pipeline";
 import type { FileRef, FileResult, FileSpec } from "../core/types";
 import { Icon } from "../design/Icon";
+import type { IconName } from "../design/icons";
 import { ActionBar } from "../shell/frame";
 import { confirmBox, toast } from "../ui/feedback";
-import { Button, Card, ChainLine, DropArea, IconButton, List, Progress, ResultBars, Section } from "../ui/kit";
+import {
+  Button,
+  Card,
+  ChainLine,
+  DropArea,
+  IconBadge,
+  IconButton,
+  List,
+  Progress,
+  Section,
+  dropKind,
+  type DropKind,
+} from "../ui/kit";
 import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
 // The preview window loads with the first image or video tool, not at startup.
 const Stage = lazy(() => import("./Stage").then((m) => ({ default: m.Stage })));
@@ -267,6 +280,20 @@ export function FileTransform({ def }: { def: AnyDef }) {
       use.setState({ lastError: errorText(e) });
     }
   };
+  const share = async () => {
+    try {
+      await shareFiles(st.result!.outputs, def.name);
+    } catch (e) {
+      use.setState({ lastError: errorText(e) });
+    }
+  };
+  const editSettings = () => {
+    use.setState({
+      result: null,
+      items: st.items.map((i) => (i.status === "done" ? { ...i, status: "ready", out: undefined } : i)),
+    });
+    scrollTo(0, 0);
+  };
   /** A fresh start with new files; the settings stay. */
   const again = async () => {
     if (st.result?.outputs.length && !st.saved) {
@@ -280,22 +307,38 @@ export function FileTransform({ def }: { def: AnyDef }) {
   const t = totals(st);
   const outIo = def.io.out;
   const stageable = def.io.in === "image[]" || def.io.in === "video";
+  const art = dropKind(def.io.in, spec.exts);
+  const options = def.options && (
+    <Section title="Options">
+      <Options
+        fields={def.options.fields}
+        value={st.opts}
+        onChange={(opts) => use.setState({ opts })}
+        locked={st.working}
+      />
+    </Section>
+  );
 
+  // Choose files, with the options right under it: they can be set before any file is picked.
   if (phase === "empty")
     return (
       <main className="main screen">
         <About def={def} />
-        <DropArea title={`Pick ${spec.noun[1]}`} text={spec.hint} note={spec.hand}>
+        <DropArea compact art={art} title={`Choose ${spec.noun[1]}`} text={spec.hint} note={spec.hand}>
           <Button variant="primary" icon="plus" onClick={pick}>
             Choose {spec.noun[1]}
           </Button>
         </DropArea>
+        {options}
       </main>
     );
 
+  const outs = st.result?.outputs ?? [];
+  const textOnly = done && !outs.length && st.result?.text != null;
+  const skipped = st.items.filter((i) => i.status === "error");
   return (
     <>
-      <main className="main screen" style={done ? { paddingBottom: 200 } : undefined}>
+      <main className="main screen" style={done ? { paddingBottom: 190 } : undefined}>
         {st.from && <ChainLine from={st.from} what={plural(spec, valid.length)} />}
         {st.lastError && (
           <div className="errcard" role="alert" style={{ marginTop: 8 }}>
@@ -303,125 +346,121 @@ export function FileTransform({ def }: { def: AnyDef }) {
             {st.lastError}
           </div>
         )}
-        {done && st.result && (
-          <Suspense>
-            <Outputs result={st.result} />
-          </Suspense>
-        )}
-        {done && t.count > 0 && (
+        {done ? (
           <>
-            <Card className="result mt-2">
-              <div className="big num">{fmtPct(t.before, t.after)}</div>
-              <p className="what">
-                {spec.many
-                  ? `${plural(spec, valid.length)} in ${st.result!.outputs[0]!.name}`
-                  : t.after < t.before
-                    ? `${plural(spec, t.count)} are ${fmtBytes(t.before - t.after)} smaller`
-                    : `${plural(spec, t.count)}, ${fmtBytes(t.after)} in all`}
-              </p>
-              <ResultBars before={t.before} after={t.after} format={fmtBytes} />
-            </Card>
-          </>
-        )}
-        {done && st.result?.text != null && (
-          <Section title="Found">
-            <Card>
-              <div className="out" role="status">
-                {st.result.text}
-              </div>
-            </Card>
-            {t.count > 0 && (
-              <Button className="mt-2" onClick={() => copyText(st.result!.text!)}>
-                Copy
-              </Button>
+            {st.result && (
+              <Suspense>
+                <Outputs result={st.result} />
+              </Suspense>
             )}
-          </Section>
-        )}
-        {phase === "ready" && stageable && (
-          <Suspense>
-            <Stage
-              def={def}
-              file={valid[0]?.file}
-              count={valid.length}
-              opts={st.opts}
-              setOpts={(opts) => use.setState({ opts })}
-            />
-          </Suspense>
-        )}
-        <Section
-          title={plural(spec, valid.length)}
-          right={
-            <span style={{ display: "flex", gap: 16, alignItems: "baseline" }}>
-              {errors > 0 && <small>{errors} skipped</small>}
-              {!st.working && (
-                <>
-                  <button type="button" className="lnk" onClick={pick}>
-                    Add
+            {outs.length > 0 && (
+              <Card className="rescard mt-2">
+                <div className="row">
+                  <IconBadge icon={OUT_ICON[art] ?? "file"} tint={hue(byId.get(def.id)?.category ?? "Files")} />
+                  <span className="tx">
+                    <span className="t">{outs.length === 1 ? outs[0]!.name : plural(spec, outs.length)}</span>
+                    <span className="s num">
+                      {spec.many ? `${plural(spec, valid.length)} in one file` : fmtBytes(t.after)}
+                    </span>
+                  </span>
+                </div>
+                <p className="badges">
+                  <span className={st.saved ? "pill ok" : "pill"}>
+                    {st.saved ? "Saved to Downloads" : "Not saved yet"}
+                  </span>
+                  {t.before > 0 && t.after < t.before && (
+                    <span className="pill num">
+                      {fmtBytes(t.after)}, {fmtPct(t.before, t.after).replace(/^\D/, "")} smaller
+                    </span>
+                  )}
+                </p>
+                {st.result?.text != null && (
+                  <p className="found">
+                    <Icon name="inspect" size={16} />
+                    {st.result.text}
+                  </p>
+                )}
+                {def.options && (
+                  <button type="button" className="lnk edit" onClick={editSettings}>
+                    <Icon name="sliders" size={16} /> Edit settings and run again
                   </button>
-                  <button type="button" className="lnk" onClick={clearAll}>
-                    Clear
-                  </button>
-                </>
-              )}
-            </span>
-          }
-        >
-          <Card>
-            <List>
-              {st.items.map((it, k) => (
-                <FileRow
-                  key={it.key}
-                  it={it}
-                  spec={spec}
-                  locked={st.working}
-                  onRemove={() =>
-                    use.setState((cur) => ({ items: cur.items.filter((i) => i.key !== it.key), result: null }))
-                  }
-                  onUp={
-                    spec.ordered && k > 0
-                      ? () =>
-                          use.setState((cur) => {
-                            const items = [...cur.items];
-                            [items[k - 1], items[k]] = [items[k]!, items[k - 1]!];
-                            return { items, result: null };
-                          })
-                      : undefined
-                  }
+                )}
+              </Card>
+            )}
+            {textOnly && (
+              <Card className="mt-2">
+                <div className="out" role="status">
+                  {st.result!.text}
+                </div>
+              </Card>
+            )}
+            {skipped.length > 0 && (
+              <p className="errnote" role="status">
+                {skipped.length} skipped: {skipped[0]!.file.name}
+                {skipped[0]!.error ? `, ${skipped[0]!.error}` : ""}
+              </p>
+            )}
+            {outs.length > 0 && <SendTo from={def.id} io={outIo} value={outs} what={nounOf(spec, outs.length)} />}
+          </>
+        ) : (
+          <>
+            {phase === "ready" && stageable && (
+              <Suspense>
+                <Stage
+                  def={def}
+                  file={valid[0]?.file}
+                  count={valid.length}
+                  opts={st.opts}
+                  setOpts={(opts) => use.setState({ opts })}
                 />
-              ))}
-            </List>
-          </Card>
-        </Section>
-        {def.options && !done && (
-          <Section title="Settings">
-            <Options
-              fields={def.options.fields}
-              value={st.opts}
-              onChange={(opts) => use.setState({ opts })}
-              locked={st.working}
-            />
-          </Section>
-        )}
-        {def.options && done && (
-          <p style={{ margin: "16px 4px", color: "var(--ink2)", fontSize: 14 }}>
-            Change a setting to run again:{" "}
-            <button
-              type="button"
-              className="lnk"
-              style={{ color: "var(--accent)", fontWeight: 500 }}
-              onClick={() =>
-                use.setState({
-                  result: null,
-                  items: st.items.map((i) => (i.status === "done" ? { ...i, status: "ready", out: undefined } : i)),
-                })
+              </Suspense>
+            )}
+            <Section
+              title={plural(spec, valid.length)}
+              right={
+                <span style={{ display: "flex", gap: 16, alignItems: "baseline" }}>
+                  {errors > 0 && <small>{errors} skipped</small>}
+                  {!st.working && (
+                    <>
+                      <button type="button" className="lnk" onClick={pick}>
+                        Add
+                      </button>
+                      <button type="button" className="lnk" onClick={clearAll}>
+                        Clear
+                      </button>
+                    </>
+                  )}
+                </span>
               }
             >
-              Edit settings
-            </button>
-          </p>
-        )}
-        {done && t.count > 0 && (
-          <SendTo from={def.id} io={outIo} value={st.result!.outputs} what={() => plural(spec, t.count)} />
+              <Card>
+                <List>
+                  {st.items.map((it, k) => (
+                    <FileRow
+                      key={it.key}
+                      it={it}
+                      spec={spec}
+                      locked={st.working}
+                      onRemove={() =>
+                        use.setState((cur) => ({ items: cur.items.filter((i) => i.key !== it.key), result: null }))
+                      }
+                      onUp={
+                        spec.ordered && k > 0
+                          ? () =>
+                              use.setState((cur) => {
+                                const items = [...cur.items];
+                                [items[k - 1], items[k]] = [items[k]!, items[k - 1]!];
+                                return { items, result: null };
+                              })
+                          : undefined
+                      }
+                    />
+                  ))}
+                </List>
+              </Card>
+            </Section>
+            {options}
+          </>
         )}
       </main>
       {phase === "working" && (
@@ -444,27 +483,38 @@ export function FileTransform({ def }: { def: AnyDef }) {
         </ActionBar>
       )}
       {phase === "done" && (
-        <ActionBar
-          note={
-            <p className="note">
-              <span>{t.count === 0 ? "Nothing to save" : st.saved ? "Saved to Downloads" : "Not saved yet"}</span>
-              {t.count > 0 && <b className="num">{fmtBytes(t.after)} in all</b>}
-            </p>
-          }
-        >
-          <div style={{ display: "grid", gap: 10, flex: 1 }}>
-            {t.count === 0 && st.result?.text != null ? (
-              <Button variant="primary" grow onClick={() => copyText(st.result!.text!)}>
-                Copy
-              </Button>
-            ) : (
-              <Button variant="primary" grow icon="save" onClick={save}>
-                {spec.many
-                  ? `Save ${(st.result?.outputs[0]?.name.split(".").pop() ?? "file").toUpperCase()}`
-                  : `Save ${plural(spec, t.count)}`}
-              </Button>
-            )}
-            <Button grow onClick={again}>
+        <ActionBar>
+          <div className="donebar">
+            <div className="pair">
+              {textOnly ? (
+                <>
+                  {CAN_SHARE && (
+                    <Button icon="share" onClick={() => shareText(st.result!.text!, def.name).catch(() => {})}>
+                      Share
+                    </Button>
+                  )}
+                  <Button variant="primary" grow onClick={() => copyText(st.result!.text!)}>
+                    Copy
+                  </Button>
+                </>
+              ) : outs.length ? (
+                <>
+                  {CAN_SHARE && (
+                    <Button icon="share" onClick={share}>
+                      Share
+                    </Button>
+                  )}
+                  <Button variant="primary" grow icon="save" onClick={save}>
+                    {spec.many
+                      ? `Save ${(outs[0]?.name.split(".").pop() ?? "file").toUpperCase()}`
+                      : outs.length === 1
+                        ? "Save copy"
+                        : `Save ${plural(spec, outs.length)}`}
+                  </Button>
+                </>
+              ) : null}
+            </div>
+            <Button className="quiet" onClick={again}>
               Use {shortName(def.name)} again
             </Button>
           </div>
@@ -585,6 +635,19 @@ function FileRow({
     </li>
   );
 }
+
+const OUT_ICON: Partial<Record<DropKind, IconName>> = {
+  image: "image",
+  video: "film",
+  audio: "music",
+  pdf: "pdf",
+  sheet: "data",
+  text: "text",
+  archive: "zip",
+};
+/** "Continue with this video" / "these 6 photos". */
+const nounOf = (spec: FileSpec, n: number) => (n === 1 ? `this ${spec.noun[0]}` : `these ${n} ${spec.noun[1]}`);
+const CAN_SHARE = inTauri() && PLATFORM === "android";
 
 /** "Compress Image to Target Size (20/50/100 KB)" as "Compress Image to Target Size". */
 const shortName = (name: string) => name.replace(/\s*\(.*\)\s*$/, "");

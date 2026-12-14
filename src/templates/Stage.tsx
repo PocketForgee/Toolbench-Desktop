@@ -99,7 +99,8 @@ export function Stage({
     : undefined;
 
   return (
-    <section className="stage" aria-label="Preview">
+    // A preview with nothing to drag or turn stays small, so the file, options and button stay in view.
+    <section className={spec ? "stage" : "stage compact"} aria-label="Preview">
       <div className="stage-box">
         {!pic && !err && <div className="stage-wait skel" aria-hidden />}
         {err && <p className="what">{err}</p>}
@@ -107,7 +108,7 @@ export function Stage({
           <div
             ref={frame}
             className="stage-pic"
-            style={{ aspectRatio: String(aspect), width: `min(100%, calc(55vh * ${aspect}))` }}
+            style={{ aspectRatio: String(aspect), width: `min(100%, calc(${spec ? 38 : 18}vh * ${aspect}))` }}
             onPointerMove={move}
             onPointerUp={up}
             onPointerCancel={up}
@@ -133,7 +134,7 @@ export function Stage({
           </div>
         )}
       </div>
-      <p className="what" style={{ margin: "6px 4px 0", fontSize: 13 }}>
+      <p className="cap">
         {movable
           ? "Drag the box to move it; drag a corner to resize it."
           : video

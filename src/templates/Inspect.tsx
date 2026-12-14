@@ -6,7 +6,7 @@ import { fmtBytes } from "../core/format";
 import type { ByteFile, Stat } from "../core/types";
 import { ActionBar } from "../shell/frame";
 import { toast } from "../ui/feedback";
-import { Button, Card, DropArea, Progress, Section } from "../ui/kit";
+import { Button, Card, DropArea, dropKind, Progress, Section } from "../ui/kit";
 import {
   About,
   copyText,
@@ -63,7 +63,13 @@ export function Inspect({ def }: { def: AnyDef }) {
     return (
       <main className="main screen">
         <About def={def} />
-        <DropArea title="Pick a file" text={spec.hint} note="read on this phone, never uploaded">
+        <DropArea
+          compact
+          art={dropKind(def.io.in, spec.exts)}
+          title="Pick a file"
+          text={spec.hint}
+          note="read on this phone, never uploaded"
+        >
           <Button variant="primary" icon="plus" onClick={pick}>
             Choose a file
           </Button>
@@ -94,7 +100,7 @@ export function Inspect({ def }: { def: AnyDef }) {
           </p>
         )}
         {def.options && (
-          <Section title="Settings">
+          <Section title="Options">
             <Options fields={def.options.fields} value={opts} onChange={setOpts} />
           </Section>
         )}

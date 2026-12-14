@@ -1,8 +1,8 @@
-// Home, Browse, Group, Search, Library, Settings (07-android/app.html).
+// Home, Browse, Group, Search, Library, Settings (07-android/app.html; the 2026-12 redesign mockups).
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { byId, DESC, groups, hereTools, hue, loadKeywords, metaOf, ORDER, PLATFORM } from "../core/catalog";
-import { fmtInt, relTime, type Grouping } from "../core/format";
+import { byId, DESC, groups, hereTools, hue, loadBlurbs, loadKeywords, metaOf, ORDER, PLATFORM } from "../core/catalog";
+import { dayGroup, fmtInt, relTime, type Grouping } from "../core/format";
 import { search } from "../core/search";
 import { useApp, type ThemePref } from "../core/store";
 import { db, type DocMeta } from "../core/db";
@@ -10,23 +10,33 @@ import { BackupRows } from "./backup";
 import { LicencesRow } from "./licences";
 import type { CatalogTool, Category } from "../core/types";
 import { CAT_ICON } from "../design/icons";
-import { Button, Card, Chip, Dot, DropArea, Empty, List, ListRow, Section, Segmented, Tile } from "../ui/kit";
+import { chipOf, kindsOf, lookOf } from "../design/toolIcon";
+import { Button, Card, Chip, DropArea, Empty, IconBadge, List, ListRow, Section, Segmented, Tile } from "../ui/kit";
 import { confirmBox, toast } from "../ui/feedback";
 import { Icon } from "../design/Icon";
 import { AppBar, Brand, IconButton, SubBar } from "./frame";
 import { pickAndOpen } from "./openWith";
 
 const TOTAL = fmtInt(hereTools.length);
+const OFFLINE = hereTools.filter((t) => !t.online).length;
 
 function useOpenTool() {
   const navigate = useNavigate();
   return (id: string) => navigate({ to: "/tool/$id", params: { id } });
 }
 
+/** A tool in a list: its own icon on its group's pastel, the name, one line under it, and what trails. */
 export function ToolRow({ t, sub, trail }: { t: CatalogTool; sub?: string; trail?: React.ReactNode }) {
   const open = useOpenTool();
   return (
-    <ListRow icon={CAT_ICON[t.category] ?? "file"} title={t.name} sub={sub} trail={trail} onClick={() => open(t.id)} />
+    <ListRow
+      icon={lookOf(t).icon}
+      tint={hue(t.category)}
+      title={t.name}
+      sub={sub}
+      trail={trail}
+      onClick={() => open(t.id)}
+    />
   );
 }
 
@@ -44,6 +54,19 @@ export function PinButton({ id }: { id: string }) {
   );
 }
 
+/** One line under each tool's name: what it does, once the lines have loaded. */
+function useBlurbs() {
+  const [b, setB] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadBlurbs().then((x) => live && setB(x));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return b;
+}
+
 // ---------- Home ----------
 export function Home() {
   const { recents, pins } = useApp();
@@ -56,25 +79,26 @@ export function Home() {
         <h1>
           <Brand />
         </h1>
-        <Link to="/settings" className="ibtn" aria-label="Settings">
-          <Icon name="gear" size={22} />
-        </Link>
+        <span className="badge-ok" title={`${fmtInt(OFFLINE)} of ${TOTAL} tools work without internet`}>
+          <Icon name="shieldok" size={16} />
+          Offline ready
+        </span>
       </AppBar>
       <main className="main screen">
         <h1 className="vh">Home</h1>
         <Link to="/search" className="searchbar">
           <Icon name="search" size={20} />
-          Search {TOTAL} tools
+          Search {TOTAL} offline tools
         </Link>
         <div className="sec">
-          <DropArea title="Open a file" text="Or share one to Tool Kit from any app" note="nothing leaves this phone">
+          <DropArea title="Open any file" text="See the tools that work on it" note="nothing leaves this phone">
             <Button variant="primary" icon="plus" onClick={pickAndOpen}>
               Choose file
             </Button>
           </DropArea>
         </div>
         <Section
-          title="Pinned"
+          title="Pinned tools"
           right={
             <Link to="/library" search={{ tab: "pinned" }} className="lnk">
               Edit
@@ -87,7 +111,7 @@ export function Home() {
                 const t = byId.get(id)!;
                 return (
                   <li key={id}>
-                    <Tile icon={CAT_ICON[t.category] ?? "file"} label={t.name} onClick={() => open(id)} />
+                    <Tile icon={lookOf(t).icon} label={t.name} onClick={() => open(id)} />
                   </li>
                 );
               })}
@@ -118,26 +142,10 @@ export function Home() {
                 ))}
               </List>
             ) : (
-              <Empty title="Nothing opened yet">Tools you open show up here</Empty>
+              <Empty title="Nothing opened yet">
+                Tools you open show up here. <Link to="/browse">Browse all {TOTAL}</Link>
+              </Empty>
             )}
-          </Card>
-        </Section>
-        <Section
-          title="Groups"
-          right={
-            <Link to="/browse" className="lnk">
-              All 21
-            </Link>
-          }
-        >
-          <Card>
-            <List>
-              {ORDER.slice(0, 5).map((g) => (
-                <li key={g}>
-                  <GroupRow g={g} />
-                </li>
-              ))}
-            </List>
           </Card>
         </Section>
       </main>
@@ -147,39 +155,73 @@ export function Home() {
 
 const count = (g: Category) => groups[g].filter((t) => t.platforms.includes(PLATFORM)).length;
 
-function GroupRow({ g, desc }: { g: Category; desc?: boolean }) {
-  return (
-    <ListRow
-      to={`/group/${encodeURIComponent(g)}`}
-      lead={<Dot color={hue(g)} />}
-      title={g}
-      sub={desc ? DESC[g] : undefined}
-      trail={<span className="w num">{count(g)}</span>}
-      chev
-    />
-  );
-}
-
 // ---------- Browse ----------
+/** Groups as a two-column grid, with a search over every tool and group at the top. */
 export function Browse() {
+  const [q, setQ] = useState("");
+  const dq = useDeferredValue(q).trim();
+  const [, setKw] = useState(false);
+  useEffect(() => {
+    if (dq) void loadKeywords().then(() => setKw(true));
+  }, [dq]);
+  const ql = dq.toLowerCase();
+  const gs = ql ? ORDER.filter((g) => g.toLowerCase().includes(ql) || DESC[g].toLowerCase().includes(ql)) : ORDER;
+  const results = dq ? search(hereTools, dq, 40) : [];
   return (
     <>
       <AppBar>
-        <h1>Browse</h1>
-        <span className="w num" style={{ color: "var(--ink3)", fontSize: 14, paddingRight: 12 }}>
-          {TOTAL} tools
-        </span>
+        <h1 className="big">Browse</h1>
+        <span className="countpill num">{TOTAL} tools</span>
       </AppBar>
       <main className="main screen">
-        <Card className="mt-2">
-          <List>
-            {ORDER.map((g) => (
+        <label className="sfield big">
+          <Icon name="search" size={20} />
+          <span className="vh">Search tools and groups</span>
+          <input
+            type="search"
+            placeholder={`Search all ${TOTAL} tools or groups`}
+            autoComplete="off"
+            enterKeyHint="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          {q && <IconButton icon="x" size={20} label="Clear search" onClick={() => setQ("")} />}
+        </label>
+        {gs.length > 0 && (
+          <ul className="cats" aria-label="Groups">
+            {gs.map((g) => (
               <li key={g}>
-                <GroupRow g={g} desc />
+                <Link to="/group/$name" params={{ name: g }} className="cat">
+                  <IconBadge icon={CAT_ICON[g] ?? "file"} tint={hue(g)} size={22} />
+                  <span className="cat-tx">
+                    <span className="cat-h">
+                      <b>{g}</b>
+                      <span className="countpill sm num">{count(g)}</span>
+                    </span>
+                    <span className="cat-d">{DESC[g]}</span>
+                  </span>
+                </Link>
               </li>
             ))}
-          </List>
-        </Card>
+          </ul>
+        )}
+        {dq && (
+          <Section title={results.length ? `${results.length === 40 ? "Top 40" : results.length} tools` : "Tools"}>
+            <Card>
+              {results.length ? (
+                <List>
+                  {results.map((t) => (
+                    <li key={t.id}>
+                      <ToolRow t={t} sub={t.category + (metaOf(t) ? ", " + metaOf(t) : "")} />
+                    </li>
+                  ))}
+                </List>
+              ) : (
+                <Empty title={`No tool matches “${dq}”`}>Try a shorter word, like “pdf” or “resize”</Empty>
+              )}
+            </Card>
+          </Section>
+        )}
       </main>
     </>
   );
@@ -189,22 +231,43 @@ export function Browse() {
 export function Group({ name }: { name: Category }) {
   const list = (groups[name] ?? []).filter((t) => t.platforms.includes(PLATFORM));
   const [q, setQ] = useState("");
+  const [chip, setChip] = useState("All");
+  const blurbs = useBlurbs();
+  const chips = kindsOf(list);
+  const hasMore = chips.length > 0 && list.some((t) => chipOf(t, chips) === "More");
   const ql = useDeferredValue(q).trim().toLowerCase();
-  const shown = ql ? list.filter((t) => t.name.toLowerCase().includes(ql)) : list;
+  const shown = list.filter(
+    (t) =>
+      (chip === "All" || chipOf(t, chips) === chip) &&
+      (!ql || t.name.toLowerCase().includes(ql) || blurbs?.[t.id]?.toLowerCase().includes(ql)),
+  );
   return (
     <>
-      <SubBar title={name}>
-        <span className="w num" style={{ color: "var(--ink3)", fontSize: 14, paddingRight: 12 }}>
-          {list.length}
-        </span>
+      <SubBar title={name} sub={DESC[name]}>
+        <span className="countpill num">{list.length}</span>
       </SubBar>
       <main className="main screen">
-        <p style={{ margin: "0 4px 12px", color: "var(--ink2)" }}>{DESC[name]}</p>
         <label className="sfield">
           <Icon name="search" size={20} />
           <span className="vh">Search in {name}</span>
           <input type="search" placeholder={`Search in ${name}`} value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
+        {chips.length > 0 && (
+          <div className="strip chips-row" role="radiogroup" aria-label="Show">
+            {["All", ...chips, ...(hasMore ? ["More"] : [])].map((c) => (
+              <button
+                key={c}
+                type="button"
+                role="radio"
+                className="chip"
+                aria-checked={chip === c}
+                onClick={() => setChip(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
         <p className="vh" role="status">
           {shown.length} tools
         </p>
@@ -212,14 +275,14 @@ export function Group({ name }: { name: Category }) {
           <List>
             {shown.length ? (
               shown.map((t) => (
-                <li key={t.id} style={{ display: "flex", alignItems: "center" }}>
-                  <ToolRow t={t} sub={metaOf(t) || undefined} />
+                <li key={t.id} className="pinrow">
+                  <ToolRow t={t} sub={[blurbs?.[t.id], metaOf(t)].filter(Boolean).join(". ") || undefined} />
                   <PinButton id={t.id} />
                 </li>
               ))
             ) : (
               <li>
-                <Empty title={`No ${name} tool matches “${q.trim()}”`}>
+                <Empty title={q.trim() ? `No ${name} tool matches “${q.trim()}”` : "Nothing here"}>
                   Try a shorter word, or search all {TOTAL} tools
                 </Empty>
               </li>
@@ -331,6 +394,20 @@ function IconBack() {
 
 // ---------- Library ----------
 type Tab = "recent" | "pinned" | "pipelines" | "files";
+
+async function clearRecentAsk(n: number, clear: () => Promise<void>) {
+  if (
+    await confirmBox(
+      "Clear recent tools?",
+      `This removes ${n} tool${n > 1 ? "s" : ""} from Recent. Pinned tools stay.`,
+      "Clear",
+    )
+  ) {
+    await clear();
+    toast("Recent cleared");
+  }
+}
+
 export function Library({ tab = "recent" }: { tab?: Tab }) {
   const navigate = useNavigate();
   const { recents, pins, pipelines, clearRecents } = useApp();
@@ -341,20 +418,18 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
     body = <YourFiles />;
   } else if (tab === "pinned") {
     const ids = pins.filter((id) => byId.has(id));
-    body = (
+    body = ids.length ? (
+      <ul className="cardrows">
+        {ids.map((id) => (
+          <li key={id} className="pinrow">
+            <ToolRow t={byId.get(id)!} sub={byId.get(id)!.category} />
+            <PinButton id={id} />
+          </li>
+        ))}
+      </ul>
+    ) : (
       <Card>
-        {ids.length ? (
-          <List>
-            {ids.map((id) => (
-              <li key={id} style={{ display: "flex", alignItems: "center" }}>
-                <ToolRow t={byId.get(id)!} sub={byId.get(id)!.category} />
-                <PinButton id={id} />
-              </li>
-            ))}
-          </List>
-        ) : (
-          <Empty title="No pinned tools">Tap the star on any tool to keep it on Home</Empty>
-        )}
+        <Empty title="No pinned tools">Tap the star on any tool to keep it on Home</Empty>
       </Card>
     );
   } else if (tab === "pipelines") {
@@ -390,58 +465,46 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
           )}
         </Card>
         <p style={{ margin: "16px 4px", color: "var(--ink2)", fontSize: 14 }}>
-          Finish a tool, then use Send to. The pair is kept here as a pipeline.
+          Finish a tool, then pick a tool under Continue with. The pair is kept here as a pipeline.
         </p>
       </>
     );
-  } else {
+  } else if (!rec.length) {
     body = (
-      <>
-        <Card>
-          {rec.length ? (
-            <List>
-              {rec.map((r) => (
-                <li key={r.id}>
-                  <ToolRow
-                    t={byId.get(r.id)!}
-                    sub={byId.get(r.id)!.category}
-                    trail={<span className="w">{relTime(r.at)}</span>}
-                  />
-                </li>
-              ))}
-            </List>
-          ) : (
-            <Empty title="Nothing opened yet">Tools you open show up here</Empty>
-          )}
-        </Card>
-        {rec.length > 0 && (
-          <div style={{ marginTop: 16, display: "flex" }}>
-            <Button
-              onClick={async () => {
-                const n = rec.length;
-                if (
-                  await confirmBox(
-                    "Clear recent tools?",
-                    `This removes ${n} tool${n > 1 ? "s" : ""} from Recent. Pinned tools stay.`,
-                    "Clear",
-                  )
-                ) {
-                  await clearRecents();
-                  toast("Recent cleared");
-                }
-              }}
-            >
-              Clear recent
-            </Button>
-          </div>
-        )}
-      </>
+      <Card>
+        <Empty title="Nothing opened yet">Tools you open show up here</Empty>
+      </Card>
     );
+  } else {
+    const days: [string, typeof rec][] = [];
+    for (const r of rec) {
+      const g = dayGroup(r.at);
+      if (days.at(-1)?.[0] !== g) days.push([g, []]);
+      days.at(-1)![1].push(r);
+    }
+    body = days.map(([g, rs]) => (
+      <section key={g} className="day-sec">
+        <h2 className="divider">{g}</h2>
+        <ul className="cardrows">
+          {rs.map((r) => (
+            <li key={r.id} className="pinrow">
+              <ToolRow t={byId.get(r.id)!} sub={`${byId.get(r.id)!.category}, ${relTime(r.at)}`} />
+              <PinButton id={r.id} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ));
   }
   return (
     <>
       <AppBar>
-        <h1>Library</h1>
+        <h1 className="big">Library</h1>
+        {tab === "recent" && rec.length > 0 && (
+          <Button className="small" onClick={() => clearRecentAsk(rec.length, clearRecents)}>
+            Clear
+          </Button>
+        )}
       </AppBar>
       <main className="main screen">
         <div style={{ margin: "8px 0 16px" }}>
@@ -452,7 +515,7 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
               ["recent", "Recent"],
               ["pinned", "Pinned"],
               ["pipelines", "Pipelines"],
-              ["files", "Your files"],
+              ["files", "Files"],
             ]}
             onChange={(t) => navigate({ to: "/library", search: { tab: t }, replace: true })}
           />
@@ -519,56 +582,61 @@ function YourFiles() {
 export function Settings() {
   const { theme, setTheme, grouping, setGrouping: setGroupingPref, recents, pins, clearRecents, resetPins } = useApp();
   const rec = recents.length;
-  const offline = hereTools.filter((t) => !t.online).length;
   return (
     <>
       <AppBar>
-        <h1>Settings</h1>
+        <h1 className="big">Settings</h1>
       </AppBar>
       <main className="main screen">
         <Section title="Appearance">
-          <Segmented<ThemePref>
-            label="Theme"
-            value={theme}
-            choices={[
-              ["light", "Light"],
-              ["dark", "Dark"],
-              ["system", "System"],
-            ]}
-            onChange={setTheme}
-          />
-          <Segmented<Grouping>
-            label="Numbers"
-            value={grouping}
-            choices={[
-              ["auto", "Auto"],
-              ["intl", "1,234,567"],
-              ["in", "12,34,567"],
-            ]}
-            onChange={setGroupingPref}
-          />
+          <Card>
+            <div className="setrow">
+              <span id="set-theme">Theme</span>
+              <Segmented<ThemePref>
+                labelledBy="set-theme"
+                value={theme}
+                choices={[
+                  ["light", "Light"],
+                  ["dark", "Dark"],
+                  ["system", "System"],
+                ]}
+                onChange={setTheme}
+              />
+            </div>
+            <div className="setrow">
+              <span id="set-num">Number format</span>
+              <Segmented<Grouping>
+                labelledBy="set-num"
+                value={grouping}
+                choices={[
+                  ["auto", "Auto"],
+                  ["intl", "1,234,567"],
+                  ["in", "12,34,567"],
+                ]}
+                onChange={setGroupingPref}
+              />
+            </div>
+          </Card>
         </Section>
-        <Section title="Your data" right={<small>Kept on this phone</small>}>
+        <Section
+          title="Privacy and storage"
+          right={
+            <span className="pill ok">
+              <Icon name="shieldok" size={14} />
+              100% on this device
+            </span>
+          }
+        >
           <Card>
             <List>
               <li>
                 <ListRow
-                  icon="clock"
+                  icon="history"
                   title="Clear recent"
                   sub={rec ? `${rec} tool${rec > 1 ? "s" : ""}` : "Nothing to clear"}
                   disabled={!rec}
-                  onClick={async () => {
-                    if (
-                      await confirmBox(
-                        "Clear recent tools?",
-                        `This removes ${rec} tool${rec > 1 ? "s" : ""} from Recent.`,
-                        "Clear",
-                      )
-                    ) {
-                      await clearRecents();
-                      toast("Recent cleared");
-                    }
-                  }}
+                  chev
+                  onClick={() => clearRecentAsk(rec, clearRecents)}
                 />
               </li>
               <li>
@@ -576,6 +644,7 @@ export function Settings() {
                   icon="star"
                   title="Reset pinned tools"
                   sub={`${pins.length} pinned`}
+                  chev
                   onClick={async () => {
                     if (await confirmBox("Reset pinned tools?", "Your pins go back to the 8 starter tools.", "Reset")) {
                       await resetPins();
@@ -588,23 +657,21 @@ export function Settings() {
             </List>
           </Card>
         </Section>
-        <Section title="About">
+        <Section title="About Tool Kit">
           <Card>
             <div className="kv">
               <span>Version</span>
               <span className="num">{__APP_VERSION__}</span>
             </div>
             <div className="kv">
-              <span>Tools</span>
-              <span className="num">{TOTAL}</span>
-            </div>
-            <div className="kv">
-              <span>Work without internet</span>
-              <span className="num">{fmtInt(offline)}</span>
+              <span>Work offline</span>
+              <span className="num">
+                {fmtInt(OFFLINE)} of {TOTAL} tools
+              </span>
             </div>
             <div className="kv">
               <span>Files uploaded</span>
-              <span className="num">None</span>
+              <span>None, everything stays here</span>
             </div>
             <List>
               <li>

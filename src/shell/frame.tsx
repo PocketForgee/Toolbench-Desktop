@@ -66,11 +66,14 @@ export function AppBar({ children, sub }: { children: ReactNode; sub?: boolean }
 }
 
 /** Title + back for sub screens. */
-export function SubBar({ title, children }: { title: string; children?: ReactNode }) {
+export function SubBar({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) {
   return (
     <AppBar sub>
       <BackButton />
-      <h1>{title}</h1>
+      <h1>
+        {title}
+        {sub && <small>{sub}</small>}
+      </h1>
       {children}
     </AppBar>
   );
@@ -78,8 +81,7 @@ export function SubBar({ title, children }: { title: string; children?: ReactNod
 
 const TABS: [to: string, label: string, icon: IconName, match: string[]][] = [
   ["/", "Home", "home", ["/"]],
-  ["/browse", "Browse", "grid", ["/browse", "/group"]],
-  ["/search", "Search", "search", ["/search"]],
+  ["/browse", "Browse", "grid", ["/browse", "/group", "/search"]],
   ["/library", "Library", "book", ["/library"]],
   ["/settings", "Settings", "gear", ["/settings"]],
 ];
@@ -91,12 +93,7 @@ export function BottomNav() {
       {TABS.map(([to, label, icon, match]) => {
         const on = match.some((m) => (m === "/" ? path === "/" : path.startsWith(m)));
         return (
-          <Link
-            key={to}
-            to={to}
-            className={to === "/search" ? "find" : undefined}
-            aria-current={on ? "page" : undefined}
-          >
+          <Link key={to} to={to} aria-current={on ? "page" : undefined}>
             <span className="pill">
               <Icon name={icon} size={22} />
             </span>

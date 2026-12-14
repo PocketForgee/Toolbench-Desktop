@@ -84,7 +84,7 @@ export function Generator({ def }: { def: AnyDef }) {
           </p>
         )}
         {def.options && (
-          <Section title="Settings">
+          <Section title="Options">
             <Options fields={def.options.fields} value={opts} onChange={setOpts} />
           </Section>
         )}

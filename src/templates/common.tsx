@@ -8,10 +8,11 @@ import { inTauri } from "../core/ipc";
 import { consumersOf, savePipeline, sendTo } from "../core/pipeline";
 import type { IO, OptionField, PreviewBox, RunContext, ToolDef } from "../core/types";
 import { ToolError } from "../core/types";
-import { CAT_ICON } from "../design/icons";
+import { Icon } from "../design/Icon";
+import { lookOf } from "../design/toolIcon";
 import { parseNum } from "../core/format";
 import { toast } from "../ui/feedback";
-import { Button, Card, Chips, List, ListRow, Section, Segmented, Slider } from "../ui/kit";
+import { Button, Card, Chips, Section, Segmented, Slider } from "../ui/kit";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyDef = ToolDef<any, any, any>;
@@ -340,16 +341,18 @@ export function ImageSave({ def, svg, quiet }: { def: AnyDef; svg: string; quiet
 }
 
 /** Tools that take this output; tapping one hands the value over. Hidden when nothing fits. */
+/** "Continue with this file": the tools that take this result, as a strip of chips. Tapping one hands it over. */
 export function SendTo({
   from,
   io,
   value,
-  what,
+  what = "this result",
 }: {
   from: string;
   io: IO;
   value: unknown;
-  what?: (id: string) => string;
+  /** What is handed on, for the heading: "Continue with this video". */
+  what?: string;
 }) {
   const [ids, setIds] = useState<string[]>([]);
   const navigate = useNavigate();
@@ -362,34 +365,33 @@ export function SendTo({
   }, [io, from]);
   if (!ids.length) return null;
   return (
-    <Section title="Send to">
-      <Card>
-        <List>
-          {ids.map((id) => {
-            const t = byId.get(id)!;
-            return (
-              <li key={id}>
-                <ListRow
-                  icon={CAT_ICON[t.category] ?? "file"}
-                  title={t.name}
-                  sub={what?.(id)}
-                  label={`Send to ${t.name}`}
-                  chev
-                  onClick={async () => {
-                    const offer = await sendTo(from, id, io, value);
-                    navigate({ to: "/tool/$id", params: { id } });
-                    if (offer)
-                      toast("Keep this as a pipeline?", `${byId.get(from)!.name} then ${t.name}`, {
-                        label: "Save pipeline",
-                        run: () => savePipeline(offer.id).then(() => toast("Pipeline saved", "In Library")),
-                      });
-                  }}
-                />
-              </li>
-            );
-          })}
-        </List>
-      </Card>
+    <Section title={`Continue with ${what}`}>
+      <ul className="strip" aria-label={`Tools that take ${what}`}>
+        {ids.map((id) => {
+          const t = byId.get(id)!;
+          return (
+            <li key={id}>
+              <button
+                type="button"
+                className="chip"
+                aria-label={`Send to ${t.name}`}
+                onClick={async () => {
+                  const offer = await sendTo(from, id, io, value);
+                  navigate({ to: "/tool/$id", params: { id } });
+                  if (offer)
+                    toast("Keep this as a pipeline?", `${byId.get(from)!.name} then ${t.name}`, {
+                      label: "Save pipeline",
+                      run: () => savePipeline(offer.id).then(() => toast("Pipeline saved", "In Library")),
+                    });
+                }}
+              >
+                <Icon name={lookOf(t).icon} size={18} />
+                {t.name.replace(/\s*\(.*\)\s*$/, "")}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </Section>
   );
 }

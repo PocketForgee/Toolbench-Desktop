@@ -73,6 +73,17 @@ export function fmtPct(before: number, after: number) {
   return (p > 0 ? "+" : p < 0 ? MINUS : "") + Math.abs(p) + "%";
 }
 
+/** "Today", "Yesterday", "Earlier this week", "Earlier": the dividers in Recent. */
+export function dayGroup(at: number, now = Date.now()) {
+  const d0 = new Date(now);
+  d0.setHours(0, 0, 0, 0);
+  const days = Math.floor((d0.getTime() - at) / 864e5) + 1;
+  if (at >= d0.getTime()) return "Today";
+  if (days <= 1) return "Yesterday";
+  if (days < 7) return "Earlier this week";
+  return "Earlier";
+}
+
 export function relTime(t: number, now = Date.now()) {
   const s = Math.round((now - t) / 1000);
   if (s < 60) return "Just now";

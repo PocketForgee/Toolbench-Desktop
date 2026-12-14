@@ -80,7 +80,7 @@ const dark = () => matchMedia("(prefers-color-scheme: dark)").matches;
 export function applyTheme(pref: ThemePref) {
   const t = pref === "system" ? (dark() ? "dark" : "light") : pref;
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "dark" ? "#161A2E" : "#F7F2E8");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "dark" ? "#1B1A1D" : "#F6F4EC");
   shell()?.lightBars(t !== "dark");
 }
 

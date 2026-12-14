@@ -33,6 +33,8 @@ Reference builds, which are the source of truth when this file and a screen disa
 
 ### 2.1 Tokens
 
+> **2026-12-14 redesign (user-approved):** paper `#F6F4EC`, ink `#222126`, crisp white cards with thin warm borders (`#E2DCCD`), four more pastels (mint, periwinkle, apricot, slate) and a warm charcoal dark mode (`#1B1A1D`) with no navy or purple cast. §15 and `src/design/tokens.css` hold the current values; the table below is the original palette, kept for the roles.
+
 | Token | Light (default) | Dark | Role |
 |---|---|---|---|
 | `--paper` | `#F7F2E8` | `#161A2E` | Page background, app bar, bottom bars |
@@ -338,8 +340,8 @@ Spacing inside a group is always smaller than spacing between groups.
 
 - **Default: Light.** On first launch the app always starts light, whatever the OS setting.
 - In Settings → Appearance, the options are **Light** (default), **Dark** and **System**. The choice is saved locally: key `utk.sketch.themePref` on Android; `utk.sketch.theme` in the desktop prototype.
-- Dark mode is AtmosSketch's navy night paper. Pastels stay light, and text on them stays `#2B2838`.
-- `theme-color` follows the theme: `#F7F2E8` for light, `#161A2E` for dark.
+- Dark mode is warm charcoal (2026-12-14; was AtmosSketch's navy night paper). Pastels stay light, and text on them stays `#2B2838`.
+- `theme-color` follows the theme: `#F6F4EC` for light, `#1B1A1D` for dark.
 
 ---
 
@@ -361,26 +363,71 @@ Spacing inside a group is always smaller than spacing between groups.
 
 ```css
 :root {
-  --paper:#F7F2E8; --side:#F1EBDF; --card:#FFFDF8; --raised:#EFE8DA;
-  --ink:#2B2838; --ink2:#575166; --ink3:#6E6878;
-  --line:rgba(43,40,56,.10); --line2:rgba(43,40,56,.16);
-  --outline:rgba(43,40,56,.86); --shadow:rgba(43,40,56,.13);
-  --accent:#4A6F96; --hl:#B7CFE6; --ok:#3F6B3F; --bad:#B4473A;
-  --p-lavender:#C9BCE6; --p-sage:#BBD2AE; --p-blue:#B7CFE6; --p-peach:#F2C2AC; --p-amber:#EDCB8A; --p-rose:#EBC0C9;
-  --btn-bg:#2B2838; --btn-fg:#FFFDF8;
-  --ease:cubic-bezier(.22,1,.36,1);
-  --font:"Inter",system-ui,sans-serif; --hand:"Caveat",cursive;
-  color-scheme:light;
+  --paper: #f6f4ec;
+  --side: #efece2;
+  --card: #ffffff;
+  --raised: #efebe0;
+  --ink: #222126;
+  --ink2: #535157;
+  --ink3: #6b6870;
+  --line: #ece7dc;
+  --line2: #e2dccd;
+  --outline: rgba(34, 33, 38, 0.88);
+  --shadow: rgba(34, 33, 38, 0.14);
+  --accent: #3d6189;
+  --hl: #c8dcef;
+  --ok: #2f6b3c;
+  --ok-bg: #dcefdc;
+  --bad: #b0412f;
+  --p-lavender: #d9cff2;
+  --p-sage: #c9dcbc;
+  --p-blue: #c6dbef;
+  --p-peach: #f0b9a8;
+  --p-amber: #f4d58f;
+  --p-rose: #f2c3d2;
+  --p-mint: #bfe3d3;
+  --p-periwinkle: #c8cdf4;
+  --p-apricot: #f8c9a3;
+  --p-slate: #cfd6de;
+  --btn-bg: #222126;
+  --btn-fg: #ffffff;
+  --on-pastel: #222126; /* DESIGN.md §13: text on pastels stays dark in both themes */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: "Inter", system-ui, sans-serif;
+  --hand: "Caveat", cursive;
+  color-scheme: light;
 }
+/* Warm charcoal, the paper's night side: no blue or purple cast. */
 :root[data-theme="dark"] {
-  --paper:#161A2E; --side:#12162A; --card:#1D2238; --raised:#262C47;
-  --ink:#ECE7F5; --ink2:#BDB8D0; --ink3:#A29EB8;
-  --line:rgba(236,231,245,.09); --line2:rgba(236,231,245,.15);
-  --outline:rgba(236,231,245,.62); --shadow:rgba(0,0,0,.45);
-  --accent:#BBD2EC; --hl:#34466A; --ok:#B8D8AA; --bad:#E89384;
-  --p-lavender:#B3A2E0; --p-sage:#A2C192; --p-blue:#9BBADB; --p-peach:#E8AE95; --p-amber:#E2BE72; --p-rose:#DDA7B3;
-  --btn-bg:#ECE7F5; --btn-fg:#161A2E;
-  color-scheme:dark;
+  --paper: #1b1a1d;
+  --side: #171619;
+  --card: #242327;
+  --raised: #2e2c31;
+  --ink: #efece4;
+  --ink2: #c4c0b8;
+  --ink3: #a5a19a;
+  --line: #2f2d32;
+  --line2: #3a383d;
+  --outline: rgba(239, 236, 228, 0.6);
+  --shadow: rgba(0, 0, 0, 0.5);
+  --accent: #a8c4e4;
+  --hl: #34465c;
+  --ok: #b6d9a8;
+  --ok-bg: #26382a;
+  --bad: #ec9a88;
+  --p-lavender: #bfb2e6;
+  --p-sage: #aac69a;
+  --p-blue: #a6c4e2;
+  --p-peach: #e5a08b;
+  --p-amber: #e5c374;
+  --p-rose: #e0a6b9;
+  --p-mint: #9fcfba;
+  --p-periwinkle: #a9b0e6;
+  --p-apricot: #ebb285;
+  --p-slate: #aab4bf;
+  --btn-bg: #efece4;
+  --btn-fg: #1b1a1d;
+  color-scheme: dark;
 }
 ```
 

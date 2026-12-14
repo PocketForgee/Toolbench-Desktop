@@ -6,6 +6,7 @@ const COMMANDS: &[&str] = &[
     "save_to_downloads",
     "take_shared",
     "share_text",
+    "share_files",
     "register_listener",
     "remove_listener",
     "http",

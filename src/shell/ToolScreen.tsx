@@ -1,31 +1,26 @@
 // /tool/<id>: loads the tool's definition and hands it to its template.
-import { useEffect, useState, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { byId, metaOf } from "../core/catalog";
 import { loadTool } from "../core/registry";
 import { useApp } from "../core/store";
 import type { TemplateName } from "../core/types";
-import { Calculator } from "../templates/Calculator";
 import type { AnyDef } from "../templates/common";
-import { Converter } from "../templates/Converter";
-import { FileTransform } from "../templates/FileTransform";
-import { Generator } from "../templates/Generator";
-import { Inspect } from "../templates/Inspect";
-import { Studio } from "../templates/Studio";
-import { TextTransform } from "../templates/TextTransform";
-import { Tracker } from "../templates/Tracker";
 import { Card, Empty } from "../ui/kit";
 import { SubBar } from "./frame";
 import { PinButton } from "./screens";
 
+// Each template loads with the first tool that uses it, which keeps them out of the startup bundle.
+const T = <K extends string>(load: () => Promise<Record<K, ComponentType<{ def: AnyDef }>>>, name: K) =>
+  lazy(() => load().then((m) => ({ default: m[name] })));
 const TEMPLATES: Partial<Record<TemplateName, ComponentType<{ def: AnyDef }>>> = {
-  text: TextTransform,
-  generator: Generator,
-  calculator: Calculator,
-  converter: Converter,
-  tracker: Tracker,
-  file: FileTransform,
-  inspect: Inspect,
-  studio: Studio,
+  text: T(() => import("../templates/TextTransform"), "TextTransform"),
+  generator: T(() => import("../templates/Generator"), "Generator"),
+  calculator: T(() => import("../templates/Calculator"), "Calculator"),
+  converter: T(() => import("../templates/Converter"), "Converter"),
+  tracker: T(() => import("../templates/Tracker"), "Tracker"),
+  file: T(() => import("../templates/FileTransform"), "FileTransform"),
+  inspect: T(() => import("../templates/Inspect"), "Inspect"),
+  studio: T(() => import("../templates/Studio"), "Studio"),
 };
 
 export function ToolScreen({ id }: { id: string }) {
@@ -42,10 +37,12 @@ export function ToolScreen({ id }: { id: string }) {
     };
   }, [id, meta, touch]);
 
-  const T = def ? TEMPLATES[def.template] : undefined;
+  const Tpl = def ? TEMPLATES[def.template] : undefined;
   return (
     <>
-      <SubBar title={meta?.name ?? "Tool"}>{meta && <PinButton id={id} />}</SubBar>
+      <SubBar title={meta?.name ?? "Tool"} sub={meta?.category}>
+        {meta && <PinButton id={id} />}
+      </SubBar>
       {!meta ? (
         <main className="main screen">
           <Card className="mt-4">
@@ -54,8 +51,10 @@ export function ToolScreen({ id }: { id: string }) {
         </main>
       ) : def === undefined ? (
         <main className="main screen" aria-busy="true" />
-      ) : T ? (
-        <T key={id} def={def!} />
+      ) : Tpl ? (
+        <Suspense fallback={<main className="main screen" aria-busy="true" />}>
+          <Tpl key={id} def={def!} />
+        </Suspense>
       ) : (
         <main className="main screen">
           <Card className="mt-4">

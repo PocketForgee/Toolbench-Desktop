@@ -195,15 +195,23 @@ export const Dot = ({ color }: { color: string }) => (
 
 type RowBody = {
   icon?: IconName;
+  /** A pastel behind the icon (the group's), as a small rounded badge. */
+  tint?: string;
   lead?: ReactNode;
   title: ReactNode;
   sub?: ReactNode;
   trail?: ReactNode;
   chev?: boolean;
 };
-const RowInner = ({ icon, lead, title, sub, trail, chev }: RowBody) => (
+export const IconBadge = ({ icon, tint, size = 20 }: { icon: IconName; tint: string; size?: 18 | 20 | 22 }) => (
+  <span className="ico" style={{ ["--h" as string]: tint }} aria-hidden="true">
+    <Icon name={icon} size={size} />
+  </span>
+);
+
+const RowInner = ({ icon, tint, lead, title, sub, trail, chev }: RowBody) => (
   <>
-    {lead ?? (icon && <Icon name={icon} size={20} />)}
+    {lead ?? (icon && (tint ? <IconBadge icon={icon} tint={tint} /> : <Icon name={icon} size={20} />))}
     <span className="tx">
       <span className="t">{title}</span>
       {sub != null && sub !== "" && <span className="s">{sub}</span>}
@@ -323,20 +331,116 @@ export function Papers() {
   );
 }
 
+export type DropKind = "any" | "image" | "video" | "audio" | "pdf" | "sheet" | "text" | "archive" | "file";
+
+/** The drop area's drawing and the result's icon follow what the tool takes. */
+export function dropKind(io: string, exts: string[]): DropKind {
+  if (io === "image[]") return "image";
+  if (io === "video") return "video";
+  if (io === "audio") return "audio";
+  if (io === "pdf" || io === "pdf[]") return "pdf";
+  if (io === "csv") return "sheet";
+  if (io === "archive" || exts.some((e) => /^(zip|rar|7z|tar|gz|tgz)$/.test(e))) return "archive";
+  if (exts.length && exts.every((e) => /^(csv|tsv|xlsx|xls|ods|parquet)$/.test(e))) return "sheet";
+  if (exts.length && exts.every((e) => /^(txt|md|json|xml|srt|vtt|html)$/.test(e))) return "text";
+  if (exts.length && exts.every((e) => e === "pdf")) return "pdf";
+  return "file";
+}
+/** The papers in a drop area, drawn as what the tool takes: a photo, a film strip, a waveform, a PDF… */
+export function DropArt({ kind }: { kind: DropKind }) {
+  if (kind === "any") return <Papers />;
+  const tag = { pdf: "PDF", sheet: "CSV", text: "TXT", archive: "ZIP", file: "FILE" } as Record<string, string>;
+  return (
+    <div className={`papers one ${kind}`} aria-hidden="true">
+      {kind === "image" ? (
+        <>
+          <div className="pp photo back" />
+          <div className="pp photo">
+            <svg viewBox="0 0 112 72">
+              <rect width="112" height="72" fill="var(--p-blue)" />
+              <circle cx="82" cy="20" r="9" fill="var(--p-amber)" stroke="var(--outline)" strokeWidth="2" />
+              <path
+                d="M-2 60 28 34l18 16 20-22 48 34v12H-2z"
+                fill="var(--p-sage)"
+                stroke="var(--outline)"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+        </>
+      ) : kind === "video" ? (
+        <div className="pp film">
+          <svg viewBox="0 0 112 72">
+            <rect width="112" height="72" fill="var(--p-rose)" />
+            <path d="M0 0h112v10H0zM0 62h112v10H0z" fill="var(--card)" />
+            <path
+              d="M8 3h6v4H8zM24 3h6v4h-6zM40 3h6v4h-6zM56 3h6v4h-6zM72 3h6v4h-6zM88 3h6v4h-6zM8 65h6v4H8zM24 65h6v4h-6zM40 65h6v4h-6zM56 65h6v4h-6zM72 65h6v4h-6zM88 65h6v4h-6z"
+              fill="var(--outline)"
+            />
+            <path
+              d="m48 24 18 12-18 12z"
+              fill="var(--card)"
+              stroke="var(--outline)"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+      ) : kind === "audio" ? (
+        <div className="pp wavecard">
+          <svg viewBox="0 0 112 56">
+            <path
+              d="M8 28h4M18 20v16M26 12v32M34 22v12M42 6v44M50 16v24M58 24v8M66 10v36M74 18v20M82 26v4M90 14v28M98 22v12M104 28h2"
+              stroke="var(--outline)"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+      ) : (
+        <div className="pp doc">
+          <span className="tag" data-k={kind}>
+            {tag[kind]}
+          </span>
+          {kind === "sheet" ? (
+            <div className="g">
+              {Array.from({ length: 12 }, (_, i) => (
+                <b key={i} />
+              ))}
+            </div>
+          ) : (
+            <>
+              <i />
+              <i />
+              <i />
+              <i />
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function DropArea({
   title,
   text,
   note,
+  art = "any",
+  compact,
   children,
 }: {
   title: string;
   text: string;
   note?: string;
+  art?: DropKind;
+  compact?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="drop">
-      <Papers />
+    <div className={compact ? "drop compact" : "drop"}>
+      <DropArt kind={art} />
       <h2>{title}</h2>
       <p>{text}</p>
       <div className="btns">{children}</div>
