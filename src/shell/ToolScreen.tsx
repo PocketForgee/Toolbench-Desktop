@@ -7,6 +7,7 @@ import type { TemplateName } from "../core/types";
 import type { AnyDef } from "../templates/common";
 import { Card, Empty } from "../ui/kit";
 import { SubBar } from "./frame";
+import { HeadSlot } from "./headslot";
 import { PinButton } from "./screens";
 
 // Each template loads with the first tool that uses it, which keeps them out of the startup bundle.
@@ -27,6 +28,7 @@ export function ToolScreen({ id }: { id: string }) {
   const meta = byId.get(id);
   const touch = useApp((s) => s.touch);
   const [def, setDef] = useState<AnyDef | null | undefined>(undefined);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -41,6 +43,7 @@ export function ToolScreen({ id }: { id: string }) {
   return (
     <>
       <SubBar title={meta?.name ?? "Tool"} sub={meta?.category}>
+        <span ref={setSlot} className="headslot" />
         {meta && <PinButton id={id} />}
       </SubBar>
       {!meta ? (
@@ -52,9 +55,11 @@ export function ToolScreen({ id }: { id: string }) {
       ) : def === undefined ? (
         <main className="main screen" aria-busy="true" />
       ) : Tpl ? (
-        <Suspense fallback={<main className="main screen" aria-busy="true" />}>
-          <Tpl key={id} def={def!} />
-        </Suspense>
+        <HeadSlot.Provider value={slot}>
+          <Suspense fallback={<main className="main screen" aria-busy="true" />}>
+            <Tpl key={id} def={def!} />
+          </Suspense>
+        </HeadSlot.Provider>
       ) : (
         <main className="main screen">
           <Card className="mt-4">

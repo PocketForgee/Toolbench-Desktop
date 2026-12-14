@@ -6,7 +6,9 @@ import { pickFiles } from "../../core/files";
 import type { FileRef } from "../../core/types";
 import { ActionBar } from "../../shell/frame";
 import { About, errorText, type AnyDef } from "../../templates/common";
-import { Button, Card, Chips, Select } from "../../ui/kit";
+import { Icon } from "../../design/Icon";
+import { HeadAction } from "../../shell/headslot";
+import { Button, Select } from "../../ui/kit";
 import { pdfJob } from "./core";
 
 type Book = { title: string; chapters: { title: string; html: string }[] };
@@ -102,42 +104,70 @@ export default function Epub({ def }: { def: AnyDef }) {
       <main className="main screen">
         <About def={def} hide={!!book} />
         {book && ch && (
-          <Card>
-            <p className="what">
-              {book.title || file?.name} · chapter {i + 1} of {book.chapters.length}
-            </p>
-            <Select
-              label="Chapter"
-              value={i}
-              options={book.chapters.map((c, k): [number, string] => [k, c.title || `Chapter ${k + 1}`])}
-              onChange={go}
-            />
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 8 }}>
-              <Button onClick={() => setSize((s) => Math.max(12, s - 2))} aria-label="Smaller text">
-                A−
-              </Button>
-              <Button onClick={() => setSize((s) => Math.min(32, s + 2))} aria-label="Larger text">
-                A+
-              </Button>
-              <Chips<keyof typeof FACES>
-                value={face}
-                choices={[
-                  ["serif", "Serif"],
-                  ["sans", "Sans"],
-                ]}
-                onChange={setFace}
+          <>
+            <HeadAction>
+              <button type="button" className="hbtn" disabled={busy} onClick={() => void open()}>
+                <Icon name="folder" size={18} />
+                Open
+              </button>
+            </HeadAction>
+            <div className="tbar sticky" role="toolbar" aria-label="Reading">
+              <Select
+                className="tb tb-sel"
+                label="Chapter"
+                value={i}
+                options={book.chapters.map((c, k): [number, string] => [k, c.title || `Chapter ${k + 1}`])}
+                onChange={go}
+                short={`Ch. ${i + 1} / ${book.chapters.length}`}
               />
-              <Chips<Paper>
-                value={paper}
-                choices={[
-                  ["day", "Day"],
-                  ["sepia", "Sepia"],
-                  ["night", "Night"],
-                ]}
-                onChange={setPaper}
-              />
+              <span className="tb-group">
+                <button
+                  type="button"
+                  className="tb"
+                  onClick={() => setSize((s) => Math.max(12, s - 2))}
+                  aria-label="Smaller text"
+                >
+                  A−
+                </button>
+                <button
+                  type="button"
+                  className="tb"
+                  onClick={() => setSize((s) => Math.min(32, s + 2))}
+                  aria-label="Larger text"
+                >
+                  A+
+                </button>
+              </span>
+              <span className="tb-group" role="radiogroup" aria-label="Typeface">
+                {(
+                  [
+                    ["serif", "Serif"],
+                    ["sans", "Sans"],
+                  ] as const
+                ).map(([k, l]) => (
+                  <button key={k} type="button" className="tb" aria-pressed={face === k} onClick={() => setFace(k)}>
+                    {l}
+                  </button>
+                ))}
+              </span>
+              <span className="tb-group" role="radiogroup" aria-label="Paper">
+                {(
+                  [
+                    ["day", "Day"],
+                    ["sepia", "Sepia"],
+                    ["night", "Night"],
+                  ] as const
+                ).map(([k, l]) => (
+                  <button key={k} type="button" className="tb" aria-pressed={paper === k} onClick={() => setPaper(k)}>
+                    {l}
+                  </button>
+                ))}
+              </span>
             </div>
-          </Card>
+            <p className="what" style={{ margin: "0 4px" }}>
+              {book.title || file?.name}
+            </p>
+          </>
         )}
         {err && (
           <p className="err-inline" role="alert">
@@ -152,7 +182,8 @@ export default function Epub({ def }: { def: AnyDef }) {
             srcDoc={doc}
             style={{
               width: "100%",
-              height: "70vh",
+              height: "calc(100vh - 64px - var(--sat) - var(--actbar-h, 96px) - 120px)",
+              minHeight: 320,
               border: 0,
               borderRadius: 12,
               background: PAPER[paper][0],
@@ -167,9 +198,11 @@ export default function Epub({ def }: { def: AnyDef }) {
             Previous
           </Button>
         )}
-        <Button variant={book ? "secondary" : "primary"} grow={!book} disabled={busy} onClick={() => void open()}>
-          {busy ? "Opening…" : book ? "Other book" : "Open an EPUB"}
-        </Button>
+        {!book && (
+          <Button variant="primary" grow disabled={busy} onClick={() => void open()}>
+            {busy ? "Opening…" : "Open an EPUB"}
+          </Button>
+        )}
         {book && (
           <Button variant="primary" grow disabled={i >= book.chapters.length - 1} onClick={() => go(i + 1)}>
             Next chapter

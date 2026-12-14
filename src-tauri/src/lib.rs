@@ -1,6 +1,7 @@
 #[cfg(desktop)]
 mod desktop;
 mod jobs;
+mod media;
 mod sandbox;
 mod store;
 mod vault;
@@ -66,6 +67,7 @@ macro_rules! handler {
             jobs::read_range,
             jobs::write_bytes_fd,
             jobs::write_cache,
+            media::media_open,
             $($extra),*
         ]
     };
@@ -77,8 +79,12 @@ pub fn run() {
         .plugin(tauri_plugin_toolkit::init())
         .manage(sandbox::Pages::default())
         .manage(vault::Vault::default())
+        .manage(media::Streams::default())
         .register_uri_scheme_protocol("sandbox", |ctx, req| {
             sandbox::serve(&ctx.app_handle().state::<sandbox::Pages>(), &req)
+        })
+        .register_uri_scheme_protocol("media", |ctx, req| {
+            media::serve(&ctx.app_handle().state::<media::Streams>(), &req)
         })
         .setup(|app| {
             let dir = app.path().app_data_dir()?;

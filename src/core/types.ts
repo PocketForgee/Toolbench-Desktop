@@ -129,6 +129,8 @@ export interface ToolDef<I = unknown, O = unknown, Opt = Record<string, unknown>
   file?: FileSpec;
   /** Image and video file tools: what the preview window draws over the first picture. */
   stage?: StageSpec<Opt>;
+  /** Video tools: what the timeline under the player edits, in seconds. */
+  timeline?: TimelineSpec<Opt>;
   /** Inspect tools: one picked file, read in the web view, shown as text or figures. */
   inspect?: { accept: string[]; exts: string[]; hint: string };
   /** Tracker: what one series is and how a day is recorded. */
@@ -228,6 +230,22 @@ export interface StageSpec<Opt> {
   round?: boolean;
   /** A turn and flips to show on the picture. */
   turn?(o: Opt): { deg: number; h?: boolean; v?: boolean };
+}
+
+/** The parts of a video tool's options the timeline shows and drags. Each getter returns seconds. */
+export interface TimelineSpec<Opt> {
+  /** The kept part: start, and end or null for "to the end". */
+  range?(o: Opt): [number, number | null];
+  /** `end` is at most `dur`, the video's length; a tool may store an end at `dur` as "to the end". */
+  setRange?(o: Opt, start: number, end: number, dur: number): Opt;
+  /** Longest the range may be, in seconds (a GIF). */
+  maxLength?: number;
+  /** Times to cut at (split). */
+  cuts?(o: Opt): number[];
+  setCuts?(o: Opt, cuts: number[]): Opt;
+  /** One moment (a thumbnail's frame). */
+  point?(o: Opt): number | null;
+  setPoint?(o: Opt, t: number): Opt;
 }
 
 export interface FileResult {

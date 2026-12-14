@@ -7,6 +7,8 @@ import { byteFile, pickFiles, type PickedFile } from "../core/files";
 import { runJob } from "../core/jobs";
 import { ActionBar } from "../shell/frame";
 import { About, errorText, type AnyDef } from "../templates/common";
+import { Icon } from "../design/Icon";
+import { HeadAction } from "../shell/headslot";
 import { Button, Card } from "../ui/kit";
 import { nativeConvert } from "../tools/_lib/convert";
 import { ZoomView } from "../ui/ZoomView";
@@ -137,12 +139,24 @@ export default function ImageViewer({ def }: { def: AnyDef }) {
               {i + 1} of {files.length} · {f.name}
               {shown ? ` · ${shown.w} × ${shown.h}` : ""} · {kb(f.size)}
             </p>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <Button onClick={() => setTurn((t) => (t + 90) % 360)}>Turn</Button>
+            <div className="tbar" role="toolbar" aria-label="Picture">
+              <button type="button" className="tb" onClick={() => setTurn((t) => (t + 90) % 360)}>
+                <Icon name="rotate" size={18} />
+                Turn
+              </button>
               {files.length > 1 && (
-                <Button onClick={() => setPlay(!play)}>{play ? "Stop slideshow" : "Slideshow"}</Button>
+                <button type="button" className="tb" aria-pressed={play} onClick={() => setPlay(!play)}>
+                  <Icon name="play" size={18} />
+                  Slideshow
+                </button>
               )}
             </div>
+            <HeadAction>
+              <button type="button" className="hbtn" onClick={() => void pick()}>
+                <Icon name="folder" size={18} />
+                Open
+              </button>
+            </HeadAction>
           </Card>
         )}
         {err && (
@@ -153,9 +167,11 @@ export default function ImageViewer({ def }: { def: AnyDef }) {
       </main>
       <ActionBar>
         {files.length > 1 && <Button onClick={() => step(-1)}>Previous</Button>}
-        <Button variant={f ? "secondary" : "primary"} grow={!f} onClick={() => void pick()}>
-          {f ? "Other pictures" : "Pick pictures"}
-        </Button>
+        {!f && (
+          <Button variant="primary" grow onClick={() => void pick()}>
+            Pick pictures
+          </Button>
+        )}
         {files.length > 1 && (
           <Button variant="primary" grow onClick={() => step(1)}>
             Next

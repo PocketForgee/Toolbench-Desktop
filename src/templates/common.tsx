@@ -4,10 +4,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import { byId } from "../core/catalog";
 import { createDocument, downloadsUri, openFd } from "../core/files";
-import { inTauri } from "../core/ipc";
+import { bytesBody, inTauri, toBytes } from "../core/ipc";
 import { consumersOf, savePipeline, sendTo } from "../core/pipeline";
 import type { IO, OptionField, PreviewBox, RunContext, ToolDef } from "../core/types";
 import { ToolError } from "../core/types";
+import { rich } from "../ui/rich";
 import { Icon } from "../design/Icon";
 import { lookOf } from "../design/toolIcon";
 import { parseNum } from "../core/format";
@@ -30,7 +31,7 @@ export const errorText = (e: unknown) =>
 /** The tool's one-paragraph intro. Viewers and editors pass `hide` once a file is open, so the page gets the room. */
 export function About({ def, hide }: { def: AnyDef; hide?: boolean }) {
   if (hide) return null;
-  return <p className="about">{def.about}</p>;
+  return <p className="about">{rich(def.about)}</p>;
 }
 
 /** Renders a ToolDef's option fields. */
@@ -79,7 +80,7 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
     return (
       <div className="opt">
         <div className="opt-h">
-          <span id={id}>{f.label}</span>
+          <span id={id}>{rich(f.label)}</span>
         </div>
         <C
           labelledBy={id}
@@ -95,7 +96,7 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
     return (
       <label className="opt" style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 56 }}>
         <span style={{ flex: 1 }}>
-          <span style={{ fontWeight: 500, display: "block" }}>{f.label}</span>
+          <span style={{ fontWeight: 500, display: "block" }}>{rich(f.label)}</span>
           {f.hint && <span style={{ color: "var(--ink2)", fontSize: 14 }}>{f.hint}</span>}
         </span>
         <input
@@ -111,7 +112,7 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
     return (
       <div className="opt">
         <label className="opt-h" htmlFor={id}>
-          {f.label}
+          {rich(f.label)}
         </label>
         <Select
           id={id}
@@ -134,12 +135,12 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
     return (
       <div className="opt">
         <label className="opt-h" htmlFor={id}>
-          {f.label}
+          {rich(f.label)}
         </label>
         <div style={{ display: "flex", gap: 8 }}>
           <input
             type="color"
-            aria-label={`${f.label}: pick`}
+            aria-label={`${rich(f.label)}: pick`}
             value={hex.toLowerCase()}
             onChange={(e) => set(e.target.value)}
             disabled={locked}
@@ -164,7 +165,7 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
     return (
       <div className="opt">
         <label className="opt-h" htmlFor={id}>
-          {f.label}
+          {rich(f.label)}
         </label>
         <input
           id={id}
@@ -180,7 +181,7 @@ function Field({ f, v, set, locked }: { f: OptionField; v: unknown; set(v: unkno
     return (
       <div className="opt">
         <label className="opt-h" htmlFor={id}>
-          {f.label}
+          {rich(f.label)}
         </label>
         {f.multiline ? (
           // A second text to work on (Text Diff's changed version, for one).
@@ -246,7 +247,7 @@ function NumberField({
   return (
     <div className="opt">
       <div className="opt-h">
-        <label htmlFor={id}>{f.label}</label>
+        <label htmlFor={id}>{rich(f.label)}</label>
         {f.unit && <span className="v">{f.unit}</span>}
       </div>
       <input
@@ -286,7 +287,9 @@ export async function saveText(name: string, text: string, mime = "text/plain") 
 }
 
 /** Save bytes to Downloads (Android 10+), "Save as" before that, or a download in the browser. */
-export async function saveBytes(name: string, bytes: Uint8Array, mime: string) {
+export async function saveBytes(name: string, data: Uint8Array | ArrayBuffer | Blob | string, mime: string) {
+  const bytes = await toBytes(data);
+  if (!bytes.length) throw new ToolError("There was nothing to save: the file came out empty.");
   if (!inTauri()) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }));
@@ -302,7 +305,7 @@ export async function saveBytes(name: string, bytes: Uint8Array, mime: string) {
     uri = await createDocument(name, mime);
   }
   if (!uri) return false;
-  await invoke("write_bytes_fd", bytes, { headers: { fd: String(await openFd(uri, "w")) } });
+  await invoke("write_bytes_fd", bytesBody(bytes), { headers: { fd: String(await openFd(uri, "w")) } });
   toast("Saved", `${name} in Downloads`);
   return true;
 }

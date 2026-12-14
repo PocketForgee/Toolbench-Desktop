@@ -1,5 +1,5 @@
 import { ToolError, type FileJob, type FileResult, type ToolDef } from "../../core/types";
-import { checked, done, parseTime, perFile, seconds, videoFiles } from "../_lib/media";
+import { checked, done, fmtTime, parseTime, perFile, seconds, timeOr, videoFiles } from "../_lib/media";
 
 type Opt = { start: string; length: number; width: number; rate: number };
 
@@ -19,6 +19,19 @@ const def: ToolDef<FileJob, FileResult, Opt> = {
   about:
     "Turn a moment of a video into a looping GIF. A palette is built from the clip itself, so colours stay clean. GIFs get big fast: keep them short and small, about 5 s at 480 px wide.",
   file: videoFiles(["Making GIF", "Make GIF"], true),
+  timeline: {
+    range: (o) => {
+      const s = timeOr(o.start, 0) ?? 0;
+      return [s, s + (+o.length || 4)];
+    },
+    // A GIF is at most 15 s; lengths go in half seconds like the slider.
+    setRange: (o, start, end) => ({
+      ...o,
+      start: fmtTime(start),
+      length: Math.min(15, Math.max(1, Math.round((end - start) * 2) / 2)),
+    }),
+    maxLength: 15,
+  },
   options: {
     defaults: { start: "0:00", length: 4, width: 480, rate: 12 },
     fields: [

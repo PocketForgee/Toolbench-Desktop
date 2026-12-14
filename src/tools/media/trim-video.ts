@@ -11,6 +11,8 @@ import {
   videoJob,
   videoStream,
   fps,
+  fmtTime,
+  timeOr,
 } from "../_lib/media";
 
 type Opt = { start: string; end: string; exact: boolean };
@@ -24,8 +26,12 @@ const def: ToolDef<FileJob, FileResult, Opt> = {
   io: { in: "video", out: "video" },
   platforms: ["windows", "android"],
   about:
-    "Keep only part of a video: type where it starts and ends. Fast mode copies without re-encoding, so it's instant with no quality loss, but starts at the nearest keyframe (up to a few seconds early). Exact mode re-encodes to cut on the frame.",
+    "Keep only part of a video: drag the handles on the timeline, or type where it starts and ends. Fast mode copies without re-encoding, so it's instant with no quality loss, but starts at the nearest keyframe (up to a few seconds early). Exact mode re-encodes to cut on the frame.",
   file: videoFiles(["Cutting", "Trim"], true),
+  timeline: {
+    range: (o) => [timeOr(o.start, 0) ?? 0, timeOr(o.end, null)],
+    setRange: (o, start, end, dur) => ({ ...o, start: fmtTime(start), end: end >= dur - 0.05 ? "" : fmtTime(end) }),
+  },
   options: {
     defaults: { start: "0:00", end: "", exact: false },
     fields: [

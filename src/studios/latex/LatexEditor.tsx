@@ -95,7 +95,7 @@ export default function LatexEditor({ def }: { def: AnyDef }) {
               style={{
                 flex: "1 1 320px",
                 minHeight: "60vh",
-                fontFamily: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
+                fontFamily: "var(--mono)",
                 fontSize: 14,
                 lineHeight: 1.5,
                 whiteSpace: "pre",

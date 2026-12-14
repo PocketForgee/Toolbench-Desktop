@@ -47,6 +47,25 @@ const def: ToolDef<FileJob, FileResult, Opt> = {
     many: true,
     ordered: true,
   },
+  stage: {
+    box: (o, aspect) => {
+      const h = o.size / 100;
+      const w = Math.min(0.9, (o.kind === "text" ? Math.max(2, o.text.length) * 0.55 * h : h) / aspect);
+      const m = 0.03;
+      const mx = m / aspect;
+      const x = o.place === "c" ? (1 - w) / 2 : o.place.endsWith("l") ? mx : 1 - w - mx;
+      const y = o.place === "c" ? (1 - h) / 2 : o.place.startsWith("t") ? m : 1 - h - m;
+      return { x, y, w, h };
+    },
+    // Dropped anywhere, it snaps to the nearest of the five places; a corner drag sets the size.
+    set: (o, r) => {
+      const cx = r.x + r.w / 2;
+      const cy = r.y + r.h / 2;
+      const place =
+        Math.abs(cx - 0.5) < 0.17 && Math.abs(cy - 0.5) < 0.17 ? "c" : `${cy < 0.5 ? "t" : "b"}${cx < 0.5 ? "l" : "r"}`;
+      return { ...o, place, size: Math.max(2, Math.min(30, Math.round(r.h * 100))) };
+    },
+  },
   options: {
     defaults: { kind: "text", text: "@myname", place: "br", size: 5, opacity: 70 },
     fields: [

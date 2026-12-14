@@ -14,7 +14,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
   color: inherit;
 }
@@ -51,8 +53,18 @@ svg {
   white-space: nowrap;
 }
 
+/* Phones use the full width; on tablets and wide windows the app is a centred 720px column, so cards and grids
+   never stretch across the screen. The bars and sheets follow the same width. */
+:root {
+  --appw: 480px;
+}
+@media (min-width: 600px) {
+  :root {
+    --appw: 720px;
+  }
+}
 .phone {
-  max-width: 480px;
+  max-width: var(--appw);
   margin: 0 auto;
   min-height: 100vh;
   position: relative;
@@ -417,7 +429,7 @@ a.row:active {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(480px, 100%);
+  width: min(var(--appw), 100%);
   z-index: 30;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -457,7 +469,7 @@ a.row:active {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(480px, 100%);
+  width: min(var(--appw), 100%);
   z-index: 30;
   padding: 12px 16px calc(16px + var(--sab));
   background: var(--paper);
@@ -948,7 +960,7 @@ dialog::backdrop {
   background: rgba(22, 20, 32, 0.36);
 } /* scrim, DESIGN.md §7 */
 dialog.sheet {
-  width: min(480px, 100%);
+  width: min(var(--appw), 100%);
   max-width: 100%;
   margin: auto auto 0;
   border-bottom: 0;
@@ -1070,9 +1082,13 @@ body.has-act .toast {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.field {
+/* .input is the same field: 23 studio inputs used the name with no style, so they drew as bare boxes. */
+.field,
+.input {
   display: block;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 48px;
   padding: 12px 14px;
   border: 1px solid var(--line2);
@@ -1082,7 +1098,8 @@ body.has-act .toast {
   font-size: 16px;
   line-height: 24px;
 }
-.field:focus {
+.field:focus,
+.input:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -1096,7 +1113,7 @@ textarea.field {
   padding: 16px;
 }
 .mono {
-  font-family: ui-monospace, "Cascadia Mono", monospace;
+  font-family: var(--mono);
   font-size: 15px;
 }
 .stats {
@@ -2053,4 +2070,431 @@ dialog.lightbox .zoomwrap {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* Super- and subscripts drawn by rich() (src/ui/rich.tsx): small, without stretching the line. */
+sup,
+sub {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+sup {
+  top: -0.42em;
+}
+sub {
+  bottom: -0.2em;
+}
+@media (min-width: 600px) {
+  .cats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- slim toolbars: secondary controls in viewers and editors ---------- */
+/* 36px controls, 14px text, 1px borders, on one line; they never take more than a sliver of the screen. */
+.tbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 4px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--card);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tbar::-webkit-scrollbar {
+  display: none;
+}
+.tbar.sticky {
+  position: sticky;
+  top: calc(64px + var(--sat));
+  z-index: 15;
+}
+.tb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tb.ico {
+  padding: 0;
+  width: 36px;
+  color: var(--ink2);
+}
+.tb:hover:not(:disabled) {
+  background: var(--raised);
+}
+.tb[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tb:disabled {
+  opacity: 0.4;
+}
+.tb-group {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+}
+.tb-group .tb {
+  border-radius: 9px;
+}
+.tb-group .tb.num {
+  min-width: 52px;
+  padding: 0 6px;
+}
+.tb-fill {
+  flex: 1;
+}
+.selpill.tb-sel {
+  width: auto;
+  min-height: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-color: var(--line2);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.selpill.tb-sel.ico {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.selpill.tb-sel > span {
+  flex: none;
+  display: inline-flex;
+}
+.tb-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--raised);
+  font-size: 15px;
+  outline-offset: 0;
+}
+.tb-note {
+  flex: none;
+  color: var(--ink2);
+  font-size: 13px;
+}
+/* A tool's own compact action in the app bar ("Open"). */
+.headslot {
+  display: contents;
+}
+.hbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* The zoom bar under pictures matches the slim controls. */
+.zoombar .ibtn {
+  width: 36px;
+  height: 36px;
+}
+.zoomfit {
+  height: 36px;
+  min-width: 56px;
+  font-size: 14px;
+}
+
+/* ---------- video deck: player, playback bar, filmstrip timeline, times (src/templates/VideoDeck.tsx) ---------- */
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.deck-view {
+  background: #1b1a1d;
+  border-color: #1b1a1d;
+}
+.deck-view video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.deck-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.deck-bar .tb.play {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 50%;
+}
+.deck-time {
+  margin-left: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.deck-strip {
+  position: relative;
+  height: 60px;
+  border-radius: 10px;
+  background: var(--raised);
+  border: 1px solid var(--line2);
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  outline-offset: 2px;
+}
+.deck-film {
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.95;
+}
+.deck-shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(246, 244, 236, 0.72);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .deck-shade {
+  background: rgba(27, 26, 29, 0.72);
+}
+.deck-sel {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  pointer-events: none;
+}
+.deck-grip {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 22px;
+  margin-left: -11px;
+  border-radius: 6px;
+  background: var(--ink);
+  touch-action: none;
+  cursor: ew-resize;
+}
+.deck-grip.start {
+  margin-left: -16px;
+  border-radius: 8px 3px 3px 8px;
+}
+.deck-grip.end {
+  margin-left: -6px;
+  border-radius: 3px 8px 8px 3px;
+}
+.deck-grip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 18px;
+  margin: -9px 0 0 -1px;
+  border-radius: 1px;
+  background: var(--paper);
+}
+/* Bigger than it looks: the finger lands on it easily. */
+.deck-grip::before {
+  content: "";
+  position: absolute;
+  inset: -8px -10px;
+}
+.deck-head {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--bad);
+  pointer-events: none;
+}
+.deck-head::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+.deck-cut {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 16px;
+  margin-left: -8px;
+}
+.deck-cut::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+}
+.deck-point {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+  pointer-events: none;
+}
+.deck-times {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.tpill {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: var(--card);
+  overflow: hidden;
+}
+.tpill > button:first-child,
+.tpill.sel,
+.tpill.edit {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 10px;
+  text-align: left;
+}
+.tpill small {
+  color: var(--ink3);
+  font-size: 12px;
+  line-height: 16px;
+}
+.tpill b {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tpill .here {
+  flex: none;
+  width: 32px;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid var(--line);
+  color: var(--ink2);
+}
+.tpill input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+.tpill.edit {
+  border-color: var(--ink);
+}
+
+/* ---------- layout sweep: long values wrap, never push past the edge ---------- */
+.kv > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kv > :last-child {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.lf > .field,
+.lf > .input,
+.lf > .selpill {
+  width: 100%;
+}
+.card > .tbar:first-child {
+  margin: 0;
+}
+/* A button row in a card: wraps cleanly, with even gaps, instead of running off the side. */
+.card .btnrow,
+.actbar .btns {
+  flex-wrap: wrap;
+}
+.actbar .btns > * {
+  min-width: 0;
+}
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+/* Studios use label.field as "a label with its field": the label is a plain column, the input inside is the box. */
+label.field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+label.field > span:first-child {
+  font-weight: 500;
+  font-size: 15px;
+}
+label.field > input[type="checkbox"],
+label.field > input[type="radio"] {
+  width: 22px;
+  height: 22px;
+  flex: none;
 }

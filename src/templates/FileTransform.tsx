@@ -33,6 +33,7 @@ import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } fr
 const Stage = lazy(() => import("./Stage").then((m) => ({ default: m.Stage })));
 const Outputs = lazy(() => import("./Stage").then((m) => ({ default: m.Outputs })));
 const Peek = lazy(() => import("./Stage").then((m) => ({ default: m.Peek })));
+const VideoDeck = lazy(() => import("./VideoDeck").then((m) => ({ default: m.VideoDeck })));
 
 type Status = "loading" | "ready" | "error" | "working" | "done";
 interface Item {
@@ -309,7 +310,9 @@ export function FileTransform({ def }: { def: AnyDef }) {
   const outIo = def.io.out;
   // Only tools that draw on the picture (crop, turn, blur a box) get the big preview; the rest show a thumbnail
   // in the file's row that opens full screen, so the options and the button stay in view.
-  const stageable = !!def.stage && (def.io.in === "image[]" || def.io.in === "video");
+  const stageable = !!def.stage && def.io.in === "image[]";
+  // Every video tool plays the video at the top, with a timeline under it.
+  const deck = def.io.in === "video" && inTauri();
   const peekable = inTauri() && (def.io.in === "image[]" || def.io.in === "video");
   const art = dropKind(def.io.in, spec.exts);
   const options = def.options && (
@@ -408,6 +411,18 @@ export function FileTransform({ def }: { def: AnyDef }) {
           </>
         ) : (
           <>
+            {phase === "ready" && deck && valid[0] && (
+              <Suspense>
+                <VideoDeck
+                  key={valid[0].key}
+                  def={def}
+                  file={valid[0].file}
+                  count={valid.length}
+                  opts={st.opts}
+                  setOpts={(opts) => use.setState({ opts })}
+                />
+              </Suspense>
+            )}
             {phase === "ready" && stageable && (
               <Suspense>
                 <Stage

@@ -1,5 +1,5 @@
 import { ToolError, type FileJob, type FileResult, type ToolDef } from "../../core/types";
-import { checked, done, parseTime, perFile, seconds, videoFiles, type MediaJob } from "../_lib/media";
+import { checked, done, fmtTime, parseTime, perFile, seconds, timeOr, videoFiles, type MediaJob } from "../_lib/media";
 
 type Opt = { by: "parts" | "every" | "at"; parts: number; every: string; at: string };
 
@@ -34,8 +34,19 @@ const def: ToolDef<FileJob, FileResult, Opt> = {
   io: { in: "video", out: "video" },
   platforms: ["windows", "android"],
   about:
-    "Cut a long video into parts: a number of equal parts, every 30 seconds (for Status updates), or at the times you type. Parts are copied without re-encoding, so they're instant; each starts at the nearest keyframe.",
+    "Cut a long video into parts: a number of equal parts, every 30 seconds (for Status updates), or at the times you mark on the timeline with Split here. Parts are copied without re-encoding, so they're instant; each starts at the nearest keyframe.",
   file: videoFiles(["Splitting", "Split"], true),
+  timeline: {
+    // The cuts typed or made with "Split here"; only in "At times" mode.
+    cuts: (o) =>
+      o.by !== "at"
+        ? []
+        : String(o.at ?? "")
+            .split(/[\s,;]+/)
+            .map((t) => timeOr(t, null))
+            .filter((t): t is number => t != null && t > 0),
+    setCuts: (o, cuts) => ({ ...o, by: "at", at: cuts.map(fmtTime).join(", ") }),
+  },
   options: {
     defaults: { by: "every", parts: 3, every: "0:30", at: "" },
     fields: [

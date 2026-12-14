@@ -72,7 +72,14 @@
   --btn-fg: #ffffff;
   --on-pastel: #222126; /* DESIGN.md §13: text on pastels stays dark in both themes */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font: "Inter", system-ui, sans-serif;
+  /* After Inter (Latin only), the phone's own fonts: Roboto and Noto carry arrows, maths, super- and subscripts,
+     symbols and other scripts, so no character falls to a missing-glyph box. */
+  --font:
+    "Inter", system-ui, Roboto, "Noto Sans", "Segoe UI", "Noto Sans Symbols", "Noto Sans Symbols 2", "Noto Sans Math",
+    "Segoe UI Symbol", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
+  --mono:
+    ui-monospace, "Cascadia Mono", "Roboto Mono", "Droid Sans Mono", "Noto Sans Mono", Consolas, monospace,
+    "Noto Sans Symbols", "Noto Sans Math", "Segoe UI Symbol";
   --hand: "Caveat", cursive;
   color-scheme: light;
 }

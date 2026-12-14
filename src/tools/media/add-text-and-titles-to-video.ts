@@ -6,8 +6,10 @@ import {
   fps,
   h264,
   kbpsFor,
+  fmtTime,
   media,
   parseTime,
+  timeOr,
   probeAll,
   seconds,
   shownSize,
@@ -40,6 +42,10 @@ const def: ToolDef<FileJob, FileResult, Opt> = {
   about:
     "Put a title, caption or note on a video, at the top, middle or bottom, for the whole video or between two times, with a fade. Any language works, Hindi and emoji included.",
   file: videoFiles(["Adding text", "Add text"]),
+  timeline: {
+    range: (o) => [timeOr(o.from, 0) ?? 0, timeOr(o.to, null)],
+    setRange: (o, start, end, dur) => ({ ...o, from: fmtTime(start), to: end >= dur - 0.05 ? "" : fmtTime(end) }),
+  },
   options: {
     defaults: {
       text: "",

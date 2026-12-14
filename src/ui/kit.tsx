@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Icon } from "../design/Icon";
+import { rich } from "./rich";
 import type { IconName } from "../design/icons";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -69,7 +70,7 @@ export function Segmented<V extends string | number>({
           disabled={disabled}
           onClick={() => onChange(v)}
         >
-          {l}
+          {rich(String(l))}
         </button>
       ))}
     </div>
@@ -101,7 +102,7 @@ export function Chips<V extends string | number>({
           disabled={disabled}
           onClick={() => onChange(v)}
         >
-          {l}
+          {rich(String(l))}
         </button>
       ))}
     </div>
@@ -142,7 +143,7 @@ export function Slider({
   return (
     <>
       <div className="opt-h">
-        <label htmlFor={id}>{label}</label>
+        <label htmlFor={id}>{rich(label)}</label>
         <span className="v num">{format(value)}</span>
       </div>
       <input
@@ -503,6 +504,7 @@ export function Select<V extends string | number>({
   id,
   onFocus,
   className,
+  short,
 }: {
   value: V;
   options: Choice<V>[];
@@ -514,6 +516,8 @@ export function Select<V extends string | number>({
   id?: string;
   onFocus?: () => void;
   className?: string;
+  /** What the pill shows in a tight toolbar ("2 / 9", an icon); the sheet still lists the full choices. */
+  short?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const list = useRef<HTMLUListElement>(null);
@@ -533,8 +537,8 @@ export function Select<V extends string | number>({
         onFocus={onFocus}
         onClick={() => setOpen(true)}
       >
-        <span className={cur ? undefined : "ph"}>{cur?.[1] ?? placeholder}</span>
-        <Icon name="chevdown" size={18} />
+        <span className={cur || short ? undefined : "ph"}>{short ?? rich(cur?.[1] ?? placeholder)}</span>
+        {!short && <Icon name="chevdown" size={18} />}
       </button>
       {open && (
         <BottomSheet open onClose={() => setOpen(false)} title={label}>
@@ -550,7 +554,7 @@ export function Select<V extends string | number>({
                     setOpen(false);
                   }}
                 >
-                  <span>{l}</span>
+                  <span>{rich(l)}</span>
                   {v === value && <Icon name="check" size={20} />}
                 </button>
               </li>

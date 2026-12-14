@@ -39,6 +39,12 @@ export const ICON = {
   pin: '<path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
   chev: '<path d="m9 6 6 6-6 6"/>',
   chevdown: '<path d="m6 9 6 6 6-6"/>',
+  chevup: '<path d="m6 15 6-6 6 6"/>',
+  play: '<path d="M7 5v14l12-7z"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  stepback: '<path d="M6 5v14M18 6l-9 6 9 6z"/>',
+  stepfwd: '<path d="M18 5v14M6 6l9 6-9 6z"/>',
+  razor: '<path d="M12 3v18M8 7l4-4 4 4"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
 

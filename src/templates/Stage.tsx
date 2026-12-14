@@ -1,7 +1,7 @@
 // The preview window of image and video tools: the first picked file, big, with the tool's box drawn on it
 // (crop, blur, redact). Where the tool allows, the box is dragged to move it and by a corner to resize it.
 // The result after running is shown by Outputs.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { inTauri } from "../core/ipc";
 import { probeImage } from "../core/jobs";
@@ -44,33 +44,30 @@ function usePicture(file: FileRef | undefined, video: boolean) {
   return { pic: shown.get(key) ?? mine?.pic ?? null, err: mine?.err ?? null };
 }
 
-export function Stage({
+/** The tool's box (crop, blur, a watermark's corner) and turn, drawn over a picture or a playing video. */
+export function CropFrame({
   def,
-  file,
-  count,
+  aspect,
   opts,
   setOpts,
   locked,
+  children,
 }: {
   def: AnyDef;
-  file: FileRef | undefined;
-  count: number;
+  aspect: number;
   opts: Record<string, unknown>;
   setOpts(o: Record<string, unknown>): void;
   locked?: boolean;
+  /** The picture or video; it gets the turn as a transform. */
+  children(transform: string | undefined): ReactNode;
 }) {
-  const video = def.io.in === "video";
-  const { pic, err } = usePicture(file, video);
   const spec = def.stage;
   const frame = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<Rect | null>(null);
   const drag = useRef<{ grip: Grip; x: number; y: number; start: Rect } | null>(null);
-
-  if (!file || !inTauri()) return null;
-  const aspect = pic?.aspect ?? 1;
-  const box = live ?? spec?.box?.(opts, aspect) ?? null;
-  const ratio = spec?.ratio?.(opts) ?? null;
-  const turn = spec?.turn?.(opts);
+  const box = live ?? spec?.box?.(opts as never, aspect) ?? null;
+  const ratio = spec?.ratio?.(opts as never) ?? null;
+  const turn = spec?.turn?.(opts as never);
   const movable = !!spec?.set && !!box && !locked;
 
   const down = (e: React.PointerEvent<HTMLElement>) => {
@@ -100,48 +97,71 @@ export function Stage({
     : undefined;
 
   return (
-    // A preview with nothing to drag or turn stays small, so the file, options and button stay in view.
+    <div
+      ref={frame}
+      className="stage-pic"
+      style={{ aspectRatio: String(aspect), width: `min(100%, calc(30vh * ${aspect}))` }}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+    >
+      {children(transform)}
+      {box && (
+        <div
+          className={"stage-crop" + (spec?.round ? " round" : "") + (movable ? " movable" : "")}
+          data-nozoom={movable || undefined}
+          style={{
+            left: `${box.x * 100}%`,
+            top: `${box.y * 100}%`,
+            width: `${box.w * 100}%`,
+            height: `${box.h * 100}%`,
+          }}
+          onPointerDown={down}
+        >
+          {movable &&
+            (["nw", "ne", "sw", "se"] as const).map((g) => (
+              <span key={g} className={`grip ${g}`} data-grip={g} onPointerDown={down} aria-hidden />
+            ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The preview of a picture tool that draws on the picture: the first file with the tool's box on it. */
+export function Stage({
+  def,
+  file,
+  count,
+  opts,
+  setOpts,
+  locked,
+}: {
+  def: AnyDef;
+  file: FileRef | undefined;
+  count: number;
+  opts: Record<string, unknown>;
+  setOpts(o: Record<string, unknown>): void;
+  locked?: boolean;
+}) {
+  const { pic, err } = usePicture(file, false);
+  if (!file || !inTauri()) return null;
+  const movable = !!def.stage?.set && !locked;
+  return (
     <section className="stage" aria-label="Preview">
       <ZoomView bar={false} className="stage-box">
         {!pic && !err && <div className="stage-wait skel" aria-hidden />}
         {err && <p className="what">{err}</p>}
         {pic && (
-          <div
-            ref={frame}
-            className="stage-pic"
-            style={{ aspectRatio: String(aspect), width: `min(100%, calc(30vh * ${aspect}))` }}
-            onPointerMove={move}
-            onPointerUp={up}
-            onPointerCancel={up}
-          >
-            <img src={pic.src} alt={`Preview of ${file.name}`} style={{ transform }} draggable={false} />
-            {box && (
-              <div
-                className={"stage-crop" + (spec?.round ? " round" : "") + (movable ? " movable" : "")}
-                data-nozoom={movable || undefined}
-                style={{
-                  left: `${box.x * 100}%`,
-                  top: `${box.y * 100}%`,
-                  width: `${box.w * 100}%`,
-                  height: `${box.h * 100}%`,
-                }}
-                onPointerDown={down}
-              >
-                {movable &&
-                  (["nw", "ne", "sw", "se"] as const).map((g) => (
-                    <span key={g} className={`grip ${g}`} data-grip={g} onPointerDown={down} aria-hidden />
-                  ))}
-              </div>
+          <CropFrame def={def} aspect={pic.aspect} opts={opts} setOpts={setOpts} locked={locked}>
+            {(transform) => (
+              <img src={pic.src} alt={`Preview of ${file.name}`} style={{ transform }} draggable={false} />
             )}
-          </div>
+          </CropFrame>
         )}
       </ZoomView>
       <p className="cap">
-        {movable
-          ? "Drag the box to move it; drag a corner to resize it."
-          : video
-            ? "A frame from the video."
-            : "Preview. Pinch or double tap to zoom."}
+        {movable ? "Drag the box to move it; drag a corner to resize it." : "Preview. Pinch or double tap to zoom."}
         {count > 1 ? ` Showing the first of ${count}; the same settings apply to all.` : ""}
       </p>
     </section>

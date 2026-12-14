@@ -813,3 +813,42 @@ Checked by reading the code only; nothing was run on a phone or emulator.
   - Room for the bar: `ActionBar` measures its height into `--actbar-h`, and tool pages pad by it plus 24px. The fixed 200/220px paddings in studios are gone.
   - Option cards are padded 12/16px, and chip and segment rows stay on one line, sliding sideways.
 - **Tests:** 6,389 pass (new `tests/zoom.test.ts` for the bounds). Lint and tsc are clean. The startup JS is 195.2 KB gzip.
+
+## 2026-12-14: save fix, video deck, slim toolbars, glyphs, layout sweep
+Checked by reading the code only; nothing was run on a phone or emulator.
+- **"Couldn't save, expected raw bytes":**
+  - On Android the web view can't hand a request body to the app, so Tauri posts commands as JSON. `write_bytes_fd` and `write_cache` only accepted a raw body, so every byte save failed: PNG exports, WAV, recordings, and the titles and watermark PNGs passed to FFmpeg.
+  - Fix:
+    - `body_bytes` (jobs.rs) takes a raw body, `{b64}` or a number list, and refuses 0 bytes.
+    - `bytesBody` (core/ipc.ts) sends base64 on Android.
+    - `saveBytes` now takes bytes, an ArrayBuffer, a Blob, a data:/blob: URL or text (`toBytes`), and refuses an empty result.
+  - Rust tests cover all three body forms.
+- **Video deck** (`templates/VideoDeck.tsx`, every video tool):
+  - **Player:** the picked video plays at the top.
+    - A picked file is a content:// grant the page can't load, so `media_open` keeps the file open and the new `media:` protocol (src-tauri/src/media.rs) serves it with byte ranges (2 MB per answer, 3 files kept, random tokens). The CSP allows `media:`.
+  - **Overlay:** the tool's crop box or turn is drawn over the live video (`CropFrame`, shared with the picture Stage).
+  - **Timeline:** play/pause and frame step, then a filmstrip of 10 keyframes (one FFmpeg tile, `-skip_frame nokey`, so long videos stay quick).
+    - The playhead scrubs; the trim handles drag; the times outside the selection are shaded.
+    - Start, End and Selected pills: tap one to type a time to the millisecond; its pin button sets it at the playhead.
+  - **Per-tool specs (`ToolDef.timeline`):**
+    - Trim Video and Add Text & Titles: a range.
+    - Video to GIF: a range capped at 15 s, stored as start + length.
+    - Split Video: "Split here" adds cuts and switches to At times; tap a cut to remove it.
+    - Video Thumbnail Maker: "Use this frame".
+    - Video Watermark: a stage box at its corner; drop it near a corner or the middle to move it, and drag a grip to set the size.
+- **Slim toolbars:**
+  - `.tbar`/`.tb`: 36px controls, 14px text, 1px borders, on one line.
+  - **PDF Viewer:**
+    - One sticky bar: find (opens a find row), − / Fit·% / +, night, and "2 / 9" page and bookmark pickers.
+    - "Open another PDF" moved to an Open button in the app bar (a new `HeadAction` slot in ToolScreen), so the pages get the screen.
+  - **Image Viewer and EPUB reader:** the same bar treatment, with Open in the app bar. EPUB chapter is "Ch. 3 / 12", A− A+, Serif/Sans, Day/Sepia/Night.
+  - `Select` gained `short` for compact pills.
+- **Glyphs:**
+  - Fallback fonts: Roboto, Noto Sans, the Noto symbol and maths fonts, Segoe, and emoji, after Inter (Latin only). There is a shared `--mono` stack.
+  - `rich()` draws super- and subscript runs as `<sup>`/`<sub>` with plain digits: [H⁺], CO₂, m², 10⁻⁵. It is used in tool intros, option labels, calculator results, dropdowns and segments.
+- **Layout sweep:**
+  - **Tablets:** 720px centred column (phones are unchanged); bars and sheets follow; Browse has 3 columns.
+  - **`.input`:** it had no style at all (23 bare studio inputs), so it now matches `.field`.
+  - **`label.field`:** used as a label wrapper in 22 places, so it is now a plain column.
+  - **Overflow:** textarea and select inherit the font; long key/value values wrap; media never exceeds its box.
+- **Tests:** 6,395 pass (new: timecodes and the timeline specs, rich text). The Rust unit tests pass, clippy is clean, and the startup JS is 196.2 KB gzip.

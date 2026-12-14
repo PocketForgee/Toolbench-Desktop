@@ -1090,6 +1090,38 @@ pub fn write_text_fd(app: AppHandle, fd: i32, text: String) -> Result<(), String
         .map_err(|e| e.to_string())
 }
 
+/// The bytes of a raw-body command. Desktop sends them raw; Android's web view can't hand a request body to
+/// the app, so Tauri posts them as JSON there: `{"b64": "..."}` from `bytesBody` (src/core/ipc.ts), or a plain
+/// array of numbers from anything else. An empty body is refused, so nothing is saved as an empty file.
+fn body_bytes(body: &tauri::ipc::InvokeBody) -> Result<std::borrow::Cow<'_, [u8]>, String> {
+    use std::borrow::Cow;
+    let bytes: Cow<'_, [u8]> = match body {
+        tauri::ipc::InvokeBody::Raw(b) => Cow::Borrowed(b),
+        tauri::ipc::InvokeBody::Json(v) => {
+            if let Some(s) = v.get("b64").and_then(|s| s.as_str()) {
+                Cow::Owned(
+                    base64::engine::general_purpose::STANDARD
+                        .decode(s)
+                        .map_err(|e| format!("the file's bytes were damaged on the way: {e}"))?,
+                )
+            } else if let Some(a) = v.as_array() {
+                Cow::Owned(
+                    a.iter()
+                        .map(|n| n.as_u64().and_then(|n| u8::try_from(n).ok()))
+                        .collect::<Option<Vec<u8>>>()
+                        .ok_or("the file's bytes were damaged on the way")?,
+                )
+            } else {
+                return Err("no file bytes arrived".into());
+            }
+        }
+    };
+    if bytes.is_empty() {
+        return Err("there was nothing to save (0 bytes)".into());
+    }
+    Ok(bytes)
+}
+
 /// Raw bytes (a PNG drawn in the web view) to a file the user chose; the fd travels in a header.
 #[tauri::command]
 pub fn write_bytes_fd(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<(), String> {
@@ -1100,9 +1132,7 @@ pub fn write_bytes_fd(app: AppHandle, request: tauri::ipc::Request<'_>) -> Resul
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse().ok())
         .ok_or("no file to write to")?;
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("expected raw bytes".into());
-    };
+    let bytes = body_bytes(request.body())?;
     let mut f = open(
         &Src {
             name: String::new(),
@@ -1112,7 +1142,7 @@ pub fn write_bytes_fd(app: AppHandle, request: tauri::ipc::Request<'_>) -> Resul
         &cache,
     )
     .map_err(|e| e.to_string())?;
-    f.write_all(bytes)
+    f.write_all(&bytes)
         .and_then(|_| f.sync_all())
         .map_err(|e| e.to_string())
 }
@@ -1128,9 +1158,7 @@ pub fn write_cache(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<S
         .and_then(|v| v.to_str().ok())
         .map(|n| archive::unique_name(n, &mut HashSet::new()))
         .ok_or("no file name")?;
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("expected raw bytes".into());
-    };
+    let bytes = body_bytes(request.body())?;
     static SEQ: AtomicU32 = AtomicU32::new(0);
     let dir = cache.join("made").join(format!(
         "{}-{}",
@@ -1139,7 +1167,7 @@ pub fn write_cache(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<S
     ));
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(name);
-    std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
+    std::fs::write(&path, &*bytes).map_err(|e| e.to_string())?;
     Ok(path.to_string_lossy().into_owned())
 }
 
@@ -1575,4 +1603,22 @@ fn media_job(
     }
     out.text = Some(serde_json::Value::Array(notes).to_string());
     Ok(out)
+}
+
+#[cfg(test)]
+mod body_tests {
+    use super::body_bytes;
+    use tauri::ipc::InvokeBody;
+
+    #[test]
+    fn bytes_arrive_raw_as_base64_or_as_a_number_list() {
+        assert_eq!(&*body_bytes(&InvokeBody::Raw(vec![1, 2, 255])).unwrap(), &[1, 2, 255]);
+        let b64 = InvokeBody::Json(serde_json::json!({ "b64": "AQL/" }));
+        assert_eq!(&*body_bytes(&b64).unwrap(), &[1, 2, 255]);
+        let list = InvokeBody::Json(serde_json::json!([1, 2, 255]));
+        assert_eq!(&*body_bytes(&list).unwrap(), &[1, 2, 255]);
+        assert!(body_bytes(&InvokeBody::Json(serde_json::json!([1, 256]))).is_err());
+        assert!(body_bytes(&InvokeBody::Raw(vec![])).is_err());
+        assert!(body_bytes(&InvokeBody::Json(serde_json::json!({}))).is_err());
+    }
 }

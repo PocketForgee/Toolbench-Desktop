@@ -1,5 +1,6 @@
 // Fields → one headline figure, supporting rows and an optional table, live (PHASE-02 step 5).
 import { useEffect, useState } from "react";
+import { rich } from "../ui/rich";
 import type { CalcResult } from "../core/types";
 import { Card, Section } from "../ui/kit";
 import { About, copyText, errorText, lightCtx, Options, Preview, previewOf, saveText, type AnyDef } from "./common";
@@ -32,16 +33,16 @@ export function Calculator({ def }: { def: AnyDef }) {
         {out ? (
           <div role="status" aria-live="polite">
             <div className="big num">{out.primary.value}</div>
-            <p className="what">{out.primary.label}</p>
+            <p className="what">{rich(out.primary.label)}</p>
             {out.rows?.map(([l, v]) => (
               <div key={l} className="kv" style={{ padding: "10px 0" }}>
-                <span>{l}</span>
+                <span>{rich(l)}</span>
                 <span className="num">{v}</span>
               </div>
             ))}
             {out.note && (
               <p className="what" style={{ marginTop: 12 }}>
-                {out.note}
+                {rich(out.note)}
               </p>
             )}
           </div>

@@ -2,6 +2,7 @@
 // (src-tauri/src/jobs.rs media_job, crates/engine/src/media.rs). Placeholders: {in}, {in0}.., {out}, {v}.
 import { invoke } from "@tauri-apps/api/core";
 import { fmtBytes } from "../../core/format";
+import { bytesBody } from "../../core/ipc";
 import { runJob, toSrc } from "../../core/jobs";
 import { ToolError, type FileJob, type FileRef, type FileResult, type FileSpec } from "../../core/types";
 
@@ -216,7 +217,7 @@ export function describe(name: string, p: Probe) {
 
 /** Bytes made here (a title drawn as PNG, a list for FFmpeg) as a file the next job can take. */
 export async function cacheFile(name: string, bytes: Uint8Array, mime: string): Promise<FileRef> {
-  const path = await invoke<string>("write_cache", bytes, { headers: { name } });
+  const path = await invoke<string>("write_cache", bytesBody(bytes), { headers: { name } });
   return { name, size: bytes.length, mime, path };
 }
 
@@ -282,6 +283,29 @@ export function parseTime(text: string): number | null {
   if (!t) return null;
   if (!/^\d+(:\d{1,2}){0,2}(\.\d+)?$/.test(t)) throw new ToolError(`"${t}" isn't a time. Type it like 1:30 or 90.`);
   return t.split(":").reduce((acc, part) => acc * 60 + Number(part), 0);
+}
+
+/** Seconds as the time fields take them: 75.25 → "1:15.25", 3725 → "1:02:05"; no trailing zeros. */
+export function fmtTime(t: number): string {
+  const ms = Math.max(0, Math.round(t * 1000));
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor(ms / 60000) % 60;
+  const sec = (ms % 60000) / 1000;
+  const ss = sec
+    .toFixed(3)
+    .replace(/\.?0+$/, "")
+    .padStart(sec < 10 ? 1 : 2, "0");
+  const s2 = sec < 10 ? `0${ss}` : ss;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${s2}` : `${m}:${s2}`;
+}
+
+/** parseTime that never throws: a time the user is still typing reads as `fallback`. */
+export function timeOr(text: string, fallback: number | null): number | null {
+  try {
+    return parseTime(text) ?? fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 /** Output format → file extension and FFmpeg audio encoder arguments. */
