@@ -1,6 +1,6 @@
 // Chaining (00-RULES §4, PHASE-02 step 9): Send to is built from io types; outputs are handed over in memory.
 import { create } from "zustand";
-import { byId } from "./catalog";
+import { byId, PLATFORM } from "./catalog";
 import { db } from "./db";
 import { builtIds, loadTool } from "./registry";
 import { useApp } from "./store";
@@ -45,7 +45,7 @@ export async function consumersOf(out: IO, from: string): Promise<string[]> {
   if (out === "none") return [];
   const io = await ioOfBuilt();
   return [...io.entries()]
-    .filter(([id, x]) => id !== from && accepts(x.in, out) && byId.get(id)?.platforms.includes("android"))
+    .filter(([id, x]) => id !== from && accepts(x.in, out) && byId.get(id)?.platforms.includes(PLATFORM))
     .map(([id]) => id);
 }
 

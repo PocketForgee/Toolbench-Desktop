@@ -1,5 +1,5 @@
 import data from "./catalog.json";
-import type { CatalogTool, Category } from "./types";
+import type { CatalogTool, Category, Platform } from "./types";
 
 export const catalog = data as unknown as { total: number; counts: Record<Category, number>; tools: CatalogTool[] };
 
@@ -69,8 +69,16 @@ export const hue = (g: Category) => `var(--p-${HUES[Math.max(0, ORDER.indexOf(g)
 export const groups: Record<Category, CatalogTool[]> = Object.fromEntries(ORDER.map((g) => [g, []])) as never;
 for (const t of catalog.tools) groups[t.category].push(t);
 
-/** Tools that run on this phone (Android ships first: 991 of 1,000). */
+/** Tools that run on Android (991 of 1,000). */
 export const androidTools = catalog.tools.filter((t) => t.platforms.includes("android"));
+
+/** Where this copy runs: the Windows app lists the Windows tools; Android and the browser preview, the phone's. */
+export const PLATFORM: Platform =
+  typeof navigator !== "undefined" && "__TAURI_INTERNALS__" in globalThis && !/Android/i.test(navigator.userAgent)
+    ? "windows"
+    : "android";
+export const hereTools =
+  PLATFORM === "android" ? androidTools : catalog.tools.filter((t) => t.platforms.includes(PLATFORM));
 
 /** Small status line for a tool row: online, platform-only or regional. */
 export const metaOf = (t: CatalogTool) =>

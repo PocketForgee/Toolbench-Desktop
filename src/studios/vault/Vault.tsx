@@ -19,6 +19,8 @@ type Phase = "loading" | "none" | "locked" | "open";
 
 let clearTimer: ReturnType<typeof setTimeout> | undefined;
 async function copySecret(text: string, what: string) {
+  // Windows: keeps Clipboard History from recording it (no such command on Android, so it just fails).
+  await invoke("clip_ignore").catch(() => {});
   await navigator.clipboard.writeText(text);
   clearTimeout(clearTimer);
   clearTimer = setTimeout(() => void navigator.clipboard.writeText("").catch(() => {}), CLEAR_MS);

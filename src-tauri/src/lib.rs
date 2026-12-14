@@ -1,3 +1,5 @@
+#[cfg(desktop)]
+mod desktop;
 mod jobs;
 mod sandbox;
 mod store;
@@ -12,25 +14,10 @@ fn engine_version() -> String {
     engine::version()
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_toolkit::init())
-        .manage(sandbox::Pages::default())
-        .manage(vault::Vault::default())
-        .register_uri_scheme_protocol("sandbox", |ctx, req| {
-            sandbox::serve(&ctx.app_handle().state::<sandbox::Pages>(), &req)
-        })
-        .setup(|app| {
-            let dir = app.path().app_data_dir()?;
-            std::fs::create_dir_all(&dir)?;
-            let db = engine::db::Db::open(&dir.join("toolkit.sqlite"))?;
-            app.manage(store::Store(std::sync::Mutex::new(db)));
-            app.manage(jobs::Jobs::default());
-            jobs::clear_cache(app.handle());
-            Ok(())
-        })
-        .invoke_handler(tauri::generate_handler![
+/// Every command; the desktop build adds its own after these.
+macro_rules! handler {
+    ($($extra:path),* $(,)?) => {
+        tauri::generate_handler![
             engine_version,
             sandbox::sandbox_put,
             vault::vault_status,
@@ -79,7 +66,50 @@ pub fn run() {
             jobs::read_range,
             jobs::write_bytes_fd,
             jobs::write_cache,
-        ])
-        .run(tauri::generate_context!())
+            $($extra),*
+        ]
+    };
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let b = tauri::Builder::default()
+        .plugin(tauri_plugin_toolkit::init())
+        .manage(sandbox::Pages::default())
+        .manage(vault::Vault::default())
+        .register_uri_scheme_protocol("sandbox", |ctx, req| {
+            sandbox::serve(&ctx.app_handle().state::<sandbox::Pages>(), &req)
+        })
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            let db = engine::db::Db::open(&dir.join("toolkit.sqlite"))?;
+            app.manage(store::Store(std::sync::Mutex::new(db)));
+            app.manage(jobs::Jobs::default());
+            jobs::clear_cache(app.handle());
+            Ok(())
+        });
+    #[cfg(desktop)]
+    let b = b.manage(desktop::Desk::default()).invoke_handler(handler![
+        desktop::pick_folder,
+        desktop::reveal,
+        desktop::fs_scan,
+        desktop::fs_progress,
+        desktop::fs_cancel,
+        desktop::fs_remove_empty,
+        desktop::fs_plan,
+        desktop::fs_apply,
+        desktop::fs_undo,
+        desktop::fs_compare,
+        desktop::screen_pixel,
+        desktop::clip_state,
+        desktop::clip_remove,
+        desktop::clip_ignore,
+        desktop::sticky_open,
+        desktop::sticky_close,
+    ]);
+    #[cfg(mobile)]
+    let b = b.invoke_handler(handler![]);
+    b.run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

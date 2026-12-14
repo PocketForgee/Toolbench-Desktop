@@ -27,3 +27,10 @@ rayon = "1"
 getrandom = "0.4"
 
 
+
+# The Windows-only tools (src/desktop.rs): a folder picker, and Win32 for the eyedropper and clipboard.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+rfd = { version = "0.15", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_DataExchange", "Win32_System_Memory"] }

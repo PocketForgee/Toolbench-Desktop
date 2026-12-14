@@ -636,6 +636,14 @@
   "bubble font",
   "enclosed letters"
  ],
+ "bulk-file-organizer": [
+  "organize files",
+  "sort files",
+  "tidy downloads",
+  "file organizer",
+  "sort by type",
+  "clean downloads folder"
+ ],
  "burn-subtitles-into-video": [
   "hardcode subtitles",
   "burn srt",
@@ -927,6 +935,14 @@
   "tap speed",
   "click test",
   "jitter click"
+ ],
+ "clipboard-history": [
+  "clipboard manager",
+  "clipboard history",
+  "copy history",
+  "paste history",
+  "win v",
+  "copied text list"
  ],
  "code-to-image": [
   "code screenshot",
@@ -1484,6 +1500,16 @@
   "api request",
   "terminal http"
  ],
+ "currency-converter-online-rates-offline-last-known": [
+  "currency converter",
+  "exchange rate",
+  "forex",
+  "usd to inr",
+  "dollar to rupee",
+  "euro to dollar",
+  "money converter",
+  "fx rates"
+ ],
  "cursive-text-generator": [
   "cursive text",
   "script font",
@@ -1647,6 +1673,15 @@
   "how much do i save",
   "extra discount",
   "price after discount"
+ ],
+ "disk-space-analyzer": [
+  "disk space",
+  "what is using space",
+  "folder size",
+  "drive usage",
+  "storage analyzer",
+  "treesize",
+  "windirstat"
  ],
  "display-refresh-rate-test": [
   "refresh rate test",
@@ -1837,6 +1872,13 @@
   "copy emoji",
   "emoji list",
   "emoji meaning"
+ ],
+ "empty-folder-finder": [
+  "empty folders",
+  "remove empty folders",
+  "delete empty directories",
+  "clean up folders",
+  "empty directory finder"
  ],
  "encrypt-file": [
   "encrypt",
@@ -2287,6 +2329,14 @@
   "sale flyer",
   "printable poster",
   "notice board poster"
+ ],
+ "folder-compare": [
+  "compare folders",
+  "folder diff",
+  "directory compare",
+  "sync check",
+  "backup check",
+  "find missing files"
  ],
  "folder-overview": [
   "folder contents",
@@ -3598,6 +3648,14 @@
   "macbook style mockup",
   "screenshot in laptop"
  ],
+ "large-file-finder": [
+  "large files",
+  "biggest files",
+  "find big files",
+  "free up space",
+  "huge files",
+  "file size finder"
+ ],
  "latex-editor": [
   "latex editor offline",
   "write latex on phone",
@@ -4862,6 +4920,13 @@
   "mosaic from photos",
   "image mosaic maker"
  ],
+ "photo-organizer-by-date": [
+  "organize photos",
+  "sort photos by date",
+  "photo folders by month",
+  "exif date sort",
+  "camera roll organizer"
+ ],
  "photo-print-layout-4x6-a4-sheets": [
   "print photos on a4",
   "photo print layout",
@@ -5803,6 +5868,14 @@
   "powers of ten",
   "convert to decimal"
  ],
+ "screen-eyedropper": [
+  "color picker screen",
+  "eyedropper",
+  "pick color from screen",
+  "pixel color",
+  "hex from screen",
+  "colour picker"
+ ],
  "screen-recorder": [
   "screen recorder",
   "record screen",
@@ -6291,6 +6364,14 @@
   "left channel only",
   "swap channels",
   "one earbud"
+ ],
+ "sticky-notes": [
+  "sticky notes",
+  "desktop notes",
+  "post it",
+  "notes on top",
+  "always on top note",
+  "quick note"
  ],
  "stitch-images-side-by-side": [
   "images side by side",

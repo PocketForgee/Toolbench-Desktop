@@ -9,6 +9,7 @@ pub mod exifdate;
 pub mod files;
 pub mod font;
 pub mod frame;
+pub mod fsx;
 pub mod image;
 pub mod info;
 pub mod layout;

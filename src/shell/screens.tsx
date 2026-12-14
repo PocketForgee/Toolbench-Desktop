@@ -1,7 +1,7 @@
 // Home, Browse, Group, Search, Library, Settings (07-android/app.html).
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { androidTools, byId, DESC, groups, hue, loadKeywords, metaOf, ORDER } from "../core/catalog";
+import { byId, DESC, groups, hereTools, hue, loadKeywords, metaOf, ORDER, PLATFORM } from "../core/catalog";
 import { fmtInt, relTime, type Grouping } from "../core/format";
 import { search } from "../core/search";
 import { useApp, type ThemePref } from "../core/store";
@@ -16,7 +16,7 @@ import { Icon } from "../design/Icon";
 import { AppBar, Brand, IconButton, SubBar } from "./frame";
 import { pickAndOpen } from "./openWith";
 
-const TOTAL = fmtInt(androidTools.length);
+const TOTAL = fmtInt(hereTools.length);
 
 function useOpenTool() {
   const navigate = useNavigate();
@@ -145,7 +145,7 @@ export function Home() {
   );
 }
 
-const count = (g: Category) => groups[g].filter((t) => t.platforms.includes("android")).length;
+const count = (g: Category) => groups[g].filter((t) => t.platforms.includes(PLATFORM)).length;
 
 function GroupRow({ g, desc }: { g: Category; desc?: boolean }) {
   return (
@@ -187,7 +187,7 @@ export function Browse() {
 
 // ---------- Group ----------
 export function Group({ name }: { name: Category }) {
-  const list = (groups[name] ?? []).filter((t) => t.platforms.includes("android"));
+  const list = (groups[name] ?? []).filter((t) => t.platforms.includes(PLATFORM));
   const [q, setQ] = useState("");
   const ql = useDeferredValue(q).trim().toLowerCase();
   const shown = ql ? list.filter((t) => t.name.toLowerCase().includes(ql)) : list;
@@ -250,7 +250,7 @@ export function Search({ q0 = "" }: { q0?: string }) {
   useEffect(() => {
     navigate({ to: "/search", search: dq ? { q: dq } : {}, replace: true });
   }, [dq, navigate]);
-  const results = dq ? search(androidTools, dq, 40) : [];
+  const results = dq ? search(hereTools, dq, 40) : [];
   const set = (v: string) => {
     setQ(v);
     input.current?.focus();
@@ -519,7 +519,7 @@ function YourFiles() {
 export function Settings() {
   const { theme, setTheme, grouping, setGrouping: setGroupingPref, recents, pins, clearRecents, resetPins } = useApp();
   const rec = recents.length;
-  const offline = androidTools.filter((t) => !t.online).length;
+  const offline = hereTools.filter((t) => !t.online).length;
   return (
     <>
       <AppBar>

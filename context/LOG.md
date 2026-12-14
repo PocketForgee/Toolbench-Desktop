@@ -696,3 +696,21 @@ One entry per working session, newest at the bottom: what was built, what was de
   - Screenshots, the feature graphic and the upload keystore.
   - The network decision (step 6).
   - The Play upload.
+
+## 2026-12-14 · The last 10 tools (1000 of 1000), final APK
+- **Currency Converter** (studio, `src/studios/money/`):
+  - Rates are the ECB's daily reference rates, fetched through Frankfurter (`api.frankfurter.dev`, open source). The ECB's own XML feed sends no CORS header, so the WebView can't read it.
+  - A snapshot of 30 currencies (2026-12-11) ships with the app, so it converts offline from first launch. Fetched rates are kept in settings.
+  - It fetches only when "Update rates" is tapped. `api.frankfurter.dev` was added to the CSP `connect-src`.
+  - The user's "make the remaining tools" was taken as approval of this network call.
+- **9 Windows-only tools** (`src/studios/desk/`, `src-tauri/src/desktop.rs`, `crates/engine/src/fsx.rs`):
+  - Disk Space Analyzer, Large File Finder and Empty Folder Finder share one walk. Symlinks and junctions are never followed.
+  - Bulk File Organizer and Photo Organizer by Date preview every move and never overwrite (a taken name gets " (2)"). The last run can be undone, even after a restart.
+  - Folder Compare checks size and time, or contents byte by byte.
+  - Screen Eyedropper reads the pixel under the pointer with Win32 GetPixel. Ctrl keeps a colour and Esc stops, so it never clicks into another app.
+  - Clipboard History polls the clipboard's change counter every 0.5 s while on. It keeps text in memory only and skips text password managers mark private, and the vault's copies.
+  - Sticky Notes pop out into always-on-top windows (`sticky-*`, the same page with `__STICKY__` set).
+  - New crates, desktop builds only (not in the APK): `rfd` 0.15 (MIT, the folder picker) and `windows-sys` 0.61 (MIT/Apache-2.0).
+  - The shell now lists the tools for the platform it runs on (`PLATFORM` in `src/core/catalog.ts`), so the Windows app shows these 9.
+  - Checked by clippy on the Windows target and one engine test; not run in a real Windows window yet.
+- **Final APK:** `out/ToolKit-1.0.0-final-arm64-release-testsigned.apk`, 26,217,141 bytes, signed with the debug key, verified and 16 KB aligned. Permissions are unchanged. The AAB is 26,976,229 bytes (unsigned).
