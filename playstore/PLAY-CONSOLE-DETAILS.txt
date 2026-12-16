@@ -1,0 +1,261 @@
+TOOLBENCH: GOOGLE PLAY CONSOLE DETAILS
+Everything to type into Play Console for the first release, in the order the Console asks for it.
+Prepared 2026-12-16. Numbers come from src/core/catalog.json: 1,001 Android tools, 996 of them work offline.
+
+Lines marked [YOU] need something only you can supply.
+
+
+========================================================================
+0. FILES IN THIS FOLDER
+========================================================================
+
+Toolbench-1.0.0-release.aab
+    The bundle to upload. Version 1.0.0, versionCode 1, package com.ultimatetoolkit.app.
+    arm64-v8a only, minSdk 26, targetSdk 36. Live AdMob banner unit (not the test unit).
+    Signed with the upload key below. Native debug symbols are inside it for Play's crash reports.
+    31,686,318 bytes (rebuilt 2026-12-17 with the notification fix, jarsigner verified).
+
+app-icon-512.png
+    The 512 x 512 store icon.
+
+PLAY-CONSOLE-DETAILS.txt
+    This file.
+
+UPLOAD KEY (keep it safe)
+    Keystore:   D:\dev\keys\toolbench-upload.jks   (alias: upload)
+    Passwords:  src-tauri\gen\android\keystore.properties   (git-ignored, never commit it)
+    SHA-256:    3E:53:FA:1D:2E:3F:0F:16:31:86:84:DD:F2:38:88:59:3D:D3:3A:8F:D7:24:AF:9D:7F:C4:E7:9E:EF:2A:91:D8
+    [YOU] Copy the .jks file and keystore.properties to a safe place off this PC, such as a password
+    manager or an encrypted drive. Every future update must be signed with this key. If you lose it,
+    Play support can reset the upload key, because Play App Signing holds the real app signing key,
+    but that takes days.
+    When Play Console asks, choose "Let Google manage and protect your app signing key" (Play App Signing).
+
+
+========================================================================
+1. CREATE APP
+========================================================================
+
+App name:              Toolbench: All-in-One Tools
+Default language:      English (United States) - en-US
+App or game:           App
+Free or paid:          Free
+Declarations:          tick Developer Program Policies and US export laws.
+
+
+========================================================================
+2. MAIN STORE LISTING  (Grow users > Store presence > Main store listing)
+========================================================================
+
+App name (30 max):
+Toolbench: All-in-One Tools
+
+Short description (80 max, this one is 78):
+1,000+ tools: PDF, video, photo, converters, calculators. Offline, no uploads.
+
+Full description (4,000 max, this one is 2,146). Paste everything between the lines:
+------------------------------------------------------------------------
+Toolbench puts 1,001 everyday tools in one app. Compress photos, merge PDFs, convert units, format JSON, split bills, track habits, cut audio and much more. All of it runs on this phone.
+
+YOUR FILES STAY ON THIS PHONE
+Tools work on the phone itself. Your files are never uploaded and there is no account. A small banner ad at the bottom keeps the app free. 996 of the 1,001 tools work in airplane mode.
+
+FIND A TOOL FAST
+Search by name or by what you want to do, such as "make pdf smaller" or "jpg to png". Pin the tools you use most. Share a file to Toolbench, or use "Open with", and it suggests the tools that take it.
+
+CHAIN TOOLS TOGETHER
+Send one tool's result straight into the next: resize photos, turn them into a PDF, then compress the PDF. A chain you use twice can be saved and run again.
+
+WHAT'S INSIDE
+• Images (132): compress to a target size, convert HEIC, AVIF and WebP, crop, resize, remove the background by colour, passport photos, collages, watermarks, EXIF.
+• PDF (84): merge, split, compress, rotate, sign, fill forms, add page numbers, PDF to images and text, password protect.
+• Developer (151): JSON, YAML, CSV and XML formatters and converters, regex tester, JWT decoder, hashes, UUIDs, cron, playgrounds.
+• Text & writing (72): word counter, case converter, readability, Markdown editor, teleprompter, transliteration.
+• Media (65): trim and convert video and audio, video to MP3, GIFs, subtitles (SRT and VTT), ringtone maker.
+• Data (58): view Excel, CSV, Parquet and SQLite files, query a CSV with SQL, pivot tables, charts.
+• Finance (55): EMI, SIP, FD, income tax (India, old and new regime), loan comparison, budget tracker.
+• Also: design and print makers (business cards, certificates, calendars), student tools, math solvers, health calculators and logs, home and DIY, kitchen, travel, a compass, a bubble level, a GPS speedometer, device tests, and an encrypted password vault.
+
+NEEDS INTERNET (5 tools, only when you use them)
+Currency rates, DNS lookup, password breach check (only the first 5 characters of a hash are sent), HTTP client and WebSocket client. Wi-Fi File Transfer works over your own Wi-Fi.
+------------------------------------------------------------------------
+
+Graphics:
+  App icon:          app-icon-512.png (in this folder)
+  Feature graphic:   [YOU] 1024 x 500 PNG or JPEG, no transparency. Not made yet.
+                     Idea: paper background, the app mark, "1,000+ tools · nothing uploaded".
+  Phone screenshots: [YOU] 2 to 8, PNG or JPEG, 9:16, each side 320 to 3,840 px.
+                     Take them on your phone (power + volume down). Suggested order:
+                     1 Home, 2 Open with (a shared photo with matching tools), 3 Browse,
+                     4 Search "compress", 5 Image Compressor result, 6 Images to PDF,
+                     7 Library, 8 Home in dark theme.
+                     Tip: use a build without the live ad, or screenshots will show real ads.
+  Tablet screenshots: optional. Skip for now.
+  Video:             optional. Skip.
+
+
+========================================================================
+3. STORE SETTINGS  (Grow users > Store presence > Store settings)
+========================================================================
+
+App category:      Tools
+Tags (5 max):      Tools, Productivity, Photo editor, Video players & editors, Calculator
+                   Spares if one is missing: Barcode scanner, Password manager, Privacy & security.
+                   (Play has no PDF, file or converter tag.)
+Contact email:     pocket.forge01@gmail.com   (shown publicly on the listing)
+Phone:             leave blank.
+Website:           https://toolbench-app.vercel.app   (serves app-ads.txt, see section 6)
+External marketing: leave on.
+
+
+========================================================================
+4. APP CONTENT  (Policy and programs > App content)
+========================================================================
+
+4.1 Privacy policy
+    URL: https://toolbench-app.vercel.app/privacy   (live; also at the site root)
+    Publisher shown: Pocket Forge. Contact: pocket.forge01@gmail.com.
+    Source: privacy/ in the repo; redeploy with "vercel deploy --prod" from that folder.
+
+4.2 App access
+    "All functionality is available without special access." (No login.)
+
+4.3 Ads
+    "Yes, my app contains ads."
+
+4.4 Content rating (IARC questionnaire)
+    Email: your contact email.
+    Category: "All other app types" (utility).
+    Answers:
+      Violence, sexuality, language, controlled substances, gambling, horror:   No to all.
+      Users can interact or exchange content with each other:                  No.
+      Shares the user's location with other users:                              No.
+      Allows users to buy digital goods:                                        No.
+      Unrestricted internet access (a web browser or search engine):            No.
+        (The HTTP client sends requests to an address the user types and shows the raw reply.
+         It is a developer tool, not a browser. Answer "Yes" if you prefer to be cautious;
+         it raises the rating only slightly.)
+      Is the app a web browser or search engine:                                No.
+      Is it primarily news or educational:                                      No.
+    Expected result: Everyone / PEGI 3 / IARC 3+.
+
+4.5 Target audience and content
+    Target age groups: 13-15, 16-17, 18 and over.
+    Do NOT tick any group under 13: that puts the app under the Families policy, which needs
+    Families-certified ad settings and a different review.
+    "Could your app unintentionally appeal to children?": No.
+
+4.6 News apps
+    No.
+
+4.7 Data safety  (answers in the order the form asks)
+    Does your app collect or share any of the required user data types?   Yes
+    Is all user data encrypted in transit?                                  Yes
+    Do you provide a way for users to request that their data be deleted?   No
+        (There is no account and no server. All app data is on the phone; uninstalling deletes it.
+         The ad SDK's data is handled by Google.)
+
+    Data types. Tick only these four. For each: Collected = Yes, Shared = Yes,
+    Processed ephemerally = No, Required or optional = Required (consent is asked where the law needs it).
+
+      Location > Approximate location
+          Purposes, collected and shared: Advertising or marketing; Analytics; Fraud prevention, security and compliance.
+      App activity > App interactions
+          Purposes, collected and shared: Advertising or marketing; Analytics; Fraud prevention, security and compliance.
+      App info and performance > Crash logs, and Diagnostics
+          Purposes, collected and shared: Analytics; Fraud prevention, security and compliance.
+      Device or other IDs > Device or other IDs
+          Purposes, collected and shared: Advertising or marketing; Analytics; Fraud prevention, security and compliance.
+
+    Everything else (files, photos, videos, audio, messages, contacts, precise location, health,
+    financial info, personal info, web history): NOT collected.
+    Why precise location is not ticked: the GPS Speedometer uses it only on screen; it is never
+    stored or sent anywhere.
+
+4.8 Advertising ID
+    "Does your app use advertising ID?"   Yes
+    Purpose: Advertising or marketing (also tick Analytics and Fraud prevention, security and compliance).
+
+4.9 Government apps
+    No.
+
+4.10 Financial features
+    "My app doesn't provide any financial features."
+    (EMI, SIP, tax and budget tools are calculators. The app moves no money and gives no loans.)
+
+4.11 Health apps
+    The app has health calculators and logs that stay on the phone. Tick the closest ones:
+      - Activity and fitness        (Running Pace, Heart Rate Zones, One-Rep Max, Workout Log, Steps)
+      - Nutrition and weight management   (BMI, Calorie, Macro, Body Fat, Water Intake, Weight Log)
+      - Period tracking / reproductive health   (Period Tracker, Ovulation, Pregnancy Due Date)
+      - Sleep management            (Sleep Cycle Calculator)
+      - Medication management       (Medicine Schedule Planner)
+      - Other health                (Blood Pressure Log, Blood Sugar Log)
+    It is not a medical device and does not use Health Connect.
+
+4.12 Foreground service permissions  (the Console asks because of the Screen Recorder)
+    Types used: Media projection, Microphone.
+    Description to paste:
+      Screen Recorder records the screen, and optionally the microphone, while the user records.
+      The foreground service runs only after the user taps Start and accepts Android's screen
+      capture prompt. It shows an ongoing notification with a Stop button and ends when the
+      recording stops. Recordings are saved on the phone.
+    Video: [YOU] a short screen recording (YouTube unlisted or Drive link): open Screen Recorder,
+    tap Start, accept the prompt, show the notification, stop, show the saved file.
+
+4.13 Sensitive permissions
+    Camera, microphone, location: requested only when a tool needs them, in the foreground.
+    No background location, so no location declaration is needed.
+    No SMS, call log, all-files access or accessibility service.
+
+
+========================================================================
+5. TESTING AND RELEASE
+========================================================================
+
+Personal developer accounts created after November 2023 must run a closed test with
+at least 12 testers for 14 days in a row before production is unlocked.
+
+Step 1  Internal testing   Testing > Internal testing > Create new release
+        Upload Toolbench-1.0.0-release.aab.
+        Release name: 1.0.0 (1)
+        Add your own Google account (and anyone helping) as testers.
+Step 2  Closed testing     same bundle. 12 or more testers who keep it installed for 14 days.
+Step 3  Production         Apply for production access, then roll out to 10%.
+Step 4  Production 100%    after a few days with clean vitals (crashes and ANRs).
+
+Countries: all available countries (or pick).
+
+Release notes, en-US (500 max). Paste between the tags:
+<en-US>
+First release of Toolbench: 1,001 everyday tools in one app. PDF, images, video and audio, converters, calculators, developer tools and more. Your files stay on your phone, and 996 tools work offline.
+</en-US>
+
+
+========================================================================
+6. ADMOB, BEFORE GOING LIVE
+========================================================================
+
+- [YOU] AdMob > Privacy & messaging: create and publish a GDPR consent message (EEA, UK,
+  Switzerland). The app already shows Google's consent form when one exists.
+- app-ads.txt is live at https://toolbench-app.vercel.app/app-ads.txt with
+  google.com, pub-5251240098192139, DIRECT, f08c47fec0942fa0
+  AdMob checks it once the app is live and the website is set in Store settings.
+- [YOU] After the app is live on Play, link it in AdMob (Apps > App settings > Add store).
+  Until then ads may not fill.
+- Never tap the live ads yourself. Use the test builds (-PtestAds) on your own phones.
+
+
+========================================================================
+7. CHECKLIST
+========================================================================
+
+[ ] Back up D:\dev\keys\toolbench-upload.jks and keystore.properties off this PC
+[x] Privacy policy live at https://toolbench-app.vercel.app/privacy
+[ ] Contact email and website in Store settings (values in section 3)
+[ ] Feature graphic, 1024 x 500
+[ ] 2 to 8 phone screenshots
+[ ] Foreground service video
+[ ] AdMob GDPR message and app-ads.txt
+[ ] App content forms: sections 4.1 to 4.13
+[ ] Internal test, then a closed test with 12 testers for 14 days, then production

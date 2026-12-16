@@ -27,8 +27,8 @@ const def: ToolDef<null, string, Opt> = {
     "Writes manifest.webmanifest for an installable web app (PWA): names, start page, display mode, colors and the 192 and 512 px icons Chrome needs, plus a maskable icon for Android.",
   options: {
     defaults: {
-      name: "Ultimate Tool Kit",
-      shortName: "Tool Kit",
+      name: "Toolbench",
+      shortName: "Toolbench",
       description: "",
       startUrl: "/",
       display: "standalone",
@@ -121,7 +121,7 @@ const def: ToolDef<null, string, Opt> = {
       expect: (s) => {
         const m = JSON.parse(s);
         return (
-          m.short_name === "Tool Kit" &&
+          m.short_name === "Toolbench" &&
           m.icons.length === 3 &&
           m.icons[2].src === "/icons/icon-maskable-512.png" &&
           !("orientation" in m)
@@ -150,7 +150,12 @@ const def: ToolDef<null, string, Opt> = {
         );
       },
     },
-    { name: "invalid: a long name and no short name", input: null, opts: { shortName: "" }, error: "short name" },
+    {
+      name: "invalid: a long name and no short name",
+      input: null,
+      opts: { name: "Toolbench: All-in-One Tools", shortName: "" },
+      error: "short name",
+    },
     { name: "invalid: color by name", input: null, opts: { theme: "blue" }, error: "as hex" },
   ],
 };

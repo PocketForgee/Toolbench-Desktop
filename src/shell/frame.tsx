@@ -32,7 +32,7 @@ export function Brand() {
           strokeLinejoin="round"
         />
       </svg>
-      Tool Kit
+      Toolbench
     </span>
   );
 }
@@ -53,7 +53,7 @@ export function BackButton() {
   );
 }
 
-/** Sticky 64px bar; the hairline appears once the page scrolls. */
+/** Sticky 64px bar (56px beside a banner ad); the hairline appears once the page scrolls. */
 export function AppBar({ children, sub }: { children: ReactNode; sub?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {

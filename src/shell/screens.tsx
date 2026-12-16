@@ -4,7 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { byId, DESC, groups, hereTools, hue, loadBlurbs, loadKeywords, metaOf, ORDER, PLATFORM } from "../core/catalog";
 import { dayGroup, fmtInt, relTime, type Grouping } from "../core/format";
 import { search } from "../core/search";
-import { useApp, type ThemePref } from "../core/store";
+import { adPrivacy, useApp, type ThemePref } from "../core/store";
 import { db, type DocMeta } from "../core/db";
 import { BackupRows } from "./backup";
 import { LicencesRow } from "./licences";
@@ -654,10 +654,21 @@ export function Settings() {
                 />
               </li>
               <BackupRows />
+              {adPrivacy.required() && (
+                <li>
+                  <ListRow
+                    icon="shieldok"
+                    title="Privacy choices"
+                    sub="Your consent for ads"
+                    chev
+                    onClick={adPrivacy.show}
+                  />
+                </li>
+              )}
             </List>
           </Card>
         </Section>
-        <Section title="About Tool Kit">
+        <Section title="About Toolbench">
           <Card>
             <div className="kv">
               <span>Version</span>

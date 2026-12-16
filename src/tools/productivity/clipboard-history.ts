@@ -11,7 +11,7 @@ const def: ToolDef<null, null, Record<string, never>> = {
   io: { in: "none", out: "none" },
   platforms: ["windows"],
   about:
-    "Keep a searchable list of the text you copy in any app while Tool Kit is open, and copy any of it again. The list stays in memory only; text password managers mark as private is skipped.",
+    "Keep a searchable list of the text you copy in any app while Toolbench is open, and copy any of it again. The list stays in memory only; text password managers mark as private is skipped.",
   run: async () => null,
   examples: [
     { name: "copied text appears newest first", input: null },

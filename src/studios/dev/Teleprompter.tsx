@@ -1,6 +1,7 @@
 // Teleprompter: scroll a script at a steady speed in big text, full screen, with mirror for a beam-splitter glass.
 // Tap or Space to pause; the script is kept on this device.
 import { useEffect, useRef, useState } from "react";
+import { useNoAd } from "../../core/store";
 import { ActionBar } from "../../shell/frame";
 import { About, type AnyDef } from "../../templates/common";
 import { Button, Section } from "../../ui/kit";
@@ -24,6 +25,7 @@ const load = (): Prefs => {
 export default function Teleprompter({ def }: { def: AnyDef }) {
   const [p, setP] = useState(load);
   const [run, setRun] = useState<"off" | "paused" | "on">("off");
+  useNoAd(run !== "off");
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => localStorage.setItem(KEY, JSON.stringify(p)), [p]);
 

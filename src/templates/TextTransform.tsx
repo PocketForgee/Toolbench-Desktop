@@ -48,7 +48,10 @@ export function TextTransform({ def }: { def: AnyDef }) {
   const hasText = isText && out !== "";
 
   const open = async () => {
-    const [f] = await pickFiles(["text/*", "application/json", "application/xml", "application/javascript"], false);
+    const [f] = await pickFiles(
+      ["text/*", "application/json", "application/xml", "application/javascript", ...(def.opens ?? [])],
+      false,
+    );
     if (!f) return;
     try {
       setText(await readTextFile(f));

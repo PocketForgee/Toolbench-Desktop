@@ -182,7 +182,7 @@ export default function Epub({ def }: { def: AnyDef }) {
             srcDoc={doc}
             style={{
               width: "100%",
-              height: "calc(100vh - 64px - var(--sat) - var(--actbar-h, 96px) - 120px)",
+              height: "calc(100vh - var(--abh) - var(--sat) - var(--actbar-h, 96px) - 120px)",
               minHeight: 320,
               border: 0,
               borderRadius: 12,

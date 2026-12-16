@@ -1,6 +1,7 @@
 // Touchscreen Test: full screen. "Draw" traces every finger in its own colour and counts how many touch at once;
 // "Grid" fills each cell you touch, so a dead strip of the screen shows as cells that never fill.
 import { useEffect, useRef, useState } from "react";
+import { useNoAd } from "../../core/store";
 import { About, type AnyDef } from "../../templates/common";
 import { Button, Segmented } from "../../ui/kit";
 
@@ -22,6 +23,7 @@ const [GC, GR] = [8, 14];
 export default function TouchTest({ def }: { def: AnyDef }) {
   const [mode, setMode] = useState<Mode>("draw");
   const [open, setOpen] = useState(false);
+  useNoAd(open);
   const [most, setMost] = useState(0);
   const [filled, setFilled] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);

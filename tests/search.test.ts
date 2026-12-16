@@ -6,8 +6,8 @@ import { search } from "../src/core/search";
 const top = (q: string) => search(catalog.tools, q, 5).map((t) => t.id);
 
 describe("catalog", () => {
-  it("has 1,000 unique ids and group counts that add up", () => {
-    expect(new Set(catalog.tools.map((t) => t.id)).size).toBe(1000);
+  it("has 1,010 unique ids and group counts that add up", () => {
+    expect(new Set(catalog.tools.map((t) => t.id)).size).toBe(1010);
     expect(ORDER.reduce((n, g) => n + groups[g].length, 0)).toBe(catalog.total);
     for (const g of ORDER) expect(groups[g].length).toBe(catalog.counts[g]);
   });

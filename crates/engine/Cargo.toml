@@ -36,6 +36,10 @@ rust_xlsxwriter = { version = "0.106.0", default-features = false }
 sevenz-rust2 = { version = "0.28.0", default-features = false, features = ["aes256", "deflate", "ppmd"] }
 unrar = "0.5.8"
 parquet = { version = "60.2.0", default-features = false, features = ["snap", "flate2", "flate2-zlib-rs", "lz4", "zstd"] }
+psd = "0.3.5"
+mobi = "0.8.0"
+mail-parser = { version = "1.0.5", default-features = false }
+cfb = "0.17"
 
 # NEON for libjpeg on phones; x86 SIMD would need nasm at build time, so x86_64 builds go without.
 [target.'cfg(unix)'.dependencies]

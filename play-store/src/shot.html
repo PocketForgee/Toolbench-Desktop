@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- One Play Store screenshot: a real Toolbench screen (play-store/raw/*.png) in a phone, with a caption.
+     ?img=home&t=1,001 tools. *One* app.&s=subtitle&layout=phone|wide. *word* marks the one accent word. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      @font-face { font-family: "Inter"; src: url("../fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+      @font-face { font-family: "Caveat"; src: url("../fonts/caveat.woff2") format("woff2"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { overflow: hidden; background: #f6f4ec; }
+      body {
+        position: relative; color: #222126; font-family: "Inter";
+        background-image: radial-gradient(rgba(34, 33, 38, 0.09) 2.2px, transparent 2.6px); background-size: 28px 28px;
+      }
+      .brand { display: flex; align-items: center; gap: 14px; font: 800 40px/1 "Inter"; letter-spacing: -0.03em; }
+      .brand img { width: 64px; height: 64px; }
+      h1 { font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; }
+      h1 em { font-style: normal; color: #3d6189; background: linear-gradient(transparent 62%, #c8dcef 62%, #c8dcef 92%, transparent 92%); }
+      p.sub { font-weight: 500; color: #535157; letter-spacing: -0.01em; line-height: 1.25; }
+      .note { font: 600 1em/1 "Caveat"; color: #535157; }
+      .ph { position: absolute; padding: 14px; background: #222126; box-shadow: 16px 16px 0 rgba(34, 33, 38, 0.14); }
+      .scr { position: relative; width: 100%; height: 100%; overflow: hidden; background: #f6f4ec; }
+      .scr img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+
+      /* Phone: 1080x1920 */
+      body.phone { width: 1080px; height: 1920px; }
+      .phone .brand { position: absolute; left: 80px; top: 80px; }
+      .phone h1 { position: absolute; left: 80px; right: 80px; top: 200px; font-size: 104px; }
+      .phone p.sub { position: absolute; left: 80px; right: 80px; top: 450px; font-size: 44px; }
+      .phone .ph { left: 255px; top: 600px; width: 570px; height: calc(542px * 915 / 412 + 28px); border-radius: 76px; }
+      .phone .scr { border-radius: 62px; }
+
+      /* Tablet: 1280x720 CSS, rendered at DPR 1.5 (1920x1080) and 2 (2560x1440) */
+      body.wide { width: 1280px; height: 720px; }
+      .wide .brand { position: absolute; left: 80px; top: 70px; font-size: 30px; }
+      .wide .brand img { width: 48px; height: 48px; }
+      .wide h1 { position: absolute; left: 80px; width: 640px; top: 210px; font-size: 76px; }
+      .wide p.sub { position: absolute; left: 80px; width: 600px; top: 440px; font-size: 30px; }
+      .wide .ph { left: 830px; top: 50px; width: 296px; height: calc(268px * 915 / 412 + 28px); border-radius: 42px; }
+      .wide .scr { border-radius: 32px; }
+    </style>
+  </head>
+  <body>
+    <div class="brand"><img src="toolbench-icon.svg" alt="" />Toolbench</div>
+    <h1 id="t"></h1>
+    <p class="sub" id="s"></p>
+    <div class="ph"><div class="scr"><img id="img" alt="" /></div></div>
+    <script>
+      const q = new URLSearchParams(location.search);
+      document.body.className = q.get("layout") || "phone";
+      const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      document.getElementById("t").innerHTML = esc(q.get("t") || "").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      document.getElementById("s").textContent = q.get("s") || "";
+      document.getElementById("img").src = "../raw/" + q.get("img") + ".png";
+    </script>
+  </body>
+</html>

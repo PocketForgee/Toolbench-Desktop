@@ -173,7 +173,7 @@ class ScreenRecordService : Service() {
         val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL)
         else @Suppress("DEPRECATION") Notification.Builder(this)
         return b.setContentTitle("Recording the screen")
-            .setContentText("Tap Stop, or open Tool Kit, to finish.")
+            .setContentText("Tap Stop, or open Toolbench, to finish.")
             .setSmallIcon(applicationInfo.icon)
             .setOngoing(true)
             .setContentIntent(open)

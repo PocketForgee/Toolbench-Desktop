@@ -15,6 +15,10 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.toolkit"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
+        <!-- AdMob app "Toolbench: All-in-One Tools": the banner below the page (MainActivity). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-5251240098192139~7193767061" />
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
             android:launchMode="singleTask"

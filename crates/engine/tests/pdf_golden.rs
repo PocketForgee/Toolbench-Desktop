@@ -748,6 +748,45 @@ fn office_files_hold_the_content() {
         body.contains("Heading1") && body.contains(">Sales by region<") && body.contains("<w:tbl>"),
         "{body:.600}"
     );
+    assert!(
+        body.contains("<w:gridCol w:w=\"") && body.contains("<w:tblHeader/>"),
+        "columns have widths and the header repeats: {body:.900}"
+    );
+    // A picture between two paragraphs stays between them, at its size on the page (40 mm).
+    let mut png = Vec::new();
+    image::RgbImage::from_pixel(64, 32, image::Rgb([200, 60, 40]))
+        .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+        .unwrap();
+    let doc: engine::doc::Doc = serde_json::from_value(serde_json::json!({"blocks": [
+        {"type": "text", "text": "Words above the picture."},
+        {"type": "image", "data": base64_of(&png), "widthMm": 40},
+        {"type": "text", "text": "Words below the picture."},
+    ]}))
+    .unwrap();
+    let w = each(
+        &op(serde_json::json!({"op": "word", "pictures": true})),
+        "photo.pdf",
+        &engine::doc::render(&doc).unwrap(),
+    )
+    .unwrap();
+    let body = zip_text(&w.files[0].1, "word/document.xml");
+    let (above, pic, below) = (
+        body.find("Words above").unwrap(),
+        body.find("<w:drawing>").expect("a picture"),
+        body.find("Words below").unwrap(),
+    );
+    assert!(above < pic && pic < below, "{body:.1500}");
+    // 40 mm is 1,440,000 EMU; allow for rounding.
+    let cx: u64 = body
+        .split("<wp:extent cx=\"")
+        .nth(1)
+        .unwrap()
+        .split('"')
+        .next()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!((1_400_000..1_480_000).contains(&cx), "{cx}");
     let w = each(
         &op(serde_json::json!({"op": "word", "pictures": true})),
         "bookmarks.pdf",

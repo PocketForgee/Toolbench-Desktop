@@ -96,7 +96,7 @@ export const hue = (g: Category) => `var(--p-${HUE[g] ?? "blue"})`;
 export const groups: Record<Category, CatalogTool[]> = Object.fromEntries(ORDER.map((g) => [g, []])) as never;
 for (const t of catalog.tools) groups[t.category].push(t);
 
-/** Tools that run on Android (991 of 1,000). */
+/** Tools that run on Android (1,001 of 1,010). */
 export const androidTools = catalog.tools.filter((t) => t.platforms.includes("android"));
 
 /** Where this copy runs: the Windows app lists the Windows tools; Android and the browser preview, the phone's. */

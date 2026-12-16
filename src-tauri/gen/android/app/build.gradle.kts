@@ -42,10 +42,20 @@ android {
         targetSdk = 36
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+        // Banner ad unit (MainActivity). Debug builds, and any build made with -PtestAds (or the environment
+        // variable ORG_GRADLE_PROJECT_testAds=true), use Google's test banner: live ads on our own phones risk the
+        // AdMob account.
+        val testAds = project.hasProperty("testAds")
+        buildConfigField(
+            "String",
+            "AD_UNIT",
+            if (testAds) "\"ca-app-pub-3940256099942544/9214589741\"" else "\"ca-app-pub-5251240098192139/9628358717\"",
+        )
     }
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
+            buildConfigField("String", "AD_UNIT", "\"ca-app-pub-3940256099942544/9214589741\"")
             isDebuggable = true
             isJniDebuggable = true
             isMinifyEnabled = false
@@ -101,6 +111,9 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
+    // 24.9.0, not 25.x: 25.x is built with Kotlin 2.4, which this Tauri toolchain (Kotlin 2.2) can't read.
+    implementation("com.google.android.gms:play-services-ads:24.9.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.4")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.0")

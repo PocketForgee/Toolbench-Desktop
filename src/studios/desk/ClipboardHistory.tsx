@@ -47,7 +47,7 @@ export default function ClipboardHistory({ def }: { def: AnyDef }) {
         </div>
         <p className="what" style={{ margin: "8px 0 0" }} aria-live="polite">
           {st.on
-            ? "Recording: text you copy in any app is added here, newest first, while Tool Kit is open."
+            ? "Recording: text you copy in any app is added here, newest first, while Toolbench is open."
             : "Off. Turn it on to keep a list of the text you copy."}{" "}
           The list stays in memory only and is gone when the app closes. Text that password managers mark as private is
           skipped, and so are passwords copied from this app's vault.

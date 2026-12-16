@@ -23,7 +23,7 @@ const def: ToolDef<FileJob, FileResult> = {
     many: true,
   },
   run(input, _o, ctx) {
-    return runJob("tar-gz", input, { name: `Tool Kit ${dayOf(new Date())}` }, ctx.signal);
+    return runJob("tar-gz", input, { name: `Toolbench ${dayOf(new Date())}` }, ctx.signal);
   },
   examples: [
     { name: "two files pack and unpack the same (engine test tar_gz_round_trip_and_single_gz)", input: { files: [] } },

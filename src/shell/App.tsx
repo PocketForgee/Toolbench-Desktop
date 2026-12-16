@@ -43,7 +43,10 @@ function Root() {
         () => {},
       );
   }, []);
-  useEffect(() => scrollTo(0, 0), [path]);
+  // A block body: newer Chromium returns a Promise from scrollTo, and React calls a returned value as cleanup.
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [path]);
   const bare = path.startsWith("/tool/") || path.startsWith("/dev/");
   return (
     <>

@@ -628,6 +628,91 @@ pub async fn run_job(
                 }
                 Ok(out)
             }
+            "formats" => {
+                let op: engine::formats::Op = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+                parts_job(inputs, &dir, &cancel, &on_progress, |name, b| engine::formats::each(&op, name, b))
+            }
+            "photo-prints" => {
+                // Fingerprints for Similar Photo Finder, in parallel; the web view groups them.
+                let total = inputs.len();
+                let done = AtomicU32::new(0);
+                let rows: Vec<(usize, Result<serde_json::Value, Error>)> = pool().install(|| {
+                    inputs
+                        .into_par_iter()
+                        .enumerate()
+                        .map(|(index, (name, f))| {
+                            let r = if cancel.load(Ordering::Relaxed) {
+                                Err(Error::Cancelled)
+                            } else {
+                                f.and_then(|f| {
+                                    let size = f.metadata()?.len();
+                                    let p = engine::formats::print(&read_all(f)?)?;
+                                    Ok(serde_json::json!({ "index": index, "name": name, "size": size, "hash": p.hash, "sharp": p.sharp, "w": p.w, "h": p.h }))
+                                })
+                            };
+                            let d = done.fetch_add(1, Ordering::Relaxed) as usize + 1;
+                            let _ = on_progress.send(Progress { index, done: d, total, error: None });
+                            (index, r)
+                        })
+                        .collect()
+                });
+                let mut ok = Vec::new();
+                let mut errors = Vec::new();
+                for (i, r) in rows {
+                    match r {
+                        Ok(v) => ok.push(v),
+                        Err(Error::Cancelled) => return Err(Error::Cancelled),
+                        Err(e) => errors.push((i, e.to_string())),
+                    }
+                }
+                Ok(JobResult { outputs: vec![], errors, text: Some(serde_json::Value::Array(ok).to_string()) })
+            }
+            "takeout" => {
+                let o: engine::formats::TakeoutOpts = serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
+                let files = owned(inputs)?;
+                let (written, report) = engine::formats::takeout(files, &dir, &o, &cancel, |done, total| {
+                    let _ = on_progress.send(Progress { index: done.saturating_sub(1), done, total, error: None });
+                })?;
+                Ok(JobResult {
+                    outputs: written
+                        .into_iter()
+                        .enumerate()
+                        .map(|(index, (name, path, size))| OutFile { index, mime: mime_of(&name).into(), path: path.to_string_lossy().into(), name, size })
+                        .collect(),
+                    errors: vec![],
+                    text: Some(report),
+                })
+            }
+            "comic-pdf" => {
+                // Comic Reader: the archive's pictures, in reading order, as PDF pages for the viewer.
+                let (name, f) = inputs.into_iter().next().ok_or_else(|| Error::User("Pick a comic.".into()))?;
+                let f = f?;
+                let scratch = dir.join("pages");
+                std::fs::create_dir_all(&scratch)?;
+                let r = (|| {
+                    let written = engine::unpack::extract(&name, f, None, &scratch, &cancel)?;
+                    let pages = engine::formats::comic_pages(&written);
+                    if pages.is_empty() {
+                        return Err(Error::User("This comic has no pages: there are no pictures inside it.".into()));
+                    }
+                    let total = pages.len();
+                    let o: pdfw::PdfOpts = serde_json::from_value(serde_json::json!({ "page": "fit", "quality": 85, "maxSide": 2400 })).map_err(|e| Error::Engine(e.to_string()))?;
+                    let pdf = pdfw::images_pdf(
+                        total,
+                        |i| {
+                            if cancel.load(Ordering::Relaxed) {
+                                return Err(Error::Cancelled);
+                            }
+                            let _ = on_progress.send(Progress { index: 0, done: i + 1, total, error: None });
+                            Ok(image::decode(&std::fs::read(&pages[i].1)?)?.to_rgba8())
+                        },
+                        &o,
+                    )?;
+                    one_output(&dir, &format!("{}.pdf", archive_stem(&name)), &pdf, "application/pdf", Some(format!("{total} pages.")))
+                })();
+                let _ = std::fs::remove_dir_all(&scratch);
+                r
+            }
             "hash-files" => {
                 let total = inputs.len();
                 let mut rows = Vec::new();
@@ -712,6 +797,26 @@ fn pdf_job(
         write_parts(&mut out, dir, 0, r.files, &mut seen)?;
         return Ok(out);
     }
+    parts_job(inputs, dir, cancel, progress, |name, b| {
+        engine::pdf::each(op, name, b)
+    })
+}
+
+/// Each input in parallel through `work`, which makes files and an optional report (PDF ops, file formats).
+fn parts_job(
+    inputs: Vec<(String, Result<File, Error>)>,
+    dir: &Path,
+    cancel: &AtomicBool,
+    progress: &Channel<Progress>,
+    work: impl Fn(&str, &[u8]) -> Result<engine::pdf::Out, Error> + Sync,
+) -> Result<JobResult, Error> {
+    let total = inputs.len();
+    let mut out = JobResult {
+        outputs: vec![],
+        errors: vec![],
+        text: None,
+    };
+    let mut seen = HashSet::new();
     let done = AtomicU32::new(0);
     let results: Vec<(usize, String, Result<engine::pdf::Out, Error>)> = pool().install(|| {
         inputs
@@ -721,8 +826,7 @@ fn pdf_job(
                 let r = if cancel.load(Ordering::Relaxed) {
                     Err(Error::Cancelled)
                 } else {
-                    file.and_then(read_all)
-                        .and_then(|b| engine::pdf::each(op, &name, &b))
+                    file.and_then(read_all).and_then(|b| work(&name, &b))
                 };
                 let d = done.fetch_add(1, Ordering::Relaxed) as usize + 1;
                 let error = r
@@ -1612,7 +1716,10 @@ mod body_tests {
 
     #[test]
     fn bytes_arrive_raw_as_base64_or_as_a_number_list() {
-        assert_eq!(&*body_bytes(&InvokeBody::Raw(vec![1, 2, 255])).unwrap(), &[1, 2, 255]);
+        assert_eq!(
+            &*body_bytes(&InvokeBody::Raw(vec![1, 2, 255])).unwrap(),
+            &[1, 2, 255]
+        );
         let b64 = InvokeBody::Json(serde_json::json!({ "b64": "AQL/" }));
         assert_eq!(&*body_bytes(&b64).unwrap(), &[1, 2, 255]);
         let list = InvokeBody::Json(serde_json::json!([1, 2, 255]));

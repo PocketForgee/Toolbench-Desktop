@@ -12,7 +12,7 @@ export async function toSrc(f: FileRef) {
 }
 
 export function needsApp() {
-  if (!inTauri()) throw new ToolError("This tool runs in the Tool Kit app, not in a browser.");
+  if (!inTauri()) throw new ToolError("This tool runs in the Toolbench app, not in a browser.");
 }
 
 export async function runJob(tool: string, job: FileJob, opts: object, signal: AbortSignal): Promise<FileResult> {

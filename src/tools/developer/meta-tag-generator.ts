@@ -25,11 +25,11 @@ const def: ToolDef<null, string, Opt> = {
     "The <head> tags for search and link previews: title, description, canonical link, Open Graph and X card. Warns when the title or description will be cut off.",
   options: {
     defaults: {
-      title: "Ultimate Tool Kit: 1000 tools that work offline",
+      title: "Toolbench: All-in-One Tools",
       description: "Compress images, merge PDFs, format JSON and more, right on your device. No uploads, no account.",
       url: "https://example.com/",
       image: "/og.png",
-      siteName: "Ultimate Tool Kit",
+      siteName: "Toolbench",
       twitter: "",
       type: "website",
       index: true,
@@ -104,7 +104,7 @@ const def: ToolDef<null, string, Opt> = {
       name: "a home page",
       input: null,
       expect: (s) =>
-        s.includes("<title>Ultimate Tool Kit: 1000 tools that work offline</title>") &&
+        s.includes("<title>Toolbench: All-in-One Tools</title>") &&
         s.includes('<meta property="og:image" content="https://example.com/og.png">') &&
         s.includes('<meta name="twitter:card" content="summary_large_image">') &&
         !s.includes("robots") &&

@@ -4,23 +4,24 @@ Status: draft. Nothing is uploaded. Every number below is checked against `src/c
 
 ## App name (30 characters max)
 
-**Tool Kit: 990 offline tools** (27 characters)
+**Toolbench: All-in-One Tools** (27 characters). Locked by the user on 2026-12-15.
 
-- The plan's "Tool Kit: 1,000 offline tools" isn't true on Android: 9 of the 1,000 are Windows-only, and 5 of the 991 Android tools need internet.
-- Alternative, if "offline" should be exact: **Tool Kit: 991 everyday tools** (28 characters).
+- The brand is "Toolbench"; the label under the launcher icon is `Toolbench`.
+- "All-in-One Tools" is the phrase searchers type. On Play (US, 2026-12-15) every top result for "all in one tools" carries it word for word, and the rivals claim 45 to 280 tools.
+- No tool count in the title: "1000" is false on Android (991 tools), and "990" would push "All-in-One" past the 30-character limit. The count goes in the short description, the feature graphic and the first screenshot.
 
 ## Short description (80 characters max)
 
-> 991 tools for files, photos, PDFs and more. 986 work offline. No sign-up, no ads.
+> 990+ offline tools: PDF, video, photo, converters, calculators. Nothing uploaded.
 
-(80 characters. "No ads" stays only if the release has no ads, which it doesn't.)
+(80 characters. It carries the count and the high-volume words the title leaves out. "990+" is true: 991 Android tools, 986 offline.)
 
 ## Full description (4,000 characters max)
 
 > Tool Kit puts 991 everyday tools in one app. Compress photos, merge PDFs, convert units, format JSON, split bills, track habits, cut audio and much more. All of it runs on this phone.
 >
 > **Your files stay on this phone**
-> Tools work on the phone itself. Nothing is uploaded, there is no account, and there are no ads, analytics or trackers. 986 of the 991 tools work in airplane mode.
+> Tools work on the phone itself. Your files are never uploaded and there is no account. A small banner ad at the bottom keeps the app free. 986 of the 991 tools work in airplane mode.
 >
 > **Find a tool fast**
 > Search by name or by what you want to do, such as "make pdf smaller" or "jpg to png". Pin the tools you use most. Share a file to Tool Kit, or use "Open with", and it suggests the tools that take it.
@@ -67,8 +68,16 @@ These are taken on your phone, not made up:
 
 ## Data safety form
 
-- **Data collected:** none.
-- **Data shared:** none.
+The app's own code collects nothing. The banner ad (Google AdMob, added 2026-12-16) does, so the form declares what Google's SDK collects and shares, following Google's AdMob Data safety guidance:
+- **Contains ads:** yes (Play Console, App content → Ads).
+- **Advertising ID:** used, for advertising (App content → Advertising ID).
+- **Collected and shared, by the Google Mobile Ads SDK, for advertising or marketing, analytics, and fraud prevention, security and compliance:**
+  - Location: approximate location (from the IP address).
+  - App activity: app interactions (ad taps and views).
+  - App info and performance: crash logs and diagnostics.
+  - Device or other IDs: the advertising ID.
+- **Optional or required:** required, except where the consent form (EEA, UK, Switzerland) lets the user refuse personalised ads.
+- **Files, text typed into tools and tool results:** not collected and not shared.
 - **Explanation for online tools:**
   - The 5 online tools send only what you type into them, to the service you're asking: the currency rates provider, a DNS-over-HTTPS resolver, the Have I Been Pwned range API, or the server you enter.
   - The app itself receives none of it.
@@ -77,7 +86,7 @@ These are taken on your phone, not made up:
 
 ## Content rating
 
-Utility; no user-generated content shared with others, no ads, no purchases. Expected rating: Everyone / PEGI 3.
+Utility; no user-generated content shared with others, contains ads (banner, capped at PG content), no purchases. Expected rating: Everyone / PEGI 3.
 
 ## Rollout (PHASE-10 step 11)
 

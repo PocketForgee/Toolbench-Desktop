@@ -1,6 +1,7 @@
 // Dead Pixel & Screen Test: full-screen solid colours (tap for the next), plus a gradient for banding and a fine
 // checkerboard for sharpness. A stuck pixel stays one colour on every screen; a dead one stays black.
 import { useEffect, useRef, useState } from "react";
+import { useNoAd } from "../../core/store";
 import { About, type AnyDef } from "../../templates/common";
 import { Button } from "../../ui/kit";
 
@@ -17,6 +18,7 @@ const SCREENS: [string, string][] = [
 
 export default function ScreenTest({ def }: { def: AnyDef }) {
   const [i, setI] = useState<number | null>(null);
+  useNoAd(i !== null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (i == null) return;

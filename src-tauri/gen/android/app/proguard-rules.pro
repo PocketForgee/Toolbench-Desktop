@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# The ads SDK brings WorkManager 2.7 and Room 2.2, whose rules keep only class names ("-keep class * extends
+# ..."). R8 full mode then drops the no-argument constructors they create by reflection, and the app crashed at
+# start: "Failed to create an instance of androidx.work.impl.WorkDatabase" (context/LOG.md, 2026-12-16).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.work.InputMerger { <init>(); }
+-keep class * extends androidx.work.ListenableWorker { <init>(...); }

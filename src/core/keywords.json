@@ -1035,6 +1035,14 @@
   "separate column csv",
   "split by delimiter"
  ],
+ "comic-reader-cbz-cbr-cb7": [
+  "cbz reader",
+  "cbr reader",
+  "open cbr",
+  "comic book",
+  "manga reader",
+  "cbz to pdf"
+ ],
  "commission-calculator": [
   "commission calculator",
   "sales commission",
@@ -1825,6 +1833,14 @@
   "appliance energy use",
   "units per month"
  ],
+ "email-file-viewer-eml-msg-mbox": [
+  "open msg file",
+  "outlook msg viewer",
+  "eml viewer",
+  "mbox viewer",
+  "email attachments",
+  "email to pdf"
+ ],
  "email-header-analyzer": [
   "email headers",
   "spf dkim dmarc",
@@ -2558,6 +2574,14 @@
   "layout proportions",
   "type scale"
  ],
+ "google-takeout-photo-fixer": [
+  "google takeout",
+  "takeout json",
+  "google photos download dates",
+  "fix photo dates",
+  "supplemental metadata",
+  "restore exif"
+ ],
  "gpa-calculator": [
   "gpa calculator",
   "grade point average",
@@ -2573,6 +2597,14 @@
   "trip meter",
   "cycling speed",
   "running speed"
+ ],
+ "gpx-kml-track-tools": [
+  "gpx viewer",
+  "gpx to kml",
+  "kml to gpx",
+  "geojson",
+  "hiking track",
+  "run distance elevation"
  ],
  "gradient-generator": [
   "css gradient",
@@ -4115,6 +4147,14 @@
   "data completeness",
   "fill missing"
  ],
+ "mobi-to-epub": [
+  "mobi to epub",
+  "kindle to epub",
+  "azw to epub",
+  "convert ebook",
+  "prc to epub",
+  "open mobi"
+ ],
  "mock-csv-generator": [
   "mock csv",
   "fake csv data",
@@ -4195,6 +4235,14 @@
   "down payment",
   "pmi",
   "house payment"
+ ],
+ "motion-photo-extractor": [
+  "motion photo",
+  "samsung motion photo",
+  "pixel top shot",
+  "photo to video",
+  "mp.jpg",
+  "live photo android"
  ],
  "n-up-pdf-pages-per-sheet": [
   "n-up pdf",
@@ -5166,6 +5214,14 @@
   "secure pdf with password",
   "aes 256 pdf"
  ],
+ "psd-viewer-and-layer-export": [
+  "open psd",
+  "psd viewer",
+  "psd to png",
+  "psd to jpg",
+  "photoshop layers",
+  "extract layers"
+ ],
  "punycode-idn-converter": [
   "punycode",
   "idn",
@@ -5331,6 +5387,14 @@
   "split in ratio",
   "aspect",
   "divide in ratio"
+ ],
+ "raw-photo-converter": [
+  "raw to jpg",
+  "cr2 to jpg",
+  "nef to jpg",
+  "arw to jpg",
+  "dng to jpg",
+  "camera raw"
  ],
  "reaction-time-test": [
   "reaction time",
@@ -6019,6 +6083,14 @@
   "sig fig calculator",
   "significant digits",
   "precision rounding"
+ ],
+ "similar-photo-finder": [
+  "similar photos",
+  "burst shots",
+  "near duplicate photos",
+  "free up storage",
+  "blurry photos",
+  "clean gallery"
  ],
  "simple-bill-generator": [
   "simple bill",
@@ -7379,6 +7451,14 @@
   "weighted average grade",
   "class grade",
   "category weights"
+ ],
+ "whatsapp-chat-viewer-and-stats": [
+  "whatsapp chat export",
+  "read whatsapp backup",
+  "open whatsapp txt",
+  "chat statistics",
+  "who texts more",
+  "whatsapp to pdf"
  ],
  "whatsapp-click-to-chat-link": [
   "whatsapp link",

@@ -51,3 +51,33 @@ lopdf 0.48 encrypts with AES-256 (R6) and decrypts RC4 and AES, so qpdf's main j
 
 ## 2026-12-14: Phase 8 live audio without Kotlin
 The plan put the tuner's YIN in Rust behind a Kotlin mic plugin. Instead the WebView's getUserMedia and WebAudio feed YIN in TypeScript (`src/studios/audio/pitch.ts`), about 20 frames a second. Tauri's WebChromeClient already requests RECORD_AUDIO at that moment, and there's no per-frame IPC. Only the screen recorder needs Kotlin (MediaProjection has no web API on Android).
+
+## 2026-12-15: app name locked: Toolbench
+- **Play title:** `Toolbench: All-in-One Tools` (27 characters). **Launcher label:** `Toolbench`.
+- **Why this name:**
+  - Play (US) had no app called Toolbench.
+  - "all in one tools" is the search where the rivals are small apps (45 to 280 tools) that all use that exact phrase in their titles.
+- **Rejected:**
+  - Kitbag: a sports retailer's trademark.
+  - Pocket Workshop: taken ("Metrava: Pocket Workshop").
+  - Tool Kit: crowded.
+  - "1000 tools" in the title: false on Android, where there are 991.
+- **Not yet applied** to the app itself (productName, the Android label, the window title). The package id `com.ultimatetoolkit.app` stays: it is invisible and can't change after the first upload.
+- A formal trademark search is still the user's to do.
+
+## 2026-12-16: banner ads, laid out below the page
+The app will carry banner ads on every screen. The web side is ready; the native AdMob part is not built yet.
+- **Where:** the banner sits at the very bottom, over the gesture bar. The Android shell shrinks the WebView to make room for it, so the banner is never laid over the page. No sheet, toast, lightbox or bar can cover it, and nothing breaks when an ad fails to load.
+- **Contract with `MainActivity.kt`** (`src/core/store.ts`):
+  - `ToolkitShell.insets()` returns `"top,bottom,ad"`. `ad` is the banner's height in CSS px, or 0 when none is loaded. While a banner shows, `bottom` is 0, because the banner covers the gesture bar.
+  - `ToolkitShell.adVisible(on)` is optional. `useNoAd` calls it to hide the banner in full-screen modes: Present, Screen test, Touch test and the running Teleprompter.
+- **Space:** while a banner shows (`html.ads`), the app bar shrinks from 64 to 56 px and the bottom navigation from 72 to 60 px. Page end padding and the action bar also tighten. This gives back about 50 px of the banner's height.
+- **Preview:** open the web build with `?ads` before the `#` to see a 50 px slot in place.
+- **Built (same day, user's AdMob app `ca-app-pub-5251240098192139~7193767061`, unit `…/9628358717`):**
+  - `play-services-ads` **24.9.0** and UMP 3.2.0. 25.x is built with Kotlin 2.4, and moving the Tauri toolchain to Kotlin 2.4 produced an APK that crashed at launch (cause not seen: no phone log), so the toolchain stays on Kotlin 2.2.10. `MainActivity` puts a fixed **320×50** banner in a strip under the WebView and shortens the WebView by the strip's height. The strip has 4 dp of paper and a hairline above the ad, against stray taps. The adaptive and large adaptive sizes were rejected: they can reach 90 to 150 dp.
+  - The strip shows only once an ad has loaded, so offline or with no fill it takes no room. It hides while the keyboard is up and during full-screen modes. `html.ads` stays on while it is hidden, so the bars don't jump.
+  - Consent: UMP runs at every launch. The ads SDK starts only when `canRequestAds()` is true and the app's own WebView is in place, so it never races the app's start. Every ads and consent call is wrapped (`runCatching`): an ads failure costs the banner, never the app. Settings shows "Privacy choices" when UMP says an entry point is required.
+  - Ads are capped at PG content, because the app is rated Everyone.
+  - Debug builds and builds made with `-PtestAds` (or `ORG_GRADLE_PROJECT_testAds=true`) use Google's test banner unit. Plain release builds, as uploaded to Play, use the real unit.
+  - The release manifest no longer removes ACCESS_NETWORK_STATE, which the ads SDK needs. The SDK also adds AD_ID.
+- **The user's to do:** a GDPR message in AdMob (Privacy & messaging), app-ads.txt on the developer website, Play's "Contains ads" and Advertising ID declarations, and the Data safety form (context/store-listing.md).

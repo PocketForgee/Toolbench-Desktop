@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renamed } from "../src/tools/files/batch-rename";
 import { groups } from "../src/tools/files/duplicate-file-finder";
+import { BITS, lookalikes } from "../src/tools/images/similar-photo-finder";
 import { sizeReport } from "../src/tools/files/file-size-analyzer";
 import { overview } from "../src/tools/files/folder-overview";
 import { outline } from "../src/tools/_lib/unpack";
@@ -67,5 +68,27 @@ describe("files tools", () => {
     expect(extFits("x.pdf", detect(pdf))).toBe(true);
     expect(extFits("x.jpg", detect(pdf))).toBe(false);
     expect(detect(new TextEncoder().encode("a,b\n1,2\n3,4\n")).ext).toBe("csv");
+  });
+  it("groups lookalike photos, sharpest first, and keeps other shapes apart", () => {
+    const p = (name: string, hash: string, sharp: number, w = 400, h = 300, size = 1000) => ({
+      index: 0,
+      name,
+      size,
+      hash,
+      sharp,
+      w,
+      h,
+    });
+    const g = lookalikes(
+      [
+        p("blurry.jpg", "ffff0000ffff0000", 10),
+        p("sharp.jpg", "ffff0000ffff0001", 90),
+        p("crop.jpg", "ffff0000ffff0000", 50, 300, 300),
+        p("other.jpg", "0000ffff0000ffff", 40),
+      ],
+      BITS.similar,
+    );
+    expect(g.map((x) => x.map((y) => y.name))).toEqual([["sharp.jpg", "blurry.jpg"]]);
+    expect(lookalikes([p("a", "ffff0000ffff0000", 1), p("b", "ffff0000ff000000", 1)], BITS.close)).toEqual([]);
   });
 });

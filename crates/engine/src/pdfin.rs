@@ -9,7 +9,10 @@ use base64::Engine as _;
 
 use crate::Error;
 use crate::doc::{Block, Col, Doc};
+
+mod opens;
 use crate::pdf::{Op, Out, pdf_name, user};
+pub(crate) use opens::{mail, mobi_epub};
 
 const PDF: &str = "application/pdf";
 
@@ -1220,6 +1223,51 @@ pub fn book(bytes: &[u8]) -> Result<String, Error> {
 
 // ---------- Word ----------
 
+fn roman(mut n: usize) -> String {
+    let mut out = String::new();
+    for (v, r) in [
+        (1000, "m"),
+        (900, "cm"),
+        (500, "d"),
+        (400, "cd"),
+        (100, "c"),
+        (90, "xc"),
+        (50, "l"),
+        (40, "xl"),
+        (10, "x"),
+        (9, "ix"),
+        (5, "v"),
+        (4, "iv"),
+        (1, "i"),
+    ] {
+        while n >= v {
+            out.push_str(r);
+            n -= v;
+        }
+    }
+    out
+}
+
+/// The mark Word shows for entry k of a list level in this number format.
+fn number_mark(fmt: &str, k: usize) -> String {
+    let letter = |base: u8| {
+        let (mut n, mut s) = (k, Vec::new());
+        while n > 0 {
+            s.push(base + ((n - 1) % 26) as u8);
+            n = (n - 1) / 26;
+        }
+        s.reverse();
+        String::from_utf8(s).unwrap_or_default()
+    };
+    match fmt.to_ascii_lowercase().as_str() {
+        "lowerletter" => format!("{})", letter(b'a')),
+        "upperletter" => format!("{}.", letter(b'A')),
+        "lowerroman" => format!("{}.", roman(k)),
+        "upperroman" => format!("{}.", roman(k).to_uppercase()),
+        _ => format!("{k}."),
+    }
+}
+
 fn docx(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
     let mut z = open_zip(bytes, "Word (.docx)")?;
     let xml = zip_text(&mut z, "word/document.xml").ok_or_else(|| {
@@ -1295,8 +1343,24 @@ fn docx(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
     let mut in_rpr = false;
     let mut extent = 0.0f32;
     let mut page_break = false;
+    // Each open cell's span: a cell merged across columns (gridSpan) holds their places.
+    let mut spans: Vec<usize> = Vec::new();
+    // Word keeps a second copy of text boxes and shapes for old readers (mc:Fallback).
+    let mut fallback = 0;
 
     for t in tokens(&xml) {
+        match &t {
+            Tok::Open(n, _, false) if n == "mc:fallback" => {
+                fallback += 1;
+                continue;
+            }
+            Tok::Close(n) if n == "mc:fallback" => {
+                fallback -= 1;
+                continue;
+            }
+            _ if fallback > 0 => continue,
+            _ => {}
+        }
         match t {
             Tok::Open(n, a, selfc) => match n.as_str() {
                 "w:p" => {
@@ -1343,8 +1407,17 @@ fn docx(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
                         tb.push(vec![]);
                     }
                 }
+                "w:gridspan" => {
+                    if let Some(s) = spans.last_mut() {
+                        *s = attr(&a, "w:val")
+                            .and_then(|v| v.parse().ok())
+                            .unwrap_or(1)
+                            .clamp(1, 63);
+                    }
+                }
                 "w:tc" => {
                     cell_depth += 1;
+                    spans.push(1);
                     if let Some(row) = tables.last_mut().and_then(|t| t.last_mut()) {
                         row.push(String::new());
                     }
@@ -1360,6 +1433,11 @@ fn docx(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
                 "w:t" => in_t = false,
                 "w:rpr" => in_rpr = false,
                 "w:p" => {
+                    // Taken, not copied: a text box is a paragraph inside a paragraph, and
+                    // the outer one must not print the box's text a second time.
+                    let text = std::mem::take(&mut text);
+                    let (runs, bold_runs) =
+                        (std::mem::take(&mut runs), std::mem::take(&mut bold_runs));
                     if page_break && tables.is_empty() {
                         b.brk();
                     }
@@ -1401,9 +1479,14 @@ fn docx(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
                         let mark = if fmt == "bullet" || fmt == "none" {
                             "•".to_string()
                         } else {
+                            // A new entry at this level starts its sub-levels over.
+                            let depth: usize = lvl.parse().unwrap_or(0);
+                            counters.retain(|(n, l), _| {
+                                *n != num || l.parse::<usize>().unwrap_or(0) <= depth
+                            });
                             let k = counters.entry(key).or_insert(0);
                             *k += 1;
-                            format!("{k}.")
+                            number_mark(fmt, *k)
                         };
                         b.item(lvl.parse().unwrap_or(0), &mark, &text);
                     } else if runs > 0 && bold_runs == runs && text.chars().count() < 120 {
@@ -1417,7 +1500,13 @@ fn docx(b: &mut Build, bytes: &[u8]) -> Result<String, Error> {
                         }
                     }
                 }
-                "w:tc" => cell_depth -= 1,
+                "w:tc" => {
+                    cell_depth -= 1;
+                    let extra = spans.pop().unwrap_or(1) - 1;
+                    if let Some(row) = tables.last_mut().and_then(|t| t.last_mut()) {
+                        row.extend(std::iter::repeat_n(String::new(), extra));
+                    }
+                }
                 "w:tbl" => {
                     if let Some(rows) = tables.pop() {
                         match tables
@@ -1858,6 +1947,7 @@ pub fn each(op: &Op, name: &str, b: &[u8]) -> Result<Out, Error> {
             html(&mut build, &s, &mut |_| None);
         }
         "epub" => title = epub(&mut build, b)?,
+        "chat" => title = opens::chat(&mut build, name, b)?,
         "docx" => title = docx(&mut build, b)?,
         "pptx" => {
             let (w, h) = pptx(&mut build, b)?;
@@ -1944,6 +2034,61 @@ mod tests {
         let mut v = Vec::new();
         walk(&b.blocks, &mut v);
         v
+    }
+
+    #[test]
+    fn word_merged_cells_text_boxes_and_list_numbers() {
+        let p = |t: &str| format!("<w:p><w:r><w:t>{t}</w:t></w:r></w:p>");
+        let item = |num: &str, lvl: &str, t: &str| {
+            format!(
+                "<w:p><w:pPr><w:numPr><w:ilvl w:val=\"{lvl}\"/><w:numId w:val=\"{num}\"/></w:numPr></w:pPr><w:r><w:t>{t}</w:t></w:r></w:p>"
+            )
+        };
+        let body = format!(
+            "<w:document><w:body>\
+             <w:tbl><w:tr><w:tc><w:tcPr><w:gridSpan w:val=\"2\"/></w:tcPr>{}</w:tc><w:tc>{}</w:tc></w:tr>\
+             <w:tr><w:tc>{}</w:tc><w:tc>{}</w:tc><w:tc>{}</w:tc></w:tr></w:tbl>\
+             <w:p><w:r><mc:AlternateContent><mc:Choice><w:drawing><w:txbxContent>{}</w:txbxContent></w:drawing></mc:Choice>\
+             <mc:Fallback><w:pict><w:txbxContent>{}</w:txbxContent></w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>\
+             {}{}{}{}</w:body></w:document>",
+            p("Name"),
+            p("Total"),
+            p("a"),
+            p("b"),
+            p("9"),
+            p("In a box"),
+            p("In a box"),
+            item("1", "0", "First"),
+            item("1", "1", "Sub one"),
+            item("1", "0", "Second"),
+            item("1", "1", "Sub again"),
+        );
+        let numbering = "<w:numbering><w:abstractNum w:abstractNumId=\"0\"><w:lvl w:ilvl=\"0\"><w:numFmt w:val=\"decimal\"/></w:lvl><w:lvl w:ilvl=\"1\"><w:numFmt w:val=\"lowerLetter\"/></w:lvl></w:abstractNum><w:num w:numId=\"1\"><w:abstractNumId w:val=\"0\"/></w:num></w:numbering>";
+        let zip = crate::layout::zip_tree(&[
+            ("word/document.xml".into(), body.into_bytes()),
+            ("word/numbering.xml".into(), numbering.as_bytes().to_vec()),
+        ])
+        .unwrap();
+        let mut b = Build::new();
+        docx(&mut b, &zip).unwrap();
+        let t = texts(&b);
+        assert!(
+            t.contains(&"Name||Total".to_string()),
+            "the merged cell keeps its two columns: {t:?}"
+        );
+        assert!(t.contains(&"a|b|9".to_string()), "{t:?}");
+        assert_eq!(
+            t.iter().filter(|x| x.as_str() == "In a box").count(),
+            1,
+            "{t:?}"
+        );
+        let marks: Vec<&String> = t
+            .iter()
+            .filter(|x| x.ends_with('.') || x.ends_with(')'))
+            .collect();
+        assert_eq!(marks, ["1.", "a)", "2.", "a)"], "{t:?}");
+        assert_eq!(number_mark("upperRoman", 14), "XIV.");
+        assert_eq!(number_mark("lowerLetter", 28), "ab)");
     }
 
     #[test]

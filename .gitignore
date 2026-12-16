@@ -43,3 +43,15 @@ reports/
 .claude/settings.local.json
 
 out/
+
+# Launch film (HyperFrames project, renders)
+launch-video/
+
+# Android packages and signing output (large binaries; the upload key never goes in git)
+*.aab
+*.apk
+*.idsig
+local.properties
+
+# Vercel project links (privacy site)
+.vercel/

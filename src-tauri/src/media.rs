@@ -28,7 +28,12 @@ fn token() -> Result<String, String> {
 
 /// Opens a picked file for playing and returns the token to load it by (`media://localhost/<token>`).
 #[tauri::command]
-pub fn media_open(app: AppHandle, s: State<Streams>, src: Src, mime: String) -> Result<String, String> {
+pub fn media_open(
+    app: AppHandle,
+    s: State<Streams>,
+    src: Src,
+    mime: String,
+) -> Result<String, String> {
     let f = open(&src, &cache(&app)?).map_err(|e| e.to_string())?;
     let len = f.metadata().map_err(|e| e.to_string())?.len();
     let t = token()?;
@@ -49,7 +54,11 @@ fn range(h: Option<&str>, len: u64) -> Option<(u64, u64)> {
         (len.saturating_sub(n), len.checked_sub(1)?)
     } else {
         let s: u64 = a.parse().ok()?;
-        let e = if b.is_empty() { len.checked_sub(1)? } else { b.parse::<u64>().ok()?.min(len.checked_sub(1)?) };
+        let e = if b.is_empty() {
+            len.checked_sub(1)?
+        } else {
+            b.parse::<u64>().ok()?.min(len.checked_sub(1)?)
+        };
         (s, e)
     };
     (start <= end && start < len).then_some((start, end))
@@ -63,7 +72,9 @@ pub fn serve(s: &Streams, req: &Request<Vec<u8>>) -> Response<Cow<'static, [u8]>
             .body(Cow::Borrowed(&b""[..]))
             .unwrap_or_else(|_| Response::new(Cow::Borrowed(&b""[..])))
     };
-    let Ok(mut q) = s.0.lock() else { return fail(StatusCode::SERVICE_UNAVAILABLE) };
+    let Ok(mut q) = s.0.lock() else {
+        return fail(StatusCode::SERVICE_UNAVAILABLE);
+    };
     let Some((_, f, len, mime)) = q.iter_mut().find(|(t, ..)| t == want) else {
         return fail(StatusCode::NOT_FOUND);
     };
@@ -86,7 +97,11 @@ pub fn serve(s: &Streams, req: &Request<Vec<u8>>) -> Response<Cow<'static, [u8]>
         return fail(StatusCode::INTERNAL_SERVER_ERROR);
     }
     Response::builder()
-        .status(if partial { StatusCode::PARTIAL_CONTENT } else { StatusCode::OK })
+        .status(if partial {
+            StatusCode::PARTIAL_CONTENT
+        } else {
+            StatusCode::OK
+        })
         .header("Content-Type", mime.as_str())
         .header("Accept-Ranges", "bytes")
         .header("Content-Range", format!("bytes {start}-{end}/{len}"))

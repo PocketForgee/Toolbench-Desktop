@@ -1,6 +1,7 @@
 // PDF Presentation Mode: one page at a time on a black screen, full screen. Arrows, Space, Page Up/Down or a
 // clicker step through; tap the right or left of the screen, or swipe, on a phone. B blanks the screen.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useNoAd } from "../../core/store";
 import { ActionBar } from "../../shell/frame";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card } from "../../ui/kit";
@@ -13,6 +14,7 @@ export default function Present({ def }: { def: AnyDef }) {
   const [doc, setDoc] = useState<Opened | null>(null);
   const [from, setFrom] = useState(1);
   const [on, setOn] = useState(false);
+  useNoAd(on);
   const [i, setI] = useState(1);
   const [blank, setBlank] = useState(false);
   const [secs, setSecs] = useState(0);

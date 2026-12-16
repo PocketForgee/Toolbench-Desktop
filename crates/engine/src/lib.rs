@@ -8,6 +8,7 @@ pub mod doc;
 pub mod exifdate;
 pub mod files;
 pub mod font;
+pub mod formats;
 pub mod frame;
 pub mod fsx;
 pub mod image;

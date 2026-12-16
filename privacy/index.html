@@ -1,86 +1,180 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tool Kit Privacy Policy</title>
-<meta name="description" content="Privacy policy for Tool Kit, an Android app of 991 tools that run on your phone.">
-<meta name="theme-color" content="#F7F2E8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161A2E" media="(prefers-color-scheme: dark)">
-<link rel="preload" href="fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:"Caveat";src:url(fonts/caveat.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--paper:#F7F2E8;--paperAlt:#EFE8DA;--card:#FFFDF8;--ink:#2B2838;--inkSoft:#6E6878;--line:#E3DACB;--accent:#4A6F96;--hl:#B7CFE6;--accent2:#C9BCE6;--border:color-mix(in srgb,var(--ink) 82%,transparent);--shadow:color-mix(in srgb,var(--ink) 14%,transparent);color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--paper:#161A2E;--paperAlt:#1D2238;--card:#232943;--ink:#ECE7F5;--inkSoft:#A9A5BE;--line:#343B5A;--accent:#BBD2EC;--hl:#2C3B57;--accent2:#B3A2E0;--border:color-mix(in srgb,var(--ink) 55%,transparent);--shadow:rgba(0,0,0,.45);color-scheme:dark}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.65 "Inter",system-ui,sans-serif;
-  background-image:radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1.2px);background-size:22px 22px}
-a{color:var(--accent);font-weight:700;text-decoration:underline wavy color-mix(in srgb,var(--accent) 55%,transparent);text-underline-offset:4px}
-a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
-code{font-size:.92em;background:var(--paperAlt);border:1px dashed var(--line);border-radius:6px;padding:.05em .35em}
-.wrap{max-width:820px;margin:0 auto;padding:40px 20px 64px}
-header{text-align:center;margin-bottom:34px}
-.badge{display:inline-block;font:700 .82rem/1 "Inter",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--inkSoft);
-  border:1.5px dashed var(--border);border-radius:999px;padding:7px 14px;background:var(--card)}
-h1{font:700 clamp(2.9rem,9vw,4.4rem)/1.05 "Caveat",cursive;margin:18px 0 6px}
-h1 .mark{background:linear-gradient(transparent 58%,var(--hl) 58%,var(--hl) 88%,transparent 88%);padding:0 .12em}
-.tag{color:var(--inkSoft);font-size:1.05rem;margin:0 auto;max-width:560px}
-.meta{margin-top:14px;font-size:.92rem;color:var(--inkSoft)}
-.squiggle{display:block;margin:14px auto 0;width:150px;height:14px;color:var(--accent2)}
-.card{background:var(--card);border:2px solid var(--border);border-radius:20px 26px 18px 28px/26px 18px 28px 20px;
-  box-shadow:5px 6px 0 var(--shadow);padding:22px 26px;margin:0 0 26px}
-.card.summary{transform:rotate(-.4deg);border-style:solid;background:linear-gradient(var(--card),var(--card)) padding-box}
-.card.summary h2{margin-top:0}
-.summary ul{list-style:none;padding:0;margin:0}
-.summary li{position:relative;padding-left:34px;margin:10px 0}
-.summary li::before{content:"";position:absolute;left:4px;top:.35em;width:18px;height:18px;border:2px solid var(--accent);
-  border-radius:50% 45% 55% 48%;background:color-mix(in srgb,var(--accent) 18%,transparent)}
-.summary li::after{content:"";position:absolute;left:10px;top:.62em;width:5px;height:9px;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(40deg)}
-h2{font:700 2.05rem/1.1 "Caveat",cursive;margin:6px 0 12px;display:flex;align-items:center;gap:10px}
-h2 .n{display:inline-grid;place-items:center;min-width:38px;height:38px;font:800 1rem "Inter",sans-serif;color:var(--ink);
-  background:var(--hl);border:2px solid var(--border);border-radius:48% 52% 46% 54%/54% 46% 52% 48%}
-section ul{padding-left:1.2em;margin:.4em 0}
-section li{margin:.45em 0}
-section li::marker{color:var(--accent)}
-nav.toc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 30px}
-nav.toc a{font-weight:700;font-size:.9rem;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--border);
-  border-radius:14px 18px 12px 16px;padding:6px 12px;box-shadow:2px 3px 0 var(--shadow)}
-nav.toc a:hover{background:var(--hl)}
-table{width:100%;border-collapse:separate;border-spacing:0;margin:.4em 0;font-size:.97rem}
-th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1.5px dashed var(--line)}
-th{font:700 1.35rem "Caveat",cursive;color:var(--inkSoft);border-bottom:2px solid var(--border)}
-td:first-child{font-weight:700;width:36%}
-tr:last-child td{border-bottom:0}
-.note{background:color-mix(in srgb,var(--hl) 35%,var(--card));border:1.5px dashed var(--border);border-radius:14px;padding:12px 16px;margin-top:12px}
-footer{text-align:center;color:var(--inkSoft);font-size:.9rem;margin-top:36px}
-footer .brand{font:700 1.5rem "Caveat",cursive;color:var(--ink)}
-@media (max-width:560px){.card{padding:18px 18px}td:first-child{width:auto}th,td{display:block;width:auto;border-bottom:0;padding:6px 4px}
-  tr{display:block;border-bottom:1.5px dashed var(--line);padding:6px 0}thead{display:none}}
-@media print{body{background:#fff}.card{box-shadow:none;transform:none}nav.toc{display:none}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy policy · Toolbench</title>
+  <meta name="description" content="What the Toolbench Android app keeps on your phone, what its ads and its few online tools send, and how to remove your data." />
+  <meta property="og:title" content="Toolbench privacy policy" />
+  <meta property="og:description" content="What the Toolbench app keeps on your phone, what its ads send, and how to remove it." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#F6F4EC" />
+  <link rel="icon" href="icon.png" type="image/png" />
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/caveat.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<main class="wrap">
-<header>
-<span class="badge">Privacy Policy</span>
-<h1><span class="mark">Tool Kit</span></h1>
-<p class="tag">991 everyday tools for Android that run on your phone: files, photos, PDFs, text, calculators and more.</p>
-<p class="meta">Effective 14 December 2026 &middot; Published by <!-- TODO publisher -->[publisher name]</p>
-<svg class="squiggle" viewBox="0 0 150 14" aria-hidden="true"><path d="M2 8 C 14 1, 22 13, 34 7 S 56 1, 68 7 S 90 13, 102 7 S 124 1, 136 7 S 146 10, 148 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-</header>
-<nav class="toc" aria-label="Sections"><a href="#collect">What we collect</a><a href="#permissions">Permissions</a><a href="#sharing">Internet and third parties</a><a href="#security">Storage and security</a><a href="#choices">Your choices and deleting data</a><a href="#children">Children</a><a href="#changes">Changes to this policy</a><a href="#contact">Contact us</a></nav>
-<section class="card summary" aria-labelledby="sum-h"><h2 id="sum-h">The short version</h2><ul><li>Tools run on your phone. Your files, photos and text are never uploaded to us; we have no server.</li><li>986 of the 991 tools work without internet. The other 5 contact only the service you are asking, and only when you use them.</li><li>There is no account and no sign-in. There are no ads, no analytics and no tracking or crash-reporting SDKs.</li></ul></section>
-<section class="card" id="collect" aria-labelledby="collect-h"><h2 id="collect-h"><span class="n">1</span>What we collect</h2><p>We do not collect personal data through Tool Kit. Here is what the app keeps, on your phone only:</p><ul><li>Recent and pinned tools, settings, saved pipelines and tool presets.</li><li>What you make in the app: notes, to-do lists, trackers and logs, boards, diagrams, journals and other documents.</li><li>Password Vault entries, in a file encrypted with your master password (Argon2id and AES-256-GCM). We cannot open it, and neither can anyone without that password.</li><li>Temporary copies of files while a tool works on them, removed by the app.</li><li>Files you save go where you choose, such as your Downloads folder.</li></ul></section>
-<section class="card" id="permissions" aria-labelledby="permissions-h"><h2 id="permissions-h"><span class="n">2</span>Permissions</h2><p>Android asks for your permission before the app can use the camera, microphone or location. Each is requested only when you open a tool that needs it, and you can change it any time in your phone's settings.</p><table><thead><tr><th>Permission</th><th>Why the app needs it</th></tr></thead><tbody><tr><td>Camera</td><td>Only for tools that use it, such as the QR and barcode scanner, Document Scanner, Magnifier, webcam test and taking a photo into a photo tool. Pictures stay on your phone.</td></tr><tr><td>Microphone</td><td>Only for the voice and audio recorders, Sound Level Meter, Tuner and mic test. Recordings stay on your phone until you save or share them.</td></tr><tr><td>Location (precise and approximate)</td><td>Only for the GPS Speedometer, asked when you tap Start. Positions are used on the screen and are not stored or sent.</td></tr><tr><td>Internet</td><td>Only for the 5 online tools listed below, and for Wi-Fi File Transfer on your own Wi-Fi network.</td></tr><tr><td>Foreground service (screen capture, microphone)</td><td>Keeps the Screen Recorder running while it records, with a notification you can stop it from.</td></tr><tr><td>Change audio settings</td><td>Lets the recorders and audio tools route sound correctly.</td></tr></tbody></table></section>
-<section class="card" id="sharing" aria-labelledby="sharing-h"><h2 id="sharing-h"><span class="n">3</span>Internet and third parties</h2><p>Only these tools use the internet, and only when you run them. Each sends only what the tool needs to the service named:</p><ul><li><strong>Currency Converter:</strong> fetches exchange rates. The last rates are kept so it works offline.</li><li><strong>DNS Lookup:</strong> sends the domain name you enter to the DNS-over-HTTPS resolver you pick (Cloudflare, Google or Quad9).</li><li><strong>Password Breach Check:</strong> sends only the first 5 characters of your password's SHA-1 hash to the Have I Been Pwned range API. Your password itself never leaves the phone.</li><li><strong>HTTP Client and WebSocket Client:</strong> connect to the address you type, like a browser.</li><li><strong>Wi-Fi File Transfer:</strong> opens a connection on your own Wi-Fi network, protected by a one-time code, only while its screen is open. Nothing goes over the internet.</li></ul><p>Those services have their own privacy policies. We do not receive anything they get. We do not sell, rent or trade your information, and we do not share it for advertising.</p></section>
-<section class="card" id="security" aria-labelledby="security-h"><h2 id="security-h"><span class="n">4</span>Storage and security</h2><ul><li>All app data stays in the app's private storage, which other apps cannot read.</li><li>Android's own device backup may include the app's data, as it does for most apps. The Password Vault stays encrypted there.</li><li>Settings &rarr; Back up all data writes one file encrypted with a password you choose, for you to keep wherever you like.</li></ul></section>
-<section class="card" id="choices" aria-labelledby="choices-h"><h2 id="choices-h"><span class="n">5</span>Your choices and deleting data</h2><ul><li>Delete any note, entry, document or saved item inside the app, and clear recent tools in Settings.</li><li>Clear the app's storage or uninstall it to remove all its data from your phone.</li></ul></section>
-<section class="card" id="children" aria-labelledby="children-h"><h2 id="children-h"><span class="n">6</span>Children</h2><p>Tool Kit is a general-audience app and is not directed at children under 13. We do not knowingly collect personal information from children. Because the app does not send personal data to us, there is nothing for us to hold about any user, including children.</p></section>
-<section class="card" id="changes" aria-labelledby="changes-h"><h2 id="changes-h"><span class="n">7</span>Changes to this policy</h2><p>If Tool Kit starts handling data differently, we will update this page and change the effective date at the top.</p></section>
-<section class="card" id="contact" aria-labelledby="contact-h"><h2 id="contact-h"><span class="n">8</span>Contact us</h2><p>Questions or requests about your privacy? Email <!-- TODO support email --><a href="mailto:support@example.com">[support email]</a>.</p></section>
-<footer><div class="brand">Tool Kit</div>Everything stays on your phone.</footer>
-</main>
+  <a class="skip" href="#main">Skip to the policy</a>
+  <div class="page">
+    <header>
+      <a class="brand" href="./"><img src="icon.png" alt="" width="44" height="44" />Toolbench</a>
+      <h1>Privacy policy</h1>
+      <p class="lede">This policy covers the Toolbench app for Android. It explains what the app keeps, what leaves your phone and why, who else is involved, and how to remove your data.</p>
+      <p class="updated">Last updated 16 December 2026</p>
+    </header>
+
+    <nav class="contents" aria-labelledby="contents-title">
+      <h2 id="contents-title">On this page</h2>
+      <ul>
+        <li><a href="#who">Who we are</a></li>
+        <li><a href="#device">What stays on your phone</a></li>
+        <li><a href="#account">No account</a></li>
+        <li><a href="#ads">Ads</a></li>
+        <li><a href="#online">Tools that use the internet</a></li>
+        <li><a href="#permissions">App permissions</a></li>
+        <li><a href="#services">Services we use</a></li>
+        <li><a href="#keep">How long data is kept</a></li>
+        <li><a href="#rights">Remove your data</a></li>
+        <li><a href="#children">Children</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#changes">Changes</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <section class="part" id="who">
+        <h2>Who we are</h2>
+        <p class="note"><b>Short version</b>We make Toolbench. Write to us any time.</p>
+        <div class="body">
+          <p>Toolbench is made by the Toolbench team. The Android app's package name is <code>com.ultimatetoolkit.app</code>.</p>
+          <p>Questions about this policy or your data: <a href="mailto:pocket.forge01@gmail.com">pocket.forge01@gmail.com</a>.</p>
+        </div>
+      </section>
+
+      <section class="part" id="device">
+        <h2>What stays on your phone</h2>
+        <p class="note"><b>Short version</b>Your files and everything you make stay on your phone. We never see them.</p>
+        <div class="body">
+          <p>Toolbench has 1,001 tools, and they do their work on the phone itself. The photos, PDFs, videos, audio and other files you open in a tool, the text you type and the results a tool makes are never uploaded to us. We run no server for them.</p>
+          <p>The app keeps these in its private storage on your phone:</p>
+          <ul>
+            <li>Recent and pinned tools, settings, saved tool chains and presets.</li>
+            <li>What you make in the app: notes, to-do lists, trackers and logs, boards, diagrams, journals and other documents.</li>
+            <li>Password Vault entries, in a file encrypted with your master password (Argon2id and AES-256-GCM). We cannot open it, and nobody can without that password.</li>
+            <li>Temporary copies of files while a tool works on them. The app deletes them when the tool is done.</li>
+          </ul>
+          <p>Files you save go where you choose, such as your Downloads folder.</p>
+        </div>
+      </section>
+
+      <section class="part" id="account">
+        <h2>No account</h2>
+        <p class="note"><b>Short version</b>No sign-in, no profile, nothing about you on a server of ours.</p>
+        <div class="body">
+          <p>Toolbench has no account and no sign-in. We do not ask for your name, email address or phone number, and we keep no profile of you.</p>
+        </div>
+      </section>
+
+      <section class="part" id="ads">
+        <h2>Ads</h2>
+        <p class="note"><b>Short version</b>Google AdMob shows one banner ad. It never sees your files.</p>
+        <div class="body">
+          <p>The app is free because it shows a banner ad from Google AdMob at the bottom of the screen. AdMob may use your device's advertising ID, your IP address (and the approximate location it gives), information about your device, the ads you see and tap, and crash and diagnostic data from the ad code, to show ads, limit how often you see one, measure them and prevent fraud. Ads are limited to content suitable for general audiences.</p>
+          <p>If you are in the European Economic Area, the UK or Switzerland, the app asks for your choice about personalised ads before any ad loads, and you can change it any time under Settings, Privacy choices. You can also reset or delete the advertising ID, and opt out of personalised ads, in your phone's settings under Google, Ads.</p>
+          <p>Your files, the text you type into tools and tool results are never passed to the ad code. Read how Google uses this data at <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>.</p>
+        </div>
+      </section>
+
+      <section class="part" id="online">
+        <h2>Tools that use the internet</h2>
+        <p class="note"><b>Short version</b>996 tools work offline. The other 5 send only what you type, only when you run them.</p>
+        <div class="body">
+          <p>Five tools connect to the internet, and only when you use them. Each sends only what it needs, to the service named:</p>
+          <ul>
+            <li><strong>Currency Converter</strong> fetches exchange rates from Frankfurter (the European Central Bank's daily rates). It keeps the last rates so it also works offline.</li>
+            <li><strong>DNS Lookup</strong> sends the domain name you enter to the DNS-over-HTTPS resolver you pick: Cloudflare, Google or Quad9.</li>
+            <li><strong>Password Breach Check</strong> sends only the first 5 characters of your password's SHA-1 hash to the Have I Been Pwned range API. Your password never leaves the phone.</li>
+            <li><strong>HTTP Client</strong> and <strong>WebSocket Client</strong> connect to the address you type, as a browser would.</li>
+          </ul>
+          <p><strong>Wi-Fi File Transfer</strong> works only on your own Wi-Fi network, protected by a one-time code, while its screen is open. Nothing goes over the internet.</p>
+        </div>
+      </section>
+
+      <section class="part" id="permissions">
+        <h2>App permissions</h2>
+        <p class="note"><b>Short version</b>Camera, microphone and location are asked for only when a tool needs them.</p>
+        <div class="body">
+          <ul>
+            <li><strong>Camera:</strong> for the QR and barcode scanner, Document Scanner, Magnifier, the camera test and taking a photo into a photo tool. Pictures stay on your phone.</li>
+            <li><strong>Microphone and audio settings:</strong> for the voice and audio recorders, Sound Level Meter, Tuner and the mic test. Recordings stay on your phone.</li>
+            <li><strong>Location:</strong> only for the GPS Speedometer, asked when you tap Start. Your position is shown on screen and never stored or sent.</li>
+            <li><strong>Foreground service:</strong> keeps Screen Recorder running while it records, with a notification you can stop it from.</li>
+            <li><strong>Internet and network state:</strong> for the banner ad, the five online tools and Wi-Fi File Transfer.</li>
+            <li><strong>Advertising ID:</strong> used by AdMob, as described under Ads.</li>
+          </ul>
+          <p>Each of camera, microphone and location is requested the first time you open a tool that needs it, and you can change it any time in your phone's settings. The app does not ask for your contacts, call log, SMS or background location.</p>
+        </div>
+      </section>
+
+      <section class="part" id="services">
+        <h2>Services we use</h2>
+        <p class="note"><b>Short version</b>We don't sell your data and run no analytics.</p>
+        <div class="body">
+          <ul>
+            <li>Google AdMob and Google's User Messaging Platform, for the banner ad and the consent choice, as described under Ads.</li>
+            <li>The services the five online tools reach, as listed above. Each has its own privacy policy.</li>
+          </ul>
+          <p>We do not sell your personal data, and the app contains no analytics or tracking SDK besides AdMob.</p>
+        </div>
+      </section>
+
+      <section class="part" id="keep">
+        <h2>How long data is kept</h2>
+        <p class="note"><b>Short version</b>On your phone until you delete it. We hold nothing.</p>
+        <div class="body">
+          <p>Everything the app keeps stays on your phone until you delete it, clear the app's storage or uninstall the app. Android's own device backup may include the app's data, as it does for most apps; the Password Vault stays encrypted there. Google keeps the ad data it collects under Google's own policies.</p>
+        </div>
+      </section>
+
+      <section class="part" id="rights">
+        <h2>Remove your data</h2>
+        <p class="note"><b>Short version</b>Uninstall the app and it's all gone.</p>
+        <div class="body">
+          <p>Delete any note, entry, document or saved item inside the app, and clear recent tools in Settings. To remove everything, clear the app's storage in your phone's settings or uninstall the app.</p>
+          <p>Because we hold no data about you, there is nothing on our side to copy, correct or delete. For the data Google's ad code collects, use the ad settings described under Ads, or Google's own tools. Questions: <a href="mailto:pocket.forge01@gmail.com">pocket.forge01@gmail.com</a>.</p>
+        </div>
+      </section>
+
+      <section class="part" id="children">
+        <h2>Children</h2>
+        <p class="note"><b>Short version</b>Toolbench is for people 13 and older.</p>
+        <div class="body">
+          <p>Toolbench is a general-audience app meant for people aged 13 and over, because it shows ads. We do not knowingly collect personal information from children, and the app sends no personal data to us.</p>
+        </div>
+      </section>
+
+      <section class="part" id="security">
+        <h2>Security</h2>
+        <p class="note"><b>Short version</b>Private storage on the phone, HTTPS when online.</p>
+        <div class="body">
+          <p>All app data stays in the app's private storage, which other apps cannot read. The online tools and the ad code use encrypted HTTPS connections. Settings, Back up all data writes one file encrypted with a password you choose. No system is perfectly safe, so if we learn of a problem that affects your data, we will say so on this page.</p>
+        </div>
+      </section>
+
+      <section class="part" id="changes">
+        <h2>Changes to this policy</h2>
+        <p class="note"><b>Short version</b>The date at the top changes when this page does.</p>
+        <div class="body">
+          <p>When this policy changes, the date at the top changes too. If a change affects what leaves your phone, the app will say so before it happens.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Contact: <a href="mailto:pocket.forge01@gmail.com">pocket.forge01@gmail.com</a>.</p>
+      <p>Fonts: Inter and Caveat, SIL Open Font License.</p>
+    </footer>
+  </div>
 </body>
 </html>

@@ -852,3 +852,183 @@ Checked by reading the code only; nothing was run on a phone or emulator.
   - **`label.field`:** used as a label wrapper in 22 places, so it is now a plain column.
   - **Overflow:** textarea and select inherit the font; long key/value values wrap; media never exceeds its box.
 - **Tests:** 6,395 pass (new: timecodes and the timeline specs, rich text). The Rust unit tests pass, clippy is clean, and the startup JS is 196.2 KB gzip.
+
+## 2026-12-15: renamed to Toolbench, new logo and app icon
+- **Name:** the app shows as **Toolbench** in these places:
+  - The Android label and activity title.
+  - The window title and `productName`.
+  - The in-app brand and Settings "About Toolbench".
+  - Messages that name the app.
+  - The default zip and tar names ("Toolbench 2026-12-15").
+  - The ICS PRODID.
+  - The sample values in the meta-tag and manifest generators.
+  The package id `com.ultimatetoolkit.app` is unchanged.
+- **Logo:** made from the SVG Logo Designer skill (installed: `rknall/claude-skills@svg-logo-designer`) with the frontend-design skill.
+  - Three concepts were drawn and checked at 512, 96, 64 and 48 px: toolbox, pegboard, and a T-shaped bench.
+  - The toolbox read best at 48 px, so it won: an open cream toolbox on charcoal `#222126`, holding a yellow page (PDF and documents), a green play tab (media) and a peach pencil (makers).
+  - The sources are in `design/logo/`:
+    - `toolbench-icon.svg`: full-bleed, used for the Play 512 icon and every desktop size.
+    - `toolbench-icon-foreground.svg`: the adaptive foreground, inside the 66% safe zone.
+    - `toolbench-icon-mono.svg`.
+    - `toolbench-logo-horizontal.svg`.
+    - `toolbench-icon-512.png`: the Play Store hi-res icon.
+- **Icons:**
+  - `tauri icon` regenerated `src-tauri/icons/*`.
+  - Android now has a real adaptive icon: `mipmap-anydpi-v26/ic_launcher(_round).xml`, a charcoal `@color/ic_launcher_background`, and a foreground PNG for each density. It was checked under circle, squircle and square masks.
+- **Icon redone (same day):** the user rejected the charcoal toolbox and pointed to their other apps (AtmosSketch, SketchNotes, the PocketForge logo, InkGallery) as references.
+  - **The new icon follows their style:** a friendly toolbox mascot with a face and blush cheeks, thick ink outlines, cream and pastel fills, a blue-pencil "draft" offset line, and sparkle strokes. It sits on butter yellow `#F4D58F`.
+  - **What it shows:** a wrench and a pencil stick out of the box. The lid is peach.
+  - **Backgrounds compared:** butter, sage and sky. Butter won because it is the warmest, and most icons in the Tools category are blue.
+  - **Generated from code:** the SVGs come from one generator. The adaptive background is now `#F4D58F`.
+  - **Removed:** the mono SVG, because the mascot needs its own themed-icon drawing.
+  - **Not used:** the user's `logo-creator` skill needs `GEMINI_API_KEY`, `REMOVE_BG_API_KEY` and `RECRAFT_API_KEY`, and none are set, so the icon was drawn by hand as SVG.
+
+## 2026-12-15: conversion formatting fixes (PDF to Word and the rest)
+The user reported that PDF to Word was very inaccurate: tables, entries, semicolons and pictures came out in the wrong place. Static review only; no emulator.
+- **The shared PDF reader** (`pdfx.rs`) feeds PDF to Word, PDF to Excel, PDF table to CSV, PDF to Markdown and PDF to HTML, so these fixes reach all five.
+  - **Tables written column by column:** many PDFs write a table one column at a time, which split every cell into its own line, so no table was found. Short lines that share a baseline and sit side by side are now put back together as one row (`merge_rows`). Lines wider than 42% of the page are left alone, so two-column prose is not mistaken for a table.
+  - **Wrapped cells:** a cell whose text runs onto a second line used to end the table. The extra line now joins the cell above it, and the table's rows are read top to bottom. Rows may sit up to 3 lines apart, which allows for cell padding.
+  - **Column gaps:** a gap counts as a column break only if it is wide for the type size and also 2.5 times this line's typical word gap. Justified text no longer splits into cells.
+  - **Stray punctuation:** a `;`, `:`, `,`, `.` or `)` set apart by spacing stays with its word instead of becoming its own cell.
+  - **List entries:**
+    - Numbers are kept as printed: "3." stays 3. Markdown writes the real number, and HTML writes `<ol start>`.
+    - The Symbol and Wingdings bullets Word puts in PDFs (private-use characters) are recognised, along with ◆ ○ ✓ ➤ →.
+  - **Pictures:**
+    - Each picture is placed by its top edge between the right blocks, not all at the end of its page.
+    - It keeps its size on the page, in points. Inside forms, the form's placement is used.
+- **The Word writer** (`pdfc.rs`):
+  - Tables have column widths shared by how much each column holds. Before, they had no widths, and LibreOffice and Google Docs squeezed them.
+  - Tables span the full width, the header row repeats on each page, and rows don't split across pages.
+  - Pictures fit within the text width and the page height.
+- **CSV:** cells holding a semicolon or a carriage return are quoted. Excel uses ";" as its separator in much of Europe.
+- **Word to PDF** (`pdfin.rs`):
+  - **Merged cells (`gridSpan`):** a merged cell keeps its columns' places, so later columns no longer shift left.
+  - **Text boxes:** their text was printed twice. One copy came from Word's `mc:Fallback` copy; the other came from the outer paragraph reprinting the box's paragraph.
+  - **Numbered lists:** sub-levels start over under each new entry. Letter and Roman formats print as a), A., ii. and II.
+- **Tests:**
+  - Unit tests cover column-by-column tables with a wrapped cell, stray punctuation, justified lines, picture placement and numbering, and Word's merged cells, text boxes and list numbers.
+  - A golden test checks that a picture between two paragraphs in a real PDF stays between them at 40 mm, and that tables carry widths and a repeating header.
+  - Engine: 108 unit, 6 golden and 16 PDF golden tests pass; clippy is clean.
+- **Not done:**
+  - Pictures inside Word table cells are still left out of Word to PDF.
+  - Text in PDFs written right to left is not handled.
+  - Text keeps no bold or italic inside a paragraph (bold fixed in the next entry; italic still not kept).
+
+## 2026-12-15: PDF to Word reads the page's drawing (NDA form)
+- **Why:** the user's NDA form came out wrong in Word.
+  - The numbered clauses became a two-column table.
+  - The ruled members table and the "Team details" blanks were lost.
+  - Bold lead-ins, the separator rules and the logo's see-through background were lost.
+  - The page size, margins, font and heading colours did not match.
+  - The reference was the user's own hand-made Word file.
+- **Reader** (`pdfx.rs`):
+  - **Lines and boxes:** `layout()` collects the page's lines and boxes, forms included. `read_drawing()` turns them into structure:
+    - **Ruled grids** (at least 3 lines each way) become tables, with blank cells kept. The header's shading is kept.
+    - **Lines to write on** after a label become blank cells. The labels and blanks become a form table with no rules, each blank underlined.
+    - **Long lines across the text** become separator rules (`Block::Rule`).
+  - **Bold** is kept inside the text as private marks:
+    - Word shows them as bold runs.
+    - Markdown shows `**`, and HTML shows `<strong>`.
+    - CSV and Excel get plain text.
+  - **List numbers:**
+    - A number in its own column ("1" then the clause) is a list item, not a table.
+    - Its wrapped lines stay with it.
+    - A bold number before a bold lead-in is still a list item.
+  - **Headings** are ranked by size: the largest is level 1, the next level 2.
+  - **Pictures** with a soft mask keep their see-through background, as PNG.
+- **Word writer** (`pdfc.rs`):
+  - The page size and margins come from the PDF.
+  - So do the main font (Helvetica and Arial map to Arial), the body and heading sizes, and the heading colour.
+  - Table widths are as drawn on the page.
+  - Blank rows keep room to write in.
+- **Checked** by rendering both Word files through Word. Each is one page, and the clauses, both tables, the rules, the bold and the logo match the reference.
+- **Tests:**
+  - A new unit test covers a ruled table with shading and blanks, a fill-in line, a separator and a bold list number.
+  - Engine: 109 unit, 6 golden and 16 PDF golden tests pass; clippy is clean.
+- **Not done:**
+  - Smaller text (the footer) keeps the body size.
+  - Coloured text other than headings is black.
+  - A list number prints as "1." where the PDF has "1".
+
+## 2026-12-15: ten new tools (1,010 in all, 1,001 on Android)
+- **Why:** the user asked for 10 more tools that people need and the app lacked. They turned down a first list as too thin and approved the second ("Yes build them all").
+- **The tools:**
+  - **WhatsApp Chat Viewer & Stats** (Social, studio): opens a chat export (.txt, or the .zip with media) as a PDF in the Viewer. A summary page comes first: messages, words and media per person, the busiest day and the most active hour. Then the chat follows, with day dividers, a colour per person and photos shrunk to 900 px. It reads Android and iPhone exports, 12- and 24-hour times. Engine kind `chat` in `pdfin/opens.rs`.
+  - **Email File Viewer (EML / MSG / MBOX)** (Files): each email becomes a PDF (headers, then the HTML body with inline cid: pictures), and every attachment is its own file. It uses `mail-parser` for EML and MBOX and `cfb` for Outlook MSG property streams.
+  - **Google Takeout Photo Fixer** (Images): it reads the Takeout JSON sidecars (cut-short names, "(1)" copies and "-edited" photos included) from ZIPs or loose files. It writes the date taken and the GPS place into JPEG (EXIF APP1) and PNG (eXIf), and the date into MP4/MOV (mvhd). Dates are in the phone's time zone. Dated file names are optional. HEIC, GIF and WebP are copied as they are. Job `takeout`.
+  - **Motion Photo Extractor** (Images): Samsung and Pixel motion photos. It finds the MP4 (ftyp) after the JPEG and saves the video, the photo alone, or both.
+  - **Similar Photo Finder** (Images): the engine fingerprints each photo (a 64-bit difference hash and a Laplacian sharpness score; job `photo-prints`). The web view groups lookalikes of the same shape within a set number of bits and suggests the sharpest to keep. Nothing is deleted.
+  - **RAW Photo Converter** (Images): it saves the largest full-size JPEG the camera embedded, turned upright from the TIFF orientation. It has no RAW decoder, so there is no LGPL code. RAWs with only a small preview are refused, with the reason.
+  - **PSD Viewer & Layer Export** (Design): uses `psd` 0.3. It saves the composite (or the flattened layers when the composite is blank) as PNG or JPG, and/or each layer at canvas size. Only 8-bit; .psb is refused.
+  - **GPX / KML Track Tools** (Travel, text): distance, time, moving time, pace, top speed, climb and descent with a 3 m noise filter. It converts between GPX, KML, GeoJSON and CSV in TypeScript. A new `ToolDef.opens` adds file types to Open file.
+  - **Comic Reader (CBZ / CBR / CB7)** (Files, studio): job `comic-pdf` unpacks to scratch, orders the pages naturally (2 before 10, hidden files left out), makes a fit-to-picture PDF (2400 px, quality 85) for the Viewer, and removes the scratch.
+  - **MOBI to EPUB** (PDF): uses `mobi` 0.8. It splits on page breaks, writes well-formed XHTML from the kept tags, and maps recindex pictures to images/. The EPUB 2 package has an NCX. DRM books are refused.
+- **Engine:** new `formats.rs` (motion, RAW, PSD, fingerprints, comic order, Takeout) and `pdfin/opens.rs` (chat, mail, MOBI). New crates: psd, mobi, mail-parser (no default features), cfb. Damaged-input tests guard the parsers, because a release-build panic aborts the app.
+- **App:** routes `formats`, `photo-prints`, `takeout` and `comic-pdf` in `jobs.rs`. The PDF jobs now share `parts_job`.
+- **Tests:** 6 new engine tests (115 unit in all) and a grouping test for lookalikes; the catalog test now counts 1,010. Vitest: 6,430 pass. Both clippies are clean.
+- **Not checked on a phone yet.** The store short description still says "990+".
+
+## 2026-12-16: launch trailer, and a crash fix on navigation
+- **Crash fix** (`src/shell/App.tsx`): `useEffect(() => scrollTo(0, 0), [path])` returned whatever `scrollTo` returns. Newer Chromium returns a Promise from scroll methods, and React then calls it as cleanup ("destroy is not a function"), which crashes the app on the first navigation. It now has a block body. This was found because the production web build crashed in current Edge, and an updated Android WebView would hit it too.
+- **Launch trailer** in `launch-video/` (gitignored): HyperFrames, 100 s at 4K 60 fps, on the SketchPlay trailer's music (copied unchanged). It flashes through the 21 groups and shows the main tools and the 10 new ones, using screenshots of the real production build and the app's own icons and counts. See `launch-video/SPEC.md` and `REVIEW.md`.
+- **Playbook:** `APP-LAUNCH-ASSETS-PLAYBOOK.md` has the Toolbench App block filled in, and the Toolbench changes to Prompt 1.
+
+## 2026-12-16: ready for banner ads
+- The web layout is ready for a banner below the page. See DECISIONS "banner ads". Bar heights are now `--abh`/`--bnh`, and `html.ads` tightens them. `useNoAd` hides the banner in four full-screen studios. `?ads` previews the slot in a browser.
+- Typecheck, ESLint and Prettier are clean. Vitest: 6,430 pass. The native AdMob side is not built yet.
+
+## 2026-12-16: AdMob banner built
+- **Native** (`MainActivity.kt`): a 320×50 banner in a strip under the WebView. The WebView is shortened by the strip's height, so the page never lies under the ad. The strip shows only once an ad has loaded. It hides while the keyboard is up and during full-screen modes, and takes the theme's colours. A 4 dp gap and a hairline separate it from the bars above. UMP consent runs before the ads SDK starts, and ads are capped at PG content. Details are in DECISIONS "banner ads".
+- **Web:** Settings shows "Privacy choices" when UMP requires an entry point (`adPrivacy` in `src/core/store.ts`).
+- **Build:**
+  - `play-services-ads` 25.6.0 is compiled with Kotlin 2.4. The Kotlin plugin is now 2.4.21 in both the root build script and `buildSrc` (AGP in buildSrc loaded 2.2.10 first).
+  - `kotlin.incremental=false`: Kotlin 2.4's incremental caches fail for the tauri library on D: while the project is on C:.
+- **APK:** `out/Toolbench-1.0.0-ads-arm64-release-testsigned.apk`, 28,960,276 bytes (+2.27 MB). It is built with `ORG_GRADLE_PROJECT_testAds=true`, so it carries Google's test banner unit; the real AdMob app ID is in the manifest. Verified and 16 KB aligned.
+- **New permissions from the SDK:** ACCESS_NETWORK_STATE, AD_ID, ACCESS_ADSERVICES_AD_ID, ACCESS_ADSERVICES_ATTRIBUTION, ACCESS_ADSERVICES_TOPICS and WAKE_LOCK.
+- **Tests:** Vitest 6,430 pass; tsc, ESLint and Prettier are clean. Not run on a phone yet.
+
+## 2026-12-16: launch crash in the ads APK, fixed blind
+- **Report:** the user said `Toolbench-1.0.0-ads` crashed on opening. No phone was on adb, so the stack trace was never seen.
+- **Ruled out by reading the APK:**
+  - The manifest (App ID present).
+  - Every class and every JNI-called method, compared with the tools1010 APK.
+  - The JavascriptInterface methods, which are all kept.
+  - The only other change since the last good APK is the App.tsx crash fix.
+- **What changed:**
+  - **Kotlin:** back to 2.2.10, and the buildSrc pin and `kotlin.incremental=false` are removed. The toolchain files are as they were before ads.
+  - **SDKs:** `play-services-ads` 25.6.0 (two days old, built with Kotlin 2.4) became **24.9.0** and UMP 3.2.0.
+  - **Start order:** the ads SDK now starts only after the app's WebView is up.
+  - **Guards:** every ads and consent call is wrapped in `runCatching`.
+- **APK:** `out/Toolbench-1.0.0-ads2-arm64-release-testsigned.apk`, 28,820,727 bytes, with the test banner unit. Verified and 16 KB aligned. Log: `D:\dev\build-ads2.log`.
+- **Note:** "Could not close incremental caches" also shows on Kotlin 2.2, for the tauri library on D:. The daemon falls back to a normal compile, and it has nothing to do with the crash.
+- **Not run on a phone.** If it still crashes, the next step is `adb logcat -b crash`.
+
+## 2026-12-16: launch crash found and fixed (phone log)
+- **Cause, from `adb logcat -b crash` on the user's motorola edge 50 pro:** "Unable to get provider androidx.startup.InitializationProvider: Failed to create an instance of androidx.work.impl.WorkDatabase".
+  - The ads SDK brings WorkManager 2.7.0 and Room 2.2.5. Their R8 rules (`-keep class * extends ...`) keep only class names.
+  - R8 full mode then drops the no-argument constructors that they create by reflection.
+  - The Kotlin and SDK version changes earlier in the day were not the cause.
+- **Fix:** `app/proguard-rules.pro` now keeps the constructors of RoomDatabase, InputMerger and ListenableWorker subclasses.
+- **APK:** `out/Toolbench-1.0.0-ads3-arm64-release-testsigned.apk`, 28,845,303 bytes.
+- **Checked on the phone:** it installed over the old build, launched with no crash, and the test banner loaded under the bottom navigation with the page shortened above it.
+
+## 2026-12-16: Play release folder
+- **Folder:** `playstore/` holds `Toolbench-1.0.0-release.aab` (git-ignored), `app-icon-512.png` and `PLAY-CONSOLE-DETAILS.txt`, which has every Play Console answer: the listing, the Data safety form, content rating, target audience, the declarations, release notes and a checklist.
+- **AAB:** 31,686,122 bytes, versionCode 1, arm64-v8a, the live banner unit. Signed with the new upload key and checked by jarsigner. Log: `D:\dev\build-release.log`.
+- **Upload key:** `D:\dev\keys\toolbench-upload.jks`, alias `upload`, RSA 4096, valid until 2054. SHA-256 3E:53:FA:1D:…:91:D8. Its passwords are in `src-tauri/gen/android/keystore.properties` (git-ignored). The user must back up both.
+- **Privacy policy:** updated for the AdMob banner, the Toolbench name and the counts (1,001 tools, 996 offline). The publisher name and support email are still placeholders.
+- **Counts:** Android now has 1,001 tools, not the 991 in `context/store-listing.md`. The new listing uses the new numbers.
+
+## 2026-12-16: privacy policy rebuilt and live on Vercel
+- **Live:** https://toolbench-app.vercel.app/privacy (also at `/`). Vercel project `toolbench-app`. Redeploy with `vercel deploy --prod` from `privacy/`.
+- **Page:** `privacy/index.html` was rebuilt with the frontend-design and taste skills. It uses the app's own palette and Inter type, with Caveat for the wordmark. The hero has two notes, "Stays on your phone" and "Leaves your phone". The dealt moment is `letters-assemble` on "Your files stay here.", and then the full policy follows. The kit's `system.css`, `system.js`, the motion layer and the moment's files are copied into `privacy/assets/`.
+- **Content:** a full AdMob section covers what the SDK collects, Google's policy links, EEA/UK/CH consent and the Privacy choices setting. It also lists the advertising ID and network-state permissions and the 1,001/996 counts. Publisher: Pocket Forge, pocket.forge01@gmail.com.
+- **app-ads.txt:** served at the site root: `google.com, pub-5251240098192139, DIRECT, f08c47fec0942fa0`.
+- **Checks:** copy-lint 0 FAIL, 0 WARN. perf: 0 FAIL. consistency `--quick` FAILs stay open on purpose. They are rules for marketing pages (one section per screen, a visual per section, split pairs) that do not fit a long legal page. The taste gate was not armed for this reason.
+- **Rebuilt the same day, at the user's request,** to follow the SketchPlay privacy site (`GamingApp&Web/SketchPlay/privacy-site`). The new page is a plain document: the mascot and name at the top, a hand-written Caveat title with a butter-yellow stroke under it, a contents box, then 12 parts. Each part has a "Short version" sticky note beside it. It uses Toolbench's palette and Inter. The files are `privacy/index.html` and `privacy/styles.css`. The taste-kit assets were removed. It is live at the same URL.
+
+## 2026-12-17: recording notification fix
+- **Bug, found while recording the Play foreground-service video:** the app never declared or asked for `POST_NOTIFICATIONS`. On Android 13+ the Screen Recorder notification, with its Stop button, never showed, although the screen and the Play declaration both promise it.
+- **Fix:** the plugin manifest declares `POST_NOTIFICATIONS`. `screenStart` asks for it on API 33+ before the screen capture prompt, and recording goes ahead either way. The notification text says "open Toolbench" (it said "Tool Kit").
+- **Builds:** `out/Toolbench-1.0.0-notif-arm64-release-testsigned.apk` (test ads, debug key) was checked on the motorola edge 50 pro. The permission prompt shows, and the "Recording the screen" notification shows with Stop, which ends the recording. The release AAB in `playstore/` is rebuilt (31,686,318 bytes, upload key).
+- **Still open:** the in-app preview of a finished recording shows a broken-media icon. The saved MP4 is valid (H.264, plays elsewhere). The notification's small icon shows as a plain square because it is the full-colour launcher icon.

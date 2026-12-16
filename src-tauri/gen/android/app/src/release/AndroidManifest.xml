@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Release keeps INTERNET for the 4 online tools the user approved (context/DECISIONS.md); network state stays off. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
-</manifest>
+<!-- Release keeps INTERNET for the online tools and the banner ad; the ads SDK also needs network state, and
+     declares it and AD_ID itself (context/DECISIONS.md "banner ads"). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

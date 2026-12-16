@@ -143,6 +143,7 @@ class SaveArgs {
 @TauriPlugin(
     permissions = [
         Permission(strings = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION], alias = "location"),
+        Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notifications"),
     ],
 )
 class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
@@ -189,6 +190,17 @@ class ToolkitPlugin(private val activity: Activity) : Plugin(activity) {
     fun screenStart(invoke: Invoke) {
         screenArgs = invoke.parseArgs(ScreenArgs::class.java)
         if (ScreenRecordService.state == "recording") return invoke.reject("Already recording.")
+        // Android 13+ hides the recording notification (and its Stop button) without this; recording works either way.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && getPermissionState("notifications") != PermissionState.GRANTED) {
+            return requestPermissionForAlias("notifications", invoke, "notifyAsked")
+        }
+        askCapture(invoke)
+    }
+
+    @PermissionCallback
+    private fun notifyAsked(invoke: Invoke) = askCapture(invoke)
+
+    private fun askCapture(invoke: Invoke) {
         val mpm = activity.getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE) as android.media.projection.MediaProjectionManager
         startActivityForResult(invoke, mpm.createScreenCaptureIntent(), "screenGranted")
     }

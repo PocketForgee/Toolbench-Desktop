@@ -118,7 +118,7 @@ const def: ToolDef<null, string, Opt> = {
     const lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Ultimate Tool Kit//ICS Event Creator//EN",
+      "PRODID:-//Toolbench//ICS Event Creator//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
       "BEGIN:VEVENT",

@@ -81,12 +81,14 @@ svg {
 :root {
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
+  --abh: 64px; /* app bar */
+  --bnh: 72px; /* bottom navigation */
 }
 .appbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  height: calc(64px + var(--sat));
+  height: calc(var(--abh) + var(--sat));
   display: flex;
   align-items: center;
   gap: 4px;
@@ -433,7 +435,7 @@ a.row:active {
   z-index: 30;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  height: calc(72px + var(--sab));
+  height: calc(var(--bnh) + var(--sab));
   padding-bottom: var(--sab);
   background: var(--paper);
   border-top: 1px solid var(--line2);
@@ -2112,7 +2114,7 @@ sub {
 }
 .tbar.sticky {
   position: sticky;
-  top: calc(64px + var(--sat));
+  top: calc(var(--abh) + var(--sat));
   z-index: 15;
 }
 .tb {
@@ -2497,4 +2499,41 @@ label.field > input[type="radio"] {
   width: 22px;
   height: 22px;
   flex: none;
+}
+
+/* ---------- banner ad (context/DECISIONS.md) ---------- */
+/* The Android shell lays the banner out below the page (html.ads while one shows), so the page loses its height:
+   the bars tighten to give most of it back. */
+html.ads {
+  --abh: 56px;
+  --bnh: 60px;
+}
+html.ads body:not(.has-act) .main {
+  padding-bottom: calc(var(--bnh) + 28px);
+}
+html.ads .actbar {
+  padding: 10px 16px calc(10px + var(--sab));
+}
+html.ads .actbar .note {
+  margin-bottom: 8px;
+}
+html.ads body:not(.has-act) .toast {
+  bottom: calc(var(--bnh) + 16px + var(--sab));
+}
+/* Browser preview (?ads before the #): the slot the banner fills, where the gesture bar would be. */
+html.adpreview body::after {
+  content: "Banner ad · 320×50";
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(var(--appw), 100%);
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-top: 1px dashed var(--line2);
+  background: var(--raised);
+  color: var(--ink2);
+  font-size: 12px;
 }

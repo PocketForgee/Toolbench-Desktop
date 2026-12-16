@@ -12,7 +12,7 @@ use lopdf::{Document, Object, ObjectId, Stream, dictionary};
 use crate::Error;
 use crate::image::Format;
 use crate::pdf::{Out, Part, lo, load, page_box, pdf_name, stem, user};
-use crate::pdfx::{Block, add_resource, esc, group, read_blocks};
+use crate::pdfx::{Block, Placed, add_resource, esc, group, read_blocks};
 
 const PDF: &str = "application/pdf";
 
@@ -302,8 +302,13 @@ fn tables(b: &[u8]) -> Result<Vec<Vec<Vec<String>>>, Error> {
     let t: Vec<Vec<Vec<String>>> = read_blocks(b)?
         .into_iter()
         .filter_map(|x| {
-            if let Block::Table(r) = x {
-                Some(r)
+            if let Block::Table(r, _) = x {
+                // Spreadsheets and CSV take plain text: no bold marks.
+                Some(
+                    r.into_iter()
+                        .map(|row| row.iter().map(|c| crate::pdfx::plain(c)).collect())
+                        .collect(),
+                )
             } else {
                 None
             }
@@ -316,7 +321,8 @@ fn tables(b: &[u8]) -> Result<Vec<Vec<Vec<String>>>, Error> {
 }
 
 fn csv_cell(s: &str) -> String {
-    if s.contains([',', '"', '\n']) {
+    // A semicolon is the separator where Excel's list separator is ";" (much of Europe).
+    if s.contains([',', ';', '"', '\n', '\r']) {
         format!("\"{}\"", s.replace('"', "\"\""))
     } else {
         s.to_string()
@@ -468,8 +474,18 @@ pub(crate) fn xlsx(sheets: &[(String, Vec<Vec<String>>)]) -> Result<Vec<u8>, Err
 
 const EMU_PX: u64 = 9525;
 
+/// Text as Word runs, bold where the PDF set it bold.
 fn run_text(t: &str) -> String {
-    format!("<w:r><w:t xml:space=\"preserve\">{}</w:t></w:r>", esc(t))
+    crate::pdfx::runs(t)
+        .into_iter()
+        .map(|(t, b)| {
+            format!(
+                "<w:r>{}<w:t xml:space=\"preserve\">{}</w:t></w:r>",
+                if b { "<w:rPr><w:b/></w:rPr>" } else { "" },
+                esc(t)
+            )
+        })
+        .collect()
 }
 
 fn para(style: Option<&str>, extra: &str, t: &str) -> String {
@@ -479,13 +495,20 @@ fn para(style: Option<&str>, extra: &str, t: &str) -> String {
     format!("<w:p><w:pPr>{st}{extra}</w:pPr>{}</w:p>", run_text(t))
 }
 
-fn drawing(n: usize, rid: &str, w: u32, h: u32) -> String {
-    // Fit in the 6.3-inch text width.
-    let max = 6_000_000u64;
-    let (mut cx, mut cy) = (w as u64 * EMU_PX, h as u64 * EMU_PX);
-    if cx > max {
-        cy = cy * max / cx;
-        cx = max;
+const EMU_PT: f32 = 12700.0;
+
+/// A picture `cx` by `cy` EMU, shrunk to fit the text area (`tw` by `th` twips).
+fn drawing(n: usize, rid: &str, cx: u64, cy: u64, tw: u64, th: u64) -> String {
+    let (mut cx, mut cy) = (cx.max(1), cy.max(1));
+    // 635 EMU to the twip.
+    let (mw, mh) = (tw * 635, th * 635);
+    if cx > mw {
+        cy = cy * mw / cx;
+        cx = mw;
+    }
+    if cy > mh {
+        cx = cx * mh / cy;
+        cy = mh;
     }
     format!(
         "<w:p><w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\"{cx}\" cy=\"{cy}\"/><wp:docPr id=\"{n}\" name=\"Picture {n}\"/><a:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><pic:pic xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><pic:nvPicPr><pic:cNvPr id=\"{n}\" name=\"Picture {n}\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"{rid}\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{cx}\" cy=\"{cy}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"
@@ -500,96 +523,181 @@ fn dims(b: &[u8]) -> Option<(u32, u32)> {
         .ok()
 }
 
-/// A .docx: the text's headings, paragraphs, lists and tables, and each page's pictures after its text.
+/// Column widths in twips that share the text width by how much each column holds.
+fn widths(rows: &[Vec<String>], tw: u64) -> Vec<u64> {
+    let n = rows.iter().map(Vec::len).max().unwrap_or(1).max(1);
+    let weight: Vec<u64> = (0..n)
+        .map(|k| {
+            rows.iter()
+                .filter_map(|r| r.get(k))
+                .map(|c| c.chars().count() as u64)
+                .max()
+                .unwrap_or(0)
+                .clamp(4, 40)
+        })
+        .collect();
+    let sum: u64 = weight.iter().sum();
+    weight.iter().map(|w| tw * w / sum).collect()
+}
+
+fn table_xml(rows: &[Vec<String>], look: &crate::pdfx::Look, body: &mut String, tw: u64) {
+    let n = rows.iter().map(Vec::len).max().unwrap_or(1);
+    // Widths as drawn on the page, scaled to the text width; else by what the columns hold.
+    let w: Vec<u64> = if look.widths.len() == n {
+        let sum: f32 = look.widths.iter().sum::<f32>().max(1.0);
+        let full = ((sum * 20.0) as u64).min(tw);
+        look.widths
+            .iter()
+            .map(|x| (f64::from(*x / sum) * full as f64) as u64)
+            .collect()
+    } else {
+        widths(rows, tw)
+    };
+    let line = "w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"999999\"";
+    let total: u64 = w.iter().sum();
+    let _ = write!(
+        body,
+        "<w:tbl><w:tblPr><w:tblW w:w=\"{total}\" w:type=\"dxa\"/><w:tblLayout w:type=\"fixed\"/><w:tblBorders>"
+    );
+    for side in ["top", "left", "bottom", "right", "insideH", "insideV"] {
+        if look.fields {
+            let _ = write!(body, "<w:{side} w:val=\"nil\"/>");
+        } else {
+            let _ = write!(body, "<w:{side} {line}/>");
+        }
+    }
+    body.push_str("</w:tblBorders><w:tblCellMar><w:left w:w=\"85\" w:type=\"dxa\"/><w:right w:w=\"85\" w:type=\"dxa\"/></w:tblCellMar></w:tblPr><w:tblGrid>");
+    for x in &w {
+        let _ = write!(body, "<w:gridCol w:w=\"{x}\"/>");
+    }
+    body.push_str("</w:tblGrid>");
+    // Rows left blank to fill in (all but a number or label) keep room to write.
+    let blank = |r: &Vec<String>| r.len() > 1 && r[1..].iter().all(|c| c.is_empty());
+    // A drawn table's first row is its header; a form's rows are all alike.
+    let header = |ri: usize, r: &Vec<String>| ri == 0 && !look.fields && !blank(r);
+    for (ri, r) in rows.iter().enumerate() {
+        body.push_str(if header(ri, r) {
+            "<w:tr><w:trPr><w:tblHeader/></w:trPr>"
+        } else if blank(r) || look.fields {
+            "<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val=\"440\" w:hRule=\"atLeast\"/></w:trPr>"
+        } else {
+            "<w:tr><w:trPr><w:cantSplit/></w:trPr>"
+        });
+        for (k, x) in w.iter().enumerate() {
+            let c = r.get(k).map(String::as_str).unwrap_or("");
+            let t = if header(ri, r) {
+                format!(
+                    "<w:r><w:rPr><w:b/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r>",
+                    esc(&crate::pdfx::plain(c))
+                )
+            } else {
+                run_text(c)
+            };
+            let mut pr = format!("<w:tcW w:w=\"{x}\" w:type=\"dxa\"/>");
+            if look.fields && c.is_empty() {
+                // A form's blank: a line to write on.
+                let _ = write!(pr, "<w:tcBorders><w:bottom {line}/></w:tcBorders>");
+            }
+            if let Some(fill) = look.shade.as_ref().filter(|_| header(ri, r)) {
+                let _ = write!(
+                    pr,
+                    "<w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"{fill}\"/>"
+                );
+            }
+            pr.push_str("<w:vAlign w:val=\"bottom\"/>");
+            let _ = write!(
+                body,
+                "<w:tc><w:tcPr>{pr}</w:tcPr><w:p><w:pPr><w:spacing w:before=\"40\" w:after=\"40\"/></w:pPr>{t}</w:p></w:tc>"
+            );
+        }
+        body.push_str("</w:tr>");
+    }
+    body.push_str("</w:tbl><w:p><w:pPr><w:spacing w:after=\"0\"/></w:pPr></w:p>");
+}
+
+/// A .docx: the text's headings, paragraphs, lists and tables, with each picture where it
+/// sits among the text, at its size on the page.
 pub(crate) fn docx(
     blocks: &[Block],
-    pictures: &[Vec<(Vec<u8>, &'static str)>],
+    pictures: &[Vec<Placed>],
+    sheet: &crate::pdfx::Sheet,
 ) -> Result<Vec<u8>, Error> {
+    let tw_ = |pt: f32| (pt * 20.0).round().max(0.0) as u64;
+    let (pw, ph) = (tw_(sheet.w), tw_(sheet.h));
+    let (ml, mr, mt, mb) = (
+        tw_(sheet.left),
+        tw_(sheet.right),
+        tw_(sheet.top),
+        tw_(sheet.bottom),
+    );
+    // The text area, in twips.
+    let (tw, th) = (
+        pw.saturating_sub(ml + mr).max(2880),
+        ph.saturating_sub(mt + mb).max(2880),
+    );
     let mut body = String::new();
     let mut media: Vec<(String, Vec<u8>)> = Vec::new();
-    let mut ordered = 0;
-    let mut page = 0;
-    let pics = |page: usize, body: &mut String, media: &mut Vec<(String, Vec<u8>)>| {
-        for (bytes, ext) in pictures.get(page).into_iter().flatten() {
-            let Some((w, h)) = dims(bytes) else { continue };
-            let n = media.len() + 1;
-            let name = format!("image{n}.{ext}");
-            body.push_str(&drawing(n, &format!("rIdImg{n}"), w, h));
-            media.push((name, bytes.clone()));
-        }
-    };
     for b in blocks {
-        if !matches!(b, Block::Item(true, _)) {
-            ordered = 0;
-        }
         match b {
             Block::Heading(l, t) => body.push_str(&para(Some(&format!("Heading{l}")), "", t)),
             Block::Para(t) => body.push_str(&para(None, "", t)),
-            Block::Item(o, t) => {
-                ordered += 1;
-                let mark = if *o {
-                    format!("{ordered}.\t")
-                } else {
-                    "•\t".into()
+            Block::Item(n, t) => {
+                let mark = match n {
+                    Some(n) => format!("{n}.\t"),
+                    None => "•\t".into(),
                 };
                 body.push_str(&para(
                     None,
-                    "<w:ind w:left=\"720\" w:hanging=\"360\"/>",
+                    "<w:ind w:left=\"360\" w:hanging=\"360\"/><w:spacing w:after=\"60\"/>",
                     &format!("{mark}{t}"),
                 ));
             }
-            Block::Table(rows) => {
-                body.push_str("<w:tbl><w:tblPr><w:tblStyle w:val=\"TableGrid\"/><w:tblW w:w=\"0\" w:type=\"auto\"/><w:tblBorders>");
-                for side in ["top", "left", "bottom", "right", "insideH", "insideV"] {
-                    let _ = write!(
-                        body,
-                        "<w:{side} w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"999999\"/>"
-                    );
-                }
-                body.push_str("</w:tblBorders></w:tblPr><w:tblGrid>");
-                for _ in &rows[0] {
-                    body.push_str("<w:gridCol/>");
-                }
-                body.push_str("</w:tblGrid>");
-                for (ri, r) in rows.iter().enumerate() {
-                    body.push_str("<w:tr>");
-                    for c in r {
-                        let t = if ri == 0 {
-                            format!(
-                                "<w:r><w:rPr><w:b/></w:rPr><w:t xml:space=\"preserve\">{}</w:t></w:r>",
-                                esc(c)
-                            )
-                        } else {
-                            run_text(c)
-                        };
-                        let _ = write!(body, "<w:tc><w:p>{t}</w:p></w:tc>");
-                    }
-                    body.push_str("</w:tr>");
-                }
-                body.push_str("</w:tbl><w:p/>");
-            }
-            Block::Page(k) => {
-                pics(page, &mut body, &mut media);
-                page = k - 1;
-                body.push_str("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>");
+            Block::Table(rows, look) => table_xml(rows, look, &mut body, tw),
+            Block::Page(_) => body.push_str("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>"),
+            Block::Rule => body.push_str("<w:p><w:pPr><w:pBdr><w:bottom w:val=\"single\" w:sz=\"8\" w:space=\"1\" w:color=\"999999\"/></w:pBdr><w:spacing w:before=\"0\" w:after=\"160\" w:line=\"40\" w:lineRule=\"exact\"/></w:pPr></w:p>"),
+            Block::Pic(p, k) => {
+                let Some(pic) = pictures.get(*p).and_then(|v| v.get(*k)) else {
+                    continue;
+                };
+                // Its size on the page; the pixel size (at 96 dpi) if the PDF doesn't say.
+                let (cx, cy) = if pic.w > 1.0 && pic.h > 1.0 {
+                    ((pic.w * EMU_PT) as u64, (pic.h * EMU_PT) as u64)
+                } else {
+                    let Some((w, h)) = dims(&pic.bytes) else {
+                        continue;
+                    };
+                    (w as u64 * EMU_PX, h as u64 * EMU_PX)
+                };
+                let n = media.len() + 1;
+                body.push_str(&drawing(n, &format!("rIdImg{n}"), cx, cy, tw, th));
+                media.push((format!("image{n}.{}", pic.ext), pic.bytes.clone()));
             }
         }
     }
-    pics(page, &mut body, &mut media);
     let doc = format!(
-        "{XML}<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"{REL}\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\"><w:body>{body}<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\" w:header=\"709\" w:footer=\"709\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>"
+        "{XML}<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"{REL}\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\"><w:body>{body}<w:sectPr><w:pgSz w:w=\"{pw}\" w:h=\"{ph}\"/><w:pgMar w:top=\"{mt}\" w:right=\"{mr}\" w:bottom=\"{mb}\" w:left=\"{ml}\" w:header=\"0\" w:footer=\"0\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>"
     );
+    // Sizes in half-points, as Word keeps them.
+    let half = |pt: f32| (pt * 2.0).round().clamp(10.0, 144.0) as u32;
+    let font = esc(&sheet.font);
+    let body = half(sheet.size);
+    let after = (sheet.size * 10.0).round() as u32;
+    let color = sheet
+        .head_color
+        .as_ref()
+        .map(|c| format!("<w:color w:val=\"{c}\"/>"))
+        .unwrap_or_default();
     let heading = |n: u8, size: u32| {
         format!(
-            "<w:style w:type=\"paragraph\" w:styleId=\"Heading{n}\"><w:name w:val=\"heading {n}\"/><w:basedOn w:val=\"Normal\"/><w:next w:val=\"Normal\"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before=\"240\" w:after=\"120\"/><w:outlineLvl w:val=\"{}\"/></w:pPr><w:rPr><w:b/><w:sz w:val=\"{size}\"/></w:rPr></w:style>",
+            "<w:style w:type=\"paragraph\" w:styleId=\"Heading{n}\"><w:name w:val=\"heading {n}\"/><w:basedOn w:val=\"Normal\"/><w:next w:val=\"Normal\"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before=\"200\" w:after=\"80\"/><w:outlineLvl w:val=\"{}\"/></w:pPr><w:rPr><w:b/>{color}<w:sz w:val=\"{size}\"/></w:rPr></w:style>",
             n - 1
         )
     };
     let styles = format!(
-        "{XML}<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"Calibri\" w:hAnsi=\"Calibri\" w:eastAsia=\"Calibri\" w:cs=\"Arial\"/><w:sz w:val=\"22\"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after=\"120\" w:line=\"276\" w:lineRule=\"auto\"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/></w:style>{}{}{}<w:style w:type=\"table\" w:styleId=\"TableGrid\"><w:name w:val=\"Table Grid\"/></w:style></w:styles>",
-        heading(1, 36),
-        heading(2, 30),
-        heading(3, 26)
+        "{XML}<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii=\"{font}\" w:hAnsi=\"{font}\" w:eastAsia=\"{font}\" w:cs=\"{font}\"/><w:sz w:val=\"{body}\"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after=\"{after}\" w:line=\"259\" w:lineRule=\"auto\"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/></w:style>{}{}{}<w:style w:type=\"table\" w:styleId=\"TableGrid\"><w:name w:val=\"Table Grid\"/></w:style></w:styles>",
+        heading(1, half(sheet.heads[0])),
+        heading(2, half(sheet.heads[1])),
+        heading(3, half(sheet.heads[2])),
     );
     let mut drels = vec![("rIdStyles".to_string(), "styles", "styles.xml".to_string())];
     let mut files: Vec<(String, Vec<u8>)> = Vec::new();
@@ -860,16 +968,11 @@ pub fn each(op: &crate::pdf::Op, name: &str, b: &[u8]) -> Result<Out, Error> {
             })
         }
         Op::Word { pictures } => {
-            let blocks = read_blocks(b)?;
-            let pics = if *pictures {
-                crate::pdfx::page_images(b)?
-            } else {
-                vec![]
-            };
+            let (blocks, pics, sheet) = crate::pdfx::read_document(b, *pictures)?;
             Ok(Out {
                 files: vec![(
                     format!("{}.docx", stem(name)),
-                    docx(&blocks, &pics)?,
+                    docx(&blocks, &pics, &sheet)?,
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 )],
                 text: Some(
