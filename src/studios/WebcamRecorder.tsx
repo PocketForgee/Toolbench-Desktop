@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { saveFiles } from "../core/files";
 import { ActionBar } from "../shell/frame";
+import { mayReplace, useHold } from "../shell/unsaved";
 import { About, errorText, saveBytes, type AnyDef } from "../templates/common";
 import { cacheFile, h264, media } from "../tools/_lib/media";
 import { Button, Card, Section, Segmented } from "../ui/kit";
@@ -52,8 +53,11 @@ export default function WebcamRecorder({ def }: { def: AnyDef }) {
       setErr(cameraError(e).replace("Camera access", "Camera or microphone access"));
     }
   };
-  const start = () => {
-    if (!stream) return;
+  const [safe, setSafe] = useState("");
+  const loose = !!take && take.name !== safe;
+  useHold(!!rec || loose);
+  const start = async () => {
+    if (!stream || !(await mayReplace(loose))) return;
     setTake(null);
     setMs(0);
     setRec({ r: record(stream, "video", quality === "1080" ? 6_000_000 : 3_000_000), t0: performance.now() });
@@ -68,9 +72,12 @@ export default function WebcamRecorder({ def }: { def: AnyDef }) {
   const save = async () => {
     if (!take) return;
     setErr(null);
-    if (fmt === "webm" || take.ext === "mp4") return void saveBytes(`${take.name}.${take.ext}`, take.bytes, take.mime);
     setBusy(true);
     try {
+      if (fmt === "webm" || take.ext === "mp4") {
+        if (await saveBytes(`${take.name}.${take.ext}`, take.bytes, take.mime)) setSafe(take.name);
+        return;
+      }
       const src = await cacheFile(`${take.name}.${take.ext}`, take.bytes, take.mime);
       const job = {
         args: [
@@ -96,7 +103,8 @@ export default function WebcamRecorder({ def }: { def: AnyDef }) {
       };
       const r = await media({ files: [src] }, job, new AbortController().signal);
       if (r.errors.length) throw new Error(r.errors[0]![1]);
-      await saveFiles(r.outputs.map((o) => ({ path: o.path, name: o.name, mime: "video/mp4" })));
+      const n = await saveFiles(r.outputs.map((o) => ({ path: o.path, name: o.name, mime: "video/mp4" })));
+      if (n) setSafe(take.name);
     } catch (e) {
       setErr(errorText(e));
     } finally {

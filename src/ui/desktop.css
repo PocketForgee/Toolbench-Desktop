@@ -954,7 +954,7 @@ dialog.palette[open] {
   font-size: 16px;
 }
 .pal-label {
-  margin: 12px 18px 0;
+  margin: 6px 10px 4px;
   color: var(--ink3);
   font-size: 12px;
   line-height: 16px;
@@ -966,7 +966,18 @@ dialog.palette[open] {
   max-height: min(420px, 60vh);
   overflow-y: auto;
 }
-.pal-list li {
+.pal-list ul {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.pal-n {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pal-list [role="option"] {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -975,10 +986,11 @@ dialog.palette[open] {
   border-radius: 8px;
   cursor: pointer;
 }
-.pal-list li[aria-selected="true"] {
+.pal-list [aria-selected="true"] {
   background: var(--raised);
 }
 .pal-list .g {
+  flex: none;
   margin-left: auto;
   color: var(--ink3);
   font-size: 12px;
@@ -998,6 +1010,46 @@ dialog.palette[open] {
 }
 .pal-foot .num {
   margin-left: auto;
+}
+
+/* ---------- "Open with" and the keyboard shortcuts ---------- */
+.find,
+.keys {
+  padding: 0 20px 8px;
+}
+.find-what {
+  margin-bottom: 12px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.keys h3 {
+  margin: 14px 0 4px;
+  color: var(--ink3);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+.keys dl {
+  margin: 0;
+}
+.keys dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+  border-bottom: 1px solid var(--line);
+}
+.keys dd {
+  flex: none;
+  margin: 0;
+}
+/* Full screen: no title bar, as there is no window to move or close. */
+html.desktop:fullscreen {
+  --strip: 0px;
+}
+html.desktop:fullscreen .tbar-win {
+  display: none;
 }
 
 /* ---------- a file dragged over the window ---------- */

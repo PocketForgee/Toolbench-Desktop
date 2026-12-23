@@ -67,7 +67,8 @@ export const kindOf = (name: string) => {
   return KINDS.find((k) => k.ext.split(" ").includes(e)) ?? null;
 };
 
-export const useOpenWith = create<{ files: PickedFile[] | null }>(() => ({ files: null }));
+/** `folders`: on Windows a folder can come instead of files, or stand for the files in it. */
+export const useOpenWith = create<{ files: PickedFile[] | null; folders?: string[] }>(() => ({ files: null }));
 export const openWith = (files: PickedFile[]) => files.length && useOpenWith.setState({ files });
 export const pickAndOpen = async () => openWith(await pickFiles([], true));
 

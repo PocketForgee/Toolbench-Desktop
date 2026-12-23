@@ -5,6 +5,7 @@ import { pickFiles, readTextFile } from "../../core/files";
 import { fmtBytes, fmtInt } from "../../core/format";
 import { ActionBar } from "../../shell/frame";
 import { useOpener } from "../../shell/opener";
+import { useUnsaved } from "../../shell/unsaved";
 import { About, copyText, errorText, saveText, type AnyDef } from "../../templates/common";
 import { Button, Card, Segmented } from "../../ui/kit";
 import { isObj, parseJson, query, sortKeys, type Json } from "../../tools/_lib/jsonx";
@@ -123,13 +124,17 @@ export default function JsonStudio({ def }: { def: AnyDef }) {
     }
   }, [v, path]);
 
+  // Typed text asks only before a file replaces it.
+  const { kept, free } = useUnsaved(text, !!text.trim(), false);
   const open = async () => {
     setErr(null);
     const [f] = await pickFiles(["application/json", "text/plain", "application/octet-stream"], false);
-    if (!f) return;
+    if (!f || !(await free())) return;
     if (f.size > 10 << 20) return setErr("This file is over 10 MB. Use the CSV and data tools for big files.");
     try {
-      setText(await readTextFile(f));
+      const t = await readTextFile(f);
+      setText(t);
+      kept(t);
       setName(f.name);
     } catch (e) {
       setErr(errorText(e));

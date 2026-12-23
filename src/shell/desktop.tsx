@@ -11,28 +11,31 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useBlocker } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { create } from "zustand";
 import { byId, DESC, groups, hereTools, hue, loadKeywords, metaOf, ORDER, PLATFORM } from "../core/catalog";
 import { typed, type PickedFile } from "../core/files";
 import { fmtInt, relTime } from "../core/format";
-import { db } from "../core/db";
-import { inTauri } from "../core/ipc";
+import { db, type DocMeta } from "../core/db";
+import { bytesBody, inTauri } from "../core/ipc";
 import { pageBox } from "../core/page";
-import { useHandoff } from "../core/pipeline";
 import { search } from "../core/search";
-import { useApp } from "../core/store";
+import { useApp, type ThemePref } from "../core/store";
+import { stillHere, unsaved } from "../core/unsaved";
+import { useHandoff } from "../core/pipeline";
 import type { CatalogTool, Category } from "../core/types";
 import { Icon } from "../design/Icon";
 import { CAT_ICON, type IconName } from "../design/icons";
 import { lookOf } from "../design/toolIcon";
-import { Button, Dot, Papers } from "../ui/kit";
+import { confirmBox, toast } from "../ui/feedback";
+import { Button, Dot, Papers, Segmented } from "../ui/kit";
 import { useBack } from "./frame";
-import { openHere } from "./opener";
-import { openWith, pickAndOpen } from "./openWith";
+import { openFolderHere, openHere } from "./opener";
+import { pickAndOpen, useOpenWith } from "./openWith";
+import { give, KeysSheet, OpenSheet, useKeysSheet } from "./desktopSheets";
 import "../ui/desktop.css";
 
 const TOTAL = fmtInt(hereTools.length);
@@ -89,46 +92,139 @@ const Keys = ({ k }: { k: string }) => (
 
 /** A tool chosen in Explorer's right-click menu, with its files (src-tauri/src/quick.rs). */
 async function takeTool(open: (id: string) => void) {
-  const job = await invoke<{ tool: string; files: Omit<PickedFile, "mime">[] } | null>("take_tool").catch(() => null);
-  if (!job) return;
-  const files = typed(job.files);
-  // Already on that tool's screen: it takes them as if they were dropped.
-  if (location.hash === `#/tool/${job.tool}` && openHere(files)) return;
-  useHandoff.setState({ pending: { to: job.tool, io: "file[]", value: files } });
-  open(job.tool);
+  type Job = { tool: string; files: Omit<PickedFile, "mime">[]; folder?: string };
+  const job = await invoke<Job | null>("take_tool").catch(() => null);
+  if (job) give(open, job.tool, typed(job.files), job.folder ? [job.folder] : undefined);
+}
+
+const isNight = (theme: ThemePref) =>
+  theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+
+/** The page's size, kept for the next time. */
+const ZOOM_KEY = "tb.zoom";
+const zoomNow = () => Number(localStorage.getItem(ZOOM_KEY)) || 1;
+export const ZOOMS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+/** The next size up or down from `now`. */
+export const zoomStep = (now: number, up: boolean) =>
+  (up ? ZOOMS.find((z) => z > now + 0.01) : ZOOMS.filter((z) => z < now - 0.01).at(-1)) ?? now;
+function zoomTo(to: number) {
+  localStorage.setItem(ZOOM_KEY, String(to));
+  void invoke("zoom", { to }).catch(() => {});
+  toast(`Page size ${Math.round(to * 100)}%`);
+}
+const showKeys = () => useKeysSheet.setState({ open: true });
+const fullScreen = () =>
+  void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(
+    () => {},
+  );
+
+/** The plain listen() would also hear what is meant for the other windows, such as files dropped on a small one. */
+const listen: ReturnType<typeof getCurrentWebviewWindow>["listen"] = (event, handler) =>
+  getCurrentWebviewWindow().listen(event, handler);
+
+/** Asks before work is lost; true when it may go. */
+const mayLose = (quit: string) =>
+  unsaved(false) === "work"
+    ? confirmBox(
+        `Stop and ${quit}?`,
+        "Toolbench is still working. Closing now stops it, and the result is lost.",
+        `Stop and ${quit}`,
+      )
+    : confirmBox(
+        `${quit === "quit" ? "Quit" : "Close"} without saving?`,
+        "Something you made here isn't saved yet.",
+        "Don't save",
+      );
+
+/** The window's close button, or Quit in the tray, while something would be lost (src-tauri/src/shell.rs). */
+async function closing(quit: boolean) {
+  if (unsaved(false) && !(await mayLose(quit ? "quit" : "close"))) return stillHere();
+  if (quit) await invoke("quit_app");
+  else await getCurrentWindow().destroy();
+}
+
+type Arrived = { files: Omit<PickedFile, "mime">[]; folders: string[] };
+
+/** Files copied in Explorer, or a picture copied anywhere (a screenshot), open as if they were dropped. */
+async function paste(e: ClipboardEvent) {
+  if (e.defaultPrevented || !e.clipboardData || document.querySelector("dialog[open]")) return;
+  const el = e.target as HTMLElement;
+  const types = [...e.clipboardData.types];
+  const typing = el.closest?.("input, textarea");
+  // Text always goes where the cursor is, also when a picture of it comes along (cells copied in Excel).
+  if (el.isContentEditable || !types.includes("Files") || (typing && types.some((t) => t.startsWith("text/")))) return;
+  e.preventDefault();
+  // Read before anything is waited for: the event's data is gone afterwards.
+  const picture = [...e.clipboardData.items].find((i) => i.type.startsWith("image/"))?.getAsFile();
+  try {
+    const got = await invoke<Arrived>("paste_files");
+    if (got.files.length || got.folders.length) arrive(typed(got.files), got.folders);
+    else if (picture)
+      arrive(
+        typed(await invoke<Arrived["files"]>("paste_picture", bytesBody(new Uint8Array(await picture.arrayBuffer())))),
+      );
+  } catch (x) {
+    toast("Couldn't paste that", String(x));
+  }
 }
 
 export default function Desktop({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const open = useRef((id: string) => void navigate({ to: "/tool/$id", params: { id } }));
+  useBlocker({
+    enableBeforeUnload: false,
+    shouldBlockFn: async ({ current, next }) => {
+      if (current.pathname === next.pathname || !unsaved(true)) return false;
+      if (await confirmBox("Leave without saving?", "What you made here isn't saved and will be lost.", "Leave"))
+        return false;
+      // Files on their way to the other tool aren't kept for a later visit.
+      useHandoff.setState({ pending: null });
+      return true;
+    },
+  });
   const theme = useApp((s) => s.theme);
+  const ready = useApp((s) => s.ready);
   useEffect(() => {
     document.documentElement.classList.add("desktop");
+    if (inTauri() && zoomNow() !== 1) void invoke("zoom", { to: zoomNow() }).catch(() => {});
   }, []);
   useEffect(() => {
     // The title bar follows the app's theme; null follows Windows.
-    if (inTauri())
+    if (inTauri() && ready)
       getCurrentWindow()
         .setTheme(theme === "system" ? null : theme)
         .catch(() => {});
-  }, [theme]);
+  }, [theme, ready]);
   useEffect(() => {
     if (!inTauri()) return;
-    // Dropped on the window, or opened with Toolbench while it runs (src-tauri/src/shell.rs).
+    // Dropped on the window, or opened with Toolbench while it runs (src-tauri/src/shell.rs). Dropped folders come
+    // first, then the files, with those directly in the folders among them.
+    let folders: string[] = [];
     const off = [
-      listen<Omit<PickedFile, "mime">[]>("files", (e) => arrive(typed(e.payload))),
+      listen<string[]>("folders", (e) => void (folders = e.payload)),
+      listen<Omit<PickedFile, "mime">[]>("files", (e) => {
+        arrive(typed(e.payload), folders);
+        folders = [];
+      }),
       // From Explorer the file may have nothing to do with the tool that is open, so the list is always shown.
-      listen<Omit<PickedFile, "mime">[]>("opened", (e) => openWith(typed(e.payload))),
+      listen<Omit<PickedFile, "mime">[]>("opened", (e) => offer(typed(e.payload))),
       listen("palette", openPalette),
+      listen<boolean>("closing", (e) => void closing(e.payload)),
       listen("tool", () => void takeTool(open.current)),
     ];
     void takeTool(open.current);
     return () => off.forEach((p) => void p.then((f) => f()));
   }, []);
   useEffect(() => {
-    addEventListener("keydown", shortcuts);
-    return () => removeEventListener("keydown", shortcuts);
-  }, []);
+    const pasted = (e: ClipboardEvent) => void paste(e);
+    const keys = (e: KeyboardEvent) => shortcuts(e, () => void navigate({ to: "/settings" }));
+    addEventListener("keydown", keys);
+    if (inTauri()) addEventListener("paste", pasted);
+    return () => {
+      removeEventListener("keydown", keys);
+      removeEventListener("paste", pasted);
+    };
+  }, [navigate]);
   const narrow = useNarrow();
   const { rail, over } = useSide();
   const path = useLocation({ select: (l) => l.pathname });
@@ -152,18 +248,26 @@ export default function Desktop({ children }: { children: ReactNode }) {
         </div>
       </div>
       <Palette />
+      <OpenSheet />
+      <KeysSheet />
       <DropCover />
     </div>
   );
 }
 
-/** Files go to the open tool, or to the "Open with" list when no tool on screen takes them. */
-function arrive(files: PickedFile[]) {
-  if (!files.length || document.querySelector("dialog[open]")) return;
-  if (!(location.hash.startsWith("#/tool/") && openHere(files))) openWith(files);
+const offer = (files: PickedFile[], folders?: string[]) => useOpenWith.setState({ files, folders });
+
+/** Files and folders go to the open tool, or to the "Open with" list when no tool on screen takes them. */
+function arrive(files: PickedFile[], folders: string[] = []) {
+  if (!(files.length || folders.length) || document.querySelector("dialog[open]")) return;
+  const inTool = location.hash.startsWith("#/tool/");
+  if (inTool && folders.length && openFolderHere(folders)) return;
+  if (!(inTool && files.length && openHere(files))) offer(files, folders);
 }
 
-function shortcuts(e: KeyboardEvent) {
+function shortcuts(e: KeyboardEvent, settings: () => void) {
+  // The browser's reload would throw away the open file and its settings.
+  if (!import.meta.env.DEV && (e.key === "F5" || (e.ctrlKey && e.code === "KeyR"))) return e.preventDefault();
   // A tool that uses the keys itself (Ctrl K is "link" in the Markdown editor) comes first.
   if (e.defaultPrevented || document.querySelector("dialog[open]")) return;
   const typing = (e.target as HTMLElement).closest?.("input, textarea, [contenteditable]");
@@ -176,6 +280,17 @@ function shortcuts(e: KeyboardEvent) {
   else if (key === "escape" && useSide.getState().over) closeOver();
   else if (ctrl && key === "enter")
     document.querySelector<HTMLButtonElement>(".actbar .ink.primary:not(:disabled)")?.click();
+  else if (ctrl && key === "s")
+    [...document.querySelectorAll<HTMLButtonElement>(".dk-page .ink:not(:disabled)")]
+      .filter((b) => /^Save(?! as| in|d)/.test(b.textContent.trim()))
+      .at(-1)
+      ?.click();
+  else if (ctrl && key === ",") settings();
+  else if (key === "f1") showKeys();
+  else if (key === "f11") fullScreen();
+  else if (e.ctrlKey && !e.altKey && (key === "+" || key === "=")) zoomTo(zoomStep(zoomNow(), true));
+  else if (ctrl && key === "-") zoomTo(zoomStep(zoomNow(), false));
+  else if (ctrl && key === "0") zoomTo(1);
   else return;
   e.preventDefault();
 }
@@ -378,7 +493,7 @@ function TopBar({ open }: { open: boolean }) {
   const tool = path.startsWith("/tool/") ? byId.get(path.slice(6)) : undefined;
   const group = tool?.category ?? (path.startsWith("/group/") ? (decodeURIComponent(path.slice(7)) as Category) : null);
   const page = { "/library": "Library", "/settings": "Settings", "/browse": "Browse", "/search": "Search" }[path];
-  const night = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const night = isNight(theme);
   return (
     <header className="top">
       <button
@@ -454,28 +569,112 @@ function Palette() {
   );
 }
 
+interface Row {
+  key: string;
+  icon: IconName;
+  name: string;
+  tag: ReactNode;
+  run(): void;
+}
+
 function PaletteBody({ close }: { close(): void }) {
   const navigate = useNavigate();
-  const pins = useApp((s) => s.pins);
+  const goTo = useGoTo();
+  const { pins, recents, theme, setTheme } = useApp();
   const [q, setQ] = useState("");
   const [at, setAt] = useState(0);
   const [, setKw] = useState(false);
+  const [docs, setDocs] = useState<DocMeta[]>([]);
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
     void loadKeywords().then(() => setKw(true));
+    void db.docList(null).then(setDocs, () => {});
   }, []);
   const dq = useDeferredValue(q).trim();
-  const shown: CatalogTool[] = dq ? search(hereTools, dq, 40) : pins.flatMap((p) => byId.get(p) ?? []);
+
+  const tool = (t: CatalogTool): Row => ({
+    key: t.id,
+    icon: lookOf(t).icon,
+    name: t.name,
+    tag: t.category,
+    run: () => void navigate({ to: "/tool/$id", params: { id: t.id } }),
+  });
+  const known = (ids: string[]) => ids.flatMap((x) => byId.get(x) ?? []);
+  const night = isNight(theme);
+  const does = (icon: IconName, name: string, keys: string, run: () => void): Row => ({
+    key: "do:" + name,
+    icon,
+    name,
+    tag: keys && <Keys k={keys} />,
+    run,
+  });
+  const actions: Row[] = [
+    does("folder", "Open files", "Ctrl+O", () => void pickAndOpen()),
+    does("gear", "Settings", "Ctrl+,", () => void navigate({ to: "/settings" })),
+    does(
+      night ? "sun" : "moon",
+      night ? "Light theme" : "Dark theme",
+      "",
+      () => void setTheme(night ? "light" : "dark"),
+    ),
+    does("sidebar", "Sidebar names on or off", "Ctrl+B", toggleSide),
+    does("resize", "Full screen", "F11", fullScreen),
+    does("zoom", "Normal page size", "Ctrl+0", () => zoomTo(1)),
+    does("book", "Keyboard shortcuts", "F1", showKeys),
+    ...NAV.map(([label, icon, tab]) => does(icon, label, "", () => void navigate({ to: "/library", search: { tab } }))),
+    ...ORDER.map((g): Row => ({
+      key: "g:" + g,
+      icon: CAT_ICON[g] ?? "file",
+      name: g,
+      tag: `${inGroup(g).length} tools`,
+      run: () => goTo(sectionId(g)),
+    })),
+  ];
+  const words = dq.toLowerCase().split(/\s+/).filter(Boolean);
+  const has = (name: string) => words.every((w) => name.toLowerCase().includes(w));
+  const sections: [string, Row[]][] = dq
+    ? [
+        ["Tools", search(hereTools, dq, 40).map(tool)],
+        ["Pages and actions", actions.filter((r) => has(r.name))],
+        [
+          "Your files",
+          docs
+            .filter((d) => byId.has(d.tool) && has(d.title))
+            .slice(0, 8)
+            .map((d) => ({
+              ...tool(byId.get(d.tool)!),
+              key: "doc:" + d.id,
+              name: d.title,
+              tag: byId.get(d.tool)!.name,
+              run: () => void navigate({ to: "/tool/$id", params: { id: d.tool }, search: { doc: d.id } }),
+            })),
+        ],
+      ]
+    : [
+        [
+          "Recent",
+          known(recents.map((r) => r.id))
+            .slice(0, 6)
+            .map(tool),
+        ],
+        ["Pinned", known(pins.filter((p) => !recents.slice(0, 6).some((r) => r.id === p))).map(tool)],
+        ["Pages and actions", actions.slice(0, 7)],
+      ];
+  // What starts with the words typed comes before tools that only contain them ("set" is Settings).
+  if (dq && sections[1]![1].some((r) => r.name.toLowerCase().startsWith(dq.toLowerCase())) && dq.length > 2)
+    sections.unshift(...sections.splice(1, 1));
+  const shown = sections.flatMap(([, rows]) => rows);
   const i = Math.min(at, shown.length - 1);
   useEffect(() => {
-    list.current?.children[i]?.scrollIntoView({ block: "nearest" });
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [i]);
-  const go = (t: CatalogTool | undefined) => {
-    if (!t) return;
+  const go = (r: Row | undefined) => {
+    if (!r) return;
     close();
-    void navigate({ to: "/tool/$id", params: { id: t.id } });
+    r.run();
   };
+  let n = -1;
   return (
     <>
       <div className="pal-in">
@@ -487,8 +686,8 @@ function PaletteBody({ close }: { close(): void }) {
           aria-expanded="true"
           aria-controls={id}
           aria-activedescendant={shown[i] ? `${id}-${i}` : undefined}
-          aria-label="Search tools"
-          placeholder={`Search ${TOTAL} tools`}
+          aria-label="Search tools, pages and your files"
+          placeholder={`Search ${TOTAL} tools, pages and your files`}
           autoComplete="off"
           spellCheck={false}
           value={q}
@@ -507,27 +706,39 @@ function PaletteBody({ close }: { close(): void }) {
         />
         <kbd>Esc</kbd>
       </div>
-      {!dq && shown.length > 0 && <p className="pal-label">Pinned</p>}
-      <ul ref={list} className="pal-list" id={id} role="listbox" aria-label="Tools">
-        {shown.map((t, n) => (
-          <li
-            key={t.id}
-            id={`${id}-${n}`}
-            role="option"
-            aria-selected={n === i}
-            onMouseMove={() => setAt(n)}
-            onClick={() => go(t)}
-          >
-            <Icon name={lookOf(t).icon} />
-            {t.name}
-            <span className="g">{t.category}</span>
-          </li>
-        ))}
+      <ul ref={list} className="pal-list" id={id} role="listbox" aria-label="Results">
+        {sections.map(
+          ([title, rows]) =>
+            rows.length > 0 && (
+              <li key={title} role="presentation">
+                <p className="pal-label" id={`${id}-${title}`}>
+                  {title}
+                </p>
+                <ul role="group" aria-labelledby={`${id}-${title}`}>
+                  {rows.map((r) => {
+                    const k = ++n;
+                    return (
+                      <li
+                        key={r.key}
+                        id={`${id}-${k}`}
+                        role="option"
+                        aria-selected={k === i}
+                        onMouseMove={() => setAt(k)}
+                        onClick={() => go(r)}
+                      >
+                        <Icon name={r.icon} />
+                        <span className="pal-n">{r.name}</span>
+                        <span className="g">{r.tag}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            ),
+        )}
       </ul>
       {!shown.length && (
-        <p className="pal-empty">
-          {dq ? `No tool matches “${dq}”. Try a shorter word, like “pdf” or “resize”.` : "Type to find a tool."}
-        </p>
+        <p className="pal-empty">Nothing matches “{dq}”. Try a shorter word, like “pdf” or “resize”.</p>
       )}
       <div className="pal-foot" role="status">
         <span>
@@ -539,7 +750,7 @@ function PaletteBody({ close }: { close(): void }) {
         </span>
         {dq && (
           <span className="num">
-            {shown.length === 40 ? "Top 40" : shown.length} result{shown.length === 1 ? "" : "s"}
+            {shown.length} result{shown.length === 1 ? "" : "s"}
           </span>
         )}
       </div>
@@ -554,7 +765,10 @@ function DropCover() {
   useEffect(() => {
     if (!inTauri()) return;
     const off = [
-      listen<{ paths: string[] }>("tauri://drag-enter", (e) => setN(e.payload.paths.length)),
+      listen<{ paths: string[] }>("tauri://drag-enter", (e) => {
+        // A dialog takes no files, so nothing says it would.
+        if (!document.querySelector("dialog[open]")) setN(e.payload.paths.length);
+      }),
       listen("tauri://drag-leave", () => setN(0)),
       listen("tauri://drag-drop", () => setN(0)),
     ];
@@ -843,16 +1057,24 @@ export function ToolAside({ t }: { t: CatalogTool }) {
 interface Prefs {
   hotkey: string;
   close_to_tray: boolean;
+  save_to: string;
   updates: boolean;
 }
-const OFF: Prefs = { hotkey: "", close_to_tray: false, updates: false };
+const OFF: Prefs = { hotkey: "", close_to_tray: false, save_to: "", updates: false };
+type SaveTo = "" | "beside" | "pick";
+const SAVE_TO: [SaveTo, string][] = [
+  ["", "Downloads"],
+  ["beside", "Next to the original"],
+  ["pick", "A folder"],
+];
 
 /** The keys held down as Tauri names them ("Ctrl+Alt+T"); null until a letter, digit or F key joins a modifier. */
 export function hotkeyOf(e: Pick<KeyboardEvent, "ctrlKey" | "altKey" | "shiftKey" | "code">): string | null {
   const m = /^(?:Key([A-Z])|Digit(\d)|(F\d{1,2})|(Space))$/.exec(e.code);
   const key = m && (m[1] ?? m[2] ?? m[3] ?? m[4]);
-  // Shift alone would take a capital letter away from every other program.
+  // Shift alone would take a capital letter away from every other program, and Ctrl alone copy and paste.
   if (!key || !(e.ctrlKey || e.altKey)) return null;
+  if (+e.ctrlKey + +e.altKey + +e.shiftKey < 2 && !(m[3] && key !== "F4")) return null;
   return [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", key].filter(Boolean).join("+");
 }
 
@@ -873,6 +1095,12 @@ export function PcSettings() {
     await invoke("set_hotkey", { keys }).catch(say);
     load();
   };
+  const saveTo = async (to: SaveTo) => {
+    setMsg(null);
+    await invoke("save_place", { to }).catch(say);
+    load();
+  };
+  const place: SaveTo = p.save_to === "" || p.save_to === "beside" ? p.save_to : "pick";
   const check = async () => {
     setBusy(true);
     setMsg(null);
@@ -898,6 +1126,19 @@ export function PcSettings() {
         <h2>This PC</h2>
       </div>
       <div className="card">
+        <div className="setrow">
+          <span>
+            Save files in
+            <small>
+              {place === "pick"
+                ? `${p.save_to}. Downloads is used when that folder is gone`
+                : place === "beside"
+                  ? "Results go beside the file they came from; new ones go to Downloads"
+                  : "“Save as” and “Save in” still ask each time"}
+            </small>
+          </span>
+          <Segmented label="Save files in" value={place} choices={SAVE_TO} onChange={(v) => void saveTo(v)} />
+        </div>
         <div className="setrow">
           <span>
             Find a tool from anywhere
@@ -943,6 +1184,13 @@ export function PcSettings() {
             }}
           />
         </label>
+        <div className="setrow">
+          <span>
+            Keyboard shortcuts
+            <small>Everything that has a key</small>
+          </span>
+          <Button onClick={showKeys}>Show</Button>
+        </div>
         <div className="setrow">
           <span>
             Updates

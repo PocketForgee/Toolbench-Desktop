@@ -1071,3 +1071,20 @@ The user reported that PDF to Word was very inaccurate: tables, entries, semicol
 - **Lint:** `src/core/blurbs.json` is written by a test, so Prettier skips it like `keywords.json`.
 - **Checked:** lint, typecheck, unit tests, clippy and Rust tests. The menu was read through Windows' own interface in a test (a PDF gets it, an .exe doesn't).
 - **Not checked, for the user:** everything in Explorer, the installer page, and the small window on screen.
+
+## 2026-12-23: Windows app, second round
+
+- **Built:** "Open with" with every tool and a search, folder tools for dropped folders and in a folder's right-click menu, paste (files, pictures), a palette with actions, recents and saved documents, shortcuts (F1 lists them), page size, full screen, taskbar progress, a question before closing while working, the window's size and place remembered, a "Save files in" setting, "Save in…" for several results, more text and code tools in the right-click menu. Why: `DECISIONS.md`, "Windows app, second round".
+- **Faster:** video goes to the graphics card first, sound files run side by side, up to 16 files at once by memory, six thumbnails at a time.
+- **Measured (20 s, 1080p):** asked for 3.75 MB, Windows' own encoder made 10.2 to 11 MB in 4.2 to 4.6 s; the graphics card made 3.8 MB in 3.4 to 3.7 s. The rest of the speed changes weren't timed.
+- **Shared code touched:** `files.ts`, `FileTransform.tsx`, `common.tsx`, `_lib/media.ts` and the studios' "Saved to" messages, behind the platform check. The Windows shell is now left out of the phone's bundle altogether.
+- **New packages:** none. Two more `windows-sys` features.
+- **Checked:** 6,452 unit tests, Rust tests, clippy, rustfmt, eslint, prettier, both typechecks, the Android `cargo check` and a phone bundle searched for Windows code. No Android app was built.
+- **Not checked, for the user:** everything on screen, Explorer's menus and the installer.
+
+## 2026-12-23: Windows app, review by a fresh agent
+
+- **Fixed:** results and edits lost by Ctrl+O, a dropped file, a link or closing; closing and Quit during recordings and folder moves; FFmpeg running on after the app closed; files dropped on one window reaching the others; Cancel ignored while files are read, or stopping another window's job; a cut-off file left after a failed save; the size tool's bar standing still and its result called "skipped"; saving twice by a double click; Undo forgetting files it couldn't put back; hotkeys such as Ctrl+C.
+- **Changed without proof:** the window's place is set twice, for screens of different scaling. It needs two such screens to test.
+- **Left:** temporary results are removed only when the app starts next. The right-click menu can be turned off only by running the installer again. Saving several files again after a failure makes "(1)" copies of those already saved.
+- **New dependency use:** `windows-sys` 0.61 (MIT or Apache-2.0, already in the lock file) in the engine, Windows only.

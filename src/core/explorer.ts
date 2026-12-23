@@ -19,6 +19,8 @@ const table = (s: string) =>
 
 const PICTURE = "jpg jpeg png webp gif bmp ico tif tiff";
 const SCRIPT = "js mjs cjs";
+/** Programs and settings files, which no other tool opens. */
+const CODE = "py java c cpp h cs go rs rb php sh ps1 bat swift kt vue lua r toml ini";
 
 /** Studios that open a file, and the types they open. */
 const STUDIOS = table(`
@@ -47,6 +49,7 @@ const TEXTS = table(`
   json-to-go-struct: json > go; json-to-java-pojo: json > java; json-to-kotlin-data-class: json > kt;
   json-to-python-pydantic: json > py; json-to-rust-serde: json > rs; json-to-swift-codable: json > swift;
   json-to-zod-schema: json > ts; yaml-json: yaml yml json > json?yaml; toml-json: toml json > json?toml;
+  code-to-image: ${CODE} ${SCRIPT} ts tsx css scss less html htm json xml sql yaml yml; json-escape: json > txt;
   json-xml: json xml > json?xml; ndjson-json-lines-converter: ndjson jsonl json > json?ndjson;
   svg-inspector: svg; svg-optimizer: svg > svg; svg-viewer: svg; svg-to-jsx: svg > jsx;
   css-formatter: css scss less > same; css-minifier: css > same; html-formatter: html htm > same;
@@ -59,20 +62,22 @@ const TEXTS = table(`
   srt-vtt-converter: srt vtt > vtt; subtitle-time-shifter: srt vtt > same; gpx-kml-track-tools: gpx kml geojson > gpx;
   markdown-formatter: md markdown > same; markdown-preview: md markdown; markdown-to-html: md markdown > html;
   markdown-toc-generator: md markdown; markdown-link-extractor: md markdown;
-  word-counter: txt md; character-counter: txt md; line-counter: txt log; paragraph-counter: txt md;
+  word-counter: txt md; character-counter: txt md; line-counter: txt log ${CODE}; paragraph-counter: txt md;
   sentence-counter: txt md; word-frequency-counter: txt md; text-analyzer: txt md; reading-time: txt md;
   readability-score-flesch: txt md; keyword-density-checker: txt md; keyword-extractor: txt md;
   extractive-summarizer: txt md; passive-voice-and-adverb-finder: txt md; duplicate-word-finder: txt md;
   repeated-phrase-finder: txt md; invisible-character-detector: txt md; spell-checker-offline-dictionaries: txt md;
-  text-diff: txt md log; regex-tester: txt log; hash-generator: txt;
+  text-diff: txt md log ${CODE}; regex-tester: txt log ${CODE}; hash-generator: txt;
   extract-emails: txt md log; extract-numbers: txt md log; extract-phone-numbers: txt md log; extract-urls: txt md log;
-  extract-hashtags: txt md; extract-mentions: txt md; find-and-replace: txt md log > same; line-numbers: txt log > same;
+  extract-hashtags: txt md; extract-mentions: txt md; find-and-replace: txt md log ${CODE} > same; line-numbers: txt log > same;
   remove-duplicate-lines: txt log > same; remove-empty-lines: txt log > same; remove-extra-spaces: txt md > same;
-  trim-whitespace: txt md log > same; reverse-lines: txt log > same; shuffle-lines: txt > same;
+  trim-whitespace: txt md log ${CODE} > same; reverse-lines: txt log > same; shuffle-lines: txt > same;
   sort-lines: txt log > same; smart-quotes-to-straight: txt md > same; text-cleaner: txt md > same;
-  text-redactor: txt md log > same; line-endings-and-tabs-converter: txt md log > same; lowercase: txt > same;
+  text-redactor: txt md log > same; line-endings-and-tabs-converter: txt md log ${CODE} > same; lowercase: txt > same;
   uppercase: txt > same; title-case: txt > same; sentence-case: txt > same; encrypt-text: txt > txt;
-  decrypt-text: txt > txt`);
+  decrypt-text: txt > txt; case-converter: txt; base64-encoder: txt > txt; base64-decoder: txt > txt;
+  hex-encoder: txt > txt; hex-decoder: txt > txt; html-encoder: txt > txt; html-decoder: txt > txt;
+  url-encoder: txt > txt; url-decoder: txt > txt; caption-formatter: txt; whitespace-visualizer: txt ${CODE}`);
 
 /** Types a tool takes that its ToolDef leaves open. */
 const EXTS = table(`
@@ -136,7 +141,7 @@ const ASK = table(`
 const IN_APP = new Set(
   words(`csv-charts csv-join-vlookup json-diff json-schema-validator json-viewer svg-viewer sql-to-er-diagram
   markdown-preview text-diff regex-tester spell-checker-offline-dictionaries env-validator-and-diff
-  openapi-swagger-viewer`),
+  openapi-swagger-viewer code-to-image`),
 );
 
 export const extOf = (name: string) => /\.([^.\\/]+)$/.exec(name)?.[1]?.toLowerCase() ?? "";
@@ -367,4 +372,13 @@ export function toolsFor(file: string, exts: string[], count: number): [string, 
         out.set(group, [...(out.get(group) ?? []), { id, title: t.title }]);
       }
   return [...out];
+}
+
+/** The tools that take every file, for a type with none of its own. */
+export function anyFileTools(file: string, count: number): [string, { id: string; title: string }[]][] {
+  const rows = file.split(/\r?\n/).map((l) => l.split("\t"));
+  const any = rows.find((r) => r[0] === "e")?.find((g) => g.startsWith("Any file="));
+  const ids = new Set(any?.slice(9).split(" "));
+  const list = rows.filter((r) => r[0] === "t" && ids.has(r[1]!) && (count < 2 || r[4] === "many"));
+  return list.length ? [["Any file", list.map((r) => ({ id: r[1]!, title: r[2]! }))]] : [];
 }

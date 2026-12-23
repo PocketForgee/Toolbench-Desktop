@@ -2,11 +2,12 @@
 // token that the QR code and the address carry. Leaving this screen stops it; so do 30 idle minutes.
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
-import { pickFiles, saveFiles } from "../../core/files";
+import { pickFiles, saveFiles, savedIn } from "../../core/files";
 import { fmtBytes } from "../../core/format";
 import { needsApp, toSrc } from "../../core/jobs";
 import { ActionBar } from "../../shell/frame";
 import { useOpener } from "../../shell/opener";
+import { useHold } from "../../shell/unsaved";
 import { matrixSvg, qrMatrix } from "../../tools/_lib/qr";
 import { svgSrc } from "../../tools/_lib/svg";
 import { toast } from "../../ui/feedback";
@@ -26,6 +27,7 @@ export default function WifiTransfer({ def }: { def: AnyDef }) {
   const [err, setErr] = useState<string | null>(null);
   const running = !!status?.running;
   const got = status?.received ?? [];
+  useHold(got.length > saved);
 
   useEffect(() => () => void invoke("wifi_stop").catch(() => undefined), []);
   useEffect(() => {
@@ -73,7 +75,7 @@ export default function WifiTransfer({ def }: { def: AnyDef }) {
     const n = await saveFiles(got.slice(saved));
     if (n) {
       setSaved(got.length);
-      toast(`Saved ${n} file${n === 1 ? "" : "s"} to Downloads`);
+      toast(`Saved ${n} file${n === 1 ? "" : "s"} to ${savedIn()}`);
     }
   };
 

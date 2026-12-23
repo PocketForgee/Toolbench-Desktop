@@ -12,6 +12,8 @@ mod store;
 mod titlebar;
 mod vault;
 mod wifi;
+#[cfg(desktop)]
+mod window;
 
 use tauri::Manager;
 
@@ -134,10 +136,17 @@ pub fn run() {
         quick::pick_save_folder,
         quick::save_beside,
         shell::pc_prefs,
+        shell::save_place,
         shell::set_hotkey,
         shell::update_check,
         shell::update_install,
         shell::caption_buttons,
+        shell::quit_app,
+        window::hold,
+        window::taskbar,
+        window::zoom,
+        window::paste_files,
+        window::paste_picture,
     ]);
     #[cfg(mobile)]
     let b = b.invoke_handler(handler![]);

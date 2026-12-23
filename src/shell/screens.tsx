@@ -17,7 +17,8 @@ import { Icon } from "../design/Icon";
 import { AppBar, Brand, IconButton, SubBar } from "./frame";
 import { pickAndOpen } from "./openWith";
 
-const PcSettings = lazy(() => import("./desktop").then((m) => ({ default: m.PcSettings })));
+const PcSettings =
+  __PC__ || import.meta.env.DEV ? lazy(() => import("./desktop").then((m) => ({ default: m.PcSettings }))) : null;
 
 const TOTAL = fmtInt(hereTools.length);
 const OFFLINE = hereTools.filter((t) => !t.online).length;
@@ -670,7 +671,7 @@ export function Settings() {
             </List>
           </Card>
         </Section>
-        {PLATFORM === "windows" && (
+        {PLATFORM === "windows" && PcSettings && (
           <Suspense>
             <PcSettings />
           </Suspense>

@@ -27,6 +27,10 @@ const WORDS: [RegExp, string][] = [
   [/come back here, or tap Stop in the notification, to finish/g, "come back here to finish"],
   [/On Android you can also save it as a WAV file/g, "You can also save it as a WAV file"],
   [/, and HEIC on Android\)/g, ", and HEIC with Windows' HEIF extension)"],
+  // Settings say where files are saved.
+  [/Save puts them in Downloads\//g, "Save keeps them in "],
+  [/", Downloads\/"/g, '", "'],
+  [/"Saved" : "Save to Downloads"/g, '"Saved" : "Save"'],
   // The rest.
   [/\b([Tt])his phone\b/g, "$1his PC"],
   [/\b(read on|leaves|leave|to fill) the phone\b/g, "$1 the PC"],

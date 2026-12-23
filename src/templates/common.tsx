@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import { byId, PLATFORM } from "../core/catalog";
-import { createDocument, downloadsUri, openFd, showSaved } from "../core/files";
+import { createDocument, downloadsUri, openFd, showSaved, savedIn } from "../core/files";
 import { bytesBody, inTauri, toBytes } from "../core/ipc";
 import { consumersOf, savePipeline, sendTo } from "../core/pipeline";
 import type { IO, OptionField, PreviewBox, RunContext, ToolDef } from "../core/types";
@@ -327,7 +327,7 @@ export async function saveBytes(name: string, data: Uint8Array | ArrayBuffer | B
   }
   if (!uri) return false;
   await invoke("write_bytes_fd", bytesBody(bytes), { headers: { fd: String(await openFd(uri, "w")) } });
-  toast("Saved", `${name} in Downloads`, showSaved(uri));
+  toast("Saved", `${name} in ${savedIn()}`, showSaved(uri));
   return true;
 }
 

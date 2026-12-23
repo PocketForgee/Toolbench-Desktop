@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  anyFileTools,
   asked,
   besideName,
   buildMenu,
@@ -17,6 +18,7 @@ import {
   wantsFolder,
 } from "../src/core/explorer";
 import type { ToolDef } from "../src/core/types";
+import { FOLDER_TOOLS } from "../src/shell/desktopSheets";
 
 const mods = import.meta.glob<{ default: ToolDef<never, never, never> }>(
   ["../src/tools/*/*.ts", "!../src/tools/_lib/**"],
@@ -115,6 +117,25 @@ describe("explorer menu", () => {
     expect(find(["jpg", "mp3"], 2)).toContain("id3-tag-and-album-art-editor");
     expect(find(["jpg"], 1)).not.toContain("id3-tag-and-album-art-editor");
     expect(find(["exe"], 1)).toEqual([]);
+  });
+
+  it("offers the tools that take any file for a type with none of its own", () => {
+    const any = anyFileTools(menuFile(menu), 1).flatMap(([, t]) => t.map((x) => x.id));
+    expect(any).toEqual(expect.arrayContaining(["zip-creator", "encrypt-file", "file-hash-checksum"]));
+    for (const id of any) expect(extsFor(byId.get(id)!), id).toBe("any");
+  });
+
+  it("gives a folder the same tools in Explorer as in the app", () => {
+    const hooks = readFileSync(new URL("../src-tauri/windows/hooks.nsh", import.meta.url), "utf8");
+    const there = [...hooks.matchAll(/TB_FOLDER_TOOL "\d" "([a-z0-9-]+)"/g)].map((m) => m[1]);
+    expect(there).toEqual(FOLDER_TOOLS);
+    for (const id of FOLDER_TOOLS) expect(byId.has(id), id).toBe(true);
+  });
+
+  it("offers a program's source the text tools, and a picture of it", () => {
+    expect(ids("py")).toEqual(expect.arrayContaining(["code-to-image", "line-counter", "find-and-replace"]));
+    expect(ids("txt")).toEqual(expect.arrayContaining(["case-converter", "base64-encoder", "url-decoder"]));
+    expect(textName("base64-encoder", "a.txt", "x")).toBe("a-edited.txt");
   });
 
   it("knows which tools need a second file", () => {

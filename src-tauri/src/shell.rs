@@ -14,22 +14,32 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use tauri_plugin_toolkit::desktop::{self as files, Picked};
 use tauri_plugin_updater::UpdaterExt;
 
-use crate::quick;
 use crate::store::Store;
+use crate::{quick, window};
 
 const DEFAULT_HOTKEY: &str = "Ctrl+Alt+T";
 
-fn setting(app: &AppHandle, key: &str) -> Option<String> {
+pub fn setting(app: &AppHandle, key: &str) -> Option<String> {
     app.state::<Store>().0.lock().ok()?.setting(key).ok()?
+}
+
+pub fn set_setting(app: &AppHandle, key: &str, value: &str) -> Result<(), String> {
+    let store = app.state::<Store>();
+    let db = store.0.lock().map_err(|_| "The data store is busy.")?;
+    db.set_setting(key, value).map_err(|e| e.to_string())
 }
 
 /// The main window, in front. It is made again when it was closed while a sticky note kept the app running.
 pub fn show(app: &AppHandle) -> Option<WebviewWindow> {
     let w = match app.get_webview_window("main") {
         Some(w) => w,
-        None => WebviewWindowBuilder::from_config(app, app.config().app.windows.first()?)
-            .and_then(|b| b.build())
-            .ok()?,
+        None => {
+            let w = WebviewWindowBuilder::from_config(app, app.config().app.windows.first()?)
+                .and_then(|b| window::build(setting(app, "theme"), b))
+                .ok()?;
+            window::restore(app, &w);
+            w
+        }
     };
     let _ = w.show();
     let _ = w.unminimize();
@@ -70,6 +80,7 @@ pub fn second(app: &AppHandle, args: Vec<String>, cwd: String) {
 }
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
+    files::set_place(place_of(setting(app, "saveTo").as_deref().unwrap_or("")));
     let args: Vec<String> = std::env::args_os()
         .map(|a| a.to_string_lossy().into_owned())
         .collect();
@@ -94,7 +105,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
                 show(app);
             }
             "find" => palette(app),
-            "quit" => app.exit(0),
+            "quit" => ask_quit(app),
             _ => {}
         })
         .on_tray_icon_event(|tray, e| {
@@ -118,19 +129,53 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Quit in the tray. A window that would lose work comes forward instead, and the main one asks; a second Quit quits.
+fn ask_quit(app: &AppHandle) {
+    let Some(label) = window::held() else {
+        return quit_app(app.clone());
+    };
+    window::release(&label);
+    if label == "main" {
+        show(app);
+        let _ = app.emit_to("main", "closing", true);
+    } else if let Some(w) = app.get_webview_window(&label) {
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+
+#[tauri::command]
+pub fn quit_app(app: AppHandle) {
+    window::remember(&app);
+    app.exit(0);
+}
+
 pub fn window_event(w: &Window, e: &WindowEvent) {
     let main = w.label() == "main";
     if !main && !w.label().starts_with("quick-") {
         return;
     }
     match e {
-        WindowEvent::CloseRequested { api, .. }
-            if main && setting(w.app_handle(), "closeToTray").as_deref() == Some("1") =>
-        {
-            api.prevent_close();
-            let _ = w.hide();
+        WindowEvent::CloseRequested { api, .. } if main => {
+            window::remember(w.app_handle());
+            if setting(w.app_handle(), "closeToTray").as_deref() == Some("1") {
+                api.prevent_close();
+                let _ = w.hide();
+            } else if window::release("main") {
+                // The page asks whether to stop the work or lose what isn't saved.
+                api.prevent_close();
+                let _ = w.emit_to("main", "closing", false);
+            }
+        }
+        WindowEvent::Destroyed => {
+            window::release(w.label());
+            w.state::<crate::jobs::Jobs>().stop(w.label());
         }
         WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }) => {
+            let folders = window::folders(paths);
+            if main && !folders.is_empty() {
+                let _ = w.emit_to("main", "folders", folders);
+            }
             let _ = w.emit_to(w.label(), "files", files::grant(paths));
         }
         _ => {}
@@ -171,6 +216,8 @@ pub struct Prefs {
     /// The keys in use now; empty when off or taken by another program.
     hotkey: String,
     close_to_tray: bool,
+    /// Empty for Downloads, "beside" for next to the original, or a folder.
+    save_to: String,
     /// Whether this build knows where to look for updates.
     updates: bool,
 }
@@ -182,6 +229,7 @@ pub fn pc_prefs(app: AppHandle) -> Prefs {
     Prefs {
         hotkey: if on { keys } else { String::new() },
         close_to_tray: setting(&app, "closeToTray").as_deref() == Some("1"),
+        save_to: setting(&app, "saveTo").unwrap_or_default(),
         updates: app
             .config()
             .plugins
@@ -200,9 +248,36 @@ pub fn set_hotkey(app: AppHandle, keys: String) -> Result<(), String> {
         let _ = register(&app, &old);
         return Err(e);
     }
-    let store = app.state::<Store>();
-    let db = store.0.lock().map_err(|_| "The data store is busy.")?;
-    db.set_setting("hotkey", &keys).map_err(|e| e.to_string())
+    set_setting(&app, "hotkey", &keys)
+}
+
+fn place_of(s: &str) -> files::Place {
+    match s {
+        "" => files::Place::Downloads,
+        "beside" => files::Place::Beside,
+        dir => files::Place::Folder(dir.into()),
+    }
+}
+
+/// Where Save puts files: "" for Downloads, "beside" for next to the original, "pick" to choose a folder. Returns what
+/// is set now, or nothing when the user backs out.
+#[tauri::command]
+pub async fn save_place(
+    app: AppHandle,
+    window: WebviewWindow,
+    to: String,
+) -> Result<Option<String>, String> {
+    let to = match to.as_str() {
+        "" | "beside" => to,
+        "pick" => match crate::desktop::pick_folder(window).await {
+            Some(d) => d,
+            None => return Ok(None),
+        },
+        _ => return Err("Choose the folder again.".into()),
+    };
+    set_setting(&app, "saveTo", &to)?;
+    files::set_place(place_of(&to));
+    Ok(Some(to))
 }
 
 #[derive(Serialize)]

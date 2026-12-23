@@ -2,6 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import { fmtBytes, fmtInt } from "../../core/format";
+import { useFolderOpener } from "../../shell/opener";
 import { About, copyText, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card, Empty, Section } from "../../ui/kit";
 import { baseName, cancelWalk, pickFolder, useWalkCount } from "./desk";
@@ -32,6 +33,15 @@ export default function FolderCompare({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     }
   };
+  // Two folders fill both sides; one fills the side that is still empty, or starts over.
+  useFolderOpener(([one, two]) => {
+    if (busy || !one) return;
+    setDiff(null);
+    if (two || !a || b) {
+      setA(one);
+      setB(two ?? null);
+    } else setB(one);
+  });
   const run = async () => {
     if (!a || !b) return;
     setErr(null);

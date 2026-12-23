@@ -1,6 +1,6 @@
 // Webcam Photo: the device camera, a self-timer, and Save. The photo never leaves the device.
 import { useEffect, useRef, useState } from "react";
-import { saveFiles } from "../core/files";
+import { saveFiles, savedIn } from "../core/files";
 import { ActionBar } from "../shell/frame";
 import { About, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Segmented } from "../ui/kit";
@@ -61,7 +61,7 @@ export default function WebcamPhoto({ def }: { def: AnyDef }) {
     try {
       const [out] = await writeOut([{ name: `photo-${stamp()}.jpg`, url: shot }]);
       const n = out ? await saveFiles([out]) : 0;
-      setMsg(n ? "Saved to Downloads." : null);
+      setMsg(n ? `Saved to ${savedIn()}.` : null);
     } catch (e) {
       setErr(errorText(e));
     } finally {

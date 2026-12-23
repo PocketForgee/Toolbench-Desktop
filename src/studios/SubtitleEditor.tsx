@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { pickFiles, readTextFile, type PickedFile } from "../core/files";
 import { ActionBar } from "../shell/frame";
 import { useOpener } from "../shell/opener";
+import { useUnsaved } from "../shell/unsaved";
 import { About, errorText, saveText, type AnyDef } from "../templates/common";
 import { h264, media } from "../tools/_lib/media";
 import { readCues, stamp as ts, toMs, writeSrt, writeVtt, type Cue } from "../tools/_lib/subtitles";
@@ -71,14 +72,19 @@ export default function SubtitleEditor({ def }: { def: AnyDef }) {
   const sorted = useMemo(() => [...cues].sort((a, b) => a.start - b.start), [cues]);
   const live = sorted.find((c) => t * 1000 >= c.start && t * 1000 < c.end);
 
+  const { kept, free } = useUnsaved(cues, cues.length > 0);
+  const saveAs = async (ext: string, text: string, mime: string) => {
+    if (await saveText(`${name}.${ext}`, text, mime)) kept();
+  };
   const openSubs = async () => {
     setErr(null);
     const [f] = await pickFiles([], false);
-    if (!f) return;
+    if (!f || !(await free())) return;
     try {
       const list = readCues(await readTextFile(f));
       if (!list.length) throw new Error("No subtitles found in that file.");
       setCues(list);
+      kept(list);
       setName(f.name.replace(/\.(srt|vtt)$/i, ""));
       setSel(0);
     } catch (e) {
@@ -349,17 +355,14 @@ export default function SubtitleEditor({ def }: { def: AnyDef }) {
       </main>
       <ActionBar>
         <Button onClick={add}>Add cue{video ? " here" : ""}</Button>
-        <Button
-          disabled={!cues.length || bad >= 0}
-          onClick={() => void saveText(`${name}.vtt`, writeVtt(sorted), "text/vtt")}
-        >
+        <Button disabled={!cues.length || bad >= 0} onClick={() => void saveAs("vtt", writeVtt(sorted), "text/vtt")}>
           Save VTT
         </Button>
         <Button
           variant="primary"
           grow
           disabled={!cues.length || bad >= 0}
-          onClick={() => void saveText(`${name}.srt`, writeSrt(sorted), "application/x-subrip")}
+          onClick={() => void saveAs("srt", writeSrt(sorted), "application/x-subrip")}
         >
           Save SRT
         </Button>

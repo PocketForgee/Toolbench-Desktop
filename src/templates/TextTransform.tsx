@@ -8,6 +8,7 @@ import { takeHandoff, useHandoff } from "../core/pipeline";
 import type { Stat } from "../core/types";
 import { ActionBar } from "../shell/frame";
 import { useOpener } from "../shell/opener";
+import { useUnsaved } from "../shell/unsaved";
 import { toast } from "../ui/feedback";
 import { Button, Card, ChainLine, Section } from "../ui/kit";
 import { byId, PLATFORM } from "../core/catalog";
@@ -52,14 +53,18 @@ export function TextTransform({ def }: { def: AnyDef }) {
   const isText = typeof out === "string";
   const hasText = isText && out !== "";
 
+  // Typed text asks only before a file replaces it.
+  const { kept, free } = useUnsaved(text, !!text.trim(), false);
   const open = async () => {
     const [f] = await pickFiles(
       ["text/*", "application/json", "application/xml", "application/javascript", ...(def.opens ?? [])],
       false,
     );
-    if (!f) return;
+    if (!f || !(await free())) return;
     try {
-      setText(await readTextFile(f));
+      const t = await readTextFile(f);
+      setText(t);
+      kept(t);
       setFrom(f.name);
     } catch (e) {
       toast("Couldn't open the file", errorText(e));

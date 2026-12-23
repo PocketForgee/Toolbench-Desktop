@@ -3,10 +3,11 @@
 // Save runs the same steps on the full-size photo in Rust.
 import { useEffect, useRef, useState } from "react";
 import { readAll } from "../core/bytes";
-import { byteFile, pickFiles, saveFiles, type PickedFile } from "../core/files";
+import { byteFile, pickFiles, saveFiles, type PickedFile, savedIn } from "../core/files";
 import { runJob } from "../core/jobs";
 import { ActionBar } from "../shell/frame";
 import { useOpener } from "../shell/opener";
+import { useUnsaved } from "../shell/unsaved";
 import { About, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Chips, Section, Segmented, Slider } from "../ui/kit";
 import { colour, editOps, START, type Edit } from "../tools/_lib/photoedit";
@@ -67,10 +68,11 @@ export default function PhotoEditor({ def }: { def: AnyDef }) {
     }
     lastSlider.current = slider ?? null;
   };
+  const { kept, free } = useUnsaved(e, at > 0);
   const open = async () => {
     setErr(null);
     const [f] = await pickFiles(["image/*"], false);
-    if (!f) return;
+    if (!f || !(await free())) return;
     try {
       const bytes = await readAll(byteFile(f), 80 << 20, "photo");
       const bmp = await createImageBitmap(new Blob([bytes as BlobPart]), { imageOrientation: "from-image" }).catch(
@@ -101,7 +103,8 @@ export default function PhotoEditor({ def }: { def: AnyDef }) {
       );
       if (r.errors.length) throw new Error(r.errors[0]![1]);
       const n = await saveFiles(r.outputs);
-      setMsg(n ? "Saved to Downloads. The original is unchanged." : null);
+      if (n) kept();
+      setMsg(n ? `Saved to ${savedIn()}. The original is unchanged.` : null);
     } catch (x) {
       setErr(errorText(x));
     } finally {

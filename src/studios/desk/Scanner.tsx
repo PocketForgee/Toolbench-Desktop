@@ -3,6 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import { fmtBytes, fmtInt } from "../../core/format";
+import { useFolderOpener } from "../../shell/opener";
 import { About, copyText, errorText, type AnyDef } from "../../templates/common";
 import { confirmBox, toast } from "../../ui/feedback";
 import { Button, Card, Empty, Section, Segmented } from "../../ui/kit";
@@ -43,17 +44,20 @@ export default function Scanner({ def }: { def: AnyDef }) {
       setBusy(false);
     }
   };
+  const open = async (d: string) => {
+    setRoot(d);
+    setScan(null);
+    await run(d);
+  };
   const choose = async () => {
     try {
       const d = await pickFolder();
-      if (!d) return;
-      setRoot(d);
-      setScan(null);
-      await run(d);
+      if (d) await open(d);
     } catch (e) {
       setErr(errorText(e));
     }
   };
+  useFolderOpener(([d]) => !busy && d && void open(d));
 
   const here = trail[trail.length - 1];
   const big = scan?.largest.filter((h) => h.size >= min * 1024 * 1024) ?? [];

@@ -62,7 +62,8 @@ Android: 991 of 991 built. All: 1000 of 1000.
 | `docs/TOOLS-new.md` | The 449 tools beyond jellykit parity |
 | `graphify-out/` | Knowledge graph of the project |
 | `src/` | The app's screens, templates, studios and tools, shared by Android and Windows |
-| `src/shell/desktop.tsx`, `src/ui/desktop.css` | The Windows shell: title bar, sidebar (names or icons), top bar, Ctrl K, drop anywhere, the tools beside a tool |
+| `src/shell/desktop.tsx`, `src/ui/desktop.css` | The Windows shell: title bar, sidebar (names or icons), top bar, Ctrl K, drop and paste anywhere, shortcuts, the tools beside a tool |
+| `src/shell/desktopSheets.tsx`, `src/shell/FindTool.tsx`, `src-tauri/src/window.rs` | Windows: "Open with", the shortcuts list, the folder tools; window place, taskbar progress, page size, paste |
 | `crates/engine/` | The Rust engine, shared |
 | `src/shell/Quick.tsx`, `src/core/explorer.ts`, `src-tauri/src/quick.rs`, `crates/explorer-menu/` | Toolbench in Explorer's right-click menu: the small window, the rules for each tool, saving beside the original, the DLL Explorer loads |
 | `tools/build-windows.mjs` | The Windows installer: `pnpm build:windows` |

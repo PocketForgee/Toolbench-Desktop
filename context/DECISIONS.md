@@ -121,3 +121,16 @@ The user asked for every tool that suits a file in Explorer's right-click menu, 
 - **No gzip sizes** in the Windows page build.
 - **Jobs follow free memory**, about 0.8 GB each, because a build was once stopped by low memory.
 - **No GPU.** Rust, Vite and NSIS have no step that can run on one.
+
+## 2026-12-23: Windows app, second round
+
+The user asked to take the whole desktop app as far as it can go. Nothing in the stack, the design tokens or the tool list changed.
+- **Video encoding.** The graphics card's H.264 encoder is tried first, then Windows' own, then MPEG-4. Windows' own ignores the requested size (asked for 3.75 MB, it made 10 to 11 MB), so Compress Video to Target Size encodes again, smaller, up to three tries, and says so if the file is still too big.
+- **Files side by side.** Up to 2 to 16 files at once, by the PC's memory (one per 2 GB). The phone keeps 4. Sound-only jobs run up to 6 at once; video runs one at a time, because one encode already fills the graphics card.
+- **Where Save puts files.** A setting: Downloads (as before), next to the original, or a folder. If the chosen place refuses the file, Downloads is used. The message names the real folder.
+- **Folder menu.** Plain registry verbs, not the DLL: six fixed entries need no code inside Explorer. The installer's existing checkbox covers both.
+- **"Open with"** uses the same list as Explorer's menu (`menu.tsv`), so it knows every tool, not only the ones picked by hand. The phone keeps its own sheet.
+- **Taskbar.** The button shows the progress of the work.
+- **Page size** is the web view's own zoom, kept in local storage. F5 and Ctrl R do nothing, because a reload would lose the open file.
+- **Nothing made is lost silently.** `src/core/unsaved.ts` knows what is running, waiting to be saved or edited. Leaving a screen asks only for edits, because a finished file result stays on its tool until it is saved. Closing the window and Quit in the tray ask for all three. Text tools ask only before a file replaces typed text. Windows only.
+- **FFmpeg ends with the app**, through a Windows job object that holds FFmpeg alone, so an update's installer isn't ended with it.

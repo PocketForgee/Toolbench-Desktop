@@ -2,9 +2,10 @@
 // is drawn on a canvas at the picture's full size, so the saved PNG is exactly what is on screen.
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { readAll } from "../core/bytes";
-import { byteFile, pickFiles, saveFiles } from "../core/files";
+import { byteFile, pickFiles, saveFiles, savedIn } from "../core/files";
 import { ActionBar } from "../shell/frame";
 import { useOpener } from "../shell/opener";
+import { useUnsaved } from "../shell/unsaved";
 import { About, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Chips, Segmented } from "../ui/kit";
 import { stamp, writeOut } from "./camera";
@@ -102,10 +103,11 @@ export default function Annotator({ def }: { def: AnyDef }) {
     drawMarks(c.getContext("2d")!, img.bmp, c.width, c.height, draft ? [...marks, draft] : marks);
   }, [img, marks, draft]);
 
+  const { kept, free } = useUnsaved(marks, marks.length > 0);
   const open = async () => {
     setErr(null);
     const [f] = await pickFiles(["image/*"], false);
-    if (!f) return;
+    if (!f || !(await free())) return;
     try {
       const bytes = await readAll(byteFile(f), 60 << 20, "picture");
       const bmp = await createImageBitmap(new Blob([bytes as BlobPart])).catch(() => {
@@ -162,7 +164,8 @@ export default function Annotator({ def }: { def: AnyDef }) {
         { name: `${img.name}-annotated-${stamp()}.png`, url: canvas.current.toDataURL("image/png") },
       ]);
       const n = out ? await saveFiles([out]) : 0;
-      setMsg(n ? "Saved to Downloads." : null);
+      if (n) kept();
+      setMsg(n ? `Saved to ${savedIn()}.` : null);
     } catch (e) {
       setErr(errorText(e));
     } finally {

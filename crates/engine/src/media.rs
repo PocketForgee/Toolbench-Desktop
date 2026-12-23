@@ -65,6 +65,33 @@ pub fn locate() -> Result<Ff, Error> {
     }
 }
 
+/// Ends FFmpeg when this process ends, however it ends: Windows closes the job's only handle then. Only FFmpeg is in
+/// it, so the updater's installer and Explorer windows the app opens stay.
+#[cfg(windows)]
+fn end_with_us(child: &std::process::Child) {
+    use std::os::windows::io::AsRawHandle;
+    use std::sync::OnceLock;
+    use windows_sys::Win32::System::JobObjects::*;
+    static JOB: OnceLock<usize> = OnceLock::new();
+    // SAFETY: the job's handle stays open for the life of the process, the struct says its own size, and the child's
+    // handle is owned by `child`. When a call fails, FFmpeg runs on as it would without the job.
+    unsafe {
+        let job = *JOB.get_or_init(|| {
+            let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+            let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+            info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            SetInformationJobObject(
+                job,
+                JobObjectExtendedLimitInformation,
+                std::ptr::from_ref(&info).cast(),
+                size_of_val(&info) as u32,
+            );
+            job as usize
+        });
+        AssignProcessToJobObject(job as _, child.as_raw_handle());
+    }
+}
+
 fn command(ff: &Ff, prog: &Path, keep_fds: &[i32]) -> Command {
     let mut c = Command::new(prog);
     c.stdin(Stdio::null())
@@ -197,6 +224,8 @@ pub fn run(
         .args(fd_args(args))
         .spawn()
         .map_err(|e| Error::Engine(format!("ffmpeg didn't start: {e}")))?;
+    #[cfg(windows)]
+    end_with_us(&child);
     let out_us = Arc::new(AtomicU64::new(0));
     let stdout = child.stdout.take().unwrap();
     let seen = out_us.clone();
@@ -369,5 +398,48 @@ mod tests {
             Err(Error::Cancelled)
         ));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(all(test, windows))]
+mod job_tests {
+    use std::process::{Command, Stdio};
+
+    const HELPER: &str = "TOOLBENCH_JOB_HELPER";
+
+    /// This test starts itself again as the app; that copy starts a slow program, names it and ends.
+    #[test]
+    fn a_running_encode_ends_with_the_app() {
+        if std::env::var_os(HELPER).is_some() {
+            let slow = Command::new("ping")
+                .args(["-n", "40", "127.0.0.1"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .unwrap();
+            super::end_with_us(&slow);
+            println!("pid={}", slow.id());
+            std::process::exit(0);
+        }
+        let out = Command::new(std::env::current_exe().unwrap())
+            .args(["a_running_encode_ends_with_the_app", "--nocapture"])
+            .env(HELPER, "1")
+            .output()
+            .unwrap();
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        let pid: u32 = text
+            .split("pid=")
+            .nth(1)
+            .and_then(|t| t.split_whitespace().next())
+            .and_then(|t| t.parse().ok())
+            .unwrap_or_else(|| panic!("no pid in {text}"));
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        let list = Command::new("tasklist")
+            .args(["/FI", &format!("PID eq {pid}"), "/NH"])
+            .output()
+            .unwrap();
+        let list = String::from_utf8_lossy(&list.stdout).to_uppercase();
+        assert!(!list.contains("PING"), "still running: {list}");
     }
 }

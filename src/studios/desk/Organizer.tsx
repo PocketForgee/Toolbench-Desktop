@@ -4,6 +4,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { db } from "../../core/db";
 import { fmtInt } from "../../core/format";
+import { useFolderOpener } from "../../shell/opener";
+import { useHold } from "../../shell/unsaved";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { toast } from "../../ui/feedback";
 import { Button, Card, Empty, Section, Segmented } from "../../ui/kit";
@@ -52,16 +54,19 @@ export default function Organizer({ def }: { def: AnyDef }) {
       setBusy(false);
     }
   };
+  const open = async (d: string) => {
+    setRoot(d);
+    await preview(d);
+  };
   const choose = async () => {
     try {
       const d = await pickFolder();
-      if (!d) return;
-      setRoot(d);
-      await preview(d);
+      if (d) await open(d);
     } catch (e) {
       setErr(errorText(e));
     }
   };
+  useFolderOpener(([d]) => !busy && d && void open(d));
   const remember = async (l: Last | null) => {
     setLast(l);
     await db.setSetting(key, l ? JSON.stringify(l) : "");
@@ -72,9 +77,13 @@ export default function Organizer({ def }: { def: AnyDef }) {
       r.failed.length ? `${r.failed.length} couldn't move: ${r.failed[0]?.[1]}` : undefined,
     );
 
+  // Files on their way can't be stopped halfway, and closing then would lose the way back.
+  const [moving, setMoving] = useState(false);
+  useHold(moving);
   const apply = async () => {
     if (!root || !plan?.moves.length) return;
     setBusy(true);
+    setMoving(true);
     try {
       const r = await invoke<Moved>("fs_apply", { root, moves: plan.moves });
       report(r, "Moved");
@@ -84,20 +93,25 @@ export default function Organizer({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     } finally {
       setBusy(false);
+      setMoving(false);
     }
   };
   const undo = async () => {
     if (!last) return;
     setBusy(true);
+    setMoving(true);
     try {
       const r = await invoke<Moved>("fs_undo", last);
       report(r, "Put back");
-      await remember(null);
+      // What couldn't go back can be tried again.
+      const left = r.failed.map(([m]) => ({ from: m.to, to: m.from }));
+      await remember(left.length ? { ...last, done: left } : null);
       if (root) await preview();
     } catch (e) {
       setErr(errorText(e));
     } finally {
       setBusy(false);
+      setMoving(false);
     }
   };
 
@@ -111,7 +125,7 @@ export default function Organizer({ def }: { def: AnyDef }) {
           <Button variant="primary" disabled={busy} onClick={() => void choose()}>
             {root ? "Choose another folder" : "Choose a folder"}
           </Button>
-          {busy && <Button onClick={() => void cancelWalk()}>Cancel</Button>}
+          {busy && !moving && <Button onClick={() => void cancelWalk()}>Cancel</Button>}
         </div>
         {root && <p style={{ margin: "8px 0 0", overflowWrap: "anywhere" }}>{root}</p>}
         <div style={{ marginTop: 12 }}>

@@ -1,5 +1,5 @@
 // Router (hash history, so Android back walks the history) and the app frame.
-import { lazy, Suspense, useEffect } from "react";
+import { Fragment, lazy, Suspense, useEffect } from "react";
 import {
   createHashHistory,
   createRootRoute,
@@ -23,10 +23,11 @@ import { OpenWithSheet, openWith } from "./openWith";
 import { Browse, Group, Home, Library, Search, Settings } from "./screens";
 import { ToolScreen } from "./ToolScreen";
 
-// The Windows shell and its Home load only there.
-const windows = PLATFORM === "windows";
-const Desktop = lazy(() => import("./desktop"));
-const DesktopHome = lazy(() => import("./desktop").then((m) => ({ default: m.DesktopHome })));
+// The Windows shell and its Home load only there, and the phone's bundle leaves them out.
+const pc = __PC__ || import.meta.env.DEV;
+const windows = pc && PLATFORM === "windows";
+const Desktop = pc ? lazy(() => import("./desktop")) : Fragment;
+const DesktopHome = pc ? lazy(() => import("./desktop").then((m) => ({ default: m.DesktopHome }))) : Home;
 
 const HomeRoute = () => (windows ? <DesktopHome /> : <Home />);
 
@@ -68,7 +69,7 @@ function Root() {
         <Outlet />
       )}
       {!bare && !windows && <BottomNav />}
-      <OpenWithSheet />
+      {!windows && <OpenWithSheet />}
       <ToastHost />
       <ConfirmHost />
     </>

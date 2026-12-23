@@ -7,9 +7,10 @@ import { readAll } from "../../core/bytes";
 import { byteFile } from "../../core/files";
 import { ActionBar } from "../../shell/frame";
 import { useOpener } from "../../shell/opener";
+import { useUnsaved } from "../../shell/unsaved";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { BottomSheet, Button, Card, Chips, Segmented } from "../../ui/kit";
-import { imageData, openPdf, pdfJob, pointIn, saveResult, type Opened } from "./core";
+import { imageData, openPdf, pdfJob, pointIn, NOT_SAVED, saveResult, type Opened } from "./core";
 import Page, { useWidth } from "./Page";
 
 type Kind =
@@ -460,12 +461,13 @@ export default function Markup({ def }: { def: AnyDef }) {
   const width = useWidth(host);
   const size0 = doc?.map.pages[page - 1];
 
+  const { kept, free } = useUnsaved(items, items.length > 0);
   const open = async () => {
     setErr(null);
     setMsg(null);
     try {
       const [d] = await openPdf();
-      if (!d) return;
+      if (!d || !(await free())) return;
       setDoc(d);
       setPage(1);
       setItems([]);
@@ -600,7 +602,9 @@ export default function Markup({ def }: { def: AnyDef }) {
         annots: mode === "annotate",
         items,
       });
-      setMsg(await saveResult(r));
+      const said = await saveResult(r);
+      if (said !== NOT_SAVED) kept();
+      setMsg(said);
     } catch (e) {
       setErr(errorText(e));
     } finally {

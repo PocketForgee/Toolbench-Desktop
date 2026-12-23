@@ -3,9 +3,10 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { ActionBar } from "../../shell/frame";
 import { useOpener } from "../../shell/opener";
+import { useUnsaved } from "../../shell/unsaved";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card, Chips } from "../../ui/kit";
-import { openPdf, pdfJob, pointIn, saveResult, type Opened, type Rect } from "./core";
+import { openPdf, pdfJob, pointIn, NOT_SAVED, saveResult, type Opened, type Rect } from "./core";
 import Page, { useWidth } from "./Page";
 
 type Kind = "text" | "multiline" | "check" | "choice";
@@ -34,12 +35,13 @@ export default function FormBuild({ def }: { def: AnyDef }) {
   const width = useWidth(host);
   const size = doc?.map.pages[page - 1];
 
+  const { kept, free } = useUnsaved(fields, fields.length > 0);
   const open = async () => {
     setErr(null);
     setMsg(null);
     try {
       const [d] = await openPdf();
-      if (!d) return;
+      if (!d || !(await free())) return;
       setDoc(d);
       setPage(1);
       setFields([]);
@@ -106,7 +108,9 @@ export default function FormBuild({ def }: { def: AnyDef }) {
           size: 0,
         })),
       });
-      setMsg(await saveResult(r));
+      const said = await saveResult(r);
+      if (said !== NOT_SAVED) kept();
+      setMsg(said);
     } catch (e) {
       setErr(errorText(e));
     } finally {

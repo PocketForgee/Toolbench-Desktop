@@ -1,10 +1,12 @@
 // Heavy runs go to Rust (src-tauri/src/jobs.rs): per-file progress over a Channel, cancel by job id.
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { openFd } from "./files";
+import { PLATFORM } from "./catalog";
 import { inTauri } from "./ipc";
 import { ToolError, type FileJob, type FileProgress, type FileRef, type FileResult } from "./types";
 
-let seq = 0;
+/** Rust keeps the jobs of every window in one list, so each Windows window counts from a place of its own. */
+let seq = PLATFORM === "windows" ? Math.floor(Math.random() * 4e9) : 0;
 
 /** Rust reads a picked file through a fresh descriptor, and an earlier output by its cache path. */
 export async function toSrc(f: FileRef) {
@@ -17,10 +19,13 @@ export function needsApp() {
 
 export async function runJob(tool: string, job: FileJob, opts: object, signal: AbortSignal): Promise<FileResult> {
   needsApp();
+  // An abort before the listener below is there would go unheard.
+  signal.throwIfAborted();
   const id = ++seq;
   const ch = new Channel<FileProgress>();
   ch.onmessage = (p) => job.onFile?.(p);
   const files = await Promise.all(job.files.map(toSrc));
+  signal.throwIfAborted();
   const cancel = () => invoke("cancel_job", { id });
   signal.addEventListener("abort", cancel);
   try {

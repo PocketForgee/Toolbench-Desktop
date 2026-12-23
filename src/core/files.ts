@@ -21,6 +21,14 @@ export function offerFiles(files: PickedFile[] | null) {
 
 /** Opens the system picker. `mimes` like ["image/*"]; empty means any file. `exts` sharpens the Windows filter. */
 export async function pickFiles(mimes: string[] = [], multiple = true, exts?: string[]): Promise<PickedFile[]> {
+  const files = await choose(mimes, multiple, exts);
+  if (PLATFORM === "windows" && files[0]) opened = { on: location.hash, uri: files[0].uri };
+  return files;
+}
+/** The file last opened, and on which screen: what "next to the original" means for a studio's own Save. */
+let opened: { on: string; uri: string } | null = null;
+
+async function choose(mimes: string[], multiple: boolean, exts?: string[]): Promise<PickedFile[]> {
   if (offered) {
     const files = offered;
     offered = null;
@@ -52,11 +60,25 @@ export async function createDocument(name: string, mime: string): Promise<string
   return r.uri;
 }
 
-/** Save straight into Downloads (MediaStore). Returns the new file's content URI. */
-export async function downloadsUri(name: string, mime: string, folder?: string): Promise<string> {
-  const r = await invoke<{ uri: string }>("plugin:toolkit|save_to_downloads", { name, mime, folder });
+/** Windows only: `dir` is a folder the user just chose, `beside` the original of this file. */
+interface Where {
+  dir?: string;
+  beside?: string;
+}
+/**
+ * Save straight into Downloads (MediaStore), or on Windows where Settings says. Returns the new file's content URI.
+ */
+export async function downloadsUri(name: string, mime: string, folder?: string, to?: Where): Promise<string> {
+  const beside = to?.beside ?? (opened?.on === location.hash ? opened.uri : undefined);
+  const more = PLATFORM === "windows" ? { dir: to?.dir, beside } : {};
+  const r = await invoke<{ uri: string }>("plugin:toolkit|save_to_downloads", { name, mime, folder, ...more });
+  lastSaved = r.uri;
   return r.uri;
 }
+
+/** The folder the last file went to, by name. */
+export const savedIn = () =>
+  (PLATFORM === "windows" && lastSaved?.split(/[\\/]/).slice(0, -1).filter(Boolean).pop()) || "Downloads";
 
 /** Copy an app-cache file (a tool's output) to a content URI. */
 export async function writeToUri(path: string, uri: string) {
@@ -80,10 +102,13 @@ export async function saveFileAs(f: { path: string; name: string; mime: string }
 }
 
 /**
- * Saves outputs to Downloads; phones before Android 10 get "Save as" for each file.
+ * Saves outputs to Downloads, or on Windows where Settings or `to` says; phones before Android 10 get "Save as" for each file.
  * Returns how many were saved (fewer when the user backs out of "Save as").
  */
-export async function saveFiles(files: { path: string; name: string; mime: string }[]): Promise<number> {
+export async function saveFiles(
+  files: { path: string; name: string; mime: string; beside?: string }[],
+  dir?: string,
+): Promise<number> {
   let saved = 0;
   for (const f of files) {
     let uri: string | null;
@@ -92,7 +117,7 @@ export async function saveFiles(files: { path: string; name: string; mime: strin
     const name = f.name.slice(cut + 1);
     const folder = cut > 0 ? f.name.slice(0, cut) : undefined;
     try {
-      uri = await downloadsUri(name, f.mime, folder);
+      uri = await downloadsUri(name, f.mime, folder, { dir, beside: f.beside });
     } catch (e) {
       if (!String(e).includes("Android 10")) throw e;
       uri = await createDocument(name, f.mime);

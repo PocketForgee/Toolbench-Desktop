@@ -2,7 +2,7 @@
 //! is one code path. A file's `uri` is its path, and only paths the user picked, dropped, opened with the app or
 //! chose to save to can be opened. A "descriptor" is a number standing for a file held open here until Rust takes it.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex, MutexGuard};
@@ -27,12 +27,42 @@ struct Files {
     next: i32,
     /// Files the app was opened with, until the page asks for them.
     waiting: Vec<Picked>,
+    /// Folders the user chose to save in.
+    chosen: HashSet<PathBuf>,
+    place: Place,
+}
+
+/// Where Save puts files, as set in Settings.
+#[derive(Default, Clone)]
+pub enum Place {
+    #[default]
+    Downloads,
+    /// Next to the file it was made from.
+    Beside,
+    Folder(PathBuf),
 }
 
 static FILES: LazyLock<Mutex<Files>> = LazyLock::new(Mutex::default);
 
 fn files() -> MutexGuard<'static, Files> {
     FILES.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+pub fn set_place(p: Place) {
+    files().place = p;
+}
+
+/// The user picked this folder to save in.
+pub fn choose(dir: PathBuf) {
+    files().chosen.insert(dir);
+}
+
+/// The folder, when the user picked it to save in.
+pub fn chosen(dir: &str) -> R<PathBuf> {
+    let d = PathBuf::from(dir);
+    let ok = files().chosen.contains(&d);
+    ok.then_some(d)
+        .ok_or_else(|| "Choose the folder again.".into())
 }
 
 /// Allows reading these files and describes them for the page. A folder stands for the files directly in it.
@@ -249,25 +279,60 @@ pub async fn create_document<Rt: Runtime>(window: WebviewWindow<Rt>, name: Strin
     Ok(picked.map_or(Uri { uri: None }, writable))
 }
 
+/// The places to try, in order: the one set, then Downloads when it is gone or Windows doesn't allow saving there.
+fn places(place: Place, beside: Option<&str>, downloads: PathBuf) -> Vec<PathBuf> {
+    let first = match place {
+        Place::Downloads => None,
+        Place::Beside => beside
+            .and_then(|b| allowed(b, false).ok())
+            .and_then(|p| p.parent().map(Path::to_path_buf)),
+        Place::Folder(d) => Some(d),
+    };
+    // Not made again when it is gone: a stick that is out would come back as a folder of the same name.
+    first
+        .filter(|d| d.is_dir())
+        .into_iter()
+        .chain([downloads])
+        .collect()
+}
+
+/// Makes a file to write to where Save goes, or in `dir` when the user just chose one. `beside` is the original.
 #[tauri::command]
 pub async fn save_to_downloads<Rt: Runtime>(
     app: tauri::AppHandle<Rt>,
     name: String,
     folder: Option<String>,
+    beside: Option<String>,
+    dir: Option<String>,
 ) -> R<Uri> {
-    let mut dir = app.path().download_dir().map_err(|e| e.to_string())?;
-    // Folders come from inside archives: each part is cleaned, so none can climb out of Downloads.
-    for part in folder.iter().flat_map(|f| f.split(['/', '\\'])) {
-        if !part.is_empty() && part != "." && part != ".." {
-            dir.push(clean(part));
+    let tries = match dir {
+        Some(d) => vec![chosen(&d)?],
+        None => {
+            let downloads = app.path().download_dir().map_err(|e| e.to_string())?;
+            let place = files().place.clone();
+            places(place, beside.as_deref(), downloads)
         }
-    }
+    };
     let p = blocking(move || {
-        std::fs::create_dir_all(&dir)?;
-        reserve(&dir, &clean(&name))
+        let mut last = Err("no folder to save in".to_string());
+        for mut dir in tries {
+            let base = dir.clone();
+            // Folders come from inside archives: each part is cleaned, so none can climb out.
+            for part in folder.iter().flat_map(|f| f.split(['/', '\\'])) {
+                if !part.is_empty() && part != "." && part != ".." {
+                    dir.push(clean(part));
+                }
+            }
+            last = std::fs::create_dir_all(&dir)
+                .and_then(|()| reserve(&dir, &clean(&name)))
+                .map_err(|e| format!("Couldn't save in {}: {e}", base.display()));
+            if last.is_ok() {
+                break;
+            }
+        }
+        last
     })
-    .await?
-    .map_err(|e| format!("Couldn't save to Downloads: {e}"))?;
+    .await??;
     Ok(writable(p))
 }
 
@@ -682,6 +747,32 @@ mod tests {
         assert!(take(fd).is_some() && take(fd).is_none());
         // A dropped folder stands for the files in it.
         assert_eq!(grant(std::slice::from_ref(&d)).len(), 2);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn saves_where_it_was_told_and_else_in_downloads() {
+        let d = tmp("place");
+        let f = d.join("a.txt");
+        std::fs::write(&f, "x").unwrap();
+        let uri = f.to_string_lossy().into_owned();
+        let down = PathBuf::from("down");
+        let go = |p, b: Option<&str>| places(p, b, down.clone());
+        let only = vec![down.clone()];
+        assert_eq!(go(Place::Downloads, Some(&uri)), only);
+        // Only next to a file the user gave.
+        assert_eq!(go(Place::Beside, Some(&uri)), only);
+        grant(&[f]);
+        assert_eq!(go(Place::Beside, Some(&uri)), [d.clone(), down.clone()]);
+        assert_eq!(go(Place::Beside, None), only);
+        assert_eq!(go(Place::Folder(d.join("gone")), None), only);
+        assert_eq!(
+            go(Place::Folder(d.clone()), None),
+            [d.clone(), down.clone()]
+        );
+        assert!(chosen(&d.to_string_lossy()).is_err());
+        choose(d.clone());
+        assert!(chosen(&d.to_string_lossy()).is_ok());
         std::fs::remove_dir_all(&d).unwrap();
     }
 

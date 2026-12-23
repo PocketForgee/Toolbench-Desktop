@@ -2,10 +2,11 @@
 // each page (the perspective step), cleans it up and writes the PDF (crates/engine/src/pdfw.rs). Nothing is uploaded.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { readAll } from "../core/bytes";
-import { byteFile, pickFiles, saveFiles } from "../core/files";
+import { byteFile, pickFiles, saveFiles, savedIn } from "../core/files";
 import { runJob } from "../core/jobs";
 import { ActionBar } from "../shell/frame";
 import { useOpener } from "../shell/opener";
+import { useUnsaved } from "../shell/unsaved";
 import { About, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Section, Segmented } from "../ui/kit";
 import { cameraError, grab, openCamera, stamp, writeOut } from "./camera";
@@ -136,6 +137,7 @@ export default function DocScanner({ def }: { def: AnyDef }) {
     }
   }, [stream]);
 
+  const { kept } = useUnsaved(pages, pages.length > 0);
   const add = (url: string) =>
     setPages((p) => {
       setEdit(p.length);
@@ -194,7 +196,8 @@ export default function DocScanner({ def }: { def: AnyDef }) {
       );
       if (r.errors.length) throw new Error(r.errors[0]![1]);
       const n = await saveFiles(r.outputs);
-      setMsg(n ? `Saved a ${pages.length}-page PDF to Downloads.` : null);
+      if (n) kept();
+      setMsg(n ? `Saved a ${pages.length}-page PDF to ${savedIn()}.` : null);
     } catch (e) {
       setErr(errorText(e));
     } finally {

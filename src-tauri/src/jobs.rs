@@ -17,15 +17,45 @@ use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
 
 #[derive(Default)]
-pub struct Jobs(Mutex<HashMap<u32, Arc<AtomicBool>>>);
+pub struct Jobs(Mutex<HashMap<u32, (String, Arc<AtomicBool>)>>);
 
-/// At most 4 files at once: a decoded 12 MP photo is ~48 MB, and phones kill apps that use too much.
+#[cfg(desktop)]
+impl Jobs {
+    /// Cancels what a closed window left running: nobody can take its result any more.
+    pub fn stop(&self, window: &str) {
+        for (from, flag) in self.0.lock().unwrap().values() {
+            if from == window {
+                flag.store(true, Ordering::Relaxed);
+            }
+        }
+    }
+}
+
+/// Files worked on at once. Phones: at most 4, as a decoded 12 MP photo is ~48 MB and Android kills apps that use too
+/// much. A PC: every core, held to one file for each 2 GB of memory.
+#[cfg(windows)]
+fn most_files() -> usize {
+    use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+    // SAFETY: plain numbers, for which zero is a value; the call reads dwLength and fills the rest.
+    let m = unsafe {
+        let mut m: MEMORYSTATUSEX = std::mem::zeroed();
+        m.dwLength = std::mem::size_of::<MEMORYSTATUSEX>() as u32;
+        GlobalMemoryStatusEx(&mut m);
+        m
+    };
+    ((m.ullTotalPhys >> 31) as usize).clamp(2, 16)
+}
+#[cfg(not(windows))]
+fn most_files() -> usize {
+    4
+}
+
 fn pool() -> &'static rayon::ThreadPool {
     static POOL: OnceLock<rayon::ThreadPool> = OnceLock::new();
     POOL.get_or_init(|| {
         let n = std::thread::available_parallelism()
             .map_or(2, |n| n.get())
-            .clamp(1, 4);
+            .clamp(1, most_files());
         rayon::ThreadPoolBuilder::new()
             .num_threads(n)
             .build()
@@ -126,14 +156,14 @@ fn stem(name: &str) -> &str {
 
 #[tauri::command]
 pub fn cancel_job(jobs: State<'_, Jobs>, id: u32) {
-    if let Some(flag) = jobs.0.lock().unwrap().get(&id) {
+    if let Some((_, flag)) = jobs.0.lock().unwrap().get(&id) {
         flag.store(true, Ordering::Relaxed);
     }
 }
 
 #[tauri::command]
 pub async fn run_job(
-    app: AppHandle,
+    webview: tauri::Webview,
     jobs: State<'_, Jobs>,
     id: u32,
     tool: String,
@@ -142,8 +172,11 @@ pub async fn run_job(
     on_progress: Channel<Progress>,
 ) -> Result<JobResult, String> {
     let cancel = Arc::new(AtomicBool::new(false));
-    jobs.0.lock().unwrap().insert(id, cancel.clone());
-    let cache = cache(&app)?;
+    jobs.0
+        .lock()
+        .unwrap()
+        .insert(id, (webview.label().into(), cancel.clone()));
+    let cache = cache(webview.app_handle())?;
     // FFmpeg opens a picked file by its path on Windows; Android passes it the descriptor.
     #[cfg(windows)]
     let files: Vec<Src> = files
@@ -485,6 +518,9 @@ pub async fn run_job(
                 let srcs = media_inputs(&files, &inputs);
                 let mut list = Vec::new();
                 for (i, (name, f)) in inputs.iter().enumerate() {
+                    if cancel.load(Ordering::Relaxed) {
+                        return Err(Error::Cancelled);
+                    }
                     let (fd, path) = &srcs[i];
                     let p = match f {
                         Ok(_) => engine::media::probe(&ff, &engine::media::input_name(*fd, path), &fd.iter().copied().collect::<Vec<_>>())
@@ -1161,6 +1197,8 @@ pub async fn estimate_images(
 #[tauri::command]
 pub async fn copy_to_fd(app: AppHandle, path: String, fd: i32) -> Result<(), String> {
     let cache = cache(&app)?;
+    #[cfg(windows)]
+    let target = tauri_plugin_toolkit::desktop::path_of(fd);
     tauri::async_runtime::spawn_blocking(move || -> Result<(), Error> {
         let mut from = open(
             &Src {
@@ -1178,9 +1216,14 @@ pub async fn copy_to_fd(app: AppHandle, path: String, fd: i32) -> Result<(), Str
             },
             &cache,
         )?;
-        std::io::copy(&mut from, &mut to)?;
-        to.sync_all()?;
-        Ok(())
+        let r = std::io::copy(&mut from, &mut to).and_then(|_| to.sync_all());
+        #[cfg(windows)]
+        if r.is_err() {
+            // A cut-off file under the right name looks like a good one.
+            drop(to);
+            let _ = target.map(std::fs::remove_file);
+        }
+        Ok(r?)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -1207,7 +1250,9 @@ pub fn write_text_fd(app: AppHandle, fd: i32, text: String) -> Result<(), String
 /// The bytes of a raw-body command. Desktop sends them raw; Android's web view can't hand a request body to
 /// the app, so Tauri posts them as JSON there: `{"b64": "..."}` from `bytesBody` (src/core/ipc.ts), or a plain
 /// array of numbers from anything else. An empty body is refused, so nothing is saved as an empty file.
-fn body_bytes(body: &tauri::ipc::InvokeBody) -> Result<std::borrow::Cow<'_, [u8]>, String> {
+pub(crate) fn body_bytes(
+    body: &tauri::ipc::InvokeBody,
+) -> Result<std::borrow::Cow<'_, [u8]>, String> {
     use std::borrow::Cow;
     let bytes: Cow<'_, [u8]> = match body {
         tauri::ipc::InvokeBody::Raw(b) => Cow::Borrowed(b),
@@ -1247,6 +1292,8 @@ pub fn write_bytes_fd(app: AppHandle, request: tauri::ipc::Request<'_>) -> Resul
         .and_then(|v| v.parse().ok())
         .ok_or("no file to write to")?;
     let bytes = body_bytes(request.body())?;
+    #[cfg(windows)]
+    let target = tauri_plugin_toolkit::desktop::path_of(fd);
     let mut f = open(
         &Src {
             name: String::new(),
@@ -1256,9 +1303,13 @@ pub fn write_bytes_fd(app: AppHandle, request: tauri::ipc::Request<'_>) -> Resul
         &cache,
     )
     .map_err(|e| e.to_string())?;
-    f.write_all(&bytes)
-        .and_then(|_| f.sync_all())
-        .map_err(|e| e.to_string())
+    let r = f.write_all(&bytes).and_then(|_| f.sync_all());
+    #[cfg(windows)]
+    if r.is_err() {
+        drop(f);
+        let _ = target.map(std::fs::remove_file);
+    }
+    r.map_err(|e| e.to_string())
 }
 
 /// Bytes the web view made (a PNG of a title, a list for FFmpeg) into a fresh app-cache folder; returns the path,
@@ -1337,6 +1388,11 @@ pub fn clear_cache(app: &AppHandle) {
     if let Ok(c) = cache(app) {
         let _ = std::fs::remove_dir_all(c.join("out"));
         let _ = std::fs::remove_dir_all(c.join("thumbs"));
+        // Windows never empties an app's cache by itself, as Android does.
+        #[cfg(windows)]
+        for made in ["made", "converted", "pasted"] {
+            let _ = std::fs::remove_dir_all(c.join(made));
+        }
     }
 }
 
@@ -1527,7 +1583,7 @@ fn media_inputs(
 #[serde(rename_all = "camelCase")]
 struct MediaOpts {
     /// FFmpeg arguments with placeholders: {in} (this file, when `each`), {in0}.. (all files), {out}, and {v}
-    /// (the video encoder: `hw` first, `sw` when that fails or this system has none). Paths of our own only: no others pass.
+    /// (the video encoder: `hw` first, then `alt` on Windows, and `sw` when those fail or this system has none). Paths of our own only: no others pass.
     args: Vec<String>,
     /// The output's name; {stem} is the input's name without its extension. A %03d makes a numbered sequence.
     out: String,
@@ -1535,6 +1591,9 @@ struct MediaOpts {
     each: bool,
     #[serde(default)]
     hw: Vec<String>,
+    /// Windows' own encoder on the processor, for a PC whose graphics card has none.
+    #[serde(default)]
+    alt: Vec<String>,
     #[serde(default)]
     sw: Vec<String>,
     duration: Option<f64>,
@@ -1550,7 +1609,14 @@ fn media_job(
 ) -> Result<JobResult, Error> {
     let o: MediaOpts =
         serde_json::from_value(opts.clone()).map_err(|e| Error::Engine(e.to_string()))?;
-    for a in o.args.iter().chain(&o.hw).chain(&o.sw).chain([&o.out]) {
+    for a in o
+        .args
+        .iter()
+        .chain(&o.hw)
+        .chain(&o.alt)
+        .chain(&o.sw)
+        .chain([&o.out])
+    {
         let b = a.as_bytes();
         let pathlike = a.starts_with('/')
             || a.starts_with('\\')
@@ -1622,25 +1688,26 @@ fn media_job(
             });
         };
         let uses_v = o.args.iter().any(|a| a == "{v}");
-        let hw_first = cfg!(any(target_os = "android", windows)) && uses_v && !o.hw.is_empty();
-        let mut r = engine::media::run(
-            &ff,
-            &fill(if hw_first { &o.hw } else { &o.sw }),
-            &fds,
-            duration,
-            cancel,
-            &tick,
-        );
-        let mut encoder = if uses_v {
-            Some(if hw_first { "hardware" } else { "software" })
-        } else {
-            None
-        };
-        if hw_first && matches!(r, Err(Error::User(_))) {
-            let _ = std::fs::remove_file(&target);
-            r = engine::media::run(&ff, &fill(&o.sw), &fds, duration, cancel, &tick);
-            encoder = Some("software");
+        let own = cfg!(any(target_os = "android", windows)) && uses_v;
+        let mut tries = vec![("software", &o.sw)];
+        if own && !o.alt.is_empty() {
+            tries.insert(0, ("system", &o.alt));
         }
+        if own && !o.hw.is_empty() {
+            tries.insert(0, ("hardware", &o.hw));
+        }
+        let mut tries = tries.into_iter();
+        let (mut used, v) = tries.next().unwrap_or(("software", &o.sw));
+        let mut r = engine::media::run(&ff, &fill(v), &fds, duration, cancel, &tick);
+        for (name, v) in tries {
+            if !matches!(r, Err(Error::User(_))) {
+                break;
+            }
+            let _ = std::fs::remove_file(&target);
+            r = engine::media::run(&ff, &fill(v), &fds, duration, cancel, &tick);
+            used = name;
+        }
+        let encoder = uses_v.then_some(used);
         let log = match r {
             Ok(log) => log,
             Err(e) => {

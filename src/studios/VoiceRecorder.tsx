@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { saveFiles } from "../core/files";
 import { ActionBar } from "../shell/frame";
+import { useHold } from "../shell/unsaved";
 import { About, errorText, saveBytes, type AnyDef } from "../templates/common";
 import { cacheFile, media } from "../tools/_lib/media";
 import { Button, Section, Segmented } from "../ui/kit";
@@ -46,6 +47,9 @@ export default function VoiceRecorder({ def }: { def: AnyDef }) {
     [],
   );
 
+  const [safe, setSafe] = useState<string[]>([]);
+  useHold(state !== "idle" || takes.some((t) => !safe.includes(t.name)));
+
   const start = async () => {
     setErr(null);
     try {
@@ -85,9 +89,12 @@ export default function VoiceRecorder({ def }: { def: AnyDef }) {
   };
   const save = async (t: Take) => {
     setErr(null);
-    if (fmt === "original") return void saveBytes(`${t.name}.${t.ext}`, t.bytes, t.mime);
     setBusy(t.name);
     try {
+      if (fmt === "original") {
+        if (await saveBytes(`${t.name}.${t.ext}`, t.bytes, t.mime)) setSafe((s) => [...s, t.name]);
+        return;
+      }
       const src = await cacheFile(`${t.name}.${t.ext}`, t.bytes, t.mime);
       const enc = fmt === "mp3" ? ["-c:a", "libmp3lame", "-q:a", "4"] : ["-c:a", "aac", "-b:a", "128k"];
       const r = await media(
@@ -96,9 +103,10 @@ export default function VoiceRecorder({ def }: { def: AnyDef }) {
         new AbortController().signal,
       );
       if (r.errors.length) throw new Error(r.errors[0]![1]);
-      await saveFiles(
+      const n = await saveFiles(
         r.outputs.map((o) => ({ path: o.path, name: o.name, mime: fmt === "mp3" ? "audio/mpeg" : "audio/mp4" })),
       );
+      if (n) setSafe((s) => [...s, t.name]);
     } catch (e) {
       setErr(errorText(e));
     } finally {

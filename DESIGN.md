@@ -161,6 +161,8 @@ Spacing inside a group is always smaller than spacing between groups.
 
 **From File Explorer.** Right-clicking a supported file shows **Toolbench**: up to eight common tools, then submenus of about 30 at most, then "Any file" and "Find a tool…". Dots after a name mean something is asked first or another window opens. A tool opens a small window (500 × 620, at least 380 × 320, Windows' own title bar) with one column: the tool's name and the file, then one thing at a time (progress, settings, or the result), and a bar at the bottom with at most three buttons, the main one last. Enter presses the main button and Escape closes, except while it works. Before a run it shows only the settings the tool can't guess, with "More settings" for the rest.
 
+Right-clicking a folder, the empty space inside one or a drive shows **Toolbench** with the six tools that work on a whole folder. They open in the main window.
+
 ### 4.2 Android
 
 | Element | Value |
@@ -329,8 +331,9 @@ Spacing inside a group is always smaller than spacing between groups.
 
 **Windows**
 - The sidebar holds Home, All tools, Recent, Pinned, Pipelines, then the 21 groups with counts. The group in view is highlighted while scrolling.
-- Ctrl K / `/` opens the palette from anywhere. Ctrl B switches the sidebar between names and icons.
-- Dropping a file anywhere on the window opens the drop area's "Open with" list.
+- Ctrl K / `/` opens the palette from anywhere. Empty, it shows recent tools, pins and the main actions; typed in, it finds tools, pages, actions, groups and saved documents.
+- Ctrl B switches the sidebar between names and icons. Ctrl , opens Settings, Ctrl S saves the result, F11 is full screen, Ctrl + / − / 0 change the page size (kept), and F1 lists every shortcut.
+- Dropping or pasting files on the window gives them to the open tool. When it doesn't take them, "Open with" lists every tool that does, grouped, with a search. A folder also lists the folder tools.
 
 **Android**
 - Bottom nav: Home, Browse (group → tools), Search, Library (Recent / Pinned / Pipelines), Settings.

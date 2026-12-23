@@ -61,8 +61,9 @@ export interface MediaJob {
   out: string;
   /** One run per file; otherwise one run with all files as {in0}, {in1}... */
   each?: boolean;
-  /** Video encoder arguments that replace {v}: MediaCodec first on Android, then software. */
+  /** Video encoder arguments that replace {v}: the phone's or graphics card's chip, Windows' own (`alt`), then software. */
   hw?: string[];
+  alt?: string[];
   sw?: string[];
   duration?: number;
 }
@@ -71,9 +72,14 @@ export const media = (input: FileJob, job: MediaJob, signal: AbortSignal): Promi
   runJob("media", input, { each: true, ...job }, signal);
 
 /** What the job said per run: which video encoder ran, and FFmpeg's log (filters report into it). */
-export function notes(r: FileResult): { encoder: "hardware" | "software" | null; log: string }[] {
+interface Note {
+  /** "system" is Windows' own encoder, on the processor. */
+  encoder: "hardware" | "system" | "software" | null;
+  log: string;
+}
+export function notes(r: FileResult): Note[] {
   try {
-    return JSON.parse(r.text ?? "[]") as { encoder: "hardware" | "software" | null; log: string }[];
+    return JSON.parse(r.text ?? "[]") as Note[];
   } catch {
     return [];
   }
@@ -85,22 +91,26 @@ export function done(r: FileResult): FileResult {
     .map((n) => n.encoder)
     .filter(Boolean);
   const text = used.length
-    ? used.every((e) => e === "hardware")
-      ? PLATFORM === "windows"
-        ? "Encoded with Windows' own H.264 encoder."
-        : "Encoded by the phone's video chip (fast, cool)."
-      : PLATFORM === "windows"
+    ? PLATFORM === "windows"
+      ? used.includes("software")
         ? "Encoded as MPEG-4: this PC has no H.264 encoder (Windows N needs the Media Feature Pack)."
+        : used.includes("system")
+          ? "Encoded with Windows' own H.264 encoder."
+          : "Encoded by the graphics card (H.264)."
+      : used.every((e) => e === "hardware")
+        ? "Encoded by the phone's video chip (fast, cool)."
         : "Encoded in software: this phone's video chip refused the job, so it took longer. The result plays the same."
     : undefined;
   return { ...r, text };
 }
 
-/** H.264 through MediaCodec, or Media Foundation on Windows; the software stand-in is MPEG-4 Part 2 (no LGPL H.264 encoder exists). */
+/** H.264 through MediaCodec, or Media Foundation on Windows (which keeps to the bitrate far better on a graphics
+ *  card than on the processor); the software stand-in is MPEG-4 Part 2 (no LGPL H.264 encoder exists). */
 export function h264(kbps: number) {
   if (PLATFORM === "windows")
     return {
-      hw: ["-c:v", "h264_mf", "-b:v", `${Math.round(kbps)}k`, "-pix_fmt", "nv12"],
+      hw: ["-c:v", "h264_mf", "-hw_encoding", "1", "-b:v", `${Math.round(kbps)}k`, "-pix_fmt", "nv12"],
+      alt: ["-c:v", "h264_mf", "-b:v", `${Math.round(kbps)}k`, "-pix_fmt", "nv12"],
       sw: ["-c:v", "mpeg4", "-b:v", `${Math.round(kbps * 1.4)}k`, "-pix_fmt", "yuv420p"],
     };
   return {
@@ -231,7 +241,12 @@ export async function cacheFile(name: string, bytes: Uint8Array, mime: string): 
   return { name, size: bytes.length, mime, path };
 }
 
-/** Probes every file, then runs `build`'s jobs one file at a time (they need its duration or rate). */
+/** Jobs that only touch sound: one processor core each, so a PC runs several files side by side. */
+export const soundOnly = (jobs: MediaJob[]) =>
+  jobs.every((j) => !j.args.some((a) => ["{v}", "-vf", "-filter_complex", "-c:v", "-c"].includes(a)));
+
+/** Probes every file, then runs `build`'s jobs (they need its duration or rate): one file at a time, or on a PC a few
+ *  at once when they only touch sound. */
 export async function perFile(
   input: FileJob,
   signal: AbortSignal,
@@ -239,45 +254,62 @@ export async function perFile(
 ): Promise<FileResult> {
   const probes = await probeAll(input.files, signal);
   const n = input.files.length;
-  const all: FileResult = { outputs: [], errors: [], text: "[]" };
-  const logs: unknown[] = [];
-  for (const [i, f] of input.files.entries()) {
+  const plans = input.files.map((f, i): MediaJob[] | string => {
     const p = probes[i]?.probe ?? {};
-    if (p.error) {
-      all.errors.push([i, p.error]);
-      input.onFile?.({ index: i, done: (i + 1) * 1000, total: n * 1000, error: p.error });
-      continue;
-    }
+    if (p.error) return p.error;
     try {
-      const jobs = build(f, p, i);
-      for (const [k, job] of jobs.entries()) {
+      return build(f, p, i);
+    } catch (e) {
+      return e instanceof Error ? e.message : String(e);
+    }
+  });
+  const parts = plans.map((): FileResult & { logs: Note[] } => ({ outputs: [], errors: [], logs: [] }));
+  // How far each file is, in thousandths.
+  const at = plans.map(() => 0);
+  const tell = (i: number, to: number, last: boolean, error?: string | null) => {
+    at[i] = to;
+    const done = at.reduce((a, b) => a + b, 0);
+    input.onFile?.({ index: last ? i : Number.MAX_SAFE_INTEGER, done, total: n * 1000, error: error ?? null });
+  };
+  const one = async (i: number) => {
+    const plan = plans[i]!;
+    const mine = parts[i]!;
+    try {
+      if (typeof plan === "string") throw new ToolError(plan);
+      for (const [k, job] of plan.entries()) {
         const r = await media(
           {
-            files: [f],
+            files: [input.files[i]!],
             onFile: (q) =>
-              input.onFile?.({
-                index: k === jobs.length - 1 && q.index === 0 ? i : Number.MAX_SAFE_INTEGER,
-                done: i * 1000 + ((k + q.done / q.total) / jobs.length) * 1000,
-                total: n * 1000,
-                error: q.error,
-              }),
+              tell(i, ((k + q.done / q.total) / plan.length) * 1000, k === plan.length - 1 && q.index === 0, q.error),
           },
           job,
           signal,
         );
-        all.outputs.push(...r.outputs.map((o) => ({ ...o, index: i })));
-        logs.push(...notes(r));
+        mine.outputs.push(...r.outputs.map((o) => ({ ...o, index: i })));
+        mine.logs.push(...notes(r));
         if (r.errors.length) throw new ToolError(r.errors[0]![1]);
       }
     } catch (e) {
       if (signal.aborted) throw e;
       const msg = e instanceof Error ? e.message : String(e);
-      all.errors.push([i, msg]);
-      input.onFile?.({ index: i, done: (i + 1) * 1000, total: n * 1000, error: msg });
+      mine.errors.push([i, msg]);
+      tell(i, 1000, true, msg);
     }
-  }
+  };
+  const side =
+    PLATFORM === "windows" && plans.every((p) => typeof p === "string" || soundOnly(p))
+      ? Math.min(6, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)))
+      : 1;
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(side, n) }, async () => {
+      while (next < n) await one(next++);
+    }),
+  );
+  const all = { outputs: parts.flatMap((p) => p.outputs), errors: parts.flatMap((p) => p.errors) };
   if (!all.outputs.length && all.errors.length) throw new ToolError(all.errors[0]![1]);
-  return { ...all, text: JSON.stringify(logs) };
+  return { ...all, text: JSON.stringify(parts.flatMap((p) => p.logs)) };
 }
 
 export const seconds = (p: Probe) => +(p.format?.duration ?? 0) || 0;

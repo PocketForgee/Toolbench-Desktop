@@ -132,7 +132,41 @@ Var TbMenuBox
   ${EndIf}
 !macroend
 
+; A folder's own entry, on the folder, on the empty space inside it and on a drive: the tools that work on a whole
+; folder. Plain registry verbs, so nothing is loaded into Explorer for it. The ids are also in
+; src/shell/desktopSheets.tsx; tests/explorer.test.ts compares the two.
+!define TB_FOLDER "Toolbench.Folder"
+
+!macro TB_FOLDER_TOOL N ID TITLE
+  WriteRegStr SHCTX "Software\Classes\${TB_FOLDER}\shell\${N}" "MUIVerb" "${TITLE}"
+  WriteRegStr SHCTX "Software\Classes\${TB_FOLDER}\shell\${N}\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --folder ${ID} "%V"'
+!macroend
+
+!macro TB_FOLDER_VERB AT
+  WriteRegStr SHCTX "Software\Classes\${AT}\shell\Toolbench" "MUIVerb" "Toolbench"
+  WriteRegStr SHCTX "Software\Classes\${AT}\shell\Toolbench" "Icon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr SHCTX "Software\Classes\${AT}\shell\Toolbench" "ExtendedSubCommandsKey" "${TB_FOLDER}"
+!macroend
+
+!macro TB_ADD_FOLDERS
+  ; Written afresh, so a tool that is gone from the list is gone from the menu.
+  DeleteRegKey SHCTX "Software\Classes\${TB_FOLDER}"
+  !insertmacro TB_FOLDER_TOOL "1" "disk-space-analyzer" "See what takes the space"
+  !insertmacro TB_FOLDER_TOOL "2" "large-file-finder" "Find large files"
+  !insertmacro TB_FOLDER_TOOL "3" "bulk-file-organizer" "Sort the files into folders..."
+  !insertmacro TB_FOLDER_TOOL "4" "photo-organizer-by-date" "Sort photos by date..."
+  !insertmacro TB_FOLDER_TOOL "5" "folder-compare" "Compare with another folder..."
+  !insertmacro TB_FOLDER_TOOL "6" "empty-folder-finder" "Find empty folders"
+  !insertmacro TB_FOLDER_VERB "Directory"
+  !insertmacro TB_FOLDER_VERB "Directory\Background"
+  !insertmacro TB_FOLDER_VERB "Drive"
+!macroend
+
 !macro TB_REMOVE_MENU
+  DeleteRegKey SHCTX "Software\Classes\Directory\shell\Toolbench"
+  DeleteRegKey SHCTX "Software\Classes\Directory\Background\shell\Toolbench"
+  DeleteRegKey SHCTX "Software\Classes\Drive\shell\Toolbench"
+  DeleteRegKey SHCTX "Software\Classes\${TB_FOLDER}"
   DeleteRegKey SHCTX "${TB_VERB}"
   DeleteRegKey SHCTX "Software\Classes\CLSID\${TB_CLSID}"
 !macroend
@@ -158,6 +192,7 @@ Var TbMenuBox
     WriteRegStr SHCTX "${TB_VERB}" "ExplorerCommandHandler" "${TB_CLSID}"
     ; Without this Windows hides the entry when more than 15 files are selected.
     WriteRegStr SHCTX "${TB_VERB}" "MultiSelectModel" "Player"
+    !insertmacro TB_ADD_FOLDERS
   ${Else}
     !insertmacro TB_REMOVE_MENU
   ${EndIf}

@@ -3,31 +3,22 @@
 // next to the original. The tools and their engine are the app's own; only this screen is different.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import menu from "../../crates/explorer-menu/menu.tsv?raw";
-import {
-  asked,
-  besideName,
-  extOf,
-  flowOf,
-  leastFiles,
-  takesMany,
-  textName,
-  toolsFor,
-  wantsFolder,
-} from "../core/explorer";
+import { asked, besideName, extOf, flowOf, leastFiles, takesMany, textName, wantsFolder } from "../core/explorer";
 import { byteFile, pickFiles, readTextFile, typed, type PickedFile } from "../core/files";
 import { fmtBytes, fmtPct } from "../core/format";
 import { bytesBody } from "../core/ipc";
 import { BIG, inWorker } from "../core/liverun";
 import { loadTool } from "../core/registry";
 import { useApp } from "../core/store";
+import { taskbar } from "../core/taskbar";
 import { ToolError, type FileResult, type Stat } from "../core/types";
 import { Icon } from "../design/Icon";
 import { copyText, errorText, lightCtx, Options, Preview, previewOf, type AnyDef } from "../templates/common";
-import { ConfirmHost, ToastHost } from "../ui/feedback";
-import { Button, Card, IconButton, List, ListRow, Progress, Section } from "../ui/kit";
+import { ConfirmHost, toast, ToastHost } from "../ui/feedback";
+import { Button, Card, IconButton, List, Progress, Section } from "../ui/kit";
+import { FindTool } from "./FindTool";
 import "../ui/quick.css";
 
 const Stage = lazy(() => import("../templates/Stage").then((m) => ({ default: m.Stage })));
@@ -220,7 +211,9 @@ function Run({ def, files, setFiles }: { def: AnyDef; files: PickedFile[]; setFi
     setStep({ at: "work", p: 0 });
     try {
       const r = await work(def, files, opts, a.signal, (p) => {
-        if (!a.signal.aborted) setStep({ at: "work", p });
+        if (a.signal.aborted) return;
+        setStep({ at: "work", p });
+        taskbar("quick", p);
       });
       // A tool that can't stop halfway may finish after Cancel: its result is dropped.
       a.signal.throwIfAborted();
@@ -228,6 +221,8 @@ function Run({ def, files, setFiles }: { def: AnyDef; files: PickedFile[]; setFi
     } catch (e) {
       const stopped = a.signal.aborted || (e instanceof DOMException && e.name === "AbortError");
       setStep({ at: "ask", error: stopped ? "Cancelled. Nothing was saved." : errorText(e) });
+    } finally {
+      taskbar("quick", null);
     }
   };
 
@@ -246,12 +241,14 @@ function Run({ def, files, setFiles }: { def: AnyDef; files: PickedFile[]; setFi
   }, []);
   // Files dropped on the window join the others.
   useEffect(() => {
-    const off = listen<QuickJob["files"]>("files", (e) => {
+    // Only this window's files; the plain listen() hears those of every window. While it works, the files stay.
+    const off = getCurrentWebviewWindow().listen<QuickJob["files"]>("files", (e) => {
+      if (step.at === "work") return toast("Still working", "Drop the files again when it is done");
       const more = fits(def, typed(e.payload));
       if (more.length) setFiles(merge(def, files, more));
     });
     return () => void off.then((f) => f());
-  }, [def, files, setFiles]);
+  }, [def, files, setFiles, step.at]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.defaultPrevented || document.querySelector("dialog[open]")) return;
@@ -525,12 +522,6 @@ function FoundView({ def, opts, f, many }: { def: AnyDef; opts: Opts; f: Found; 
 
 /** Every tool for these files, with a search. */
 function Find({ files, onPick }: { files: PickedFile[]; onPick(id: string): void }) {
-  const [q, setQ] = useState("");
-  const [groups] = useState(() => toolsFor(menu, [...new Set(files.map((f) => extOf(f.name)))], files.length));
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = groups
-    .map(([g, list]) => [g, list.filter((t) => words.every((w) => t.title.toLowerCase().includes(w)))] as const)
-    .filter(([, list]) => list.length);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && close();
     addEventListener("keydown", key);
@@ -542,37 +533,7 @@ function Find({ files, onPick }: { files: PickedFile[]; onPick(id: string): void
         <h1>Find a tool</h1>
         <p>{describe(files)}</p>
       </header>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const top = hits[0]?.[1][0];
-          if (top) onPick(top.id);
-        }}
-      >
-        <input
-          className="field"
-          type="search"
-          autoFocus
-          aria-label="Search tools for this file"
-          placeholder="Search tools for this file"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-      </form>
-      {hits.map(([g, list]) => (
-        <Section key={g} title={g}>
-          <Card>
-            <List>
-              {list.map((t) => (
-                <li key={t.id}>
-                  <ListRow title={t.title} onClick={() => onPick(t.id)} />
-                </li>
-              ))}
-            </List>
-          </Card>
-        </Section>
-      ))}
-      {!hits.length && <p>No tool for this file matches “{q}”.</p>}
+      <FindTool files={files} onPick={onPick} />
     </main>
   );
 }

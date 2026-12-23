@@ -3,9 +3,10 @@
 import { useRef, useState } from "react";
 import { ActionBar } from "../../shell/frame";
 import { useOpener } from "../../shell/opener";
+import { useUnsaved } from "../../shell/unsaved";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card, Select } from "../../ui/kit";
-import { openPdf, pdfJob, saveResult, type FieldInfo, type Opened } from "./core";
+import { openPdf, pdfJob, NOT_SAVED, saveResult, type FieldInfo, type Opened } from "./core";
 import Page, { useWidth } from "./Page";
 
 /** The choices a field offers: a radio group's buttons by their on-names, a list's options. */
@@ -25,14 +26,17 @@ export default function FormFill({ def }: { def: AnyDef }) {
   const host = useRef<HTMLDivElement>(null);
   const width = useWidth(host);
 
+  const { kept, free } = useUnsaved(values, !!doc);
   const open = async () => {
     setErr(null);
     setMsg(null);
     try {
       const [d] = await openPdf();
-      if (!d) return;
+      if (!d || !(await free())) return;
       setDoc(d);
-      setValues(Object.fromEntries(d.map.fields.map((f) => [f.name, f.value])));
+      const start = Object.fromEntries(d.map.fields.map((f) => [f.name, f.value]));
+      setValues(start);
+      kept(start);
       if (!d.map.fields.length)
         setErr("This PDF has no form fields. Use PDF Form Builder to add some, or PDF Editor to type on it.");
     } catch (e) {
@@ -56,7 +60,9 @@ export default function FormFill({ def }: { def: AnyDef }) {
           ]),
       );
       const r = await pdfJob([doc.file], { op: "fill", values: fields, flatten });
-      setMsg(`${r.text ? `${r.text} ` : ""}${await saveResult(r)}`);
+      const said = await saveResult(r);
+      if (said !== NOT_SAVED) kept();
+      setMsg(`${r.text ? `${r.text} ` : ""}${said}`);
     } catch (e) {
       setErr(errorText(e));
     } finally {

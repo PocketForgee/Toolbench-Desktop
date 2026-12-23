@@ -4,9 +4,10 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { ActionBar } from "../../shell/frame";
 import { useOpener } from "../../shell/opener";
+import { useUnsaved } from "../../shell/unsaved";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card } from "../../ui/kit";
-import { asRef, moveItem, openPdf, pdfJob, saveResult, type Opened } from "./core";
+import { asRef, moveItem, openPdf, pdfJob, NOT_SAVED, saveResult, type Opened } from "./core";
 import Page from "./Page";
 import { pageScroller } from "../../core/page";
 
@@ -35,16 +36,18 @@ export default function Organizer({ def }: { def: AnyDef }) {
   const grid = useRef<HTMLDivElement>(null);
   const thumb = window.innerWidth < 600 ? 96 : 132;
 
+  const { kept, free } = useUnsaved(tiles, tiles.length > 0);
   const add = async (fresh: boolean) => {
     setErr(null);
     setMsg(null);
     try {
       const got = await openPdf(multi);
-      if (!got.length) return;
+      if (!got.length || (fresh && !(await free()))) return;
       const base = fresh ? [] : docs;
       setDocs([...base, ...got]);
       const more = got.flatMap((d, k) => tilesOf(base.length + k, d.map.pages.length));
       setTiles(fresh ? more : [...tiles, ...more]);
+      if (fresh) kept(more);
       if (fresh) setSel(new Set());
     } catch (e) {
       setErr(errorText(e));
@@ -132,7 +135,9 @@ export default function Organizer({ def }: { def: AnyDef }) {
         tl = list.map((t) => ({ ...t, src: t.page ? srcs.indexOf(t.src) : 0 }));
       }
       const r = await pdfJob([file], { op: "arrange", pages: arrangeList(tl, counts) });
-      setMsg(await saveResult(r));
+      const said = await saveResult(r);
+      if (said !== NOT_SAVED && !only) kept();
+      setMsg(said);
     } catch (e) {
       setErr(errorText(e));
     } finally {

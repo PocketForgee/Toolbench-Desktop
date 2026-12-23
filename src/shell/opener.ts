@@ -44,3 +44,34 @@ export function useOpener(open: Open) {
     };
   }, []);
 }
+
+type OpenFolders = (folders: string[]) => unknown;
+const folderOpeners: OpenFolders[] = [];
+
+/** Gives folders to the open tool; false when it doesn't work on folders. */
+export function openFolderHere(folders: string[]): boolean {
+  const open = folderOpeners.at(-1);
+  open?.(folders);
+  return !!open;
+}
+
+/** A tool that works on a whole folder takes one dropped on it, or sent from Explorer's right-click menu. */
+export function useFolderOpener(open: OpenFolders) {
+  const latest = useRef(open);
+  useEffect(() => {
+    latest.current = open;
+  });
+  useEffect(() => {
+    const mine: OpenFolders = (f) => latest.current(f);
+    folderOpeners.push(mine);
+    const h = useHandoff.getState().pending;
+    const got = (h?.value as { folders?: string[] } | undefined)?.folders;
+    if (got && location.hash.startsWith(`#/tool/${h!.to}`)) {
+      useHandoff.setState({ pending: null });
+      mine(got);
+    }
+    return () => {
+      folderOpeners.splice(folderOpeners.indexOf(mine), 1);
+    };
+  }, []);
+}

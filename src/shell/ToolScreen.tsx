@@ -24,7 +24,8 @@ const TEMPLATES: Partial<Record<TemplateName, ComponentType<{ def: AnyDef }>>> =
   studio: T(() => import("../templates/Studio"), "Studio"),
 };
 
-const ToolAside = lazy(() => import("./desktop").then((m) => ({ default: m.ToolAside })));
+const ToolAside =
+  __PC__ || import.meta.env.DEV ? lazy(() => import("./desktop").then((m) => ({ default: m.ToolAside }))) : null;
 
 /** Studios that use the whole window on Windows: editors, viewers, boards and canvases. */
 const WIDE = new Set(
@@ -78,7 +79,7 @@ export function ToolScreen({ id }: { id: string }) {
           </Card>
         </main>
       )}
-      {PLATFORM === "windows" && meta && (
+      {PLATFORM === "windows" && ToolAside && meta && (
         <Suspense>
           <ToolAside t={meta} />
         </Suspense>

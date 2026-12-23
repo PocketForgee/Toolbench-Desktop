@@ -1,7 +1,7 @@
 // A table of any size: rows load in pages from the engine as they scroll into view, so the web view only
 // ever holds a few hundred. Tap a header to sort, add filters or search, and save the result as CSV.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { saveFiles } from "../../core/files";
+import { saveFiles, savedIn } from "../../core/files";
 import { fmtInt } from "../../core/format";
 import type { FileRef } from "../../core/types";
 import { errorText } from "../../templates/common";
@@ -130,7 +130,7 @@ export default function Table({ src, name }: { src: FileRef; name: string }) {
     if (!path) return setNote("This is the file as you picked it; there's nothing new to save.");
     const stem = name.replace(/\.[^.]+$/, "");
     const n = await saveFiles([{ path, name: `${stem}${view.label ? "-filtered" : ""}.csv`, mime: "text/csv" }]);
-    setNote(n ? `Saved ${stem}${view.label ? "-filtered" : ""}.csv to Downloads.` : "Not saved.");
+    setNote(n ? `Saved ${stem}${view.label ? "-filtered" : ""}.csv to ${savedIn()}.` : "Not saved.");
   };
 
   const row = (i: number) => pages.get(Math.floor(i / PAGE))?.[i % PAGE];

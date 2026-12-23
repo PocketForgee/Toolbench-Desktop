@@ -1,7 +1,7 @@
 // LaTeX Editor: write a document in a LaTeX subset (src/studios/latex/tex.ts), see it laid out as you type, and
 // save it as a PDF the engine lays out (job "doc-pdf"). The draft is kept on this device.
 import { useDeferredValue, useMemo, useState } from "react";
-import { saveFiles } from "../../core/files";
+import { saveFiles, savedIn } from "../../core/files";
 import { runJob } from "../../core/jobs";
 import type { PdfDoc } from "../../core/pdfdoc";
 import { ActionBar } from "../../shell/frame";
@@ -55,7 +55,7 @@ export default function LatexEditor({ def }: { def: AnyDef }) {
       const r = await runJob("doc-pdf", { files: [] }, { docs: [doc] }, new AbortController().signal);
       if (r.errors.length) throw new Error(r.errors[0]![1]);
       const n = await saveFiles(r.outputs);
-      setMsg(n ? `Saved ${r.outputs[0]!.name} to Downloads.` : "Not saved.");
+      setMsg(n ? `Saved ${r.outputs[0]!.name} to ${savedIn()}.` : "Not saved.");
     } catch (e) {
       setErr(errorText(e));
     } finally {

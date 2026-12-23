@@ -2,10 +2,10 @@
 // (PHASE-02 step 5; the Image Compressor screen of 07-android). A running batch outlives the screen, so it
 // keeps going when the user goes back and a toast says when it is done; otherwise leaving starts the tool afresh.
 import { lazy, Suspense, useEffect, useState } from "react";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { byId, hue, PLATFORM } from "../core/catalog";
-import { pickFiles, saveFileAs, saveFiles, shareFiles, shareText, showSaved } from "../core/files";
+import { pickFiles, saveFileAs, saveFiles, shareFiles, shareText, showSaved, savedIn } from "../core/files";
 import { fmtBytes, fmtPct } from "../core/format";
 import { inTauri } from "../core/ipc";
 import { estimateImages, probeImage } from "../core/jobs";
@@ -31,6 +31,8 @@ import {
 } from "../ui/kit";
 import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
 import { pageScroller } from "../core/page";
+import { taskbar } from "../core/taskbar";
+import { setUnsaved } from "../core/unsaved";
 // The preview window loads with the first image or video tool, not at startup.
 const Stage = lazy(() => import("./Stage").then((m) => ({ default: m.Stage })));
 const Outputs = lazy(() => import("./Stage").then((m) => ({ default: m.Outputs })));
@@ -57,6 +59,8 @@ interface Session {
   progress: number;
   result: FileResult | null;
   saved: boolean;
+  /** The files a run was given, by the outputs' `index`. */
+  sources?: (string | undefined)[];
   estimate: { before: number; after: number } | null;
   lastError?: string;
   abort?: AbortController;
@@ -66,14 +70,17 @@ let keys = 0;
 const sessions = new Map<string, UseBoundStore<StoreApi<Session>>>();
 const resets = new Map<string, ReturnType<typeof setTimeout>>();
 
-/** Leaving the screen forgets the files and result, unless a batch is still running. Deferred a tick, so a
+const waiting = (st: Session) => !!st.result?.outputs.length && !st.saved;
+/** Leaving the screen forgets the files and result, unless a batch is still running, or on Windows, where one click
+ * leaves, the result isn't saved yet. Deferred a tick, so a
  * remount in the same tick (React's dev double mount) keeps it. */
 function forgetLater(id: string) {
   resets.set(
     id,
     setTimeout(() => {
       resets.delete(id);
-      if (!sessions.get(id)?.getState().working) sessions.delete(id);
+      const st = sessions.get(id)?.getState();
+      if (!st || !(st.working || (PLATFORM === "windows" && waiting(st)))) sessions.delete(id);
     }, 0),
   );
 }
@@ -89,6 +96,7 @@ function sessionOf(def: AnyDef) {
       saved: false,
       estimate: null,
     }));
+    s.subscribe((st) => setUnsaved(`result:${def.id}`, waiting(st) ? "result" : null));
     sessions.set(def.id, s);
   }
   return s;
@@ -118,7 +126,7 @@ async function readThumbs(def: AnyDef, items: Item[]) {
   const s = sessionOf(def);
   const set = (key: number, patch: Partial<Item>) =>
     s.setState((st) => ({ items: st.items.map((i) => (i.key === key ? { ...i, ...patch } : i)) }));
-  // Two at a time: each read decodes a whole photo.
+  // Two at a time on a phone: each read decodes a whole photo.
   const queue = [...items];
   const worker = async () => {
     for (let it = queue.shift(); it; it = queue.shift()) {
@@ -134,7 +142,7 @@ async function readThumbs(def: AnyDef, items: Item[]) {
       }
     }
   };
-  await Promise.all([worker(), worker()]);
+  await Promise.all(Array.from({ length: PLATFORM === "windows" ? 6 : 2 }, worker));
 }
 
 async function run(def: AnyDef) {
@@ -150,14 +158,17 @@ async function run(def: AnyDef) {
     lastError: undefined,
     result: null,
     saved: false,
+    sources: items.map((i) => i.file.uri),
     items: st.items.map((i) => (i.status === "error" ? i : { ...i, status: "working", out: undefined })),
   });
+  taskbar(def.id, 0);
   const keyAt = items.map((i) => i.key);
   try {
     const result = (await def.run(
       {
         files: items.map((i) => i.file),
-        onFile: (p: { index: number; done: number; total: number; error: string | null }) =>
+        onFile: (p: { index: number; done: number; total: number; error: string | null }) => {
+          if (s.getState().working) taskbar(def.id, p.done / p.total);
           s.setState((cur) => ({
             progress: p.done / p.total,
             items: def.file!.many
@@ -167,7 +178,8 @@ async function run(def: AnyDef) {
                     ? { ...i, status: p.error ? "error" : "done", error: p.error ?? undefined }
                     : i,
                 ),
-          })),
+          }));
+        },
       },
       st.opts,
       { ...lightCtx(abort.signal) },
@@ -196,7 +208,16 @@ async function run(def: AnyDef) {
       ),
     }));
     if (cancelled) toast("Cancelled", "Nothing was changed");
+  } finally {
+    taskbar(def.id, null);
   }
+}
+
+/** Asks before an unsaved result makes room for new files. */
+async function mayRestart(def: AnyDef, st: Session) {
+  if (!waiting(st)) return true;
+  const made = plural(def.file!, st.result!.outputs.length);
+  return confirmBox("Start again?", `${made} made here haven't been saved yet.`, "Start again");
 }
 
 function totals(st: Session) {
@@ -213,6 +234,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
   clearTimeout(resets.get(def.id));
   const use = sessionOf(def);
   const st = use();
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     clearTimeout(resets.get(def.id));
     return () => forgetLater(def.id);
@@ -221,10 +243,16 @@ export function FileTransform({ def }: { def: AnyDef }) {
   // Files handed over by Open with, Share, or Send to.
   useEffect(() => {
     const h = takeHandoff(def.id);
-    if (h && Array.isArray(h.value)) {
-      use.setState({ items: [], result: null, from: h.from ? byId.get(h.from)?.name : undefined });
-      add(def, h.value as FileRef[]);
-    }
+    if (h && Array.isArray(h.value))
+      void (async () => {
+        // Work or a result left here earlier (Windows).
+        if (PLATFORM === "windows") {
+          if (use.getState().working) return toast("Still working", "Open the file again when it is done");
+          if (!(await mayRestart(def, use.getState()))) return;
+        }
+        use.setState({ items: [], result: null, saved: false, from: h.from ? byId.get(h.from)?.name : undefined });
+        add(def, h.value as FileRef[]);
+      })();
   }, [def, use]);
 
   const ready = st.items.filter((i) => i.status === "ready");
@@ -267,8 +295,11 @@ export function FileTransform({ def }: { def: AnyDef }) {
   // Dropped files join the list; after a result they start a new one, and while it runs they wait.
   useOpener(async () => {
     if (st.working) return toast("Still working", "Drop the files again when it is done");
-    if (st.result) use.setState({ items: [], result: null, saved: false, from: undefined, estimate: null });
-    await pick();
+    // Chosen first: backing out of the dialog keeps the result.
+    const files = await pickFiles(spec.accept, true, spec.exts);
+    if (!files.length || !(await mayRestart(def, use.getState()))) return;
+    if (use.getState().result) use.setState({ items: [], result: null, saved: false, from: undefined, estimate: null });
+    add(def, files);
   });
   const clearAll = async () => {
     const unsaved = done && !st.saved;
@@ -279,23 +310,34 @@ export function FileTransform({ def }: { def: AnyDef }) {
     }
     use.setState({ items: [], result: null, saved: false, lastError: undefined, from: undefined, estimate: null });
   };
-  const save = async () => {
+  /** Saves where Settings says, or in `dir`. */
+  const save = async (dir?: string) => {
+    setSaving(true);
     try {
-      const n = await saveFiles(st.result!.outputs);
+      const n = await saveFiles(
+        st.result!.outputs.map((o) => ({ ...o, beside: st.sources?.[o.index] })),
+        dir,
+      );
       if (n) {
         use.setState({ saved: true });
         toast(
           n === 1 ? `Saved ${st.result!.outputs[0]!.name}` : `Saved ${n} files`,
-          "In your Downloads folder",
+          PLATFORM === "windows" ? `In ${savedIn()}` : "In your Downloads folder",
           showSaved(),
         );
       }
     } catch (e) {
       use.setState({ lastError: errorText(e) });
+    } finally {
+      setSaving(false);
     }
   };
   const saveAs = async () => {
     try {
+      if (st.result!.outputs.length > 1) {
+        const dir = await invoke<string | null>("pick_save_folder");
+        return void (dir && (await save(dir)));
+      }
       if (!(await saveFileAs(st.result!.outputs[0]!))) return;
       use.setState({ saved: true });
       toast("Saved", undefined, showSaved());
@@ -319,11 +361,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
   };
   /** A fresh start with new files; the settings stay. */
   const again = async () => {
-    if (st.result?.outputs.length && !st.saved) {
-      const n = st.result.outputs.length;
-      if (!(await confirmBox(`Start again?`, `${plural(spec, n)} made here haven't been saved yet.`, "Start again")))
-        return;
-    }
+    if (!(await mayRestart(def, st))) return;
     use.setState({ items: [], result: null, saved: false, lastError: undefined, from: undefined, estimate: null });
     pageScroller().scrollTo(0, 0);
   };
@@ -549,8 +587,12 @@ export function FileTransform({ def }: { def: AnyDef }) {
                       Share
                     </Button>
                   )}
-                  {PLATFORM === "windows" && outs.length === 1 && <Button onClick={saveAs}>Save as…</Button>}
-                  <Button variant="primary" grow icon="save" onClick={save}>
+                  {PLATFORM === "windows" && inTauri() && (
+                    <Button disabled={saving} onClick={saveAs}>
+                      {outs.length === 1 ? "Save as…" : "Save in…"}
+                    </Button>
+                  )}
+                  <Button variant="primary" grow icon="save" disabled={saving} onClick={() => save()}>
                     {spec.many
                       ? `Save ${(outs[0]?.name.split(".").pop() ?? "file").toUpperCase()}`
                       : outs.length === 1

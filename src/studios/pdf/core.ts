@@ -1,7 +1,7 @@
 // What the PDF studios share: open a PDF, read its map (pages, fields, bookmarks), draw pages as pictures on
 // demand, run an engine op and save. Everything is in "seen" points: the page as shown, top left, y down.
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { pickFiles, saveFiles } from "../../core/files";
+import { pickFiles, savedIn, saveFiles } from "../../core/files";
 import { runJob } from "../../core/jobs";
 import type { FileRef, FileResult } from "../../core/types";
 
@@ -88,11 +88,12 @@ export function pageUrl(file: FileRef, page: number, dpi: number): Promise<strin
   return p;
 }
 
+export const NOT_SAVED = "Not saved.";
 /** Saves a job's files to Downloads; the message to show. */
 export async function saveResult(r: FileResult): Promise<string> {
   const n = await saveFiles(r.outputs);
-  if (!n) return "Not saved.";
-  return n === 1 ? `Saved ${r.outputs[0]!.name} to Downloads.` : `Saved ${n} files to Downloads.`;
+  if (!n) return NOT_SAVED;
+  return n === 1 ? `Saved ${r.outputs[0]!.name} to ${savedIn()}.` : `Saved ${n} files to ${savedIn()}.`;
 }
 
 /** A pointer's place on an element showing a page `size` wide and high, in seen points. */

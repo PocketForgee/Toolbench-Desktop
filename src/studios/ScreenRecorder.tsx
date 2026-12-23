@@ -2,8 +2,9 @@
 // Desktop: the web view's own getDisplayMedia, recorded as WebM.
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { useEffect, useRef, useState } from "react";
-import { saveFiles } from "../core/files";
+import { saveFiles, savedIn } from "../core/files";
 import { ActionBar } from "../shell/frame";
+import { mayReplace, useHold } from "../shell/unsaved";
 import { About, errorText, saveBytes, type AnyDef } from "../templates/common";
 import { Button, Card, Section, Segmented } from "../ui/kit";
 import { stamp } from "./camera";
@@ -53,7 +54,13 @@ export default function ScreenRecorder({ def }: { def: AnyDef }) {
   }, [status.state]);
   useEffect(() => () => void (take?.kind === "bytes" && URL.revokeObjectURL(take.url)), [take]);
 
+  const [safe, setSafe] = useState<Take | null>(null);
+  useHold((!android() && status.state === "recording") || (!!take && take !== safe));
+  // Left while recording: the take is gone, so the screen isn't shared any longer either.
+  useEffect(() => () => desk.current?.s.getTracks().forEach((t) => t.stop()), []);
+
   const start = async () => {
+    if (!(await mayReplace(!!take && take !== safe))) return;
     setErr(null);
     setNote(null);
     setTake(null);
@@ -121,8 +128,10 @@ export default function ScreenRecorder({ def }: { def: AnyDef }) {
     try {
       if (take.kind === "file") {
         const n = await saveFiles([{ path: take.path, name: `screen-${stamp()}.mp4`, mime: "video/mp4" }]);
-        if (n) setNote("Saved to Downloads.");
-      } else await saveBytes(`screen-${stamp()}.${take.ext}`, take.bytes, take.mime);
+        if (!n) return;
+        setNote(`Saved to ${savedIn()}.`);
+      } else if (!(await saveBytes(`screen-${stamp()}.${take.ext}`, take.bytes, take.mime))) return;
+      setSafe(take);
     } catch (e) {
       setErr(errorText(e));
     }
