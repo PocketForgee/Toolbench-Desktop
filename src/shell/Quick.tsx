@@ -14,11 +14,14 @@ import { loadTool } from "../core/registry";
 import { useApp } from "../core/store";
 import { taskbar } from "../core/taskbar";
 import { ToolError, type FileResult, type Stat } from "../core/types";
-import { Icon } from "../design/Icon";
-import { copyText, errorText, lightCtx, Options, Preview, previewOf, type AnyDef } from "../templates/common";
+import { byId, hue } from "../core/catalog";
+import { lookOf } from "../design/toolIcon";
+import { copyText, errorText, lightCtx, Options, Preview, previewOf, shrinks, type AnyDef } from "../templates/common";
 import { ConfirmHost, toast, ToastHost } from "../ui/feedback";
-import { Button, Card, IconButton, List, Progress, Section } from "../ui/kit";
+import { Button, Card, DoneMark, Empty, IconBadge, IconButton, List, Progress, ResultBars, Section } from "../ui/kit";
+import { useFlip } from "../ui/motion";
 import { FindTool } from "./FindTool";
+import "../ui/pc.css";
 import "../ui/quick.css";
 
 const Stage = lazy(() => import("../templates/Stage").then((m) => ({ default: m.Stage })));
@@ -115,7 +118,7 @@ export default function Quick({ job }: { job: QuickJob }) {
   const [lost, setLost] = useState("");
   const theme = useApp((s) => s.theme);
   useEffect(() => {
-    document.documentElement.classList.add("quickwin");
+    document.documentElement.classList.add("quickwin", "pc");
     void useApp.getState().load();
   }, []);
   useEffect(() => {
@@ -161,8 +164,10 @@ const openInApp = (tool: string, files: PickedFile[]) => invoke("open_in_app", {
 function Message({ title, text }: { title: string; text: string }) {
   return (
     <main className="q-main">
-      <h1>{title}</h1>
-      <p role="alert">{text}</p>
+      <h1 className="vh">{title}</h1>
+      <div className="q-work" role="alert">
+        <Empty title={title}>{text}</Empty>
+      </div>
       <div className="q-bar">
         <Button variant="primary" grow onClick={close}>
           Close
@@ -186,6 +191,8 @@ function Run({ def, files, setFiles }: { def: AnyDef; files: PickedFile[]; setFi
   const [ran, setRan] = useState(now);
   const [step, setStep] = useState<Step>(now ? { at: "work", p: 0 } : { at: "ask" });
   const abort = useRef<AbortController | null>(null);
+  const rows = useRef<HTMLUListElement>(null);
+  useFlip(rows, files.map((f) => f.uri).join());
 
   const save = async (r: Result, dir?: string) => {
     if (!r.outs.length) return setStep({ at: "done", r, saved: [] });
@@ -267,18 +274,27 @@ function Run({ def, files, setFiles }: { def: AnyDef; files: PickedFile[]; setFi
       Open in Toolbench
     </button>
   );
+  const meta = byId.get(def.id);
   const head = (
     <header className="q-head">
-      <h1>{def.name}</h1>
-      <p>{describe(files)}</p>
+      {meta && <IconBadge icon={lookOf(meta).icon} tint={hue(meta.category)} size={22} />}
+      <div>
+        <h1>{def.name}</h1>
+        <p>{describe(files)}</p>
+      </div>
     </header>
   );
 
   if (step.at === "work")
     return (
-      <main className="q-main">
+      <main key="work" className="q-main">
         {head}
         <div className="q-work" role="status">
+          {step.p > 0 && (
+            <p className="q-pct num" aria-hidden="true">
+              {Math.round(step.p * 100)}%
+            </p>
+          )}
           <Progress value={step.p || 0.04} label={def.file?.verb[0] ?? "Working"} />
           <p>{def.file?.verb[0] ?? "Working"}…</p>
         </div>
@@ -292,7 +308,7 @@ function Run({ def, files, setFiles }: { def: AnyDef; files: PickedFile[]; setFi
 
   if (step.at === "unsaved")
     return (
-      <main className="q-main">
+      <main key="unsaved" className="q-main">
         {head}
         <div className="errcard" role="alert">
           <b>Not saved yet. </b>
@@ -326,27 +342,30 @@ function Run({ def, files, setFiles }: { def: AnyDef; files: PickedFile[]; setFi
       </button>
     );
     return (
-      <main className="q-main">
+      <main key="done" className="q-main">
         {head}
         {saved.length > 0 && (
           <Card className="q-saved">
-            <p className="q-ok" role="status">
-              <Icon name="check" size={20} />
-              <b>{saved.length === 1 ? "Saved" : `Saved ${count(saved.length)}`}</b>
-              {/compress|optimi|target-size/.test(def.id) && after < before && (
-                <span className="pill num">
-                  {fmtBytes(before)} → {fmtBytes(after)} ({fmtPct(before, after)})
-                </span>
-              )}
-            </p>
-            <ul className="q-names">
-              {saved.slice(0, 5).map((p) => (
-                <li key={p} title={p}>
-                  {p.split("\\").pop()}
-                </li>
-              ))}
-              {saved.length > 5 && <li>and {saved.length - 5} more</li>}
-            </ul>
+            <div className="q-ok" role="status">
+              <DoneMark />
+              <div>
+                <b>{saved.length === 1 ? "Saved" : `Saved ${count(saved.length)}`}</b>
+                <ul className="q-names">
+                  {saved.slice(0, 5).map((p) => (
+                    <li key={p} title={p}>
+                      {p.split("\\").pop()}
+                    </li>
+                  ))}
+                  {saved.length > 5 && <li>and {saved.length - 5} more</li>}
+                </ul>
+              </div>
+            </div>
+            {shrinks(def.id) && after < before && (
+              <div className="shrunk">
+                <div className="big num">{fmtPct(before, after)}</div>
+                <ResultBars before={before} after={after} format={fmtBytes} />
+              </div>
+            )}
           </Card>
         )}
         {r.skipped.length > 0 && (
@@ -405,7 +424,7 @@ function Run({ def, files, setFiles }: { def: AnyDef; files: PickedFile[]; setFi
     if (more.length) setFiles(merge(def, files, fits(def, more)));
   };
   return (
-    <main className="q-main">
+    <main key="ask" className="q-main">
       {head}
       {step.error && (
         <div className="errcard" role="alert">
@@ -432,7 +451,7 @@ function Run({ def, files, setFiles }: { def: AnyDef; files: PickedFile[]; setFi
           }
         >
           <Card>
-            <List>
+            <List ref={rows}>
               {files.map((f, i) => (
                 <li key={f.uri} className="q-file">
                   <span title={f.uri}>{f.name}</span>
@@ -530,8 +549,10 @@ function Find({ files, onPick }: { files: PickedFile[]; onPick(id: string): void
   return (
     <main className="q-main">
       <header className="q-head">
-        <h1>Find a tool</h1>
-        <p>{describe(files)}</p>
+        <div>
+          <h1>Find a tool</h1>
+          <p>{describe(files)}</p>
+        </div>
       </header>
       <FindTool files={files} onPick={onPick} />
     </main>

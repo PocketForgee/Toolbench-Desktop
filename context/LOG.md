@@ -1088,3 +1088,17 @@ The user reported that PDF to Word was very inaccurate: tables, entries, semicol
 - **Changed without proof:** the window's place is set twice, for screens of different scaling. It needs two such screens to test.
 - **Left:** temporary results are removed only when the app starts next. The right-click menu can be turned off only by running the installer again. Saving several files again after a failure makes "(1)" copies of those already saved.
 - **New dependency use:** `windows-sys` 0.61 (MIT or Apache-2.0, already in the lock file) in the engine, Windows only.
+
+## 2026-12-23: Windows app, look and motion
+
+- **Built:** one component stylesheet for both Windows windows (`src/ui/pc.css`) and the motion CSS can't do (`src/ui/motion.ts`). Why: `DECISIONS.md`, "Windows look and motion". Values: `DESIGN.md` §4.1, §7.1 and §9.
+- **Shell:** the mark in the title bar, a sidebar highlight that slides and keeps the group being read in sight, dots that fade into icons, a line under the top bar only once the page scrolls.
+- **Home:** icons in the tool grid, a star to pin from there, group headers with their icon, an entrance once per start.
+- **Search and dialogs:** marked matches and coloured icons in Ctrl K, dialogs that fade out with their contents, a fixed title in long ones.
+- **Tool pages:** switches, tick boxes, inked sliders, file rows that slide, a percentage while working, a drawn tick, the size figure with its bars for compressors.
+- **Small window:** the same components, a large percentage, the tool's icon.
+- **Bugs fixed on the way:** the search in "Open with" never had the focus (the Close button took it); dropdowns in the small window had no menu style; headings inside dialogs were as large as the dialog's title; toasts emptied before they had faded.
+- **Shared code touched:** `kit.tsx`, `feedback.tsx`, `FileTransform.tsx`, `screens.tsx`, `DocStudio.tsx`, `store.ts`, all behind `PC`. A phone bundle was built and searched: none of the new parts are in it. No Android app was built.
+- **New packages:** none.
+- **Checks:** typechecks, eslint, prettier, clippy, rustfmt and Rust tests pass. The unit tests pass, but in full runs one slow test at a time went over its 5 s limit (RSA 4096-bit keys, then JSON to Zod) and passed when run alone. No test was changed.
+- **Not checked, for the user:** everything on screen, in both themes.

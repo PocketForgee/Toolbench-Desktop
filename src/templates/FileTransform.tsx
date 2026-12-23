@@ -1,7 +1,7 @@
 // Files in → files out, with options, a live estimate, per-file progress, cancel, save and Send to
 // (PHASE-02 step 5; the Image Compressor screen of 07-android). A running batch outlives the screen, so it
 // keeps going when the user goes back and a toast says when it is done; otherwise leaving starts the tool afresh.
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { byId, hue, PLATFORM } from "../core/catalog";
@@ -28,8 +28,11 @@ import {
   Section,
   dropKind,
   type DropKind,
+  DoneMark,
+  ResultBars,
 } from "../ui/kit";
-import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
+import { PC, useFlip } from "../ui/motion";
+import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef, shrinks } from "./common";
 import { pageScroller } from "../core/page";
 import { taskbar } from "../core/taskbar";
 import { setUnsaved } from "../core/unsaved";
@@ -235,6 +238,8 @@ export function FileTransform({ def }: { def: AnyDef }) {
   const use = sessionOf(def);
   const st = use();
   const [saving, setSaving] = useState(false);
+  const rows = useRef<HTMLUListElement>(null);
+  useFlip(rows, st.items.map((i) => i.key).join());
   useEffect(() => {
     clearTimeout(resets.get(def.id));
     return () => forgetLater(def.id);
@@ -402,6 +407,8 @@ export function FileTransform({ def }: { def: AnyDef }) {
   const outs = st.result?.outputs ?? [];
   const textOnly = done && !outs.length && st.result?.text != null;
   const skipped = st.items.filter((i) => i.status === "error");
+  // On Windows a compressor's result leads with the figure and its bars (DESIGN.md §7).
+  const smaller = PC && shrinks(def.id) && t.before > 0 && t.after < t.before;
   return (
     <>
       <main className="main screen" style={done ? { paddingBottom: 190 } : undefined}>
@@ -429,12 +436,19 @@ export function FileTransform({ def }: { def: AnyDef }) {
                       {spec.many ? `${plural(spec, valid.length)} in one file` : fmtBytes(t.after)}
                     </span>
                   </span>
+                  {PC && <DoneMark />}
                 </div>
+                {smaller && (
+                  <div className="shrunk">
+                    <div className="big num">{fmtPct(t.before, t.after)}</div>
+                    <ResultBars before={t.before} after={t.after} format={fmtBytes} />
+                  </div>
+                )}
                 <p className="badges">
                   <span className={st.saved ? "pill ok" : "pill"}>
                     {st.saved ? (PLATFORM === "windows" ? "Saved" : "Saved to Downloads") : "Not saved yet"}
                   </span>
-                  {t.before > 0 && t.after < t.before && (
+                  {!smaller && t.before > 0 && t.after < t.before && (
                     <span className="pill num">
                       {fmtBytes(t.after)}, {fmtPct(t.before, t.after).replace(/^\D/, "")} smaller
                     </span>
@@ -516,7 +530,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
               }
             >
               <Card>
-                <List>
+                <List ref={rows}>
                   {st.items.map((it, k) => (
                     <FileRow
                       key={it.key}
@@ -551,7 +565,13 @@ export function FileTransform({ def }: { def: AnyDef }) {
           note={
             <p className="note" role="status">
               <b className="num">{spec.verb[0]}</b>
-              <span>Keep the app open</span>
+              {PC ? (
+                <span className="num" aria-hidden="true">
+                  {st.progress ? `${Math.round(st.progress * 100)}%` : ""}
+                </span>
+              ) : (
+                <span>Keep the app open</span>
+              )}
             </p>
           }
         >
@@ -592,12 +612,21 @@ export function FileTransform({ def }: { def: AnyDef }) {
                       {outs.length === 1 ? "Save as…" : "Save in…"}
                     </Button>
                   )}
-                  <Button variant="primary" grow icon="save" disabled={saving} onClick={() => save()}>
-                    {spec.many
-                      ? `Save ${(outs[0]?.name.split(".").pop() ?? "file").toUpperCase()}`
-                      : outs.length === 1
-                        ? "Save copy"
-                        : `Save ${plural(spec, outs.length)}`}
+                  <Button
+                    variant="primary"
+                    grow
+                    icon="save"
+                    title={PC ? "Ctrl + S" : undefined}
+                    disabled={saving}
+                    onClick={() => save()}
+                  >
+                    {PC && saving
+                      ? "Saving…"
+                      : spec.many
+                        ? `Save ${(outs[0]?.name.split(".").pop() ?? "file").toUpperCase()}`
+                        : outs.length === 1
+                          ? "Save copy"
+                          : `Save ${plural(spec, outs.length)}`}
                   </Button>
                 </>
               ) : null}
@@ -630,7 +659,13 @@ export function FileTransform({ def }: { def: AnyDef }) {
             </p>
           }
         >
-          <Button variant="primary" grow disabled={loading || !ready.length} onClick={() => run(def)}>
+          <Button
+            variant="primary"
+            grow
+            title={PC ? "Ctrl + Enter" : undefined}
+            disabled={loading || !ready.length}
+            onClick={() => run(def)}
+          >
             {spec.verb[1]} ({plural(spec, ready.length)})
           </Button>
         </ActionBar>

@@ -1,12 +1,12 @@
 // Every tool that takes some files, grouped, with a search: "Open with" in the Windows app and "Find a tool" in the
 // small window behind Explorer's right-click menu. The list is the one Explorer's menu reads.
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import menu from "../../crates/explorer-menu/menu.tsv?raw";
 import { byId, hue } from "../core/catalog";
 import { anyFileTools, extOf, toolsFor } from "../core/explorer";
 import type { PickedFile } from "../core/files";
 import { lookOf } from "../design/toolIcon";
-import { Card, List, ListRow, Section } from "../ui/kit";
+import { Card, Empty, List, ListRow, Section } from "../ui/kit";
 
 export function FindTool({ files, onPick }: { files: PickedFile[]; onPick(id: string): void }) {
   const [q, setQ] = useState("");
@@ -18,8 +18,16 @@ export function FindTool({ files, onPick }: { files: PickedFile[]; onPick(id: st
   const hits = groups
     .map(([g, list]) => [g, list.filter((t) => words.every((w) => t.title.toLowerCase().includes(w)))] as const)
     .filter(([, list]) => list.length);
+  /** Down from the search into the list, and up again. */
+  const move = (e: KeyboardEvent<HTMLElement>) => {
+    const by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!by) return;
+    const all = [...e.currentTarget.querySelectorAll<HTMLElement>("input, button.row")];
+    e.preventDefault();
+    all[Math.max(0, Math.min(all.indexOf(document.activeElement as HTMLElement) + by, all.length - 1))]?.focus();
+  };
   return (
-    <>
+    <div className="findtool" onKeyDown={move}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -58,7 +66,7 @@ export function FindTool({ files, onPick }: { files: PickedFile[]; onPick(id: st
           </Card>
         </Section>
       ))}
-      {!hits.length && <p>No tool for this file matches “{q}”.</p>}
-    </>
+      {!hits.length && <Empty title={`No tool for this file matches “${q}”`}>Try a shorter word</Empty>}
+    </div>
   );
 }

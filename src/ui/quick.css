@@ -16,8 +16,19 @@ html.quickwin body {
 .q-main section {
   margin-top: 0;
 }
-.q-head h1,
-.q-main > h1 {
+/* The name and the buttons stay; what is between them fades from one step to the next. */
+.q-main > :not(.q-head, .q-bar) {
+  animation: fade 0.22s var(--ease);
+}
+.q-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.q-head > div {
+  min-width: 0;
+}
+.q-head h1 {
   font-size: 20px;
   line-height: 26px;
   font-weight: 600;
@@ -26,30 +37,55 @@ html.quickwin body {
   color: var(--ink2);
   overflow-wrap: anywhere;
 }
-.q-work {
+/* A job that ends at once never shows this. */
+.q-main > .q-work {
   margin: auto 0;
   text-align: center;
   color: var(--ink2);
+  animation: fade 0.2s 0.15s var(--ease) both;
 }
 .q-work p {
-  margin-top: 10px;
+  margin-top: 12px;
+}
+.q-work .q-pct {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 44px;
+  line-height: 48px;
+  letter-spacing: -0.03em;
+}
+.q-saved {
+  padding: 16px;
 }
 .q-ok {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 14px;
+}
+.q-ok > div {
+  min-width: 0;
+}
+.q-ok b {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
 }
 .q-names {
-  margin-top: 6px;
   color: var(--ink2);
   overflow-wrap: anywhere;
+}
+.q-saved .shrunk {
+  margin-top: 16px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
 }
 .q-file {
   display: flex;
   align-items: center;
   gap: 4px;
   min-height: 44px;
+  padding-left: 8px;
 }
 .q-file > span {
   flex: 1;

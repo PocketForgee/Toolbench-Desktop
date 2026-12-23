@@ -1,7 +1,10 @@
 // Toast and confirm dialog: one of each for the whole app, driven from anywhere.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
+import { Icon } from "../design/Icon";
+import type { IconName } from "../design/icons";
 import { Button } from "./kit";
+import { PC, useHeld } from "./motion";
 
 interface Toast {
   title: string;
@@ -31,34 +34,67 @@ export function confirmBox(title: string, text: string, ok: string, danger = tru
   return new Promise<boolean>((resolve) => useFeedback.setState({ ask: { title, text, ok, danger, resolve } }));
 }
 
+/** What a toast's words say happened: it failed, it waits, it asks, it was called off, or it is done. */
+export const toastIcon = (title: string): IconName =>
+  /^(Can't|Couldn't|No |Not |Too )/.test(title)
+    ? "alert"
+    : title === "Still working"
+      ? "clock"
+      : title.endsWith("?")
+        ? "flow"
+        : title === "Cancelled"
+          ? "x"
+          : "check";
+
 export function ToastHost() {
-  const { toast: t, seq } = useFeedback();
+  const { toast: live, seq } = useFeedback();
   const shown = useRef(0);
+  // Under the mouse it stays, so its button can be reached.
+  const [over, setOver] = useState(false);
   useEffect(() => {
-    if (!t) return;
+    if (!live || over) return;
     shown.current = seq;
-    const h = setTimeout(() => shown.current === seq && useFeedback.setState({ toast: null }), t.action ? 6000 : 3000);
+    const h = setTimeout(
+      () => shown.current === seq && useFeedback.setState({ toast: null }),
+      live.action ? 6000 : 3000,
+    );
     return () => clearTimeout(h);
-  }, [t, seq]);
+  }, [live, seq, over]);
+  const t = useHeld(!!live, live);
+  const body = t && (
+    <>
+      <b>{t.title}</b>
+      {t.sub && <span>{t.sub}</span>}
+      {t.action && (
+        <button
+          type="button"
+          className="toast-act"
+          onClick={() => {
+            t.action!.run();
+            useFeedback.setState({ toast: null });
+            setOver(false);
+          }}
+        >
+          {t.action.label}
+        </button>
+      )}
+    </>
+  );
   return (
-    <div className={"toast" + (t ? " show" : "")} role="status" aria-live="polite">
-      {t && (
-        <>
-          <b>{t.title}</b>
-          {t.sub && <span>{t.sub}</span>}
-          {t.action && (
-            <button
-              type="button"
-              className="toast-act"
-              onClick={() => {
-                t.action!.run();
-                useFeedback.setState({ toast: null });
-              }}
-            >
-              {t.action.label}
-            </button>
-          )}
-        </>
+    <div
+      className={"toast" + (live ? " show" : "")}
+      role="status"
+      aria-live="polite"
+      onMouseEnter={PC ? () => setOver(true) : undefined}
+      onMouseLeave={PC ? () => setOver(false) : undefined}
+    >
+      {PC && t ? (
+        <div className="toast-in" key={seq}>
+          <Icon name={toastIcon(t.title)} size={20} />
+          {body}
+        </div>
+      ) : (
+        body
       )}
     </div>
   );
@@ -66,6 +102,7 @@ export function ToastHost() {
 
 export function ConfirmHost() {
   const ask = useFeedback((s) => s.ask);
+  const shown = useHeld(!!ask, ask);
   const ref = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -83,16 +120,16 @@ export function ConfirmHost() {
   };
   return (
     <dialog ref={ref} className="confirm" aria-labelledby="confirm-h" onClose={() => ask && done(false)}>
-      {ask && (
+      {shown && (
         <>
-          <h2 id="confirm-h">{ask.title}</h2>
-          <p>{ask.text}</p>
+          <h2 id="confirm-h">{shown.title}</h2>
+          <p>{shown.text}</p>
           <div className="btns">
             <button ref={cancelRef} type="button" className="ink" onClick={() => done(false)}>
               Cancel
             </button>
-            <Button variant={ask.danger ? "danger" : "primary"} onClick={() => done(true)}>
-              {ask.ok}
+            <Button variant={shown.danger ? "danger" : "primary"} onClick={() => done(true)}>
+              {shown.ok}
             </Button>
           </div>
         </>

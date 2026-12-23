@@ -31,11 +31,13 @@ import { Icon } from "../design/Icon";
 import { CAT_ICON, type IconName } from "../design/icons";
 import { lookOf } from "../design/toolIcon";
 import { confirmBox, toast } from "../ui/feedback";
-import { Button, Dot, Papers, Segmented } from "../ui/kit";
-import { useBack } from "./frame";
+import { Button, Dot, dropClick, IconBadge, Papers, Segmented } from "../ui/kit";
+import { useFlip, useGlide, useHeld } from "../ui/motion";
+import { Mark, useBack } from "./frame";
 import { openFolderHere, openHere } from "./opener";
 import { pickAndOpen, useOpenWith } from "./openWith";
 import { give, KeysSheet, OpenSheet, useKeysSheet } from "./desktopSheets";
+import "../ui/pc.css";
 import "../ui/desktop.css";
 
 const TOTAL = fmtInt(hereTools.length);
@@ -185,7 +187,7 @@ export default function Desktop({ children }: { children: ReactNode }) {
   const theme = useApp((s) => s.theme);
   const ready = useApp((s) => s.ready);
   useEffect(() => {
-    document.documentElement.classList.add("desktop");
+    document.documentElement.classList.add("desktop", "pc");
     if (inTauri() && zoomNow() !== 1) void invoke("zoom", { to: zoomNow() }).catch(() => {});
   }, []);
   useEffect(() => {
@@ -347,6 +349,7 @@ function TitleBar() {
   return (
     <div className="tbar-win" data-tauri-drag-region data-idle={!active || undefined}>
       <span className="tbar-name" data-tauri-drag-region>
+        <Mark />
         Toolbench
       </span>
       <div ref={box} className="caps">
@@ -380,6 +383,13 @@ function Sidebar({ rail }: { rail: boolean }) {
       : path.startsWith("/group/")
         ? (decodeURIComponent(path.slice(7)) as Category)
         : (byId.get(path.slice(6))?.category ?? null);
+  const box = useRef<HTMLElement>(null);
+  useGlide(box, "[data-on], .grp-link.on", `${path} ${tab} ${here}`);
+  // The group being read stays in sight in a long sidebar, unless the mouse is busy there.
+  useEffect(() => {
+    if (here && !box.current?.matches(":hover"))
+      box.current?.querySelector(".grp-link.on")?.scrollIntoView({ block: "nearest" });
+  }, [here]);
   // With icons only, the name of the one under the mouse or in focus shows beside it.
   const point = (e: { target: EventTarget }) => {
     const el = rail ? (e.target as HTMLElement).closest<HTMLElement>("[data-tip]") : null;
@@ -390,6 +400,7 @@ function Sidebar({ rail }: { rail: boolean }) {
   const hide = () => setTip(null);
   return (
     <aside
+      ref={box}
       id="sidebar"
       className="side"
       aria-label="Sidebar"
@@ -463,7 +474,10 @@ function Sidebar({ rail }: { rail: boolean }) {
                 goTo(sectionId(g));
               }}
             >
-              <span className="grp-i">{rail ? <Icon name={CAT_ICON[g] ?? "file"} /> : <Dot color={hue(g)} />}</span>
+              <span className="grp-i">
+                <Dot color={hue(g)} />
+                <Icon name={CAT_ICON[g] ?? "file"} />
+              </span>
               <span className="grp-n">{g}</span>
               <span className="n">{inGroup(g).length}</span>
             </button>
@@ -556,6 +570,7 @@ function Palette() {
     else ref.current?.close();
   }, [open]);
   const close = () => usePalette.setState({ open: false });
+  const shown = useHeld(open, open);
   return (
     <dialog
       ref={ref}
@@ -564,7 +579,7 @@ function Palette() {
       onClose={close}
       onClick={(e) => e.target === ref.current && close()}
     >
-      {open && <PaletteBody close={close} />}
+      {shown && <PaletteBody close={close} />}
     </dialog>
   );
 }
@@ -572,9 +587,24 @@ function Palette() {
 interface Row {
   key: string;
   icon: IconName;
+  /** A tool's group colour, behind its icon. */
+  tint?: string;
   name: string;
   tag: ReactNode;
   run(): void;
+}
+
+/** `name` in parts, each with whether it is among the words typed. */
+export function marks(name: string, words: string[]): [text: string, hit: boolean][] {
+  const low = name.toLowerCase();
+  const hit = Array<boolean>(name.length).fill(false);
+  for (const w of words)
+    for (let i = low.indexOf(w); w && i >= 0; i = low.indexOf(w, i + w.length)) hit.fill(true, i, i + w.length);
+  const out: [string, boolean][] = [];
+  for (const [i, c] of [...name.split("")].entries())
+    if (out.length && out.at(-1)![1] === hit[i]) out.at(-1)![0] += c;
+    else out.push([c, !!hit[i]]);
+  return out;
 }
 
 function PaletteBody({ close }: { close(): void }) {
@@ -596,6 +626,7 @@ function PaletteBody({ close }: { close(): void }) {
   const tool = (t: CatalogTool): Row => ({
     key: t.id,
     icon: lookOf(t).icon,
+    tint: hue(t.category),
     name: t.name,
     tag: t.category,
     run: () => void navigate({ to: "/tool/$id", params: { id: t.id } }),
@@ -726,8 +757,16 @@ function PaletteBody({ close }: { close(): void }) {
                         onMouseMove={() => setAt(k)}
                         onClick={() => go(r)}
                       >
-                        <Icon name={r.icon} />
-                        <span className="pal-n">{r.name}</span>
+                        {r.tint ? (
+                          <IconBadge icon={r.icon} tint={r.tint} size={18} />
+                        ) : (
+                          <span className="pal-i">
+                            <Icon name={r.icon} size={18} />
+                          </span>
+                        )}
+                        <span className="pal-n">
+                          {marks(r.name, words).map(([s, hit], x) => (hit ? <mark key={x}>{s}</mark> : s))}
+                        </span>
                         <span className="g">{r.tag}</span>
                       </li>
                     );
@@ -738,7 +777,12 @@ function PaletteBody({ close }: { close(): void }) {
         )}
       </ul>
       {!shown.length && (
-        <p className="pal-empty">Nothing matches “{dq}”. Try a shorter word, like “pdf” or “resize”.</p>
+        <p className="pal-empty">
+          <span className="empty-art" aria-hidden="true">
+            <Icon name="search" size={24} />
+          </span>
+          Nothing matches “{dq}”. Try a shorter word, like “pdf” or “resize”.
+        </p>
       )}
       <div className="pal-foot" role="status">
         <span>
@@ -774,13 +818,14 @@ function DropCover() {
     ];
     return () => off.forEach((p) => void p.then((f) => f()));
   }, []);
-  if (!n) return null;
+  const shown = useHeld(n > 0, n);
+  if (!shown) return null;
   const tool = path.startsWith("/tool/") ? byId.get(path.slice(6)) : undefined;
   return (
-    <div className="dropcover" role="status">
+    <div className="dropcover" role="status" data-off={!n || undefined}>
       <div className="drop over">
         <Papers />
-        <h2>{n === 1 ? "Drop the file" : `Drop ${n} files`}</h2>
+        <h2>{shown === 1 ? "Drop the file" : `Drop ${shown} files`}</h2>
         <p>{tool ? `to open here in ${tool.name}` : "to see the tools that open it"}</p>
       </div>
     </div>
@@ -790,8 +835,11 @@ function DropCover() {
 // ---------- Home ----------
 const KINDS = ["Photos", "PDF", "Spreadsheets", "JSON", "Audio", "Video", "ZIP and RAR", "Text"];
 
+/** Home's entrance plays once, when the app starts. */
+let greeted = false;
+
 export function DesktopHome() {
-  const { recents, pins, pipelines } = useApp();
+  const { recents, pins, pipelines, togglePin } = useApp();
   const navigate = useNavigate();
   const goTo = useGoTo();
   const jump = useSpot((s) => s.jump);
@@ -800,6 +848,13 @@ export function DesktopHome() {
   const open = (id: string) => void navigate({ to: "/tool/$id", params: { id } });
   const pinned = pins.filter((id) => byId.has(id)).slice(0, 8);
   const rec = recents.filter((r) => byId.has(r.id)).slice(0, 5);
+  const [first] = useState(() => !greeted);
+  const pinList = useRef<HTMLUListElement>(null);
+  useFlip(pinList, pinned.join());
+  useEffect(() => {
+    greeted = true;
+  }, []);
+  const pin = async (t: CatalogTool) => toast((await togglePin(t.id)) ? "Pinned" : "Unpinned", t.name);
 
   useEffect(() => {
     if (!jump) return;
@@ -828,7 +883,7 @@ export function DesktopHome() {
   }, []);
 
   return (
-    <main className="dk-home screen">
+    <main className="dk-home screen" data-first={first || undefined}>
       <section className="hero" aria-labelledby="home-h">
         <div className="hero-text">
           <h1 id="home-h">
@@ -850,7 +905,7 @@ export function DesktopHome() {
             </Button>
           </div>
         </div>
-        <div className="drop">
+        <div className="drop" onClick={dropClick}>
           <div className="drop-in">
             <div>
               <h2>Drop any file</h2>
@@ -882,7 +937,7 @@ export function DesktopHome() {
               </Link>
             </div>
             {pinned.length ? (
-              <ul className="pins">
+              <ul ref={pinList} className="pins">
                 {pinned.map((id) => (
                   <li key={id}>
                     <SideRow t={byId.get(id)!} onClick={() => open(id)} />
@@ -890,7 +945,7 @@ export function DesktopHome() {
                 ))}
               </ul>
             ) : (
-              <p className="blk-empty">Click the star on any tool to keep it here.</p>
+              <p className="blk-empty">Point at any tool below and click its star to keep it here.</p>
             )}
           </div>
           <div className="blk">
@@ -943,7 +998,7 @@ export function DesktopHome() {
           </p>
         </div>
         {ORDER.map((g) => (
-          <GroupBlock key={g} g={g} cols={cols} open={open} />
+          <GroupBlock key={g} g={g} cols={cols} open={open} pins={pins} pin={pin} />
         ))}
       </section>
     </main>
@@ -952,7 +1007,7 @@ export function DesktopHome() {
 
 const SideRow = ({ t, when, onClick }: { t: CatalogTool; when?: string; onClick(): void }) => (
   <button type="button" className="srow" onClick={onClick}>
-    <Icon name={lookOf(t).icon} />
+    <IconBadge icon={lookOf(t).icon} tint={hue(t.category)} size={18} />
     <span className="t">{t.name}</span>
     {when && <span className="w">{when}</span>}
   </button>
@@ -969,19 +1024,32 @@ function useCols(ref: RefObject<HTMLElement | null>) {
   return cols;
 }
 
-function GroupBlock({ g, cols, open }: { g: Category; cols: number; open(id: string): void }) {
+function GroupBlock({
+  g,
+  cols,
+  open,
+  pins,
+  pin,
+}: {
+  g: Category;
+  cols: number;
+  open(id: string): void;
+  pins: string[];
+  pin(t: CatalogTool): void;
+}) {
   const list = inGroup(g);
   const first = cols * Math.max(3, Math.ceil(12 / cols));
   return (
     <section className="grp" id={sectionId(g)} aria-labelledby={sectionId(g) + "-h"}>
       <div className="grp-h">
-        <Dot color={hue(g)} />
+        <IconBadge icon={CAT_ICON[g] ?? "file"} tint={hue(g)} />
         <h3 id={sectionId(g) + "-h"}>{g}</h3>
         <span className="c">{list.length}</span>
         <p>{DESC[g]}</p>
         {list.length > first && (
           <Link to="/group/$name" params={{ name: g }} className="all">
             Show all {list.length}
+            <Icon name="chev" size={14} />
           </Link>
         )}
       </div>
@@ -989,8 +1057,21 @@ function GroupBlock({ g, cols, open }: { g: Category; cols: number; open(id: str
         {list.slice(0, first).map((t) => (
           <li key={t.id}>
             <button type="button" className="tcell" onClick={() => open(t.id)}>
+              <Icon name={lookOf(t).icon} />
               <span className="tn">{t.name}</span>
               {metaOf(t) && <span className="tm">{metaOf(t)}</span>}
+            </button>
+            {/* The keyboard has the same star on the tool's page, so Tab doesn't stop twice at every tool. */}
+            <button
+              type="button"
+              className="tpin"
+              tabIndex={-1}
+              aria-label={`Pin ${t.name}`}
+              aria-pressed={pins.includes(t.id)}
+              title={pins.includes(t.id) ? "Unpin" : "Pin"}
+              onClick={() => pin(t)}
+            >
+              <Icon name="star" />
             </button>
           </li>
         ))}

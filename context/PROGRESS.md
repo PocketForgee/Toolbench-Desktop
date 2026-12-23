@@ -4,7 +4,7 @@ Last updated: 2026-12-23
 
 ## Now
 
-**Windows app built, awaiting the user's tests.** The Android app is finished (phases 1 to 10, release files in `playstore/`). The Windows app runs the same tools, templates, studios and engine in its own desktop shell. The installer is in `out/`.
+**Windows app built, awaiting the user's tests.** The Android app is finished (phases 1 to 10, release files in `playstore/`). The Windows app runs the same tools, templates, studios and engine in its own desktop shell. Its look and motion were reworked on 2026-12-23. The installer is in `out/`.
 
 ## Phases
 
@@ -63,6 +63,7 @@ Android: 991 of 991 built. All: 1000 of 1000.
 | `graphify-out/` | Knowledge graph of the project |
 | `src/` | The app's screens, templates, studios and tools, shared by Android and Windows |
 | `src/shell/desktop.tsx`, `src/ui/desktop.css` | The Windows shell: title bar, sidebar (names or icons), top bar, Ctrl K, drop and paste anywhere, shortcuts, the tools beside a tool |
+| `src/ui/pc.css`, `src/ui/motion.ts` | How components look and move in both Windows windows (`DESIGN.md` §7.1 and §9) |
 | `src/shell/desktopSheets.tsx`, `src/shell/FindTool.tsx`, `src-tauri/src/window.rs` | Windows: "Open with", the shortcuts list, the folder tools; window place, taskbar progress, page size, paste |
 | `crates/engine/` | The Rust engine, shared |
 | `src/shell/Quick.tsx`, `src/core/explorer.ts`, `src-tauri/src/quick.rs`, `crates/explorer-menu/` | Toolbench in Explorer's right-click menu: the small window, the rules for each tool, saving beside the original, the DLL Explorer loads |

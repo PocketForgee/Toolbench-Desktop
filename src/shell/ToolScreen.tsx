@@ -59,7 +59,9 @@ export function ToolScreen({ id }: { id: string }) {
       {!meta ? (
         <main className="main screen">
           <Card className="mt-4">
-            <Empty title="No such tool">It may have been renamed. Search for it instead.</Empty>
+            <Empty icon="search" title="No such tool">
+              It may have been renamed. Search for it instead.
+            </Empty>
           </Card>
         </main>
       ) : def === undefined ? (

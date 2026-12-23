@@ -25,6 +25,9 @@ export const lightCtx = (signal = new AbortController().signal): RunContext => (
   engine: (command, args) => invoke(command, args),
 });
 
+/** Tools whose point is a smaller file: their result leads with how much smaller. */
+export const shrinks = (id: string) => /compress|optimi|target-size/.test(id);
+
 /** The message to show for a failed run: a ToolError as written, anything else as a plain fallback. */
 export const errorText = (e: unknown) =>
   e instanceof ToolError ? e.message : e instanceof Error ? `Something went wrong: ${e.message}` : String(e);

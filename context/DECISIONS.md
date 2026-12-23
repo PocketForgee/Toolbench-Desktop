@@ -134,3 +134,14 @@ The user asked to take the whole desktop app as far as it can go. Nothing in the
 - **Page size** is the web view's own zoom, kept in local storage. F5 and Ctrl R do nothing, because a reload would lose the open file.
 - **Nothing made is lost silently.** `src/core/unsaved.ts` knows what is running, waiting to be saved or edited. Leaving a screen asks only for edits, because a finished file result stays on its tool until it is saved. Closing the window and Quit in the tray ask for all three. Text tools ask only before a file replaces typed text. Windows only.
 - **FFmpeg ends with the app**, through a Windows job object that holds FFmpeg alone, so an update's installer isn't ended with it.
+
+## 2026-12-23: Windows look and motion
+
+The user asked for the desktop app to be as beautiful as possible, with better components, transitions and animation, inside the locked sketchbook identity. No token changed.
+- **One stylesheet for the components.** `src/ui/pc.css` styles them for the main window and the small right-click window, under `html.pc`. `desktop.css` and `quick.css` only lay things out. Before, the small window had the phone's sizes and its dropdowns had no menu style.
+- **No animation library.** CSS does nearly all of it. `src/ui/motion.ts` has the three things CSS can't: holding contents while a dialog fades, sliding the card behind a choice, and moving rows. They use the web view's own animation calls and stop when Windows' animation effects are off.
+- **Dialogs leave with CSS** (`@starting-style`, `allow-discrete`). The dialog is closed at once for the keyboard and the mouse; only the picture fades.
+- **What repeats is short or doesn't repeat.** Home's entrance plays once per start. A quick page never shows its loading blocks.
+- **The line-drawing tick** animates `stroke-dashoffset`, which DESIGN.md §9 didn't list. It is now named there as the one exception.
+- **Group headers** use the icon on its pastel, as Browse has since 2026-12-14, instead of the dot. The sidebar keeps the dots.
+- **Phone.** Every branch is behind `PC` in `motion.ts`, which is `false` in the phone's build, so the code is dropped from it.

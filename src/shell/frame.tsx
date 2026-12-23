@@ -5,33 +5,38 @@ import { Icon } from "../design/Icon";
 import type { IconName } from "../design/icons";
 import { IconButton } from "../ui/kit";
 
+/** The toolbox. */
+export const Mark = () => (
+  <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
+    <path
+      d="M11 9V6.5c0-1 .8-1.6 1.7-1.6h6.6c1 0 1.7.7 1.7 1.6V9"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M4.6 10.2c.1-1 .9-1.4 1.8-1.4l19.4.2c1 0 1.7.6 1.7 1.6l-.3 14.6c0 1-.8 1.8-1.8 1.8L6.6 27c-1 0-1.8-.7-1.8-1.7z"
+      fill="var(--p-amber)"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M5 16.4h22M14 14.4v4.2h4v-4.2"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 export function Brand() {
   return (
     <span className="brand">
-      <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
-        <path
-          d="M11 9V6.5c0-1 .8-1.6 1.7-1.6h6.6c1 0 1.7.7 1.7 1.6V9"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M4.6 10.2c.1-1 .9-1.4 1.8-1.4l19.4.2c1 0 1.7.6 1.7 1.6l-.3 14.6c0 1-.8 1.8-1.8 1.8L6.6 27c-1 0-1.8-.7-1.8-1.7z"
-          fill="var(--p-amber)"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M5 16.4h22M14 14.4v4.2h4v-4.2"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <Mark />
       Toolbench
     </span>
   );

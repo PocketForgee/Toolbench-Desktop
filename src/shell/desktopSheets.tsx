@@ -5,6 +5,7 @@ import { byId, hue } from "../core/catalog";
 import type { PickedFile } from "../core/files";
 import { fmtBytes, fmtInt } from "../core/format";
 import { useHandoff } from "../core/pipeline";
+import { Icon } from "../design/Icon";
 import { lookOf } from "../design/toolIcon";
 import { BottomSheet, Card, List, ListRow, Section } from "../ui/kit";
 import { FindTool } from "./FindTool";
@@ -44,7 +45,8 @@ export function OpenSheet() {
       {files && (
         <div className="find">
           <p className="find-what">
-            {folders.length ? folders.map(baseName).join(", ") : f?.name}
+            <Icon name={folders.length ? "folder" : "file"} />
+            <b>{folders.length ? folders.map(baseName).join(", ") : f?.name}</b>
             <span className="num">
               {f && !folders.length && ` · ${fmtBytes(files.reduce((a, x) => a + x.size, 0))}`}
               {!one && files.length > 0 && ` · ${fmtInt(files.length)} files`}

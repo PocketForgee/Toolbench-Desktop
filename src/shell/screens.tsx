@@ -13,6 +13,7 @@ import { CAT_ICON } from "../design/icons";
 import { chipOf, kindsOf, lookOf } from "../design/toolIcon";
 import { Button, Card, Chip, DropArea, Empty, IconBadge, List, ListRow, Section, Segmented, Tile } from "../ui/kit";
 import { confirmBox, toast } from "../ui/feedback";
+import { PC, useFlip } from "../ui/motion";
 import { Icon } from "../design/Icon";
 import { AppBar, Brand, IconButton, SubBar } from "./frame";
 import { pickAndOpen } from "./openWith";
@@ -416,13 +417,15 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
   const { recents, pins, pipelines, clearRecents } = useApp();
   const open = useOpenTool();
   const rec = recents.filter((r) => byId.has(r.id));
+  const pinList = useRef<HTMLUListElement>(null);
+  useFlip(pinList, pins.join());
   let body: React.ReactNode;
   if (tab === "files") {
     body = <YourFiles />;
   } else if (tab === "pinned") {
     const ids = pins.filter((id) => byId.has(id));
     body = ids.length ? (
-      <ul className="cardrows">
+      <ul ref={pinList} className="cardrows">
         {ids.map((id) => (
           <li key={id} className="pinrow">
             <ToolRow t={byId.get(id)!} sub={byId.get(id)!.category} />
@@ -432,7 +435,9 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
       </ul>
     ) : (
       <Card>
-        <Empty title="No pinned tools">Tap the star on any tool to keep it on Home</Empty>
+        <Empty icon="star" title="No pinned tools">
+          Tap the star on any tool to keep it on Home
+        </Empty>
       </Card>
     );
   } else if (tab === "pipelines") {
@@ -464,7 +469,9 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
               ))}
             </List>
           ) : (
-            <Empty title="No pipelines yet">Send a result to the same next tool twice and it is offered here</Empty>
+            <Empty icon="flow" title="No pipelines yet">
+              Send a result to the same next tool twice and it is offered here
+            </Empty>
           )}
         </Card>
         <p style={{ margin: "16px 4px", color: "var(--ink2)", fontSize: 14 }}>
@@ -475,7 +482,9 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
   } else if (!rec.length) {
     body = (
       <Card>
-        <Empty title="Nothing opened yet">Tools you open show up here</Empty>
+        <Empty icon="clock" title="Nothing opened yet">
+          Tools you open show up here
+        </Empty>
       </Card>
     );
   } else {
@@ -542,10 +551,38 @@ function YourFiles() {
     };
   }, [tick]);
   const docs = (list ?? []).filter((d) => byId.has(d.tool));
+  const rows = useRef<HTMLUListElement>(null);
+  useFlip(rows, docs.map((d) => d.id).join());
+  const open = (d: DocMeta) => void navigate({ to: "/tool/$id", params: { id: d.tool }, search: { doc: d.id } });
+  const remove = async (d: DocMeta) => {
+    if (await confirmBox(`Delete “${d.title}”?`, "It can't be brought back.", "Delete")) {
+      await db.docDelete(d.id);
+      setTick((t) => t + 1);
+    }
+  };
+  if (PC && docs.length)
+    return (
+      <ul ref={rows} className="cardrows">
+        {docs.map((d) => (
+          <li key={d.id} className="pinrow">
+            <ListRow
+              icon={lookOf(byId.get(d.tool)!).icon}
+              tint={hue(byId.get(d.tool)!.category)}
+              title={d.title}
+              sub={`${byId.get(d.tool)!.name} · ${relTime(d.updated)}`}
+              onClick={() => open(d)}
+            />
+            <IconButton icon="trash" size={20} label={`Delete ${d.title}`} onClick={() => void remove(d)} />
+          </li>
+        ))}
+      </ul>
+    );
   return (
     <Card>
       {list && !docs.length ? (
-        <Empty title="Nothing made yet">Notes, boards, diagrams and designs you make in studios show up here</Empty>
+        <Empty icon="folder" title="Nothing made yet">
+          Notes, boards, diagrams and designs you make in studios show up here
+        </Empty>
       ) : (
         <List>
           {docs.map((d) => (
@@ -554,7 +591,7 @@ function YourFiles() {
                 type="button"
                 className="row"
                 style={{ flex: 1, textAlign: "left", padding: "12px 16px" }}
-                onClick={() => void navigate({ to: "/tool/$id", params: { id: d.tool }, search: { doc: d.id } })}
+                onClick={() => open(d)}
               >
                 <strong>{d.title}</strong>
                 <br />
@@ -562,15 +599,7 @@ function YourFiles() {
                   {byId.get(d.tool)!.name} · {relTime(d.updated)}
                 </span>
               </button>
-              <Button
-                aria-label={`Delete ${d.title}`}
-                onClick={async () => {
-                  if (await confirmBox(`Delete “${d.title}”?`, "It can't be brought back.", "Delete")) {
-                    await db.docDelete(d.id);
-                    setTick((t) => t + 1);
-                  }
-                }}
-              >
+              <Button aria-label={`Delete ${d.title}`} onClick={() => void remove(d)}>
                 Delete
               </Button>
             </li>

@@ -1,6 +1,6 @@
 // Studios that keep several documents (notes, boards, designs): a list to open, start, duplicate, import,
 // export and delete them, and the editor for the one that's open, with save state and undo/redo.
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { db, type DocMeta } from "../../core/db";
 import { pickFiles, readTextFile } from "../../core/files";
 import { relTime } from "../../core/format";
@@ -8,6 +8,7 @@ import { ActionBar } from "../../shell/frame";
 import { About, errorText, saveText, type AnyDef } from "../../templates/common";
 import { confirmBox, toast } from "../../ui/feedback";
 import { Button, Card, Empty, List } from "../../ui/kit";
+import { useFlip } from "../../ui/motion";
 import { newDocId, useDoc, type DocSpec } from "./useDoc";
 
 export type DocApi<T> = ReturnType<typeof useDoc<T>> & { doc: T };
@@ -84,6 +85,8 @@ export function DocStudio<T>({
   const [list, setList] = useState<DocMeta[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const rows = useRef<HTMLUListElement>(null);
+  useFlip(rows, (list ?? []).map((m) => m.id).join());
 
   useEffect(() => {
     if (open) return;
@@ -169,7 +172,7 @@ export function DocStudio<T>({
           {list && !list.length ? (
             <Empty title={`No ${noun}s yet`}>Start one with New. It saves itself as you go, on this device only.</Empty>
           ) : (
-            <List>
+            <List ref={rows}>
               {(list ?? []).map((m) => (
                 <li key={m.id} style={{ display: "flex", alignItems: "center", gap: 4 }}>
                   <button

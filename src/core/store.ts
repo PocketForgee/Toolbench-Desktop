@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { db, type Pipeline, type Recent } from "./db";
 import { setGrouping, type Grouping } from "./format";
+import { crossfade } from "../ui/motion";
 
 export type ThemePref = "light" | "dark" | "system";
 
@@ -66,7 +67,7 @@ export const useApp = create<AppState>((set, get) => ({
     set({ pins: await db.pins() });
   },
   async setTheme(theme) {
-    applyTheme(theme);
+    crossfade(() => applyTheme(theme));
     set({ theme });
     await db.setSetting("theme", theme);
   },

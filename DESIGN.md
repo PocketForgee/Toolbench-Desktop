@@ -145,13 +145,14 @@ Spacing inside a group is always smaller than spacing between groups.
 
 | Element | Value |
 |---|---|
-| Title bar | Our own, 40 tall, `--paper`, no line under it. "Toolbench" on the left in the hand font (21, `--ink2`); thin minimise, maximise/restore and close on the right, 46 wide each. Close turns Windows' red on hover. Both halves fade when another window is in front. Moving, double-click, the right-click menu, snap layouts and edge resizing work as in any window |
+| Title bar | Our own, 40 tall, `--paper`, no line under it. The toolbox mark (20) and "Toolbench" on the left in the hand font (21, `--ink2`); thin minimise, maximise/restore and close on the right, 46 wide each. Close turns Windows' red on hover. Both halves fade when another window is in front. Moving, double-click, the right-click menu, snap layouts and edge resizing work as in any window |
 | Sidebar | 248 wide, or 60 with icons only (button at the left of the top bar, or Ctrl B; the choice is kept). `--side` background, hairline and a 14 radius where it meets the page. The icons stay in place while the names fade |
 | Sidebar contents | Search button 36 → nav rows 34 (gap 2) → "Tools" label (24 above, 8 below) → group rows 34 with dot, name and right-aligned count → footer. With icons only, a group shows its `CAT_ICON` and every item's name appears beside it on hover or keyboard focus |
-| Top bar | 52 tall. Contents in order: sidebar button, Back, breadcrumb, Ctrl K hint, spacer, "Works offline", theme button |
+| Top bar | 52 tall. The hairline under it appears as the page scrolls beneath it. Contents in order: sidebar button, Back, breadcrumb, Ctrl K hint, spacer, "Works offline", theme button |
 | Scrolling | The page area scrolls, not the window, so the scrollbar sits below the title and top bars |
 | Content | Fills the window: no maximum width. Side padding 32 (44 from 2200, 20 below 860) |
 | Hero | From 1700 of page width, three columns: text, drop area, Pinned / Recent / Pipelines. Below that two columns, and one below 1060 |
+| Tool cells | 48 tall: icon, name, tag. A star at the end pins the tool: always there when pinned, otherwise under the mouse. The keyboard has the same star on the tool's page |
 | Tool groups | 72 below the hero, 40 between groups. As many columns as fit at 250 each, three full rows shown (at least 12 tools), then "Show all N" |
 | Lists | Groups, Library and Settings use as many columns as fit |
 | Tool pages | The workspace takes 60% of the page, between 1180 and 1900 (46%, 800 to 1280, for one-column tools). The room left on the right holds "More in this group", Pinned and Recent. Narrower pages give the workspace everything |
@@ -159,7 +160,7 @@ Spacing inside a group is always smaller than spacing between groups.
 | Breakpoints | By the page area's width (container queries), so the sidebar counts: ≤1060 hero stacks, ≤800 workspaces stack, ≤560 smaller headings. Window ≤1020: the sidebar keeps to icons, and its button lays the full one over the page |
 | Smallest window | 480 × 420, so it also fits a 1080p screen at 200% scaling |
 
-**From File Explorer.** Right-clicking a supported file shows **Toolbench**: up to eight common tools, then submenus of about 30 at most, then "Any file" and "Find a tool…". Dots after a name mean something is asked first or another window opens. A tool opens a small window (500 × 620, at least 380 × 320, Windows' own title bar) with one column: the tool's name and the file, then one thing at a time (progress, settings, or the result), and a bar at the bottom with at most three buttons, the main one last. Enter presses the main button and Escape closes, except while it works. Before a run it shows only the settings the tool can't guess, with "More settings" for the rest.
+**From File Explorer.** Right-clicking a supported file shows **Toolbench**: up to eight common tools, then submenus of about 30 at most, then "Any file" and "Find a tool…". Dots after a name mean something is asked first or another window opens. A tool opens a small window (500 × 620, at least 380 × 320, Windows' own title bar) with one column: the tool's name and the file, then one thing at a time (progress, settings, or the result), and a bar at the bottom with at most three buttons, the main one last. Enter presses the main button and Escape closes, except while it works. The parts look the same as in the main window (`src/ui/pc.css`). While it works it shows the percentage large; when done, the drawn tick, the saved names and, for compressors, the figure with its bars. Before a run it shows only the settings the tool can't guess, with "More settings" for the rest.
 
 Right-clicking a folder, the empty space inside one or a drive shows **Toolbench** with the six tools that work on a whole folder. They open in the main window.
 
@@ -262,7 +263,30 @@ Right-clicking a folder, the empty space inside one or a drive shows **Toolbench
 | **Progress** | 6px bar in `--line2` with an ink fill (`scaleX`). Shows a figure, e.g. "Compressing 3 of 6" or "Page 2 of 6" |
 | **Result (bright element)** | Big figure (−74%), one plain line, then before and after bars (peach and sage, 1.5px ink outline, scaled to size) with tabular sizes on the right |
 | **Chain line** | "From [Image Compressor] → [6 photos]", tags with hairlines. Shows how chaining connects tools |
-| **Group header (desktop)** | Dot + title (22) + count (ink3) + description (ink2) + "Show all N" (accent) |
+| **Group header (desktop)** | The group's icon on its pastel (36) + title (22) + count (ink3) + description (ink2) + "Show all N" (accent) |
+
+### 7.1 Windows states
+
+`src/ui/pc.css` holds these for both windows of the Windows app. The phone never loads it.
+
+| Component | Hover | Pressed | Chosen or open |
+|---|---|---|---|
+| Signature button | Lifts 1px, shadow `4px 5px`, a tone step | Presses flat | |
+| Quiet button, icon button, toolbar button, chip, row | `--raised` | `--line2` | Toolbar button and chip: ink fill |
+| Field, dropdown, search | Border `--ink3` | | Accent ring; a dropdown's arrow turns over |
+| Segmented control, sidebar | Ink text | | A card behind the name, which slides to the next choice |
+| Tick box | Border ink | | Ink fill, hand-drawn tick |
+| Switch (a setting that is on or off) | Border ink | | 42 × 24, ink fill, the knob moves across |
+| Slider | Thumb `--raised` | Thumb ink | The track is `--ink2` up to the thumb |
+| Figure that copies | `--raised` and a copy icon | `--hl` | |
+| Drop area | The papers fan out; a click anywhere chooses files | | |
+
+- Buttons repeated on every row of a list have a hairline and no signature.
+- A row's hover is a rounded patch inside its card.
+- Empty states show two drawn sheets with an icon over the text.
+- An inline error has an icon and a 5% wash of `--bad`.
+- A compressor's result leads with the figure and its before and after bars. Other tools show the file, its size and whether it is saved.
+- In the palette, what was typed is marked with `--hl`, and tools have their icon on the group's pastel.
 
 ---
 
@@ -270,7 +294,7 @@ Right-clicking a folder, the empty space inside one or a drive shows **Toolbench
 
 | State | Rule |
 |---|---|
-| **Loading** | Skeleton blocks in `--raised` (no shimmer). Text such as "Reading…" or "Working out the size…" |
+| **Loading** | Skeleton blocks in `--raised` (no shimmer), on Windows only after 250 ms so quick pages never flash. Text such as "Reading…" or "Working out the size…" |
 | **Empty** | Dashed `--line2` box or the drop area: a bold line saying what is missing, and one line saying what to do ("Tools you open show up here") |
 | **Error** | Shown inline, next to the cause: a `--bad` icon box, a message saying what happened and what is accepted, and a Remove or Try-another action. Never only a toast |
 | **Disabled** | See the disabled button above. Settings are locked during work (50% opacity, `aria-disabled`) |
@@ -297,8 +321,22 @@ Right-clicking a folder, the empty space inside one or a drive shows **Toolbench
 | Hero entrance stagger | 50ms steps, 3 items maximum |
 
 - **Animate only** `transform`, `opacity`, `background-color`, `border-color` and `color`. Never animate layout properties or `transition: all`.
+- **Windows** adds the rows below. The code is in `src/ui/pc.css`, `src/ui/desktop.css` and `src/ui/motion.ts`.
+
+| Use | Duration |
+|---|---|
+| Dialog, palette, backdrop leaving (keeps its contents until it is gone) | 160ms |
+| Dropdown opening and closing | 120ms |
+| The card behind a choice sliding to the next | 220ms |
+| Rows joining, leaving or moving in a list | 220–240ms |
+| The tick of a finished job (its line is drawn) | 320 + 160ms |
+| "After" bar shrinking from the "before" size | 500ms |
+| Theme change (cross-fade) | 200ms |
+| Home's three parts and the marker, once per start | 360ms in 50ms steps, marker 400ms |
+
+  The drawn tick animates `stroke-dashoffset`; it is the one exception to the list above.
 - **Forbidden:** looping motion, pulse, shimmer, bounce, parallax, and scale on hover.
-- `prefers-reduced-motion: reduce` turns all animation and transitions off.
+- `prefers-reduced-motion: reduce` turns all animation and transitions off. On Windows that is Settings → Accessibility → Visual effects → Animation effects.
 
 ---
 
@@ -332,7 +370,7 @@ Right-clicking a folder, the empty space inside one or a drive shows **Toolbench
 **Windows**
 - The sidebar holds Home, All tools, Recent, Pinned, Pipelines, then the 21 groups with counts. The group in view is highlighted while scrolling.
 - Ctrl K / `/` opens the palette from anywhere. Empty, it shows recent tools, pins and the main actions; typed in, it finds tools, pages, actions, groups and saved documents.
-- Ctrl B switches the sidebar between names and icons. Ctrl , opens Settings, Ctrl S saves the result, F11 is full screen, Ctrl + / − / 0 change the page size (kept), and F1 lists every shortcut.
+- Ctrl B switches the sidebar between names and icons. Ctrl , opens Settings, Ctrl S saves the result, the arrow keys move a segmented control or chips and walk the "Open with" list, F11 is full screen, Ctrl + / − / 0 change the page size (kept), and F1 lists every shortcut.
 - Dropping or pasting files on the window gives them to the open tool. When it doesn't take them, "Open with" lists every tool that does, grouped, with a search. A folder also lists the folder tools.
 
 **Android**

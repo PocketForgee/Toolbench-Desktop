@@ -1,8 +1,18 @@
 // The UI kit (build-plan/PHASE-02.md step 4). Class names match src/ui/ui.css, ported from the Android prototype.
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import { PLATFORM } from "../core/catalog";
 import { Icon } from "../design/Icon";
+import { PC, useGlide, useHeld } from "./motion";
 import { rich } from "./rich";
 import type { IconName } from "../design/icons";
 
@@ -45,6 +55,19 @@ export function IconButton({
 // ---------- choice controls ----------
 type Choice<V> = [value: V, label: string];
 
+/** In the Windows app the arrow keys move the choice, as in any Windows program. */
+const arrows = PC
+  ? (e: KeyboardEvent<HTMLElement>) => {
+      const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!by || e.altKey || e.ctrlKey) return;
+      const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+      const to = all[(all.indexOf(document.activeElement as HTMLButtonElement) + by + all.length) % all.length];
+      e.preventDefault();
+      to?.focus();
+      to?.click();
+    }
+  : undefined;
+
 export function Segmented<V extends string | number>({
   label,
   labelledBy,
@@ -60,8 +83,10 @@ export function Segmented<V extends string | number>({
   onChange(v: V): void;
   disabled?: boolean;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  useGlide(box, '[aria-checked="true"]', value);
   return (
-    <div className="seg" role="radiogroup" aria-label={label} aria-labelledby={labelledBy}>
+    <div ref={box} className="seg" role="radiogroup" aria-label={label} aria-labelledby={labelledBy} onKeyDown={arrows}>
       {choices.map(([v, l]) => (
         <button
           key={String(v)}
@@ -92,7 +117,7 @@ export function Chips<V extends string | number>({
   disabled?: boolean;
 }) {
   return (
-    <div className="chips" role="radiogroup" aria-labelledby={labelledBy}>
+    <div className="chips" role="radiogroup" aria-labelledby={labelledBy} onKeyDown={arrows}>
       {choices.map(([v, l]) => (
         <button
           key={String(v)}
@@ -155,6 +180,7 @@ export function Slider({
         step={step}
         value={value}
         disabled={disabled}
+        style={PC ? { ["--at" as string]: `${((value - min) / (max - min || 1)) * 100}%` } : undefined}
         onChange={(e) => onChange(+e.target.value)}
       />
       {ends && (
@@ -184,8 +210,16 @@ export function Section({ title, right, children }: { title: string; right?: Rea
   );
 }
 
-export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => (
+export const Empty = ({ title, icon, children }: { title: string; icon?: IconName; children?: ReactNode }) => (
   <div className="empty" role="status">
+    {PC && (
+      <span className="empty-art" aria-hidden="true">
+        <Icon
+          name={icon ?? (/match/.test(title) ? "search" : /^(All|Every)/.test(title) ? "check" : "file")}
+          size={24}
+        />
+      </span>
+    )}
     <b>{title}</b>
     {children}
   </div>
@@ -245,7 +279,11 @@ export function ListRow(props: RowBody & { to?: string; onClick?: () => void; la
   );
 }
 
-export const List = ({ children }: { children: ReactNode }) => <ul className="list">{children}</ul>;
+export const List = ({ ref, children }: { ref?: Ref<HTMLUListElement>; children: ReactNode }) => (
+  <ul ref={ref} className="list">
+    {children}
+  </ul>
+);
 
 export function Tile({ icon, label, onClick }: { icon: IconName; label: string; onClick(): void }) {
   return (
@@ -286,6 +324,25 @@ export function ResultBars({ before, after, format }: { before: number; after: n
     </div>
   );
 }
+
+/** A tick in a circle that draws itself when a job is finished (Windows). */
+export const DoneMark = ({ size = 40 }: { size?: number }) => (
+  <svg
+    className="donemark"
+    viewBox="0 0 40 40"
+    width={size}
+    height={size}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2.2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path pathLength={1} d="M19 4.5c9.4-.8 16.7 5.7 16.5 15S28.8 35.7 19.5 35.5 4.3 28.5 4.5 19.3 11.5 4.3 21 4.7" />
+    <path pathLength={1} d="M12.5 20.500c2.3 1.8 3.7 3.6 5 6 2.8-5.6 5.7-9.2 10.3-12.8" />
+  </svg>
+);
 
 /** "From Image Compressor → 6 photos": where the input came from. */
 export function ChainLine({ from, what }: { from: string; what: string }) {
@@ -425,6 +482,13 @@ export function DropArt({ kind }: { kind: DropKind }) {
   );
 }
 
+/** In the Windows app the whole area is the target: a click beside the button presses it. */
+export const dropClick = PC
+  ? (e: { target: EventTarget; currentTarget: HTMLElement }) => {
+      if (!(e.target as Element).closest("button, a, input, label")) e.currentTarget.querySelector("button")?.click();
+    }
+  : undefined;
+
 export function DropArea({
   title,
   text,
@@ -441,7 +505,7 @@ export function DropArea({
   children: ReactNode;
 }) {
   return (
-    <div className={compact ? "drop compact" : "drop"}>
+    <div className={compact ? "drop compact" : "drop"} onClick={dropClick}>
       <DropArt kind={art} />
       <h2>{title}</h2>
       <p>{text}</p>
@@ -469,9 +533,15 @@ export function BottomSheet({
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal?.();
+    if (open && !d.open) {
+      d.showModal?.();
+      // The first control is Close; a dialog with a search is there to be typed in.
+      if (PC) d.querySelector<HTMLElement>('input[type="search"]')?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
+  const shown = useHeld(open, children);
+  const name = useHeld(open, title);
   return (
     <dialog
       ref={ref}
@@ -489,8 +559,8 @@ export function BottomSheet({
         ) : (
           <div className="handle" />
         )}
-        <h2 id={id}>{title}</h2>
-        {children}
+        <h2 id={id}>{name}</h2>
+        {shown}
       </div>
     </dialog>
   );
@@ -498,22 +568,34 @@ export function BottomSheet({
 
 // ---------- dropdown ----------
 /** On Windows the choices open as a menu at the control, with arrow keys, Home and End, and typing to find one. */
-function Menu({ at, onClose, children }: { at: HTMLElement; onClose(): void; children: ReactNode }) {
+function Menu({
+  at,
+  open,
+  onClose,
+  children,
+}: {
+  at: HTMLElement;
+  open: boolean;
+  onClose(): void;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const typed = useRef({ s: "", t: 0 });
   useEffect(() => {
     const d = ref.current!;
+    if (!open) return d.close?.();
     d.showModal?.();
     const r = at.getBoundingClientRect();
     const below = innerHeight - r.bottom - 16;
     const above = r.top - 16;
     const up = below < Math.min(d.scrollHeight, 320) && above > below;
+    d.toggleAttribute("data-up", up);
     d.style.minWidth = `${Math.max(r.width, 160)}px`;
     d.style.maxHeight = `${Math.min(up ? above : below, 420)}px`;
     d.style.left = `${Math.max(8, Math.min(r.left, innerWidth - d.offsetWidth - 8))}px`;
     d.style.top = `${up ? r.top - d.offsetHeight - 4 : r.bottom + 4}px`;
     (d.querySelector<HTMLElement>('[aria-checked="true"]') ?? d.querySelector("button"))?.focus();
-  }, [at]);
+  }, [at, open]);
   return (
     <dialog
       ref={ref}
@@ -574,6 +656,7 @@ export function Select<V extends string | number>({
 }) {
   const [open, setOpen] = useState<HTMLElement | null>(null);
   const list = useRef<HTMLUListElement>(null);
+  const menuAt = useHeld(!!open, open);
   const cur = options.find(([v]) => v === value);
   useEffect(() => {
     if (open) list.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView({ block: "center" });
@@ -607,22 +690,24 @@ export function Select<V extends string | number>({
         aria-haspopup="dialog"
         aria-label={`${label}: ${cur?.[1] ?? placeholder}`}
         disabled={disabled}
+        data-open={(PC && open !== null) || undefined}
         onFocus={onFocus}
         onClick={(e) => setOpen(e.currentTarget)}
       >
         <span className={cur || short ? undefined : "ph"}>{short ?? rich(cur?.[1] ?? placeholder)}</span>
         {!short && <Icon name="chevdown" size={18} />}
       </button>
-      {open &&
-        (PLATFORM === "windows" ? (
-          <Menu at={open} onClose={() => setOpen(null)}>
-            {choices}
-          </Menu>
-        ) : (
-          <BottomSheet open onClose={() => setOpen(null)} title={label}>
-            {choices}
-          </BottomSheet>
-        ))}
+      {PLATFORM === "windows"
+        ? menuAt && (
+            <Menu at={menuAt} open={!!open} onClose={() => setOpen(null)}>
+              {choices}
+            </Menu>
+          )
+        : open && (
+            <BottomSheet open onClose={() => setOpen(null)} title={label}>
+              {choices}
+            </BottomSheet>
+          )}
     </>
   );
 }
