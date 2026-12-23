@@ -94,87 +94,89 @@ export default function FlexboxPlayground({ def }: { def: AnyDef }) {
             </button>
           ))}
         </div>
-        <Section title="Container">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
-            {OPTS.map((o) => (
-              <Pick
-                key={o.key}
-                label={o.label}
-                value={box[o.key] as string}
-                values={o.values}
-                onChange={(v) => setBox({ ...box, [o.key]: v })}
-              />
-            ))}
-            <label className="lf">
-              <span className="mono" style={{ fontSize: 14 }}>
-                gap: {box.gap}px
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={48}
-                value={box.gap}
-                onChange={(e) => setBox({ ...box, gap: Number(e.target.value) })}
-              />
-            </label>
-          </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <Button
-              disabled={items.length <= 1}
-              onClick={() => (setItems(items.slice(0, -1)), setSel(Math.min(sel, items.length - 2)))}
-            >
-              Remove item
-            </Button>
-            <Button disabled={items.length >= 12} onClick={() => setItems([...items, { ...ITEM }])}>
-              Add item
-            </Button>
-          </div>
-        </Section>
-        <Section title={`Item ${sel + 1}`}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
-            {(["grow", "shrink", "order"] as const).map((k) => (
-              <label key={k} className="lf">
+        <div className="ws-side ws-even">
+          <Section title="Container">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
+              {OPTS.map((o) => (
+                <Pick
+                  key={o.key}
+                  label={o.label}
+                  value={box[o.key] as string}
+                  values={o.values}
+                  onChange={(v) => setBox({ ...box, [o.key]: v })}
+                />
+              ))}
+              <label className="lf">
                 <span className="mono" style={{ fontSize: 14 }}>
-                  {k === "order" ? "order" : `flex-${k}`}
+                  gap: {box.gap}px
                 </span>
                 <input
-                  className="field num"
-                  type="number"
-                  min={k === "order" ? -10 : 0}
-                  max={10}
-                  value={it[k]}
-                  onChange={(e) =>
-                    setIt({
-                      [k]: Math.max(k === "order" ? -10 : 0, Math.min(10, Math.round(Number(e.target.value)) || 0)),
-                    })
-                  }
+                  type="range"
+                  min={0}
+                  max={48}
+                  value={box.gap}
+                  onChange={(e) => setBox({ ...box, gap: Number(e.target.value) })}
                 />
               </label>
-            ))}
-            <label className="lf">
-              <span className="mono" style={{ fontSize: 14 }}>
-                flex-basis
-              </span>
-              <input
-                className="field mono"
-                value={it.basis}
-                aria-invalid={!okBasis(it.basis)}
-                onChange={(e) => setIt({ basis: e.target.value })}
+            </div>
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <Button
+                disabled={items.length <= 1}
+                onClick={() => (setItems(items.slice(0, -1)), setSel(Math.min(sel, items.length - 2)))}
+              >
+                Remove item
+              </Button>
+              <Button disabled={items.length >= 12} onClick={() => setItems([...items, { ...ITEM }])}>
+                Add item
+              </Button>
+            </div>
+          </Section>
+          <Section title={`Item ${sel + 1}`}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
+              {(["grow", "shrink", "order"] as const).map((k) => (
+                <label key={k} className="lf">
+                  <span className="mono" style={{ fontSize: 14 }}>
+                    {k === "order" ? "order" : `flex-${k}`}
+                  </span>
+                  <input
+                    className="field num"
+                    type="number"
+                    min={k === "order" ? -10 : 0}
+                    max={10}
+                    value={it[k]}
+                    onChange={(e) =>
+                      setIt({
+                        [k]: Math.max(k === "order" ? -10 : 0, Math.min(10, Math.round(Number(e.target.value)) || 0)),
+                      })
+                    }
+                  />
+                </label>
+              ))}
+              <label className="lf">
+                <span className="mono" style={{ fontSize: 14 }}>
+                  flex-basis
+                </span>
+                <input
+                  className="field mono"
+                  value={it.basis}
+                  aria-invalid={!okBasis(it.basis)}
+                  onChange={(e) => setIt({ basis: e.target.value })}
+                />
+              </label>
+              <Pick
+                label="align-self"
+                value={it.self}
+                values={["auto", "stretch", "flex-start", "center", "flex-end", "baseline"]}
+                onChange={(v) => setIt({ self: v })}
               />
-            </label>
-            <Pick
-              label="align-self"
-              value={it.self}
-              values={["auto", "stretch", "flex-start", "center", "flex-end", "baseline"]}
-              onChange={(v) => setIt({ self: v })}
-            />
-          </div>
-        </Section>
-        <Card>
-          <pre className="mono out" style={{ margin: 0, fontSize: 13 }}>
-            {css}
-          </pre>
-        </Card>
+            </div>
+          </Section>
+          <Card>
+            <pre className="mono out" style={{ margin: 0, fontSize: 13 }}>
+              {css}
+            </pre>
+          </Card>
+        </div>
       </main>
       <ActionBar>
         <Button onClick={() => (setBox(BOX), setItems(items.map(() => ({ ...ITEM }))))}>Reset</Button>

@@ -1,0 +1,1440 @@
+/* The Windows app (DESIGN.md §3.1 and §4.1, prototypes/06-sketchbook). Loaded with src/shell/desktop.tsx, so nothing
+   here reaches the phone. Every rule sits under html.desktop and only re-lays what ui.css draws. */
+html.desktop {
+  --strip: 40px; /* our own title bar */
+  --abh: 0px; /* the top bar sits outside the part that scrolls */
+  --vh: 100cqh;
+  --pagew: 100%;
+  --gut: 32px;
+}
+html.desktop body {
+  font-size: 15px;
+  line-height: 22px;
+  overflow: hidden;
+}
+.dk {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-rows: var(--strip) minmax(0, 1fr);
+  height: 100vh;
+  transition: grid-template-columns 0.24s var(--ease);
+}
+.dk[data-side="rail"],
+.dk[data-side="over"] {
+  grid-template-columns: 60px minmax(0, 1fr);
+}
+.dk-col {
+  grid-column: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The page area scrolls, not the window, so the scrollbar stays below the window's buttons. Pages size themselves by
+   this box (container units and queries), as the sidebar changes it without changing the window. */
+.dk-page {
+  container: page / size;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scroll-padding-top: 16px;
+  outline: none;
+}
+.dk-page > *,
+html.desktop .toolpage > .appbar {
+  flex-shrink: 0;
+}
+
+/* ---------- title bar ---------- */
+.tbar-win {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: var(--paper);
+  user-select: none;
+  app-region: drag;
+}
+.tbar-name {
+  align-self: center;
+  padding: 0 22px;
+  color: var(--ink2);
+  font: 600 21px/1 var(--hand);
+  letter-spacing: 0.01em;
+  transition: opacity 0.15s var(--ease);
+}
+.caps {
+  display: flex;
+  app-region: no-drag;
+}
+.cap {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  color: var(--ink);
+  transition: background-color 0.12s var(--ease);
+}
+.cap svg {
+  width: 10px;
+  height: 10px;
+  overflow: visible;
+}
+.cap path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.cap.close path {
+  stroke-width: 1.1;
+}
+.cap:hover,
+.cap[data-over] {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.cap[data-down] {
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+/* Windows' own red, as every other window has. */
+.cap.close:hover,
+.cap.close[data-over] {
+  background: #c42b1c;
+  color: #fff;
+}
+.cap.close[data-down] {
+  background: #b3271a;
+}
+/* Another window is in front. */
+.tbar-win[data-idle] .tbar-name,
+.tbar-win[data-idle] .cap:not([data-over]) svg {
+  opacity: 0.5;
+}
+.dk kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--line2);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--ink2);
+  font: 500 11px/1 var(--font);
+}
+.dk kbd + kbd {
+  margin-left: 4px;
+}
+
+/* ---------- sidebar ---------- */
+.side {
+  grid-column: 1;
+  grid-row: 2;
+  z-index: 30;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-width: 1px 1px 0 0;
+  border-top-right-radius: 14px;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.side-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 12px 12px 16px;
+}
+.searchbtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px 0 9px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink3);
+}
+.searchbtn:hover {
+  border-color: var(--outline);
+}
+.searchbtn .lbl {
+  flex: 1;
+  text-align: left;
+}
+.searchbtn kbd + kbd {
+  margin-left: -4px;
+}
+.nav,
+.groups {
+  display: grid;
+  gap: 2px;
+}
+.nav {
+  margin-top: 12px;
+}
+.nav a,
+.nav button,
+.grp-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--ink2);
+  text-align: left;
+  transition:
+    background-color 0.12s var(--ease),
+    color 0.12s var(--ease);
+}
+.grp-i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+}
+.grp-i svg {
+  color: var(--ink3);
+}
+.nav svg {
+  color: var(--ink3);
+}
+.nav a:hover,
+.nav button:hover,
+.grp-link:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+.nav a[data-on],
+.grp-link.on {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+.nav a[data-on] {
+  font-weight: 500;
+}
+.nav a[data-on] svg {
+  color: var(--ink);
+}
+.side-label {
+  margin: 24px 10px 8px;
+  color: var(--ink3);
+  font-size: 12px;
+  line-height: 16px;
+}
+.grp-link .n {
+  margin-left: auto;
+  color: var(--ink3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.dk .dot {
+  width: 10px;
+  height: 10px;
+}
+.side-foot {
+  flex: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+/* Names and counts fade as the sidebar narrows; the icons never move. */
+.side .lbl,
+.side kbd,
+.side .nav span,
+.side-label span,
+.grp-n,
+.grp-link .n {
+  transition: opacity 0.16s var(--ease);
+}
+.dk[data-side="rail"] :is(.lbl, kbd, .nav span, .side-label span, .grp-n, .grp-link .n):where(.side *) {
+  opacity: 0;
+}
+.dk[data-side="rail"] .side-scroll {
+  scrollbar-width: none;
+}
+.dk[data-side="rail"] :is(.searchbtn, .nav a, .nav button, .grp-link) {
+  overflow: hidden;
+}
+.dk[data-side="rail"] .side-label {
+  height: 1px;
+  margin: 12px 4px;
+  background: var(--line2);
+}
+.side-tip {
+  position: fixed;
+  left: 66px;
+  z-index: 40;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 18px;
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: tip 0.12s var(--ease);
+}
+@keyframes tip {
+  from {
+    opacity: 0;
+    translate: -4px 0;
+  }
+}
+/* In a narrow window the full sidebar lies over the page until something is picked. */
+.dk[data-side="over"] .side {
+  width: 248px;
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.14);
+  animation: side-in 0.2s var(--ease);
+}
+@keyframes side-in {
+  from {
+    width: 60px;
+  }
+}
+.side-scrim {
+  position: fixed;
+  inset: var(--strip) 0 0;
+  z-index: 25;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+}
+
+/* ---------- top bar ---------- */
+.top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 var(--gut) 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 14px;
+  line-height: 20px;
+}
+.crumb {
+  display: flex;
+  min-width: 0;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.crumb > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumb > * + *::before {
+  content: "/";
+  margin: 0 8px;
+  color: var(--ink3);
+}
+.crumb a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.crumb [aria-current] {
+  color: var(--ink);
+  font-weight: 500;
+}
+.top .hint {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  border-left: 1px solid var(--line2);
+  color: var(--ink2);
+}
+.top .hint:hover {
+  color: var(--ink);
+}
+.top .hint span {
+  margin-left: 8px;
+}
+.top .sp {
+  flex: 1;
+}
+.status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink2);
+}
+.status i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.iconbtn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink2);
+}
+.iconbtn:hover {
+  border-color: var(--outline);
+  color: var(--ink);
+}
+.iconbtn.flat {
+  border-color: transparent;
+  background: none;
+}
+.iconbtn.flat:hover {
+  background: var(--raised);
+}
+
+/* ---------- pages: a header, the content, and the actions under it ---------- */
+html.desktop .appbar,
+html.desktop .main,
+html.desktop .actbar {
+  width: 100%;
+  max-width: calc(var(--pagew) + 2 * var(--gut));
+  margin: 0;
+}
+html.desktop .appbar {
+  position: static;
+  height: auto;
+  min-height: 0;
+  gap: 8px;
+  padding: 32px var(--gut) 12px;
+  background: none;
+  border: 0;
+}
+html.desktop .appbar h1,
+html.desktop .appbar h1.big {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  white-space: normal;
+}
+html.desktop .appbar h1 small {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink2);
+}
+/* The breadcrumb names the group, and the top bar has Back. */
+html.desktop .toolpage .appbar h1 small,
+html.desktop .appbar > .ibtn[aria-label="Back"] {
+  display: none;
+}
+html.desktop .main {
+  flex: 1;
+  padding: 4px var(--gut) 40px !important;
+}
+html.desktop body.has-act .main {
+  flex: none;
+}
+html.desktop .about {
+  max-width: 760px;
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 24px;
+}
+html.desktop .actbar {
+  position: sticky;
+  bottom: 0;
+  left: auto;
+  transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  padding: 16px var(--gut) 20px;
+  border: 0;
+}
+html.desktop .actbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--gut) auto;
+  height: 1px;
+  background: var(--line2);
+}
+/* The starter panel has the same button, so a bar with only that one gives way to it. */
+.main:has(.starter) ~ .actbar:not(:has(.ink ~ .ink)) {
+  display: none !important;
+}
+html.desktop .actbar .note {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 16px;
+  margin: 0;
+}
+html.desktop .actbar .btns {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  align-items: center;
+}
+html.desktop .actbar .btns > div:not([class]) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 420px;
+}
+html.desktop .actbar .btns > div:not([class]) > div {
+  flex: 1;
+  margin: 0 !important;
+}
+html.desktop .actbar .btns > div:not([class]) > .ink {
+  width: auto !important;
+}
+html.desktop .donebar {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 12px;
+}
+html.desktop .ink {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+html.desktop .ink:hover:not(:disabled):not(.primary):not(.danger) {
+  background: var(--raised);
+}
+html.desktop .ink.primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+html.desktop .actbar .ink.grow {
+  flex: none;
+  min-width: 160px;
+}
+html.desktop .ink.small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  box-shadow: 2px 3px 0 var(--shadow);
+}
+
+/* The workspace: what goes in on the left, what comes out (or its settings) on the right. The wrappers draw nothing
+   on the phone (display: contents in ui.css). The side column spans rows that end in a flexible one, so a tall side
+   never pushes the left column's parts apart. */
+html.desktop .main:has(> .ws-side, > .ws-lead) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.62fr);
+  grid-template-rows: repeat(11, auto) 1fr;
+  column-gap: 32px;
+  align-content: start;
+}
+html.desktop .main:has(> .ws-even),
+html.desktop .main:has(> .ws-lead) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+html.desktop .main:has(> .ws-side, > .ws-lead) > * {
+  min-width: 0;
+  grid-column: 1;
+}
+html.desktop .main > .ws-side,
+html.desktop .main > .ws-lead {
+  display: block;
+  grid-row: 1 / 13;
+}
+html.desktop .main > .about ~ .ws-side,
+html.desktop .main > .about ~ .ws-lead {
+  grid-row: 2 / 13;
+}
+html.desktop .main > .ws-side {
+  grid-column: 2;
+}
+html.desktop .main:has(> .ws-lead) > * {
+  grid-column: 2;
+}
+html.desktop .main:has(> .ws-lead) > .ws-lead {
+  grid-column: 1;
+}
+html.desktop .main:has(> .ws-side, > .ws-lead) > .about,
+html.desktop .main:has(> .ws-side, > .ws-lead) > .ws-wide {
+  grid-column: 1 / -1;
+}
+html.desktop .ws-side > .sec:first-child,
+html.desktop .ws-lead > .sec:first-child,
+html.desktop .main > .about + .sec {
+  margin-top: 0;
+}
+/* The empty side says what will be there, so the page doesn't jump when the result comes. */
+html.desktop .ws-side[data-empty]:not(:has(> *))::before {
+  content: attr(data-empty);
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  margin-top: 32px;
+  border: 1.5px dashed var(--line2);
+  border-radius: 14px;
+  color: var(--ink3);
+  text-align: center;
+}
+html.desktop .toolpage[data-tpl="text"] textarea.field {
+  min-height: max(240px, calc(100cqh - 380px));
+}
+html.desktop .toolpage[data-tpl="text"] .out {
+  max-height: max(320px, calc(100cqh - 250px));
+  overflow: auto;
+}
+
+/* Page widths. A workspace grows with the window up to a size that still reads well; the room left over holds other
+   tools (.beside), so nothing is empty and no field is stretched. Editors and viewers take the whole page. */
+html.desktop .toolpage {
+  --roomy: clamp(1180px, 60cqw, 1900px);
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+html.desktop .toolpage[data-tpl="tracker"],
+html.desktop .toolpage[data-tpl="studio"]:not([data-wide]),
+html.desktop .toolpage[data-tpl="inspect"]:not(:has(.ws-side)) {
+  --roomy: clamp(800px, 46cqw, 1280px);
+}
+html.desktop .toolpage[data-wide] .iv-view {
+  height: calc(100cqh - 280px);
+  min-height: 320px;
+}
+/* Boards, charts and results take the height too; their sizes are set inline for the phone. */
+html.desktop .toolpage[data-wide] .main > div > svg[role="img"] {
+  height: max(320px, calc(100cqh - 310px)) !important;
+}
+html.desktop .toolpage[data-wide] .ws-side > iframe[style*="40vh"] {
+  height: max(280px, calc(100cqh - 380px)) !important;
+}
+html.desktop .toolpage[data-wide] .main:has(> .ws-side) > textarea {
+  min-height: max(240px, calc(100cqh - 380px));
+}
+html.desktop .toolpage[data-wide] .main > .card > canvas {
+  max-height: max(320px, calc(100cqh - 200px));
+  object-fit: contain;
+}
+html.desktop .toolpage[data-wide] [role="list"][aria-label="Columns"] > section {
+  flex: 1 1 280px !important;
+  max-width: 480px !important;
+}
+.beside {
+  display: none;
+  position: absolute;
+  inset: 0 var(--gut) 0 calc(var(--roomy) + 2 * var(--gut));
+}
+.beside-in {
+  position: sticky;
+  top: 0;
+  max-height: 100cqh;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 32px 0 24px;
+}
+.beside .blk {
+  margin-bottom: 16px;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--card);
+}
+.beside .blk ul {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 2px 8px;
+}
+@container page (min-width: 1580px) {
+  html.desktop .toolpage {
+    --pagew: var(--roomy);
+  }
+  .beside {
+    display: block;
+  }
+}
+@container page (min-width: 1180px) {
+  html.desktop
+    .toolpage:is([data-tpl="tracker"], [data-tpl="studio"]:not([data-wide]), [data-tpl="inspect"]:not(:has(.ws-side))) {
+    --pagew: var(--roomy);
+  }
+  .toolpage:is([data-tpl="tracker"], [data-tpl="studio"]:not([data-wide]), [data-tpl="inspect"]:not(:has(.ws-side)))
+    > .beside {
+    display: block;
+  }
+}
+/* An editor's own page, with no document or file open yet, has the same room to spare. */
+html.desktop .toolpage[data-wide]:not(:has(.doc-list, .starter)) {
+  --pagew: 100%;
+}
+.toolpage[data-wide]:not(:has(.doc-list, .starter)) > .beside {
+  display: none;
+}
+
+/* Settings in as many columns as fit; Library's rows likewise. */
+html.desktop .set-main {
+  columns: 440px 3;
+  column-gap: 32px;
+  flex: none;
+}
+html.desktop .set-main > .sec {
+  break-inside: avoid;
+  margin: 0;
+  padding: 16px 0 12px;
+}
+html.desktop .lib-tabs {
+  max-width: 560px;
+}
+html.desktop .lib-main > .card > .list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+}
+
+/* Cards that hold controls straight away (not rows) get room around them. */
+html.desktop
+  .toolpage[data-tpl="studio"]
+  .main
+  > .card:has(> .seg, > .ink, > .field, > .what, > p, > div:only-child > .ink, > div:first-child > .ink),
+html.desktop .toolpage[data-tpl="inspect"] .main > .card {
+  padding: 16px;
+}
+html.desktop .toolpage[data-tpl="studio"] .main > .card > * + * {
+  margin-top: 10px;
+}
+html.desktop .toolpage[data-tpl="studio"] .main > .card > .list > * {
+  margin-top: 0;
+}
+html.desktop .toolpage[data-tpl="studio"] .main > .card + .card {
+  margin-top: 16px;
+}
+html.desktop .toolpage[data-tpl="studio"] .seg + .seg {
+  margin-top: 8px;
+}
+html.desktop .toolpage[data-tpl="studio"] .main > .ws-side > .card {
+  padding: 16px;
+}
+html.desktop .toolpage[data-tpl="studio"] .main > .ws-side > .card > * + *,
+html.desktop .ws-side > .sec > * + :is(.chips, .seg) {
+  margin-top: 10px;
+}
+html.desktop .what {
+  color: var(--ink2);
+}
+
+/* ---------- controls: mouse sizes ---------- */
+html.desktop .row {
+  min-height: 48px;
+}
+html.desktop .field,
+html.desktop .input {
+  min-height: 42px;
+  padding: 9px 12px;
+  font-size: 15px;
+  line-height: 22px;
+}
+html.desktop label.field {
+  min-height: 0;
+  padding: 0;
+}
+html.desktop .selpill {
+  min-height: 42px;
+}
+html.desktop .selpill.tb-sel {
+  min-height: 0;
+}
+html.desktop .chip,
+html.desktop .seg button {
+  min-height: 34px;
+  font-size: 14px;
+}
+html.desktop .opt .chips {
+  flex-wrap: wrap;
+}
+html.desktop .opt .seg {
+  scrollbar-width: thin;
+}
+html.desktop .strip {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 2px 0 6px;
+  overflow: visible;
+}
+html.desktop .strip.chips-row {
+  margin: 12px 0 8px;
+}
+html.desktop .strip .chip {
+  min-height: 34px;
+}
+html.desktop input[type="range"]::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+}
+html.desktop .sfield.big {
+  height: 44px;
+}
+html.desktop input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+html.desktop .setrow small {
+  display: block;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+}
+html.desktop .setrow .btnrow {
+  display: flex;
+  gap: 8px;
+}
+html.desktop .stats {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+html.desktop .stats {
+  gap: 0;
+  background: var(--card);
+}
+html.desktop .stats > * {
+  background: none;
+  box-shadow:
+    1px 0 0 var(--line),
+    0 1px 0 var(--line);
+}
+html.desktop .stats button:hover {
+  background: var(--raised);
+}
+html.desktop .main .drop.compact {
+  padding: 28px;
+}
+/* Nothing chosen yet: a tall target that is easy to drop on. */
+html.desktop .toolpage .main > .drop.compact,
+html.desktop .toolpage .starter .drop.compact {
+  display: grid;
+  align-content: center;
+  min-height: clamp(200px, 44cqh, 520px);
+}
+html.desktop .main .drop.compact h2 {
+  font-size: 24px;
+  line-height: 30px;
+}
+html.desktop .main .drop.compact .papers {
+  transform: none;
+  top: 24px;
+  right: 28px;
+}
+/* A group's tools, and Library, in two columns. */
+html.desktop .main > .card > .list:has(> .pinrow),
+html.desktop .cardrows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+}
+html.desktop .list > .pinrow {
+  box-shadow: 0 1px 0 var(--line);
+}
+html.desktop .list > .pinrow > .row {
+  box-shadow: none;
+}
+html.desktop .cats {
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+}
+html.desktop .appbar .ibtn {
+  width: 40px;
+  height: 40px;
+}
+
+/* ---------- sheets become dialogs, dropdowns become menus ---------- */
+html.desktop dialog.sheet {
+  width: min(560px, calc(100vw - 64px));
+  max-height: min(720px, calc(100vh - 96px));
+  margin: auto;
+  border-bottom: 2px solid var(--outline);
+  border-radius: 16px 18px 15px 19px/18px 15px 19px 16px;
+  box-shadow:
+    5px 6px 0 var(--shadow),
+    0 16px 48px rgba(0, 0, 0, 0.12);
+}
+html.desktop dialog.sheet[open] {
+  animation: rise 0.2s var(--ease);
+}
+html.desktop .sheet-x {
+  float: right;
+  margin: -4px -8px 0 0;
+}
+dialog.menu {
+  position: fixed;
+  margin: 0;
+  max-width: calc(100vw - 16px);
+  overflow: auto;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+dialog.menu::backdrop {
+  background: none;
+}
+dialog.menu .picklist {
+  border: 0;
+  border-radius: 0;
+  padding: 4px;
+}
+dialog.menu .picklist li + li {
+  border: 0;
+}
+dialog.menu .picklist button {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+dialog.menu .picklist button:hover,
+dialog.menu .picklist button:focus-visible {
+  background: var(--raised);
+  outline: none;
+}
+html.desktop .toast,
+html.desktop body.has-act .toast {
+  left: auto;
+  right: 24px;
+  bottom: 24px;
+  width: auto;
+  min-width: 240px;
+  max-width: 380px;
+  transform: translateY(8px);
+}
+html.desktop body.has-act .toast {
+  bottom: 92px;
+}
+html.desktop .toast.show {
+  transform: none;
+}
+html.desktop .toast-act {
+  min-height: 32px;
+}
+
+/* ---------- palette ---------- */
+dialog.palette {
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  margin: 12vh auto auto;
+  border-radius: 16px 18px 15px 19px/18px 15px 19px 16px;
+  box-shadow:
+    5px 6px 0 var(--shadow),
+    0 16px 48px rgba(0, 0, 0, 0.12);
+  font-size: 15px;
+  line-height: 20px;
+}
+dialog.palette[open] {
+  animation: rise 0.22s var(--ease);
+}
+.pal-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.pal-in svg,
+.pal-list svg {
+  color: var(--ink3);
+}
+.pal-in input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  outline: none;
+  font-size: 16px;
+}
+.pal-label {
+  margin: 12px 18px 0;
+  color: var(--ink3);
+  font-size: 12px;
+  line-height: 16px;
+}
+.pal-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  max-height: min(420px, 60vh);
+  overflow-y: auto;
+}
+.pal-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pal-list li[aria-selected="true"] {
+  background: var(--raised);
+}
+.pal-list .g {
+  margin-left: auto;
+  color: var(--ink3);
+  font-size: 12px;
+}
+.pal-empty {
+  padding: 24px 16px;
+  color: var(--ink2);
+  text-align: center;
+}
+.pal-foot {
+  display: flex;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink3);
+  font-size: 12px;
+}
+.pal-foot .num {
+  margin-left: auto;
+}
+
+/* ---------- a file dragged over the window ---------- */
+.dropcover {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  pointer-events: none;
+}
+.dropcover .drop {
+  width: 480px;
+  min-height: 180px;
+  padding: 32px;
+  background-color: var(--raised);
+  border-color: var(--accent);
+}
+.drop.over .pp.photo {
+  transform: rotate(-12deg) translate(-8px, -4px);
+}
+.drop.over .pp.doc {
+  transform: rotate(10deg) translate(6px, -4px);
+}
+.dropcover .papers {
+  top: 36px;
+  right: 32px;
+}
+
+/* ---------- Home ---------- */
+.dk-home {
+  width: 100%;
+  padding: 36px var(--gut) 72px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+  gap: 24px 40px;
+  align-items: start;
+}
+.hero h1 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 60px;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.hero h1 .sub {
+  display: block;
+  margin-top: 8px;
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.marked {
+  position: relative;
+  z-index: 0;
+  white-space: nowrap;
+}
+.marked::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.5em -0.12em 0.02em -0.1em;
+  background: var(--hl);
+  border-radius: 6px 14px 8px 12px/10px 6px 12px 8px;
+  transform: rotate(-1deg);
+}
+.hero .lede {
+  max-width: 540px;
+  margin: 20px 0 0;
+  color: var(--ink2);
+  font-size: 17px;
+  line-height: 27px;
+}
+.hero .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.hero .ink kbd {
+  background: transparent;
+}
+.hero .drop {
+  margin-top: 16px;
+  padding: 0;
+}
+.drop-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 16px;
+  min-height: 260px;
+  padding: 28px;
+}
+.hero .drop h2 {
+  font-size: 30px;
+  line-height: 36px;
+}
+.hero .drop p {
+  max-width: none;
+  font-size: 16px;
+}
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kinds li {
+  padding: 1px 8px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink2);
+  font-size: 12px;
+}
+.hero .drop .btns {
+  align-items: center;
+  margin-top: 24px;
+}
+.hero .drop .or {
+  color: var(--ink3);
+  font-size: 14px;
+}
+.hero .drop .papers {
+  position: relative;
+  inset: auto;
+  transform: scale(1.35);
+  transform-origin: top center;
+  margin: 8px auto 0;
+}
+.hero .drop .hand {
+  position: absolute;
+  right: 24px;
+  bottom: 18px;
+  margin: 0;
+  font-size: 21px;
+  transform: rotate(-4deg);
+}
+.hero-side {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  background: var(--card);
+}
+.blk {
+  padding: 16px 16px 12px;
+}
+.blk:nth-child(2) {
+  flex: 1;
+}
+.blk + .blk {
+  border-top: 1px solid var(--line);
+}
+.blk ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.blk .pins {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 2px 8px;
+}
+.blk-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  padding: 0 4px;
+}
+.blk-h h2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.blk-h a {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+}
+.blk-empty {
+  padding: 4px;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 20px;
+}
+.srow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+.srow:hover,
+.blk .chain:hover {
+  background: var(--raised);
+}
+.srow svg {
+  color: var(--ink3);
+}
+.srow .t {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.srow .w {
+  color: var(--ink3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.blk .chain {
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+#tools {
+  margin-top: 72px;
+}
+.tools-h {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.tools-h h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 40px;
+  letter-spacing: -0.025em;
+}
+.tools-h p {
+  color: var(--ink2);
+}
+.grp {
+  padding-top: 40px;
+  scroll-margin-top: 28px;
+}
+.grp-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dk .grp-h .dot {
+  width: 14px;
+  height: 14px;
+}
+.grp-h h3 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.015em;
+}
+.grp-h .c {
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+.grp-h p {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink2);
+}
+.grp-h .all {
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--accent);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.grp-h .all:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tgrid {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+}
+/* Each cell draws its right and bottom line, so a short last row is plain card. */
+.tgrid li {
+  display: flex;
+  box-shadow:
+    1px 0 0 var(--line),
+    0 1px 0 var(--line);
+}
+.tcell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 20px;
+}
+.tcell:hover {
+  background: var(--raised);
+}
+.tcell .tn {
+  flex: 1;
+  min-width: 0;
+}
+.tcell .tm {
+  color: var(--ink3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tcell:focus-visible,
+.srow:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- the page area's width ---------- */
+@container page (min-width: 1700px) {
+  .hero {
+    grid-template-columns: minmax(570px, 0.9fr) minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: stretch;
+  }
+  .hero .drop {
+    margin-top: 0;
+  }
+  .drop-in {
+    height: 100%;
+    align-items: center;
+  }
+  .hero-side {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+@container page (max-width: 1060px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-side {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+@container page (max-width: 860px) {
+  .hero h1 {
+    font-size: 44px;
+  }
+}
+@container page (max-width: 800px) {
+  html.desktop .main:has(> .ws-side, > .ws-lead) {
+    display: block;
+  }
+  html.desktop .main > .ws-side,
+  html.desktop .main > .ws-lead {
+    margin-top: 28px;
+  }
+  .grp-h p {
+    display: none;
+  }
+}
+@container page (max-width: 560px) {
+  .hero h1 {
+    font-size: 36px;
+  }
+  .hero h1 .sub {
+    font-size: 28px;
+  }
+  .drop-in {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+  .hero .drop :is(.papers, .hand) {
+    display: none;
+  }
+  html.desktop .appbar h1,
+  html.desktop .appbar h1.big {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}
+@media (max-width: 1100px) {
+  .top .hint {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  html.desktop {
+    --gut: 20px;
+  }
+}
+@media (max-width: 720px) {
+  .status span {
+    display: none;
+  }
+  /* Only the page's own name; Back and the sidebar lead elsewhere. */
+  .crumb > :not(:last-child) {
+    display: none;
+  }
+  .crumb > * + *::before {
+    content: none;
+  }
+}
+@media (min-width: 2200px) {
+  html.desktop {
+    --gut: 44px;
+  }
+}
+
+/* ---------- scrollbars ---------- */
+html.desktop {
+  scrollbar-color: color-mix(in srgb, var(--ink3) 55%, transparent) transparent;
+}
+/* No weight of its own, so strips that hide their scrollbar still do. */
+:where(html.desktop, html.desktop *) {
+  scrollbar-width: thin;
+}

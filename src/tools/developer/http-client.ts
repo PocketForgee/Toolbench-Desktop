@@ -3,7 +3,7 @@ import { fmtBytes } from "../../core/format";
 import { ToolError, type ToolDef } from "../../core/types";
 import { base64Decode, base64Encode, utf8 } from "../_lib/codec";
 import { parseCurl, type Req } from "../_lib/http";
-import { isAndroid } from "../_lib/online";
+import { inTauri } from "../../core/ipc";
 
 type Opt = { follow: boolean; timeout: number };
 type Reply = { status: number; statusText: string; headers: [string, string][]; body: Uint8Array; ms: number };
@@ -55,7 +55,7 @@ function checkUrl(r: Req): Req {
 
 async function send(r: Req, o: Opt, signal: AbortSignal): Promise<Reply> {
   const timeoutMs = Math.min(120, Math.max(1, Math.round(o.timeout) || 30)) * 1000;
-  if (isAndroid()) {
+  if (inTauri()) {
     // Native request: no CORS, so any API works.
     const x = await invoke<{
       status: number;

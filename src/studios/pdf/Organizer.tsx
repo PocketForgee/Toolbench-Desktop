@@ -3,10 +3,12 @@
 // can save just the selected pages.
 import { useRef, useState, type PointerEvent } from "react";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card } from "../../ui/kit";
 import { asRef, moveItem, openPdf, pdfJob, saveResult, type Opened } from "./core";
 import Page from "./Page";
+import { pageScroller } from "../../core/page";
 
 /** One page in the set: from source `src`, its page (0 = blank), turned `turn` degrees. */
 export type Tile = { key: number; src: number; page: number; turn: number };
@@ -48,6 +50,7 @@ export default function Organizer({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     }
   };
+  useOpener(() => add(!docs.length));
 
   const chosen = (t: Tile) => sel.has(t.key);
   const edit = (f: (t: Tile) => Tile[]) => setTiles(tiles.flatMap((t) => (chosen(t) ? f(t) : [t])));
@@ -90,8 +93,8 @@ export default function Organizer({ def }: { def: AnyDef }) {
     const o = over(e);
     if (o != null && o !== drag.over) setDrag({ ...drag, over: o });
     // Near the screen's top or bottom, scroll on.
-    if (e.clientY < 80) window.scrollBy(0, -12);
-    else if (e.clientY > window.innerHeight - 160) window.scrollBy(0, 12);
+    if (e.clientY < 80) pageScroller().scrollBy(0, -12);
+    else if (e.clientY > window.innerHeight - 160) pageScroller().scrollBy(0, 12);
   };
   const up = () => {
     if (drag) setTiles(moveItem(tiles, drag.from, drag.over));

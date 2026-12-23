@@ -1,0 +1,516 @@
+t	env-validator-and-diff	.env Validator and Diff…	app	one
+t	7z-extractor	7z Extractor	quick	many
+t	add-border-and-frame	Add Border and Frame…	quick	many
+t	add-caption-to-image	Add Caption to Image…	quick	many
+t	add-date-to-pdf	Add Date to PDF…	quick	many
+t	add-letterhead-overlay-pdf	Add Letterhead / Overlay PDF…	quick	many
+t	add-margins-to-pdf	Add Margins to PDF…	quick	many
+t	add-music-to-video	Add Music to Video…	quick	many
+t	add-page-numbers	Add Page Numbers	quick	many
+t	add-text-and-titles-to-video	Add Text and Titles to Video…	quick	many
+t	add-text-to-image	Add Text to Image…	quick	many
+t	add-watermark	Add Watermark…	quick	many
+t	app-icon-generator	App Icon Generator	quick	many
+t	archive-browser	Archive Browser	quick	many
+t	audio-converter-mp3-m4a-ogg-flac	Audio Converter…	quick	many
+t	audio-equalizer	Audio Equalizer…	quick	many
+t	audio-fade-in-out	Audio Fade In / Out	quick	many
+t	audio-inspector	Audio Inspector	quick	many
+t	audio-joiner	Audio Joiner…	quick	many
+t	audio-noise-reduction	Audio Noise Reduction	quick	many
+t	audio-spectrogram	Audio Spectrogram	quick	many
+t	audio-splitter	Audio Splitter…	quick	many
+t	audio-to-wav-converter	Audio to WAV Converter	quick	many
+t	audio-trimmer	Audio Trimmer…	quick	many
+t	audio-visualizer-video	Audio Visualizer Video	quick	many
+t	auto-enhance	Auto Enhance	quick	many
+t	avif-to-jpg	AVIF to JPG	quick	many
+t	avif-to-png	AVIF to PNG	quick	many
+t	batch-compressor	Batch Compressor	quick	many
+t	batch-converter	Batch Converter…	quick	many
+t	batch-crop-to-ratio	Batch Crop to Ratio…	quick	many
+t	batch-exif-date-editor	Batch EXIF Date Editor…	quick	many
+t	batch-image-processor	Batch Image Processor…	quick	many
+t	batch-rename	Batch Rename…	quick	many
+t	batch-resize	Batch Resize…	quick	many
+t	batch-rotate	Batch Rotate…	quick	many
+t	batch-watermark	Batch Watermark…	quick	many
+t	bates-numbering	Bates Numbering…	quick	many
+t	bibtex-formatter	BibTeX Formatter	quick	many
+t	black-and-white-threshold	Black and White Threshold	quick	many
+t	blur-and-redact	Blur and Redact…	quick	many
+t	blur-image	Blur Image	quick	many
+t	bmp-to-png	BMP to PNG	quick	many
+t	bpm-detector	BPM Detector	quick	many
+t	browser-mockup	Browser Mockup…	quick	many
+t	burn-subtitles-into-video	Burn Subtitles into Video…	quick	many
+t	certificate-pem-and-csr-tool	Certificate (PEM) and CSR Tool	quick	many
+t	change-audio-speed	Change Audio Speed…	quick	many
+t	change-audio-volume	Change Audio Volume…	quick	many
+t	change-pdf-password	Change PDF Password…	quick	many
+t	change-tempo-keep-pitch	Change Tempo…	quick	many
+t	change-video-speed	Change Video Speed…	quick	many
+t	character-counter	Character Counter	quick	many
+t	circle-crop	Circle Crop	quick	many
+t	collage-maker	Collage Maker…	quick	many
+t	color-blindness-check-image	Color Blindness Check	quick	many
+t	color-blindness-simulator	Color Blindness Simulator…	quick	many
+t	color-extractor	Color Extractor	quick	many
+t	color-replace	Color Replace…	quick	many
+t	colorize-image	Colorize Image…	quick	many
+t	column-merger	Column Merger…	quick	many
+t	column-splitter	Column Splitter…	quick	many
+t	comic-reader-cbz-cbr-cb7	Comic Reader…	app	one
+t	compare-pdfs	Compare PDFs…	quick	many
+t	compress-image-to-target-size-20-50-100-kb	Compress Image to Target Size (20/50/100 KB)…	quick	many
+t	compress-pdf	Compress PDF	quick	many
+t	compress-video	Compress Video	quick	many
+t	compress-video-to-target-size	Compress Video to Target Size…	quick	many
+t	contact-sheet	Contact Sheet	quick	many
+t	crop-pdf	Crop PDF…	quick	many
+t	crop-video	Crop Video…	quick	many
+t	css-formatter	CSS Formatter	quick	many
+t	css-minifier	CSS Minifier	quick	many
+t	csv-analyzer	CSV Analyzer	quick	many
+t	csv-charts	CSV Charts…	app	one
+t	csv-cleaner	CSV Cleaner	quick	many
+t	csv-column-editor	CSV Column Editor…	quick	many
+t	csv-delimiter-converter	CSV Delimiter Converter…	quick	many
+t	csv-formatter	CSV Formatter	quick	many
+t	csv-join-vlookup	CSV Join…	app	one
+t	csv-studio	CSV Studio…	app	one
+t	csv-to-excel	CSV to Excel	quick	many
+t	csv-to-json	CSV to JSON	quick	many
+t	csv-to-sql-insert	CSV to SQL INSERT	quick	many
+t	csv-to-tsv	CSV to TSV	quick	many
+t	csv-validator	CSV Validator	quick	many
+t	data-anonymizer-mask-pii	Data Anonymizer…	quick	many
+t	decrypt-file	Decrypt File…	quick	many
+t	decrypt-text	Decrypt Text…	quick	many
+t	delete-pages	Delete Pages…	quick	many
+t	document-scanner-camera-pdf	Document Scanner…	app	one
+t	docx-viewer	DOCX Viewer…	app	one
+t	duotone-effect	Duotone Effect…	quick	many
+t	duplicate-file-finder	Duplicate File Finder…	quick	many
+t	duplicate-pages	Duplicate Pages…	quick	many
+t	duplicate-row-finder	Duplicate Row Finder	quick	many
+t	duplicate-word-finder	Duplicate Word Finder	quick	many
+t	edge-detection	Edge Detection	quick	many
+t	email-file-viewer-eml-msg-mbox	Email File Viewer	quick	many
+t	email-header-analyzer	Email Header Analyzer	quick	many
+t	emboss-effect	Emboss Effect	quick	many
+t	encrypt-file	Encrypt File…	quick	many
+t	encrypt-text	Encrypt Text…	quick	many
+t	encrypted-zip-aes	Encrypted ZIP…	quick	many
+t	epub-reader	EPUB Reader…	app	one
+t	epub-to-pdf	EPUB to PDF	quick	many
+t	exam-form-photo-and-signature-resizer	Exam Form Photo and Signature Resizer…	quick	many
+t	excel-json	Excel ↔ JSON	quick	many
+t	excel-to-csv	Excel to CSV	quick	many
+t	excel-to-pdf	Excel to PDF	quick	many
+t	excel-viewer	Excel Viewer…	app	one
+t	exif-remover	EXIF Remover	quick	many
+t	exif-viewer	EXIF Viewer	quick	one
+t	extract-audio-from-video	Extract Audio from Video	quick	many
+t	extract-emails	Extract Emails	quick	many
+t	extract-hashtags	Extract Hashtags	quick	many
+t	extract-mentions	Extract Mentions	quick	many
+t	extract-numbers	Extract Numbers	quick	many
+t	extract-odd-or-even-pages	Extract Odd or Even Pages…	quick	many
+t	extract-pages	Extract Pages…	quick	many
+t	extract-pdf-images	Extract PDF Images	quick	many
+t	extract-phone-numbers	Extract Phone Numbers	quick	many
+t	extract-urls	Extract URLs	quick	many
+t	extractive-summarizer	Extractive Summarizer	quick	many
+t	favicon-generator	Favicon Generator…	quick	many
+t	file-compare	File Compare…	quick	many
+t	file-hash-checksum	File Hash / Checksum	quick	one
+t	file-inspector	File Inspector	quick	one
+t	file-size-analyzer	File Size Analyzer	quick	many
+t	file-splitter-and-joiner	File Splitter and Joiner…	quick	many
+t	file-type-detector	File Type Detector	quick	one
+t	film-grain	Film Grain	quick	many
+t	find-and-replace	Find and Replace…	quick	many
+t	flatten-pdf-form	Flatten PDF Form	quick	many
+t	folder-overview	Folder Overview	quick	many
+t	font-converter-ttf-otf-woff-woff2	Font Converter…	quick	many
+t	font-glyph-viewer	Font Glyph Viewer	quick	one
+t	fuzzy-match-and-dedupe	Fuzzy Match and Dedupe…	quick	many
+t	gamma-correction	Gamma Correction	quick	many
+t	gif-compressor	GIF Compressor	quick	many
+t	gif-frame-extractor	GIF Frame Extractor	quick	many
+t	gif-maker	GIF Maker…	quick	many
+t	gif-to-mp4	GIF to MP4	quick	many
+t	gif-to-png	GIF to PNG	quick	many
+t	google-takeout-photo-fixer	Google Takeout Photo Fixer…	quick	many
+t	gpx-kml-track-tools	GPX / KML Track Tools…	quick	many
+t	graphql-formatter	GraphQL Formatter	quick	many
+t	grayscale-image	Grayscale Image	quick	many
+t	grayscale-pdf	Grayscale PDF	quick	many
+t	green-screen-remover	Green Screen Remover	quick	many
+t	halftone-generator	Halftone Generator	quick	many
+t	hash-generator	Hash Generator	quick	many
+t	heic-to-jpg	HEIC to JPG	quick	many
+t	heic-to-png	HEIC to PNG	quick	many
+t	hex-viewer	Hex Viewer	quick	one
+t	html-formatter	HTML Formatter	quick	many
+t	html-minifier	HTML Minifier	quick	many
+t	html-to-markdown	HTML to Markdown	quick	many
+t	html-to-pdf	HTML to PDF	quick	many
+t	hue-shift	Hue Shift…	quick	many
+t	ico-to-png	ICO to PNG	quick	many
+t	ics-to-csv	ICS to CSV	quick	many
+t	id3-tag-and-album-art-editor	ID3 Tag and Album Art Editor…	quick	many
+t	image-combiner	Image Combiner…	quick	many
+t	image-compare	Image Compare…	quick	many
+t	image-compressor	Image Compressor	quick	many
+t	image-converter	Image Converter…	quick	many
+t	image-cropper	Image Cropper…	quick	many
+t	image-denoise	Image Denoise	quick	many
+t	image-dimensions	Image Dimensions	quick	one
+t	image-dpi-changer	Image DPI Changer…	quick	many
+t	image-effects	Image Effects…	quick	many
+t	image-filters	Image Filters…	quick	many
+t	image-flipper	Image Flipper…	quick	many
+t	image-histogram	Image Histogram	quick	many
+t	image-metadata	Image Metadata	quick	one
+t	image-optimizer	Image Optimizer	quick	many
+t	image-perspective-fix	Image Perspective Fix…	quick	many
+t	image-resizer	Image Resizer…	quick	many
+t	image-rotator	Image Rotator…	quick	many
+t	image-splitter	Image Splitter…	quick	many
+t	image-to-ascii-art	Image to ASCII Art	quick	many
+t	image-to-avif	Image to AVIF	quick	many
+t	image-to-base64	Image to Base64	quick	one
+t	image-to-ico	Image to ICO	quick	many
+t	image-to-svg-trace	Image to SVG	quick	many
+t	image-viewer	Image Viewer…	app	many
+t	image-watermark	Image Watermark…	quick	many
+t	images-to-gif	Images to GIF…	quick	many
+t	images-to-pdf	Images to PDF	quick	many
+t	insert-pages-blank-or-from-pdf	Insert Pages…	quick	many
+t	instagram-grid-splitter	Instagram Grid Splitter	quick	many
+t	instagram-post-1080-1080	Instagram Post	quick	many
+t	instagram-story-1080-1920	Instagram Story	quick	many
+t	invert-colors	Invert Colors	quick	many
+t	invisible-character-detector	Invisible Character Detector	quick	many
+t	javascript-beautifier	JavaScript Beautifier	quick	many
+t	javascript-minifier	JavaScript Minifier	quick	many
+t	jpg-to-png	JPG to PNG	quick	many
+t	jpg-to-webp	JPG to WebP	quick	many
+t	json-xml	JSON ↔ XML	quick	many
+t	json-diff	JSON Diff…	app	one
+t	json-flatten	JSON Flatten	quick	many
+t	json-formatter	JSON Formatter	quick	many
+t	json-minifier	JSON Minifier	quick	many
+t	json-schema-generator	JSON Schema Generator	quick	many
+t	json-schema-validator	JSON Schema Validator…	app	one
+t	json-sort-keys	JSON Sort Keys	quick	many
+t	json-studio	JSON Studio…	app	one
+t	json-to-c-class	JSON to C# Class	quick	many
+t	json-to-csv	JSON to CSV	quick	many
+t	json-to-go-struct	JSON to Go Struct	quick	many
+t	json-to-java-pojo	JSON to Java POJO	quick	many
+t	json-to-kotlin-data-class	JSON to Kotlin Data Class	quick	many
+t	json-to-python-pydantic	JSON to Python	quick	many
+t	json-to-rust-serde	JSON to Rust	quick	many
+t	json-to-sql-insert	JSON to SQL INSERT	quick	many
+t	json-to-swift-codable	JSON to Swift Codable	quick	many
+t	json-to-typescript	JSON to TypeScript	quick	many
+t	json-to-zod-schema	JSON to Zod Schema	quick	many
+t	json-unflatten	JSON Unflatten	quick	many
+t	json-validator	JSON Validator	quick	many
+t	json-viewer	JSON Viewer…	app	one
+t	jsonpath-tester	JSONPath Tester…	quick	many
+t	keyword-density-checker	Keyword Density Checker	quick	many
+t	keyword-extractor	Keyword Extractor	quick	many
+t	laptop-mockup	Laptop Mockup	quick	many
+t	line-counter	Line Counter	quick	many
+t	line-endings-and-tabs-converter	Line Endings and Tabs Converter…	quick	many
+t	line-numbers	Line Numbers	quick	many
+t	linkedin-banner-1584-396	LinkedIn Banner	quick	many
+t	linkedin-post-1200-627	LinkedIn Post	quick	many
+t	lowercase	lowercase	quick	many
+t	lut-color-grade-cube	LUT Color Grade…	quick	many
+t	macos-window-frame	macOS Window Frame…	quick	many
+t	markdown-formatter	Markdown Formatter	quick	many
+t	markdown-link-extractor	Markdown Link Extractor	quick	many
+t	markdown-preview	Markdown Preview…	app	one
+t	markdown-to-html	Markdown to HTML	quick	many
+t	markdown-to-pdf	Markdown to PDF	quick	many
+t	markdown-toc-generator	Markdown TOC Generator	quick	many
+t	meme-generator	Meme Generator…	quick	many
+t	merge-csv-files	Merge CSV Files…	quick	many
+t	merge-front-and-back-scans	Merge Front and Back Scans…	quick	many
+t	merge-pdf	Merge PDF…	quick	many
+t	merge-videos	Merge Videos…	quick	many
+t	missing-value-analyzer	Missing Value Analyzer	quick	many
+t	mobi-to-epub	MOBI to EPUB	quick	many
+t	motion-photo-extractor	Motion Photo Extractor	quick	many
+t	n-up-pdf-pages-per-sheet	N-up PDF…	quick	many
+t	ndjson-json-lines-converter	NDJSON / JSON Lines Converter	quick	many
+t	normalize-audio	Normalize Audio	quick	many
+t	office-metadata-remover	Office Metadata Remover	quick	many
+t	openapi-swagger-viewer	OpenAPI / Swagger Viewer…	app	one
+t	page-organizer	Page Organizer…	app	one
+t	palette-from-image	Palette from Image	quick	many
+t	panorama-carousel-splitter	Panorama Carousel Splitter	quick	many
+t	paragraph-counter	Paragraph Counter	quick	many
+t	parquet-viewer	Parquet Viewer…	app	one
+t	passive-voice-and-adverb-finder	Passive Voice and Adverb Finder	quick	many
+t	passport-and-id-photo-maker-print-sheet	Passport and ID Photo Maker…	quick	many
+t	pdf-annotator	PDF Annotator…	app	one
+t	pdf-attachment-extractor	PDF Attachment Extractor	quick	many
+t	pdf-booklet-maker	PDF Booklet Maker	quick	many
+t	pdf-bookmarks-editor	PDF Bookmarks Editor…	quick	many
+t	pdf-color-space-inspector	PDF Color Space Inspector	quick	many
+t	pdf-contact-sheet-page-thumbnails	PDF Contact Sheet	quick	many
+t	pdf-dark-mode-invert	PDF Dark Mode	quick	many
+t	pdf-editor	PDF Editor…	app	one
+t	pdf-font-inspector	PDF Font Inspector	quick	many
+t	pdf-form-builder	PDF Form Builder…	app	one
+t	pdf-form-filler	PDF Form Filler…	app	one
+t	pdf-header-and-footer	PDF Header and Footer…	quick	many
+t	pdf-highlights-export	PDF Highlights Export	quick	many
+t	pdf-link-extractor	PDF Link Extractor	quick	many
+t	pdf-mail-merge-csv-pdfs	PDF Mail Merge…	quick	many
+t	pdf-metadata	PDF Metadata…	quick	many
+t	pdf-page-counter	PDF Page Counter	quick	many
+t	pdf-page-size-and-orientation	PDF Page Size and Orientation	quick	many
+t	pdf-presentation-mode	PDF Presentation Mode…	app	one
+t	pdf-screenshot	PDF Screenshot…	quick	many
+t	pdf-size-analyzer	PDF Size Analyzer	quick	many
+t	pdf-structure-inspector	PDF Structure Inspector	quick	many
+t	pdf-studio	PDF Studio…	app	one
+t	pdf-table-to-csv	PDF Table to CSV	quick	many
+t	pdf-to-excel-tables	PDF to Excel	quick	many
+t	pdf-to-html	PDF to HTML	quick	many
+t	pdf-to-images	PDF to Images…	quick	many
+t	pdf-to-jpg	PDF to JPG	quick	many
+t	pdf-to-markdown	PDF to Markdown	quick	many
+t	pdf-to-png	PDF to PNG	quick	many
+t	pdf-to-powerpoint	PDF to PowerPoint	quick	many
+t	pdf-to-text	PDF to Text	quick	many
+t	pdf-to-webp	PDF to WebP	quick	many
+t	pdf-to-word	PDF to Word	quick	many
+t	pdf-version-checker	PDF Version Checker	quick	many
+t	pdf-viewer	PDF Viewer…	app	one
+t	pdf-word-counter	PDF Word Counter	quick	many
+t	phone-mockup	Phone Mockup	quick	many
+t	photo-date-stamp	Photo Date Stamp	quick	many
+t	photo-editor	Photo Editor…	app	one
+t	photo-mosaic	Photo Mosaic…	quick	many
+t	photo-print-layout-4x6-a4-sheets	Photo Print Layout…	quick	many
+t	photo-slideshow-maker	Photo Slideshow Maker…	quick	many
+t	photo-to-pencil-sketch	Photo to Pencil Sketch	quick	many
+t	pitch-shifter	Pitch Shifter…	quick	many
+t	pivot-table	Pivot Table…	quick	many
+t	pixel-art-converter	Pixel Art Converter	quick	many
+t	pixelate	Pixelate…	quick	many
+t	pixelate-image	Pixelate Image	quick	many
+t	png-to-jpg	PNG to JPG	quick	many
+t	png-to-webp	PNG to WebP	quick	many
+t	posterize-image	Posterize Image	quick	many
+t	powerpoint-to-pdf	PowerPoint to PDF	quick	many
+t	pptx-viewer	PPTX Viewer…	app	one
+t	protect-pdf	Protect PDF…	quick	many
+t	psd-viewer-and-layer-export	PSD Viewer and Layer Export	quick	many
+t	qr-code-scanner	QR Code Scanner…	app	one
+t	query-csv-with-sql	Query CSV with SQL…	quick	many
+t	rar-extractor	RAR Extractor	quick	many
+t	raw-photo-converter	RAW Photo Converter	quick	many
+t	readability-score-flesch	Readability Score	quick	many
+t	reading-time	Reading Time	quick	many
+t	redact-pdf-secure	Redact PDF…	quick	many
+t	regex-tester	Regex Tester…	app	one
+t	remove-audio-from-video	Remove Audio from Video	quick	many
+t	remove-duplicate-lines	Remove Duplicate Lines	quick	many
+t	remove-empty-lines	Remove Empty Lines	quick	many
+t	remove-extra-spaces	Remove Extra Spaces	quick	many
+t	remove-metadata	Remove Metadata	quick	many
+t	remove-pages-by-range	Remove Pages by Range…	quick	many
+t	remove-pdf-annotations	Remove PDF Annotations	quick	many
+t	remove-pdf-metadata	Remove PDF Metadata	quick	many
+t	remove-pdf-watermark	Remove PDF Watermark…	quick	many
+t	remove-silence	Remove Silence	quick	many
+t	remove-solid-background	Remove Solid Background…	quick	many
+t	remove-watermark-from-image	Remove Watermark from Image…	quick	many
+t	remove-white-background	Remove White Background	quick	many
+t	reorder-pages	Reorder Pages…	quick	many
+t	repair-pdf	Repair PDF	quick	many
+t	repeated-phrase-finder	Repeated Phrase Finder	quick	many
+t	resize-pdf-pages	Resize PDF Pages…	quick	many
+t	resize-video	Resize Video…	quick	many
+t	restrict-pdf-permissions	Restrict PDF Permissions…	quick	many
+t	reverse-audio	Reverse Audio	quick	many
+t	reverse-lines	Reverse Lines	quick	many
+t	reverse-pages	Reverse Pages	quick	many
+t	reverse-video	Reverse Video	quick	many
+t	ringtone-maker	Ringtone Maker…	quick	many
+t	rotate-flip-video	Rotate / Flip Video…	quick	many
+t	rotate-pages	Rotate Pages…	quick	many
+t	rotate-flip-and-crop-batch	Rotate, Flip and Crop…	quick	many
+t	rounded-corners	Rounded Corners	quick	many
+t	sample-and-shuffle-rows	Sample and Shuffle Rows…	quick	many
+t	screenshot-annotator-arrows-numbered-steps	Screenshot Annotator…	app	one
+t	screenshot-studio	Screenshot Studio…	quick	many
+t	seamless-tile-maker	Seamless Tile Maker	quick	many
+t	search-across-pdfs	Search Across PDFs…	quick	many
+t	sentence-case	Sentence case	quick	many
+t	sentence-counter	Sentence Counter	quick	many
+t	sepia-filter	Sepia Filter	quick	many
+t	sharpen-image	Sharpen Image	quick	many
+t	shuffle-lines	Shuffle Lines	quick	many
+t	sign-pdf	Sign PDF…	app	one
+t	signature-extractor	Signature Extractor	quick	many
+t	similar-photo-finder	Similar Photo Finder…	quick	many
+t	smart-quotes-to-straight	Smart Quotes to Straight	quick	many
+t	social-image-resizer	Social Image Resizer…	quick	many
+t	solarize	Solarize	quick	many
+t	sort-and-filter-data	Sort and Filter Data…	quick	many
+t	sort-lines	Sort Lines	quick	many
+t	spell-checker-offline-dictionaries	Spell Checker…	app	one
+t	split-csv-file	Split CSV File…	quick	many
+t	split-pdf	Split PDF…	quick	many
+t	split-pdf-by-bookmarks-or-size	Split PDF by Bookmarks or Size…	quick	many
+t	split-video	Split Video…	quick	many
+t	sprite-sheet-generator	Sprite Sheet Generator	quick	many
+t	sql-formatter	SQL Formatter	quick	many
+t	sql-minifier	SQL Minifier	quick	many
+t	sql-to-er-diagram	SQL to ER Diagram…	app	one
+t	sqlite-viewer	SQLite Viewer	quick	many
+t	srt-vtt-converter	SRT ↔ VTT Converter	quick	many
+t	steganography-hide-text-in-image	Steganography…	quick	many
+t	stereo-mono	Stereo ↔ Mono…	quick	many
+t	stitch-images-side-by-side	Stitch Images…	quick	many
+t	stitch-screenshots-vertical	Stitch Screenshots…	quick	many
+t	strip-html-tags	Strip HTML Tags	quick	many
+t	subtitle-editor-srt-vtt	Subtitle Editor…	app	one
+t	subtitle-time-shifter	Subtitle Time Shifter…	quick	many
+t	svg-inspector	SVG Inspector	quick	many
+t	svg-optimizer	SVG Optimizer	quick	many
+t	svg-to-jsx	SVG to JSX	quick	many
+t	svg-to-png	SVG to PNG	quick	many
+t	svg-viewer	SVG Viewer…	app	one
+t	tar-gz-extractor	TAR / GZ Extractor	quick	many
+t	tar-gz-creator	TAR.GZ Creator	quick	many
+t	text-analyzer	Text Analyzer	quick	many
+t	text-cleaner	Text Cleaner	quick	many
+t	text-diff	Text Diff…	app	one
+t	text-redactor	Text Redactor…	quick	many
+t	text-to-pdf	Text to PDF	quick	many
+t	tiff-converter	TIFF Converter…	quick	many
+t	title-case	Title Case	quick	many
+t	toml-json	TOML ↔ JSON	quick	many
+t	trim-video	Trim Video…	quick	many
+t	trim-whitespace	Trim Whitespace	quick	many
+t	tsv-to-csv	TSV to CSV	quick	many
+t	typescript-to-javascript	TypeScript to JavaScript	quick	many
+t	unlock-pdf	Unlock PDF…	quick	many
+t	uppercase	UPPERCASE	quick	many
+t	vcard-vcf-csv	vCard (VCF) ↔ CSV	quick	many
+t	video-color-and-brightness	Video Color and Brightness…	quick	many
+t	video-converter-webm-mp4	Video Converter…	quick	many
+t	video-frame-extractor	Video Frame Extractor	quick	many
+t	video-metadata	Video Metadata	quick	many
+t	video-thumbnail-maker	Video Thumbnail Maker…	quick	many
+t	video-thumbnails	Video Thumbnails	quick	many
+t	video-to-gif	Video to GIF…	quick	many
+t	video-to-mp3	Video to MP3	quick	many
+t	video-to-vertical-9-16	Video to Vertical 9:16	quick	many
+t	video-watermark	Video Watermark…	quick	many
+t	vignette	Vignette	quick	many
+t	vocal-remover-karaoke	Vocal Remover	quick	many
+t	waveform-viewer	Waveform Viewer	quick	many
+t	webp-to-jpg	WebP to JPG	quick	many
+t	webp-to-png	WebP to PNG	quick	many
+t	windows-window-frame	Windows Window Frame	quick	many
+t	word-counter	Word Counter	quick	many
+t	word-frequency-counter	Word Frequency Counter	quick	many
+t	word-to-pdf	Word to PDF	quick	many
+t	x-twitter-header-1500-500	X / Twitter Header	quick	many
+t	x-twitter-post-image-1600-900	X / Twitter Post Image	quick	many
+t	xml-formatter	XML Formatter	quick	many
+t	xml-to-csv	XML to CSV	quick	many
+t	xml-validator	XML Validator	quick	many
+t	yaml-json	YAML ⇄ JSON	quick	many
+t	yaml-formatter	YAML Formatter	quick	many
+t	youtube-banner-2560-1440	YouTube Banner	quick	many
+t	youtube-thumbnail-1280-720	YouTube Thumbnail	quick	many
+t	zip-creator	ZIP Creator	quick	many
+t	zip-extractor	ZIP Extractor	quick	many
+e	3fr arw cr2 cr3 crw dng erf kdc nef nrw orf pef raf rw2 sr2 srf srw	raw-photo-converter zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	3gp mkv mov webm	compress-video trim-video video-converter-webm-mp4 video-to-mp3 video-to-gif merge-videos remove-audio-from-video audio-converter-mp3-m4a-ogg-flac	Video=add-music-to-video add-text-and-titles-to-video burn-subtitles-into-video change-video-speed compress-video compress-video-to-target-size crop-video extract-audio-from-video merge-videos remove-audio-from-video resize-video reverse-video rotate-flip-video split-video trim-video video-color-and-brightness video-converter-webm-mp4 video-frame-extractor video-metadata video-thumbnail-maker video-thumbnails video-to-gif video-to-mp3 video-to-vertical-9-16 video-watermark	Audio=audio-converter-mp3-m4a-ogg-flac audio-equalizer audio-fade-in-out audio-inspector audio-joiner audio-noise-reduction audio-spectrogram audio-splitter audio-to-wav-converter audio-trimmer audio-visualizer-video bpm-detector change-audio-speed change-audio-volume change-tempo-keep-pitch id3-tag-and-album-art-editor normalize-audio pitch-shifter remove-silence reverse-audio ringtone-maker stereo-mono vocal-remover-karaoke waveform-viewer	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	7z	7z-extractor archive-browser zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	aac amr flac m4a mp3 oga ogg opus wav	audio-converter-mp3-m4a-ogg-flac audio-trimmer normalize-audio audio-joiner change-audio-volume zip-creator encrypt-file file-hash-checksum	Audio=audio-converter-mp3-m4a-ogg-flac audio-equalizer audio-fade-in-out audio-inspector audio-joiner audio-noise-reduction audio-spectrogram audio-splitter audio-to-wav-converter audio-trimmer audio-visualizer-video bpm-detector change-audio-speed change-audio-volume change-tempo-keep-pitch id3-tag-and-album-art-editor normalize-audio pitch-shifter remove-silence reverse-audio ringtone-maker stereo-mono vocal-remover-karaoke waveform-viewer	Video=+add-music-to-video	Combine and print=+photo-slideshow-maker	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	apk jar zip	zip-extractor archive-browser zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	avi m4v	compress-video trim-video video-converter-webm-mp4 video-to-mp3 video-to-gif merge-videos remove-audio-from-video zip-creator	Video=add-music-to-video add-text-and-titles-to-video burn-subtitles-into-video change-video-speed compress-video compress-video-to-target-size crop-video extract-audio-from-video merge-videos remove-audio-from-video resize-video reverse-video rotate-flip-video split-video trim-video video-color-and-brightness video-converter-webm-mp4 video-frame-extractor video-metadata video-thumbnail-maker video-thumbnails video-to-gif video-to-mp3 video-to-vertical-9-16 video-watermark	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	avif	avif-to-jpg avif-to-png image-dimensions image-metadata image-to-base64 zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	azw mobi prc	mobi-to-epub zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	bib	bibtex-formatter zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	bmp	image-resizer image-converter image-cropper images-to-pdf photo-editor zip-creator encrypt-file file-hash-checksum	Convert=add-caption-to-image add-text-to-image app-icon-generator batch-converter bmp-to-png color-extractor favicon-generator image-converter image-to-ascii-art image-to-avif image-to-base64 image-to-ico image-to-svg-trace photo-to-pencil-sketch pixel-art-converter signature-extractor tiff-converter	Colours=auto-enhance black-and-white-threshold color-replace colorize-image duotone-effect gamma-correction grayscale-image green-screen-remover hue-shift invert-colors lut-color-grade-cube posterize-image remove-solid-background remove-white-background sepia-filter solarize	Combine and print=collage-maker contact-sheet gif-maker image-combiner image-compare images-to-gif images-to-pdf passport-and-id-photo-maker-print-sheet photo-mosaic photo-print-layout-4x6-a4-sheets photo-slideshow-maker similar-photo-finder sprite-sheet-generator stitch-images-side-by-side stitch-screenshots-vertical	Effects and filters=batch-image-processor blur-image edge-detection emboss-effect film-grain halftone-generator image-denoise image-effects image-filters pixelate pixelate-image seamless-tile-maker sharpen-image vignette	Text, frames and mockups=add-border-and-frame batch-watermark browser-mockup image-watermark laptop-mockup macos-window-frame meme-generator phone-mockup photo-date-stamp remove-watermark-from-image screenshot-annotator-arrows-numbered-steps screenshot-studio windows-window-frame	Crop, rotate and split=batch-crop-to-ratio batch-rotate circle-crop image-cropper image-flipper image-perspective-fix image-rotator image-splitter instagram-grid-splitter panorama-carousel-splitter rotate-flip-and-crop-batch rounded-corners	View, edit and privacy=blur-and-redact color-blindness-check-image color-blindness-simulator image-dimensions image-histogram image-metadata image-viewer palette-from-image photo-editor qr-code-scanner	Compress and resize=batch-resize compress-image-to-target-size-20-50-100-kb exam-form-photo-and-signature-resizer image-dpi-changer image-resizer	Audio=+audio-visualizer-video +id3-tag-and-album-art-editor	Video=+video-watermark	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	cb7 cbr cbt	comic-reader-cbz-cbr-cb7 zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	cbz	zip-extractor comic-reader-cbz-cbr-cb7 zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	cjs js mjs	javascript-minifier javascript-beautifier zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	crt csr pem	certificate-pem-and-csr-tool zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	css	css-minifier css-formatter zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	csv	csv-studio csv-to-excel csv-to-json csv-cleaner merge-csv-files text-to-pdf zip-creator encrypt-file	Data=column-merger column-splitter csv-analyzer csv-charts csv-cleaner csv-column-editor csv-delimiter-converter csv-formatter csv-join-vlookup csv-studio csv-to-excel csv-to-json csv-to-sql-insert csv-to-tsv csv-validator data-anonymizer-mask-pii duplicate-row-finder fuzzy-match-and-dedupe merge-csv-files missing-value-analyzer pivot-table query-csv-with-sql sample-and-shuffle-rows sort-and-filter-data split-csv-file	Pages=+pdf-mail-merge-csv-pdfs	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	db db3 sqlite sqlite3	sqlite-viewer zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	docm	word-to-pdf office-metadata-remover zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	docx	word-to-pdf docx-viewer zip-extractor archive-browser office-metadata-remover zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	dotx	word-to-pdf zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	eml	email-file-viewer-eml-msg-mbox email-header-analyzer zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	env	env-validator-and-diff zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	epub	epub-to-pdf epub-reader zip-extractor archive-browser zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	geojson gpx kml	gpx-kml-track-tools zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	gif	image-resizer image-converter image-cropper images-to-pdf photo-editor gif-compressor gif-to-mp4 zip-creator	Convert=add-caption-to-image add-text-to-image app-icon-generator batch-converter color-extractor favicon-generator gif-frame-extractor gif-to-png image-converter image-to-ascii-art image-to-avif image-to-base64 image-to-ico image-to-svg-trace photo-to-pencil-sketch pixel-art-converter signature-extractor tiff-converter	Colours=auto-enhance black-and-white-threshold color-replace colorize-image duotone-effect gamma-correction grayscale-image green-screen-remover hue-shift invert-colors lut-color-grade-cube posterize-image remove-solid-background remove-white-background sepia-filter solarize	Effects and filters=batch-image-processor blur-image edge-detection emboss-effect film-grain halftone-generator image-denoise image-effects image-filters pixelate pixelate-image seamless-tile-maker sharpen-image vignette	Combine and print=collage-maker contact-sheet gif-maker image-combiner image-compare images-to-gif images-to-pdf passport-and-id-photo-maker-print-sheet photo-mosaic photo-print-layout-4x6-a4-sheets similar-photo-finder sprite-sheet-generator stitch-images-side-by-side stitch-screenshots-vertical	Text, frames and mockups=add-border-and-frame batch-watermark browser-mockup image-watermark laptop-mockup macos-window-frame meme-generator phone-mockup photo-date-stamp remove-watermark-from-image screenshot-annotator-arrows-numbered-steps screenshot-studio windows-window-frame	Crop, rotate and split=batch-crop-to-ratio batch-rotate circle-crop image-cropper image-flipper image-perspective-fix image-rotator image-splitter instagram-grid-splitter panorama-carousel-splitter rotate-flip-and-crop-batch rounded-corners	View, edit and privacy=blur-and-redact color-blindness-check-image color-blindness-simulator image-dimensions image-histogram image-metadata image-viewer palette-from-image photo-editor qr-code-scanner	Compress and resize=batch-resize compress-image-to-target-size-20-50-100-kb exam-form-photo-and-signature-resizer image-dpi-changer image-resizer	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	gql graphql	graphql-formatter zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	gz tar tgz tzst zst	tar-gz-extractor archive-browser zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	heic	heic-to-jpg google-takeout-photo-fixer heic-to-png image-dimensions image-metadata zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	heif	heic-to-jpg heic-to-png image-dimensions image-metadata zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	hif	heic-to-jpg heic-to-png zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	htm html	html-to-pdf html-formatter html-minifier html-to-markdown strip-html-tags zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	ico	image-resizer image-converter image-cropper images-to-pdf photo-editor zip-creator encrypt-file file-hash-checksum	Convert=add-caption-to-image add-text-to-image app-icon-generator batch-converter color-extractor favicon-generator ico-to-png image-converter image-to-ascii-art image-to-avif image-to-base64 image-to-ico image-to-svg-trace photo-to-pencil-sketch pixel-art-converter signature-extractor tiff-converter	Colours=auto-enhance black-and-white-threshold color-replace colorize-image duotone-effect gamma-correction grayscale-image green-screen-remover hue-shift invert-colors lut-color-grade-cube posterize-image remove-solid-background remove-white-background sepia-filter solarize	Effects and filters=batch-image-processor blur-image edge-detection emboss-effect film-grain halftone-generator image-denoise image-effects image-filters pixelate pixelate-image seamless-tile-maker sharpen-image vignette	Text, frames and mockups=add-border-and-frame batch-watermark browser-mockup image-watermark laptop-mockup macos-window-frame meme-generator phone-mockup photo-date-stamp remove-watermark-from-image screenshot-annotator-arrows-numbered-steps screenshot-studio windows-window-frame	Crop, rotate and split=batch-crop-to-ratio batch-rotate circle-crop image-cropper image-flipper image-perspective-fix image-rotator image-splitter instagram-grid-splitter panorama-carousel-splitter rotate-flip-and-crop-batch rounded-corners	Combine and print=collage-maker contact-sheet gif-maker image-combiner image-compare images-to-pdf passport-and-id-photo-maker-print-sheet photo-mosaic photo-print-layout-4x6-a4-sheets sprite-sheet-generator stitch-images-side-by-side stitch-screenshots-vertical	View, edit and privacy=blur-and-redact color-blindness-check-image color-blindness-simulator image-dimensions image-histogram image-metadata image-viewer palette-from-image photo-editor	Compress and resize=batch-resize compress-image-to-target-size-20-50-100-kb exam-form-photo-and-signature-resizer image-dpi-changer image-resizer	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	ics	ics-to-csv zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	ini text	text-to-pdf zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	jpeg jpg	image-compressor jpg-to-png image-resizer image-converter image-cropper images-to-pdf remove-metadata photo-editor	Convert=add-caption-to-image add-text-to-image app-icon-generator batch-converter color-extractor favicon-generator image-converter image-to-ascii-art image-to-avif image-to-base64 image-to-ico image-to-svg-trace jpg-to-png jpg-to-webp motion-photo-extractor photo-to-pencil-sketch pixel-art-converter signature-extractor tiff-converter	Colours=auto-enhance black-and-white-threshold color-replace colorize-image duotone-effect gamma-correction grayscale-image green-screen-remover hue-shift invert-colors lut-color-grade-cube posterize-image remove-solid-background remove-white-background sepia-filter solarize	View, edit and privacy=batch-exif-date-editor blur-and-redact color-blindness-check-image color-blindness-simulator document-scanner-camera-pdf exif-remover exif-viewer google-takeout-photo-fixer image-dimensions image-histogram image-metadata image-viewer palette-from-image photo-editor qr-code-scanner remove-metadata	Combine and print=collage-maker contact-sheet gif-maker image-combiner image-compare images-to-gif images-to-pdf passport-and-id-photo-maker-print-sheet photo-mosaic photo-print-layout-4x6-a4-sheets photo-slideshow-maker similar-photo-finder sprite-sheet-generator stitch-images-side-by-side stitch-screenshots-vertical	Text, frames and mockups=add-border-and-frame batch-watermark browser-mockup image-watermark laptop-mockup macos-window-frame meme-generator phone-mockup photo-date-stamp remove-watermark-from-image screenshot-annotator-arrows-numbered-steps screenshot-studio steganography-hide-text-in-image windows-window-frame	Effects and filters=batch-image-processor blur-image edge-detection emboss-effect film-grain halftone-generator image-denoise image-effects image-filters pixelate pixelate-image seamless-tile-maker sharpen-image vignette	Crop, rotate and split=batch-crop-to-ratio batch-rotate circle-crop image-cropper image-flipper image-perspective-fix image-rotator image-splitter instagram-grid-splitter panorama-carousel-splitter rotate-flip-and-crop-batch rounded-corners	Social media sizes=instagram-post-1080-1080 instagram-story-1080-1920 linkedin-banner-1584-396 linkedin-post-1200-627 social-image-resizer x-twitter-header-1500-500 x-twitter-post-image-1600-900 youtube-banner-2560-1440 youtube-thumbnail-1280-720	Compress and resize=batch-compressor batch-resize compress-image-to-target-size-20-50-100-kb exam-form-photo-and-signature-resizer image-compressor image-dpi-changer image-optimizer image-resizer	Audio=+audio-visualizer-video +id3-tag-and-album-art-editor	Video=+video-watermark	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	json	json-formatter json-studio json-to-csv json-minifier json-validator excel-json text-to-pdf yaml-json	Data=excel-json json-diff json-flatten json-formatter json-minifier json-schema-generator json-sort-keys json-studio json-to-csv json-to-sql-insert json-to-typescript json-unflatten json-validator json-viewer jsonpath-tester yaml-json	Developer=json-xml json-schema-validator json-to-c-class json-to-go-struct json-to-java-pojo json-to-kotlin-data-class json-to-python-pydantic json-to-rust-serde json-to-swift-codable json-to-zod-schema ndjson-json-lines-converter openapi-swagger-viewer toml-json	View, edit and privacy=+google-takeout-photo-fixer	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	jsonl ndjson	ndjson-json-lines-converter zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	less scss	css-formatter zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	log	text-to-pdf find-and-replace zip-creator encrypt-file file-hash-checksum	Clean and change=find-and-replace line-numbers remove-duplicate-lines remove-empty-lines reverse-lines sort-lines text-diff text-redactor trim-whitespace	Count, check and find=extract-emails extract-numbers extract-phone-numbers extract-urls line-counter	Developer=line-endings-and-tabs-converter regex-tester	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	markdown	markdown-to-pdf markdown-to-html zip-creator encrypt-file file-hash-checksum	Clean and change=markdown-formatter markdown-preview markdown-to-html markdown-toc-generator	Count, check and find=markdown-link-extractor	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	mbox mbx msg	email-file-viewer-eml-msg-mbox zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	md	markdown-to-pdf markdown-to-html word-counter find-and-replace text-cleaner zip-creator encrypt-file file-hash-checksum	Count, check and find=character-counter duplicate-word-finder extract-emails extract-hashtags extract-mentions extract-numbers extract-phone-numbers extract-urls extractive-summarizer invisible-character-detector keyword-density-checker keyword-extractor markdown-link-extractor paragraph-counter passive-voice-and-adverb-finder readability-score-flesch reading-time repeated-phrase-finder sentence-counter spell-checker-offline-dictionaries text-analyzer word-counter word-frequency-counter	Clean and change=find-and-replace markdown-formatter markdown-preview markdown-to-html markdown-toc-generator remove-extra-spaces smart-quotes-to-straight text-cleaner text-diff text-redactor trim-whitespace	Developer=line-endings-and-tabs-converter	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	mdown mkd	markdown-to-pdf zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	mp4	compress-video trim-video video-converter-webm-mp4 video-to-mp3 video-to-gif merge-videos remove-audio-from-video audio-converter-mp3-m4a-ogg-flac	Video=add-music-to-video add-text-and-titles-to-video burn-subtitles-into-video change-video-speed compress-video compress-video-to-target-size crop-video extract-audio-from-video merge-videos remove-audio-from-video resize-video reverse-video rotate-flip-video split-video trim-video video-color-and-brightness video-converter-webm-mp4 video-frame-extractor video-metadata video-thumbnail-maker video-thumbnails video-to-gif video-to-mp3 video-to-vertical-9-16 video-watermark	Audio=audio-converter-mp3-m4a-ogg-flac audio-equalizer audio-fade-in-out audio-inspector audio-joiner audio-noise-reduction audio-spectrogram audio-splitter audio-to-wav-converter audio-trimmer audio-visualizer-video bpm-detector change-audio-speed change-audio-volume change-tempo-keep-pitch id3-tag-and-album-art-editor normalize-audio pitch-shifter remove-silence reverse-audio ringtone-maker stereo-mono vocal-remover-karaoke waveform-viewer	View, edit and privacy=+google-takeout-photo-fixer	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	odp	office-metadata-remover zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	ods	excel-viewer excel-to-csv excel-json office-metadata-remover zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	odt	zip-extractor office-metadata-remover zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	otf ttf woff woff2	font-glyph-viewer font-converter-ttf-otf-woff-woff2 zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	parquet	parquet-viewer zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	pdf	merge-pdf compress-pdf split-pdf pdf-to-jpg pdf-to-word protect-pdf unlock-pdf pdf-editor	Pages=add-page-numbers crop-pdf delete-pages duplicate-pages extract-odd-or-even-pages extract-pages insert-pages-blank-or-from-pdf merge-front-and-back-scans merge-pdf n-up-pdf-pages-per-sheet page-organizer pdf-booklet-maker pdf-mail-merge-csv-pdfs remove-pages-by-range reorder-pages resize-pdf-pages reverse-pages rotate-pages split-pdf split-pdf-by-bookmarks-or-size	Convert=add-date-to-pdf add-margins-to-pdf pdf-attachment-extractor pdf-contact-sheet-page-thumbnails pdf-link-extractor pdf-screenshot pdf-table-to-csv pdf-to-excel-tables pdf-to-html pdf-to-images pdf-to-jpg pdf-to-markdown pdf-to-png pdf-to-powerpoint pdf-to-text pdf-to-webp pdf-to-word	Edit and mark=add-letterhead-overlay-pdf add-watermark bates-numbering compress-pdf extract-pdf-images grayscale-pdf pdf-annotator pdf-bookmarks-editor pdf-dark-mode-invert pdf-editor pdf-form-builder pdf-form-filler pdf-header-and-footer pdf-studio remove-pdf-watermark repair-pdf	View and inspect=compare-pdfs pdf-color-space-inspector pdf-font-inspector pdf-highlights-export pdf-page-counter pdf-page-size-and-orientation pdf-presentation-mode pdf-size-analyzer pdf-structure-inspector pdf-version-checker pdf-viewer pdf-word-counter search-across-pdfs	Protect, sign and clean=change-pdf-password flatten-pdf-form pdf-metadata protect-pdf redact-pdf-secure remove-pdf-annotations remove-pdf-metadata restrict-pdf-permissions sign-pdf unlock-pdf	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	png	image-compressor png-to-jpg image-resizer image-converter image-cropper images-to-pdf remove-metadata photo-editor	Convert=add-caption-to-image add-text-to-image app-icon-generator batch-converter color-extractor favicon-generator image-converter image-to-ascii-art image-to-avif image-to-base64 image-to-ico image-to-svg-trace photo-to-pencil-sketch pixel-art-converter png-to-jpg png-to-webp signature-extractor tiff-converter	Colours=auto-enhance black-and-white-threshold color-replace colorize-image duotone-effect gamma-correction grayscale-image green-screen-remover hue-shift invert-colors lut-color-grade-cube posterize-image remove-solid-background remove-white-background sepia-filter solarize	View, edit and privacy=blur-and-redact color-blindness-check-image color-blindness-simulator document-scanner-camera-pdf exif-remover exif-viewer google-takeout-photo-fixer image-dimensions image-histogram image-metadata image-viewer palette-from-image photo-editor qr-code-scanner remove-metadata	Combine and print=collage-maker contact-sheet gif-maker image-combiner image-compare images-to-gif images-to-pdf passport-and-id-photo-maker-print-sheet photo-mosaic photo-print-layout-4x6-a4-sheets photo-slideshow-maker similar-photo-finder sprite-sheet-generator stitch-images-side-by-side stitch-screenshots-vertical	Text, frames and mockups=add-border-and-frame batch-watermark browser-mockup image-watermark laptop-mockup macos-window-frame meme-generator phone-mockup photo-date-stamp remove-watermark-from-image screenshot-annotator-arrows-numbered-steps screenshot-studio steganography-hide-text-in-image windows-window-frame	Effects and filters=batch-image-processor blur-image edge-detection emboss-effect film-grain halftone-generator image-denoise image-effects image-filters pixelate pixelate-image seamless-tile-maker sharpen-image vignette	Crop, rotate and split=batch-crop-to-ratio batch-rotate circle-crop image-cropper image-flipper image-perspective-fix image-rotator image-splitter instagram-grid-splitter panorama-carousel-splitter rotate-flip-and-crop-batch rounded-corners	Social media sizes=instagram-post-1080-1080 instagram-story-1080-1920 linkedin-banner-1584-396 linkedin-post-1200-627 social-image-resizer x-twitter-header-1500-500 x-twitter-post-image-1600-900 youtube-banner-2560-1440 youtube-thumbnail-1280-720	Compress and resize=batch-compressor batch-resize compress-image-to-target-size-20-50-100-kb exam-form-photo-and-signature-resizer image-compressor image-dpi-changer image-optimizer image-resizer	Audio=+audio-visualizer-video +id3-tag-and-album-art-editor	Video=+video-watermark	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	potx ppsx	powerpoint-to-pdf zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	pptm	powerpoint-to-pdf office-metadata-remover zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	pptx	powerpoint-to-pdf pptx-viewer zip-extractor archive-browser office-metadata-remover zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	psd	psd-viewer-and-layer-export zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	rar	rar-extractor archive-browser zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	sql	sql-formatter sql-minifier sql-to-er-diagram zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	srt vtt	subtitle-editor-srt-vtt srt-vtt-converter burn-subtitles-into-video subtitle-time-shifter zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	svg	svg-to-png svg-optimizer zip-creator encrypt-file file-hash-checksum	Design=svg-inspector svg-optimizer svg-viewer	Convert=image-to-base64 svg-to-png	View, edit and privacy=image-dimensions	Developer=svg-to-jsx	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	tif tiff	image-resizer image-converter image-cropper images-to-pdf photo-editor zip-creator encrypt-file file-hash-checksum	Convert=add-caption-to-image add-text-to-image app-icon-generator batch-converter color-extractor favicon-generator image-converter image-to-ascii-art image-to-avif image-to-base64 image-to-ico image-to-svg-trace photo-to-pencil-sketch pixel-art-converter signature-extractor tiff-converter	Colours=auto-enhance black-and-white-threshold color-replace colorize-image duotone-effect gamma-correction grayscale-image green-screen-remover hue-shift invert-colors lut-color-grade-cube posterize-image remove-solid-background remove-white-background sepia-filter solarize	Effects and filters=batch-image-processor blur-image edge-detection emboss-effect film-grain halftone-generator image-denoise image-effects image-filters pixelate pixelate-image seamless-tile-maker sharpen-image vignette	Text, frames and mockups=add-border-and-frame batch-watermark browser-mockup image-watermark laptop-mockup macos-window-frame meme-generator phone-mockup photo-date-stamp remove-watermark-from-image screenshot-annotator-arrows-numbered-steps screenshot-studio windows-window-frame	Combine and print=collage-maker contact-sheet gif-maker image-combiner image-compare images-to-pdf passport-and-id-photo-maker-print-sheet photo-mosaic photo-print-layout-4x6-a4-sheets similar-photo-finder sprite-sheet-generator stitch-images-side-by-side stitch-screenshots-vertical	Crop, rotate and split=batch-crop-to-ratio batch-rotate circle-crop image-cropper image-flipper image-perspective-fix image-rotator image-splitter instagram-grid-splitter panorama-carousel-splitter rotate-flip-and-crop-batch rounded-corners	View, edit and privacy=batch-exif-date-editor blur-and-redact color-blindness-check-image color-blindness-simulator image-dimensions image-histogram image-metadata image-viewer palette-from-image photo-editor	Compress and resize=batch-resize compress-image-to-target-size-20-50-100-kb exam-form-photo-and-signature-resizer image-dpi-changer image-resizer	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	toml	toml-json zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	ts tsx	typescript-to-javascript zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	tsv	csv-studio csv-to-excel csv-to-json csv-cleaner merge-csv-files text-to-pdf zip-creator encrypt-file	Data=column-merger column-splitter csv-analyzer csv-charts csv-cleaner csv-column-editor csv-delimiter-converter csv-formatter csv-join-vlookup csv-studio csv-to-excel csv-to-json csv-to-sql-insert csv-validator data-anonymizer-mask-pii duplicate-row-finder fuzzy-match-and-dedupe merge-csv-files missing-value-analyzer pivot-table query-csv-with-sql sample-and-shuffle-rows sort-and-filter-data split-csv-file tsv-to-csv	Pages=+pdf-mail-merge-csv-pdfs	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	ttc	font-glyph-viewer zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	txt	text-to-pdf word-counter find-and-replace text-cleaner zip-creator encrypt-file file-hash-checksum	Count, check and find=character-counter duplicate-word-finder extract-emails extract-hashtags extract-mentions extract-numbers extract-phone-numbers extract-urls extractive-summarizer invisible-character-detector keyword-density-checker keyword-extractor line-counter paragraph-counter passive-voice-and-adverb-finder readability-score-flesch reading-time repeated-phrase-finder sentence-counter spell-checker-offline-dictionaries text-analyzer word-counter word-frequency-counter	Clean and change=decrypt-text encrypt-text find-and-replace line-numbers remove-duplicate-lines remove-empty-lines remove-extra-spaces reverse-lines shuffle-lines smart-quotes-to-straight sort-lines text-cleaner text-diff text-redactor trim-whitespace	Developer=hash-generator line-endings-and-tabs-converter lowercase regex-tester sentence-case title-case uppercase	Pages=+pdf-mail-merge-csv-pdfs	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	utkenc	decrypt-file zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	vcf	vcard-vcf-csv zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	webp	webp-to-jpg image-compressor image-resizer image-converter image-cropper images-to-pdf remove-metadata photo-editor	Convert=add-caption-to-image add-text-to-image app-icon-generator batch-converter color-extractor favicon-generator image-converter image-to-ascii-art image-to-avif image-to-base64 image-to-ico image-to-svg-trace photo-to-pencil-sketch pixel-art-converter signature-extractor tiff-converter webp-to-jpg webp-to-png	Colours=auto-enhance black-and-white-threshold color-replace colorize-image duotone-effect gamma-correction grayscale-image green-screen-remover hue-shift invert-colors lut-color-grade-cube posterize-image remove-solid-background remove-white-background sepia-filter solarize	Combine and print=collage-maker contact-sheet gif-maker image-combiner image-compare images-to-gif images-to-pdf passport-and-id-photo-maker-print-sheet photo-mosaic photo-print-layout-4x6-a4-sheets photo-slideshow-maker similar-photo-finder sprite-sheet-generator stitch-images-side-by-side stitch-screenshots-vertical	Text, frames and mockups=add-border-and-frame batch-watermark browser-mockup image-watermark laptop-mockup macos-window-frame meme-generator phone-mockup photo-date-stamp remove-watermark-from-image screenshot-annotator-arrows-numbered-steps screenshot-studio steganography-hide-text-in-image windows-window-frame	Effects and filters=batch-image-processor blur-image edge-detection emboss-effect film-grain halftone-generator image-denoise image-effects image-filters pixelate pixelate-image seamless-tile-maker sharpen-image vignette	View, edit and privacy=blur-and-redact color-blindness-check-image color-blindness-simulator document-scanner-camera-pdf exif-remover exif-viewer image-dimensions image-histogram image-metadata image-viewer palette-from-image photo-editor qr-code-scanner remove-metadata	Crop, rotate and split=batch-crop-to-ratio batch-rotate circle-crop image-cropper image-flipper image-perspective-fix image-rotator image-splitter instagram-grid-splitter panorama-carousel-splitter rotate-flip-and-crop-batch rounded-corners	Social media sizes=instagram-post-1080-1080 instagram-story-1080-1920 linkedin-banner-1584-396 linkedin-post-1200-627 social-image-resizer x-twitter-header-1500-500 x-twitter-post-image-1600-900 youtube-banner-2560-1440 youtube-thumbnail-1280-720	Compress and resize=batch-compressor batch-resize compress-image-to-target-size-20-50-100-kb exam-form-photo-and-signature-resizer image-compressor image-dpi-changer image-optimizer image-resizer	Audio=+audio-visualizer-video +id3-tag-and-album-art-editor	Video=+video-watermark	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	xhtml	html-to-pdf zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	xls xlsb	excel-viewer excel-to-csv excel-json zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	xlsm	excel-to-pdf excel-viewer excel-to-csv excel-json office-metadata-remover zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	xlsx	excel-to-pdf excel-viewer excel-to-csv excel-json zip-extractor archive-browser zip-creator encrypt-file	Files=archive-browser office-metadata-remover zip-extractor	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	xltx	excel-to-pdf zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	xml	text-to-pdf xml-formatter json-xml xml-to-csv xml-validator zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator
+e	yaml yml	text-to-pdf yaml-json openapi-swagger-viewer yaml-formatter zip-creator encrypt-file file-hash-checksum	Any file=batch-rename duplicate-file-finder encrypt-file encrypted-zip-aes file-compare file-hash-checksum file-inspector file-size-analyzer file-splitter-and-joiner file-type-detector folder-overview hex-viewer tar-gz-creator zip-creator

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { readAll } from "../core/bytes";
 import { byteFile, pickFiles, shareText } from "../core/files";
 import { ActionBar } from "../shell/frame";
+import { useOpener } from "../shell/opener";
 import { readPayload } from "../tools/_lib/qr";
 import { About, copyText, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Section } from "../ui/kit";
@@ -113,6 +114,7 @@ export default function QrScanner({ def }: { def: AnyDef }) {
       setBusy(false);
     }
   };
+  useOpener(photo);
 
   const p = found && readPayload(found.text);
   return (

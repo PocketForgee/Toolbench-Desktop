@@ -1,10 +1,11 @@
 // Settings → About → Licences: the open-source software the app ships (src/data/licences.json, made by
 // tools/licences.mjs). The list loads only when opened, so it costs nothing at start.
 import { useState } from "react";
+import { PLATFORM } from "../core/catalog";
 import { fmtInt } from "../core/format";
 import { BottomSheet, ListRow } from "../ui/kit";
 
-type Lic = { name: string; version: string; licence: string; kind: string };
+type Lic = { name: string; version: string; licence: string; kind: string; only?: string };
 const KIND: Record<string, string> = {
   native: "Native libraries",
   rust: "Rust crates",
@@ -25,7 +26,10 @@ export function LicencesRow() {
         chev
         onClick={() => {
           setOpen(true);
-          if (!list) void import("../data/licences.json").then((m) => setList(m.default as Lic[]));
+          if (!list)
+            void import("../data/licences.json").then((m) =>
+              setList((m.default as Lic[]).filter((x) => !x.only || x.only === PLATFORM)),
+            );
         }}
       />
       <BottomSheet open={open} onClose={() => setOpen(false)} title="Open-source licences">

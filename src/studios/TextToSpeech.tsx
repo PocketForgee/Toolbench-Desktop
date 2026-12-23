@@ -2,7 +2,9 @@
 // the system voices through speechSynthesis on Windows and in a browser.
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import { PLATFORM } from "../core/catalog";
 import { saveFiles } from "../core/files";
+import { inTauri } from "../core/ipc";
 import { ActionBar } from "../shell/frame";
 import { isAndroid } from "../tools/_lib/online";
 import { About, errorText, type AnyDef } from "../templates/common";
@@ -129,7 +131,9 @@ export default function TextToSpeech({ def }: { def: AnyDef }) {
             />
           ) : (
             <p className="err-inline" role="alert">
-              No voices on this device. On Android, install Speech Services by Google.
+              {PLATFORM === "windows"
+                ? "No voices on this PC. Add one in Windows Settings under Time & language, Speech."
+                : "No voices on this device. On Android, install Speech Services by Google."}
             </p>
           )}
           <Slider
@@ -153,7 +157,7 @@ export default function TextToSpeech({ def }: { def: AnyDef }) {
         </Section>
       </main>
       <ActionBar>
-        {android && (
+        {inTauri() && (
           <Button icon="save" disabled={!text.trim() || busy} onClick={save}>
             Save WAV
           </Button>

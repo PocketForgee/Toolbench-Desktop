@@ -1,4 +1,7 @@
-//! Kotlin bridge for Android-only abilities. Phase 1 has one method, `ping`.
+//! The native bridge: Kotlin on Android (ToolkitPlugin.kt), the same commands in Rust on Windows (desktop.rs).
+
+#[cfg(windows)]
+pub mod desktop;
 
 use serde::{Deserialize, Serialize};
 use tauri::{
@@ -44,17 +47,31 @@ fn ping<R: Runtime>(_app: tauri::AppHandle<R>) -> Result<Ping, String> {
 }
 
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("toolkit")
-        .invoke_handler(tauri::generate_handler![ping])
-        .setup(|_app, _api| {
-            #[cfg(target_os = "android")]
-            {
-                use tauri::Manager;
-                let handle =
-                    _api.register_android_plugin("com.ultimatetoolkit.toolkit", "ToolkitPlugin")?;
-                _app.manage(mobile::Toolkit(handle));
-            }
-            Ok(())
-        })
-        .build()
+    let b = Builder::new("toolkit");
+    #[cfg(windows)]
+    let b = b.invoke_handler(tauri::generate_handler![
+        ping,
+        desktop::pick_files,
+        desktop::open_fd,
+        desktop::create_document,
+        desktop::save_to_downloads,
+        desktop::take_shared,
+        desktop::http,
+        desktop::convert_image,
+        desktop::tts_save,
+        desktop::device_info,
+    ]);
+    #[cfg(not(windows))]
+    let b = b.invoke_handler(tauri::generate_handler![ping]);
+    b.setup(|_app, _api| {
+        #[cfg(target_os = "android")]
+        {
+            use tauri::Manager;
+            let handle =
+                _api.register_android_plugin("com.ultimatetoolkit.toolkit", "ToolkitPlugin")?;
+            _app.manage(mobile::Toolkit(handle));
+        }
+        Ok(())
+    })
+    .build()
 }

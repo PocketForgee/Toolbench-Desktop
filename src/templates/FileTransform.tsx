@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { byId, hue, PLATFORM } from "../core/catalog";
-import { pickFiles, saveFiles, shareFiles, shareText } from "../core/files";
+import { pickFiles, saveFileAs, saveFiles, shareFiles, shareText, showSaved } from "../core/files";
 import { fmtBytes, fmtPct } from "../core/format";
 import { inTauri } from "../core/ipc";
 import { estimateImages, probeImage } from "../core/jobs";
@@ -14,6 +14,7 @@ import type { FileRef, FileResult, FileSpec } from "../core/types";
 import { Icon } from "../design/Icon";
 import type { IconName } from "../design/icons";
 import { ActionBar } from "../shell/frame";
+import { useOpener } from "../shell/opener";
 import { confirmBox, toast } from "../ui/feedback";
 import {
   Button,
@@ -29,6 +30,7 @@ import {
   type DropKind,
 } from "../ui/kit";
 import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef } from "./common";
+import { pageScroller } from "../core/page";
 // The preview window loads with the first image or video tool, not at startup.
 const Stage = lazy(() => import("./Stage").then((m) => ({ default: m.Stage })));
 const Outputs = lazy(() => import("./Stage").then((m) => ({ default: m.Outputs })));
@@ -261,7 +263,13 @@ export function FileTransform({ def }: { def: AnyDef }) {
     };
   }, [spec.estimate, sampleKey, totalBefore, st.opts, phase, use]);
 
-  const pick = async () => add(def, await pickFiles(spec.accept, true));
+  const pick = async () => add(def, await pickFiles(spec.accept, true, spec.exts));
+  // Dropped files join the list; after a result they start a new one, and while it runs they wait.
+  useOpener(async () => {
+    if (st.working) return toast("Still working", "Drop the files again when it is done");
+    if (st.result) use.setState({ items: [], result: null, saved: false, from: undefined, estimate: null });
+    await pick();
+  });
   const clearAll = async () => {
     const unsaved = done && !st.saved;
     if (unsaved) {
@@ -276,8 +284,21 @@ export function FileTransform({ def }: { def: AnyDef }) {
       const n = await saveFiles(st.result!.outputs);
       if (n) {
         use.setState({ saved: true });
-        toast(n === 1 ? `Saved ${st.result!.outputs[0]!.name}` : `Saved ${n} files`, "In your Downloads folder");
+        toast(
+          n === 1 ? `Saved ${st.result!.outputs[0]!.name}` : `Saved ${n} files`,
+          "In your Downloads folder",
+          showSaved(),
+        );
       }
+    } catch (e) {
+      use.setState({ lastError: errorText(e) });
+    }
+  };
+  const saveAs = async () => {
+    try {
+      if (!(await saveFileAs(st.result!.outputs[0]!))) return;
+      use.setState({ saved: true });
+      toast("Saved", undefined, showSaved());
     } catch (e) {
       use.setState({ lastError: errorText(e) });
     }
@@ -294,7 +315,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
       result: null,
       items: st.items.map((i) => (i.status === "done" ? { ...i, status: "ready", out: undefined } : i)),
     });
-    scrollTo(0, 0);
+    pageScroller().scrollTo(0, 0);
   };
   /** A fresh start with new files; the settings stay. */
   const again = async () => {
@@ -304,7 +325,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
         return;
     }
     use.setState({ items: [], result: null, saved: false, lastError: undefined, from: undefined, estimate: null });
-    scrollTo(0, 0);
+    pageScroller().scrollTo(0, 0);
   };
   const t = totals(st);
   const outIo = def.io.out;
@@ -336,7 +357,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
             Choose {spec.noun[1]}
           </Button>
         </DropArea>
-        {options}
+        {options && <div className="ws-side">{options}</div>}
       </main>
     );
 
@@ -373,7 +394,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
                 </div>
                 <p className="badges">
                   <span className={st.saved ? "pill ok" : "pill"}>
-                    {st.saved ? "Saved to Downloads" : "Not saved yet"}
+                    {st.saved ? (PLATFORM === "windows" ? "Saved" : "Saved to Downloads") : "Not saved yet"}
                   </span>
                   {t.before > 0 && t.after < t.before && (
                     <span className="pill num">
@@ -407,7 +428,11 @@ export function FileTransform({ def }: { def: AnyDef }) {
                 {skipped[0]!.error ? `, ${skipped[0]!.error}` : ""}
               </p>
             )}
-            {outs.length > 0 && <SendTo from={def.id} io={outIo} value={outs} what={nounOf(spec, outs.length)} />}
+            {outs.length > 0 && (
+              <div className="ws-side">
+                <SendTo from={def.id} io={outIo} value={outs} what={nounOf(spec, outs.length)} />
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -479,7 +504,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
                 </List>
               </Card>
             </Section>
-            {options}
+            {options && <div className="ws-side">{options}</div>}
           </>
         )}
       </main>
@@ -524,6 +549,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
                       Share
                     </Button>
                   )}
+                  {PLATFORM === "windows" && outs.length === 1 && <Button onClick={saveAs}>Save as…</Button>}
                   <Button variant="primary" grow icon="save" onClick={save}>
                     {spec.many
                       ? `Save ${(outs[0]?.name.split(".").pop() ?? "file").toUpperCase()}`

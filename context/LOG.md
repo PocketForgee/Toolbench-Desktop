@@ -1032,3 +1032,42 @@ The user reported that PDF to Word was very inaccurate: tables, entries, semicol
 - **Fix:** the plugin manifest declares `POST_NOTIFICATIONS`. `screenStart` asks for it on API 33+ before the screen capture prompt, and recording goes ahead either way. The notification text says "open Toolbench" (it said "Tool Kit").
 - **Builds:** `out/Toolbench-1.0.0-notif-arm64-release-testsigned.apk` (test ads, debug key) was checked on the motorola edge 50 pro. The permission prompt shows, and the "Recording the screen" notification shows with Stop, which ends the recording. The release AAB in `playstore/` is rebuilt (31,686,318 bytes, upload key).
 - **Still open:** the in-app preview of a finished recording shows a broken-media icon. The saved MP4 is valid (H.264, plays elsewhere). The notification's small icon shows as a plain square because it is the full-colour launcher icon.
+
+## 2026-12-23: Windows desktop app
+
+- **Built:** the Windows app from the shared code. New: the desktop shell (`src/shell/desktop.tsx`, `src/ui/desktop.css`: sidebar, top bar, Ctrl K palette, drop anywhere, two-pane tool pages), the Windows side of the device plugin (`android-plugin/src/desktop.rs`), tray, global hotkey, single instance, updater and opened files (`src-tauri/src/shell.rs`), FFmpeg for Windows (`third_party/ffmpeg/build-windows.sh`), the NSIS installer with "Open with" entries (`src-tauri/tauri.windows.conf.json`, `src-tauri/windows/hooks.nsh`).
+- **Shared code touched:** templates and studios got wrapper elements that draw nothing on the phone, studios take dropped files on Windows (`useOpener`), and studios that start empty show a drop panel on Windows only.
+- **Android check:** 22 phone screens compared with the last commit in a browser, animations off. Text is identical, pixels differ only by anti-aliasing noise (the UUID page shows a random value). No Android build was made.
+- **New crates (Windows only, all MIT or Apache-2.0):** `tauri-plugin-single-instance` 2.5.5, `tauri-plugin-global-shortcut` 2.4.1, `tauri-plugin-updater` 2.14.1, and `windows` 0.62 for the plugin. No npm packages.
+- **FFmpeg for Windows:** 7.1.1, LGPL, shared, no GPL or nonfree parts, about 17 MB of DLLs and programs. H.264 through Media Foundation. At 500 kbit/s asked it made 527 kbit/s.
+- **Tests:** `MEDIA_FF=D:/dev/media/out/win-x64/bin pnpm vitest run tests/media-tools.test.ts` runs every media tool's arguments through the shipped build. It caught a missing raw PCM muxer (the configure name is `pcm_s16le`, not `s16le`), which broke the BPM Detector. Fixed for Windows.
+- **Known, Android:** `build-android.sh` has the same wrong name, so BPM Detector can't work in the shipped Android app. Not changed: it needs a new Android build and the user's go.
+- **Lint:** `blurbs.json` and `licences.json` formatted, and `launch-video/tools` marked as Node code. Both failed before this session.
+- **Installer:** `out/Toolbench_1.0.0_x64-setup.exe`, 21.5 MB, unsigned. The built program was launched twice by script: "Open with" from a start argument and from a second launch, Image Compressor, Compress Video (Windows H.264 encoder), and all 9 Windows-only tool pages opened.
+- **Checks:** 6,436 unit tests, all Rust tests, clippy, rustfmt, eslint, prettier and both typechecks pass.
+- **Waiting on the user:** the update address and signing key, and a code-signing certificate if SmartScreen's warning should go.
+- **To test by hand:** install and uninstall; Home, Ctrl K, dropping files on Home and on a tool; the hotkey, tray and "Keep running when closed"; "Open with" from Explorer; one tool of each kind with Save, Save as and Show in folder; video compress and trim; Screen Recorder, microphone and camera tools; Text to Speech; HEIC photos; Wi-Fi Transfer (firewall prompt); the 9 Windows-only tools; light and dark; a small window.
+
+## 2026-12-23: Windows title bar, sidebar and wide layouts
+
+- **Title bar:** `decorations: false`, a 40px strip in the page with the name in the hand font, moved with `app-region: drag`. `src-tauri/src/titlebar.rs` lays a see-through native window over the three buttons, so Windows sees a real maximise button (snap layouts). It needs the Windows 10/11 entry in the program's manifest, now `src-tauri/windows/app.manifest`; without it Windows refuses the window and only the snap layouts are lost.
+- **Sidebar:** names or icons only (button in the top bar, Ctrl B), remembered. Icons only shows names on hover and focus. Windows of 1020 or less open the full one over the page.
+- **Layout:** the 1360 limit is gone. The page area is a scrolling box and a size container (`.dk-page`), and the layout follows its width. Tool pages show other tools in the room on the right (`ToolAside`). Flowchart, Gantt, Mind Map, Mermaid, the playgrounds, JSON Studio, Photo Editor and Subtitle Editor put their controls beside the work with the existing `ws-side` wrapper.
+- **Shared code touched:** scrolling goes through `src/core/page.ts`, which is the window on the phone. The wrappers draw nothing there.
+- **Smallest window:** 480 × 420 (was 560 tall) and `preventOverflow`, for 200% scaling.
+- **New packages:** none. One more `windows-sys` feature (`Win32_System_LibraryLoader`).
+- **Checked:** screenshots from 480 × 560 to 3440 × 1390, 200% scaling, light and dark, both sidebar forms, no sideways overflow. The real window by script: Windows reports minimise, maximise and close where they are drawn, and each works. 29 phone screens against the last commit: same positions.
+- **Not checked:** the snap layouts appearing on hover, dragging and edge resizing with a real mouse, moving between screens of different scaling, viewers with a real PDF or CSV (the preview can't open those).
+
+## 2026-12-23: Toolbench in Explorer's right-click menu, faster Windows builds
+
+- **Built:** the "Toolbench" entry for every file type a tool takes, the small window that runs a tool and saves beside the original (`src/shell/Quick.tsx`, `src-tauri/src/quick.rs`), the DLL Explorer loads (`crates/explorer-menu`), and the installer's checkbox (`src-tauri/windows/hooks.nsh`). How and why: `DECISIONS.md`, "Right-click menu".
+- **Rules:** `src/core/explorer.ts`. The snapshot in `tests/__snapshots__/explorer.test.ts.snap` lists the studios and text tools that aren't offered, because they take no file or typed text only.
+- **Start-up:** the main window is now made in `src-tauri/src/shell.rs` (`"create": false` in `tauri.windows.conf.json`), so a right-click job doesn't open it.
+- **Shared code touched:** `TextTransform.tsx` leaves waiting files to `useOpener` on Windows. "Open with" used to lose the file for text tools there. The phone's path is the same.
+- **Not in the phone's bundle:** the small window sits behind `__PC__`, which is false there.
+- **Build time:** 480 s before. After: 215 s with one Rust file touched, 400 s for the final build (pages changed too), 576 s for the first one with the new settings. Installer 21.5 to 21.7 MB; program 28.4 to 30.4 MB.
+- **New packages:** none downloaded. `windows-core` 0.62 (MIT or Apache-2.0) was already in the lock file and is now used directly. The menu DLL is 0.3 MB.
+- **Lint:** `src/core/blurbs.json` is written by a test, so Prettier skips it like `keywords.json`.
+- **Checked:** lint, typecheck, unit tests, clippy and Rust tests. The menu was read through Windows' own interface in a test (a PDF gets it, an .exe doesn't).
+- **Not checked, for the user:** everything in Explorer, the installer page, and the small window on screen.

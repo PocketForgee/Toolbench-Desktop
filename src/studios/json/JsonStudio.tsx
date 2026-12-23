@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { pickFiles, readTextFile } from "../../core/files";
 import { fmtBytes, fmtInt } from "../../core/format";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { About, copyText, errorText, saveText, type AnyDef } from "../../templates/common";
 import { Button, Card, Segmented } from "../../ui/kit";
 import { isObj, parseJson, query, sortKeys, type Json } from "../../tools/_lib/jsonx";
@@ -134,6 +135,7 @@ export default function JsonStudio({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     }
   };
+  useOpener(open);
   const rewrite = (f: (v: Json) => string) => v !== undefined && setText(f(v));
 
   return (
@@ -189,56 +191,64 @@ export default function JsonStudio({ def }: { def: AnyDef }) {
             </ul>
           )}
         </Card>
-        <Card>
-          <label className="what" htmlFor="jp">
-            JSONPath
-          </label>
-          <input
-            id="jp"
-            className="input"
-            value={path}
-            spellCheck={false}
-            onChange={(e) => setPath(e.target.value)}
-            placeholder="$.items[?(@.price < 10)].name"
-          />
-          {hits?.e && (
-            <p className="err-inline" role="alert">
-              {hits.e}
-            </p>
-          )}
-          {hits?.list && (
-            <>
-              <p className="what">{hits.list.length === 1 ? "1 match" : `${fmtInt(hits.list.length)} matches`}</p>
-              <ul
-                style={{ listStyle: "none", margin: 0, padding: 0, fontFamily: "var(--mono, monospace)", fontSize: 13 }}
-              >
-                {hits.list.slice(0, 200).map((h, i) => (
-                  <li
-                    key={i}
-                    style={{ padding: "4px 0", borderBottom: "1px solid var(--line)", overflowWrap: "anywhere" }}
-                  >
-                    <span style={{ color: "var(--ink3)" }}>{h.path}</span> {JSON.stringify(h.value)?.slice(0, 300)}
-                  </li>
-                ))}
-              </ul>
-              {hits.list.length > 0 && (
-                <Button
-                  onClick={() =>
-                    void copyText(
-                      JSON.stringify(
-                        hits.list.map((h) => h.value),
-                        null,
-                        2,
-                      ),
-                    )
-                  }
+        <div className="ws-side">
+          <Card>
+            <label className="what" htmlFor="jp">
+              JSONPath
+            </label>
+            <input
+              id="jp"
+              className="input"
+              value={path}
+              spellCheck={false}
+              onChange={(e) => setPath(e.target.value)}
+              placeholder="$.items[?(@.price < 10)].name"
+            />
+            {hits?.e && (
+              <p className="err-inline" role="alert">
+                {hits.e}
+              </p>
+            )}
+            {hits?.list && (
+              <>
+                <p className="what">{hits.list.length === 1 ? "1 match" : `${fmtInt(hits.list.length)} matches`}</p>
+                <ul
+                  style={{
+                    listStyle: "none",
+                    margin: 0,
+                    padding: 0,
+                    fontFamily: "var(--mono, monospace)",
+                    fontSize: 13,
+                  }}
                 >
-                  Copy matches
-                </Button>
-              )}
-            </>
-          )}
-        </Card>
+                  {hits.list.slice(0, 200).map((h, i) => (
+                    <li
+                      key={i}
+                      style={{ padding: "4px 0", borderBottom: "1px solid var(--line)", overflowWrap: "anywhere" }}
+                    >
+                      <span style={{ color: "var(--ink3)" }}>{h.path}</span> {JSON.stringify(h.value)?.slice(0, 300)}
+                    </li>
+                  ))}
+                </ul>
+                {hits.list.length > 0 && (
+                  <Button
+                    onClick={() =>
+                      void copyText(
+                        JSON.stringify(
+                          hits.list.map((h) => h.value),
+                          null,
+                          2,
+                        ),
+                      )
+                    }
+                  >
+                    Copy matches
+                  </Button>
+                )}
+              </>
+            )}
+          </Card>
+        </div>
         {err && (
           <p className="err-inline" role="alert">
             {err}

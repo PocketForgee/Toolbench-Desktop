@@ -4,6 +4,7 @@ import { pickFiles } from "../../core/files";
 import { fmtInt } from "../../core/format";
 import type { FileRef } from "../../core/types";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Chips } from "../../ui/kit";
 import { cacheRef, dataJob } from "./core";
@@ -37,6 +38,7 @@ export default function ExcelViewer({ def }: { def: AnyDef }) {
       setBusy(false);
     }
   };
+  useOpener(open);
 
   const sheet = book?.sheets[at];
   return (

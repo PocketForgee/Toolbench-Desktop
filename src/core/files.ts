@@ -1,13 +1,38 @@
-// Files on Android go through the Kotlin plugin as SAF content:// URIs and detached fds (00-RULES §4).
+// Files go through the native plugin (00-RULES §4): SAF content:// URIs and detached fds on Android, paths and
+// numbered open files on Windows (android-plugin/src/desktop.rs). The calls are the same.
 import { invoke } from "@tauri-apps/api/core";
+import { PLATFORM } from "./catalog";
 import { inTauri } from "./ipc";
+import { extsOf, mimeOf } from "./mime";
 
 import type { ByteFile, FileRef } from "./types";
 
 export type PickedFile = FileRef & { uri: string };
 
-/** Opens the system picker. `mimes` like ["image/*"]; empty means any file. */
-export async function pickFiles(mimes: string[] = [], multiple = true): Promise<PickedFile[]> {
+/** Files from the Windows side, which names and sizes them but gives no type. */
+export const typed = (files: Omit<PickedFile, "mime">[]): PickedFile[] =>
+  files.map((f) => ({ ...f, mime: mimeOf(f.name) }));
+
+let offered: PickedFile[] | null = null;
+/** These files answer the next pickFiles instead of a dialog (src/shell/opener.ts). */
+export function offerFiles(files: PickedFile[] | null) {
+  offered = files;
+}
+
+/** Opens the system picker. `mimes` like ["image/*"]; empty means any file. `exts` sharpens the Windows filter. */
+export async function pickFiles(mimes: string[] = [], multiple = true, exts?: string[]): Promise<PickedFile[]> {
+  if (offered) {
+    const files = offered;
+    offered = null;
+    return multiple ? files : files.slice(0, 1);
+  }
+  if (inTauri() && PLATFORM === "windows") {
+    const r = await invoke<{ files: Omit<PickedFile, "mime">[] }>("plugin:toolkit|pick_files", {
+      exts: exts?.length ? exts : extsOf(mimes),
+      multiple,
+    });
+    return typed(r.files);
+  }
   if (inTauri()) {
     const r = await invoke<{ files: PickedFile[] }>("plugin:toolkit|pick_files", { mimes, multiple });
     return r.files;
@@ -37,6 +62,21 @@ export async function downloadsUri(name: string, mime: string, folder?: string):
 export async function writeToUri(path: string, uri: string) {
   const fd = await openFd(uri, "w");
   await invoke("copy_to_fd", { path, fd });
+  lastSaved = uri;
+}
+
+let lastSaved: string | null = null;
+/** Windows: a toast button that shows the file just saved in Explorer. */
+export const showSaved = (uri = lastSaved) =>
+  PLATFORM === "windows" && inTauri() && uri
+    ? { label: "Show in folder", run: () => void invoke("reveal", { path: uri }).catch(() => {}) }
+    : undefined;
+
+/** "Save as" for one output. False when the user backs out. */
+export async function saveFileAs(f: { path: string; name: string; mime: string }): Promise<boolean> {
+  const uri = await createDocument(f.name.slice(f.name.lastIndexOf("/") + 1), f.mime);
+  if (uri) await writeToUri(f.path, uri);
+  return !!uri;
 }
 
 /**

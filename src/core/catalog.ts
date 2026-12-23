@@ -101,7 +101,11 @@ export const androidTools = catalog.tools.filter((t) => t.platforms.includes("an
 
 /** Where this copy runs: the Windows app lists the Windows tools; Android and the browser preview, the phone's. */
 export const PLATFORM: Platform =
-  typeof navigator !== "undefined" && "__TAURI_INTERNALS__" in globalThis && !/Android/i.test(navigator.userAgent)
+  typeof navigator !== "undefined" &&
+  !/Android/i.test(navigator.userAgent) &&
+  ("__TAURI_INTERNALS__" in globalThis ||
+    // Browser preview of the Windows app: open it with ?desktop (before the #).
+    (typeof location !== "undefined" && new URLSearchParams(location.search).has("desktop")))
     ? "windows"
     : "android";
 export const hereTools =

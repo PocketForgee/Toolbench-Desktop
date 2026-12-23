@@ -5,6 +5,7 @@ import { readAll } from "../core/bytes";
 import { byteFile, pickFiles, saveFiles } from "../core/files";
 import { runJob } from "../core/jobs";
 import { ActionBar } from "../shell/frame";
+import { useOpener } from "../shell/opener";
 import { About, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Section, Segmented } from "../ui/kit";
 import { cameraError, grab, openCamera, stamp, writeOut } from "./camera";
@@ -168,6 +169,7 @@ export default function DocScanner({ def }: { def: AnyDef }) {
       }
     }
   };
+  useOpener(photos);
   const makePdf = async () => {
     setBusy(true);
     setErr(null);

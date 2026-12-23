@@ -58,7 +58,7 @@ export function Converter({ def }: { def: AnyDef }) {
     <main className="main screen">
       <About def={def} />
       {keys.length > 1 && (
-        <div className="scrollx" style={{ margin: "0 -16px", padding: "0 16px 4px" }}>
+        <div className="scrollx ws-wide" style={{ margin: "0 -16px", padding: "0 16px 4px" }}>
           <div style={{ minWidth: keys.length * 84 }}>
             <Segmented label="Measure" value={group} choices={keys.map((k) => [k, groups[k]!.label])} onChange={pick} />
           </div>
@@ -107,31 +107,33 @@ export function Converter({ def }: { def: AnyDef }) {
           )}
         </div>
       </Card>
-      {!err && (
-        <Section title="In every unit">
-          <Card>
-            <List>
-              {rows.map(([u, label, n]) => (
-                <li key={u}>
-                  <button
-                    type="button"
-                    className="row"
-                    onClick={() => copyText(String(n))}
-                    aria-label={`Copy ${fmtSig(n)} ${label}`}
-                  >
-                    <span className="tx">
-                      <span className="t">{label}</span>
-                    </span>
-                    <span className="w num" style={{ color: "var(--ink)" }}>
-                      {fmtSig(n)}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </List>
-          </Card>
-        </Section>
-      )}
+      <div className="ws-side ws-even">
+        {!err && (
+          <Section title="In every unit">
+            <Card>
+              <List>
+                {rows.map(([u, label, n]) => (
+                  <li key={u}>
+                    <button
+                      type="button"
+                      className="row"
+                      onClick={() => copyText(String(n))}
+                      aria-label={`Copy ${fmtSig(n)} ${label}`}
+                    >
+                      <span className="tx">
+                        <span className="t">{label}</span>
+                      </span>
+                      <span className="w num" style={{ color: "var(--ink)" }}>
+                        {fmtSig(n)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </List>
+            </Card>
+          </Section>
+        )}
+      </div>
     </main>
   );
 }

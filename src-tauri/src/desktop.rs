@@ -49,10 +49,14 @@ pub fn reveal(path: String) -> Result<(), String> {
         return Err("That file isn't there any more.".into());
     }
     #[cfg(windows)]
-    std::process::Command::new("explorer")
-        .arg(format!("/select,{}", p.display()))
-        .spawn()
-        .map_err(err)?;
+    {
+        use std::os::windows::process::CommandExt;
+        // Explorer wants the quotes around the path only; `arg` would quote the whole switch when it has a space.
+        std::process::Command::new("explorer")
+            .raw_arg(format!("/select,\"{}\"", p.display()))
+            .spawn()
+            .map_err(err)?;
+    }
     Ok(())
 }
 

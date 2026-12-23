@@ -6,6 +6,7 @@ import { readAll } from "../core/bytes";
 import { byteFile, pickFiles, saveFiles, type PickedFile } from "../core/files";
 import { runJob } from "../core/jobs";
 import { ActionBar } from "../shell/frame";
+import { useOpener } from "../shell/opener";
 import { About, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Chips, Section, Segmented, Slider } from "../ui/kit";
 import { colour, editOps, START, type Edit } from "../tools/_lib/photoedit";
@@ -85,6 +86,7 @@ export default function PhotoEditor({ def }: { def: AnyDef }) {
       setErr(errorText(x));
     }
   };
+  useOpener(open);
   const save = async () => {
     if (!file) return;
     setBusy(true);
@@ -121,69 +123,71 @@ export default function PhotoEditor({ def }: { def: AnyDef }) {
                 style={{ width: "100%", height: "auto", borderRadius: 8 }}
               />
             </Card>
-            <Section title="Shape">
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <Button onClick={() => set({ rotate: (e.rotate + 270) % 360 })}>Turn left</Button>
-                <Button onClick={() => set({ rotate: (e.rotate + 90) % 360 })}>Turn right</Button>
-                <Button onClick={() => set({ flip: !e.flip })}>Mirror</Button>
-              </div>
-              <Chips<string>
-                value={e.shape}
-                choices={[
-                  ["", "Uncropped"],
-                  ["1:1", "1:1"],
-                  ["4:5", "4:5"],
-                  ["3:2", "3:2"],
-                  ["16:9", "16:9"],
-                  ["9:16", "9:16"],
-                ]}
-                onChange={(shape) => set({ shape })}
-              />
-            </Section>
-            <Section title="Light and colour">
-              <Slider
-                label="Brightness"
-                min={-50}
-                max={50}
-                value={e.brightness}
-                onChange={(v) => set({ brightness: v }, "brightness")}
-              />
-              <Slider
-                label="Contrast"
-                min={-50}
-                max={50}
-                value={e.contrast}
-                onChange={(v) => set({ contrast: v }, "contrast")}
-              />
-              <Slider
-                label="Saturation"
-                min={-100}
-                max={100}
-                value={e.saturation}
-                onChange={(v) => set({ saturation: v }, "saturation")}
-              />
-              <Segmented<Edit["look"]>
-                label="Look"
-                value={e.look}
-                choices={[
-                  ["none", "Colour"],
-                  ["gray", "Black & white"],
-                  ["sepia", "Sepia"],
-                ]}
-                onChange={(look) => set({ look })}
-              />
-              <Segmented<typeof format>
-                label="Save as"
-                value={format}
-                choices={[
-                  ["same", "Same"],
-                  ["jpg", "JPG"],
-                  ["png", "PNG"],
-                  ["webp", "WebP"],
-                ]}
-                onChange={setFormat}
-              />
-            </Section>
+            <div className="ws-side">
+              <Section title="Shape">
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <Button onClick={() => set({ rotate: (e.rotate + 270) % 360 })}>Turn left</Button>
+                  <Button onClick={() => set({ rotate: (e.rotate + 90) % 360 })}>Turn right</Button>
+                  <Button onClick={() => set({ flip: !e.flip })}>Mirror</Button>
+                </div>
+                <Chips<string>
+                  value={e.shape}
+                  choices={[
+                    ["", "Uncropped"],
+                    ["1:1", "1:1"],
+                    ["4:5", "4:5"],
+                    ["3:2", "3:2"],
+                    ["16:9", "16:9"],
+                    ["9:16", "9:16"],
+                  ]}
+                  onChange={(shape) => set({ shape })}
+                />
+              </Section>
+              <Section title="Light and colour">
+                <Slider
+                  label="Brightness"
+                  min={-50}
+                  max={50}
+                  value={e.brightness}
+                  onChange={(v) => set({ brightness: v }, "brightness")}
+                />
+                <Slider
+                  label="Contrast"
+                  min={-50}
+                  max={50}
+                  value={e.contrast}
+                  onChange={(v) => set({ contrast: v }, "contrast")}
+                />
+                <Slider
+                  label="Saturation"
+                  min={-100}
+                  max={100}
+                  value={e.saturation}
+                  onChange={(v) => set({ saturation: v }, "saturation")}
+                />
+                <Segmented<Edit["look"]>
+                  label="Look"
+                  value={e.look}
+                  choices={[
+                    ["none", "Colour"],
+                    ["gray", "Black & white"],
+                    ["sepia", "Sepia"],
+                  ]}
+                  onChange={(look) => set({ look })}
+                />
+                <Segmented<typeof format>
+                  label="Save as"
+                  value={format}
+                  choices={[
+                    ["same", "Same"],
+                    ["jpg", "JPG"],
+                    ["png", "PNG"],
+                    ["webp", "WebP"],
+                  ]}
+                  onChange={setFormat}
+                />
+              </Section>
+            </div>
           </>
         )}
         {msg && (

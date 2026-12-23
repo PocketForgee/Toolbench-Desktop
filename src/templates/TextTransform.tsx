@@ -4,12 +4,13 @@ import { useId, useState, type CSSProperties } from "react";
 import { pickFiles, readTextFile, shareText } from "../core/files";
 import { fmtInt } from "../core/format";
 import { BIG, useLiveRun } from "../core/liverun";
-import { takeHandoff } from "../core/pipeline";
+import { takeHandoff, useHandoff } from "../core/pipeline";
 import type { Stat } from "../core/types";
 import { ActionBar } from "../shell/frame";
+import { useOpener } from "../shell/opener";
 import { toast } from "../ui/feedback";
 import { Button, Card, ChainLine, Section } from "../ui/kit";
-import { byId } from "../core/catalog";
+import { byId, PLATFORM } from "../core/catalog";
 import {
   About,
   copyText,
@@ -28,9 +29,13 @@ const SHARE_MAX = 400_000;
 /** Longer results are shown cut; Copy, Save and Send to still get all of it. */
 const SHOW_MAX = 200_000;
 
+/** Text sent by another tool. On Windows files can wait too: those are left for useOpener, which reads them. */
+const takeText = (id: string) =>
+  PLATFORM === "windows" && Array.isArray(useHandoff.getState().pending?.value) ? null : takeHandoff(id);
+
 export function TextTransform({ def }: { def: AnyDef }) {
   const id = useId();
-  const [h] = useState(() => takeHandoff(def.id));
+  const [h] = useState(() => takeText(def.id));
   const [text, setText] = useState(() => (typeof h?.value === "string" ? h.value : ""));
   const [from, setFrom] = useState(h?.from ? byId.get(h.from)?.name : undefined);
   const [opts, setOpts] = useState(def.options?.defaults ?? {});
@@ -60,6 +65,7 @@ export function TextTransform({ def }: { def: AnyDef }) {
       toast("Couldn't open the file", errorText(e));
     }
   };
+  useOpener(open);
   const share = async () => {
     if (!isText) return;
     if (out.length > SHARE_MAX) return toast("Too long to share as text", "Save it as a file instead");
@@ -124,41 +130,43 @@ export function TextTransform({ def }: { def: AnyDef }) {
             <Options fields={def.options.fields} value={opts} onChange={setOpts} />
           </Section>
         )}
-        {Array.isArray(out) && (
-          <Section title="Result">
-            <div className="stats" role="status" aria-live="polite">
-              {out.map((s) => (
-                <button
-                  type="button"
-                  key={s.label}
-                  onClick={() => copyText(s.value)}
-                  aria-label={`${s.label}: ${s.value}. Tap to copy`}
-                >
-                  <b>{s.value}</b>
-                  <span>{s.label}</span>
-                </button>
-              ))}
-            </div>
-          </Section>
-        )}
-        {hasText && !busy && (
-          <>
-            <Section
-              title="Result"
-              right={def.image ? undefined : <small className="num">{fmtInt(out.length)} characters</small>}
-            >
-              {!def.image && (
-                <Card>
-                  <div className="out" role="status" aria-live={out.length > BIG ? "off" : "polite"}>
-                    {out.length > SHOW_MAX ? out.slice(0, SHOW_MAX) + "\n…" : out}
-                  </div>
-                </Card>
-              )}
+        <div className="ws-side ws-even" data-empty="The result shows here">
+          {Array.isArray(out) && (
+            <Section title="Result">
+              <div className="stats" role="status" aria-live="polite">
+                {out.map((s) => (
+                  <button
+                    type="button"
+                    key={s.label}
+                    onClick={() => copyText(s.value)}
+                    aria-label={`${s.label}: ${s.value}. Tap to copy`}
+                  >
+                    <b>{s.value}</b>
+                    <span>{s.label}</span>
+                  </button>
+                ))}
+              </div>
             </Section>
-            <Preview boxes={previewOf(def, out, opts, text)} />
-            <SendTo from={def.id} io={def.io.out} value={out} />
-          </>
-        )}
+          )}
+          {hasText && !busy && (
+            <>
+              <Section
+                title="Result"
+                right={def.image ? undefined : <small className="num">{fmtInt(out.length)} characters</small>}
+              >
+                {!def.image && (
+                  <Card>
+                    <div className="out" role="status" aria-live={out.length > BIG ? "off" : "polite"}>
+                      {out.length > SHOW_MAX ? out.slice(0, SHOW_MAX) + "\n…" : out}
+                    </div>
+                  </Card>
+                )}
+              </Section>
+              <Preview boxes={previewOf(def, out, opts, text)} />
+              <SendTo from={def.id} io={def.io.out} value={out} />
+            </>
+          )}
+        </div>
       </main>
       {manual && !hasText && (
         <ActionBar>
@@ -182,7 +190,7 @@ export function TextTransform({ def }: { def: AnyDef }) {
           <Button icon="save" onClick={() => saveText(def.saveName?.(out) ?? `${def.id}.txt`, out)}>
             Save
           </Button>
-          {!manual && (
+          {!manual && PLATFORM === "android" && (
             <Button icon="send" onClick={share}>
               Share
             </Button>

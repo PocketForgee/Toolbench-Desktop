@@ -74,12 +74,20 @@ export default function ScreenRecorder({ def }: { def: AnyDef }) {
         setStatus({ state: "starting", startedAt: clockNow(), mic: withMic });
         return;
       }
-      const s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: mic });
+      const s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+      let withMic = mic;
+      if (mic)
+        try {
+          s.addTrack((await openMic(false)).getAudioTracks()[0]!);
+        } catch {
+          withMic = false;
+          setNote("Recording without sound: microphone access wasn't allowed.");
+        }
       const r = record(s, "video", size === 1920 ? 8_000_000 : 4_000_000);
       desk.current = { r, s };
       // Stopping from the browser's own "Stop sharing" bar ends the recording too.
       s.getVideoTracks()[0]!.onended = () => void stop();
-      setStatus({ state: "recording", startedAt: clockNow(), mic });
+      setStatus({ state: "recording", startedAt: clockNow(), mic: withMic });
     } catch (e) {
       setErr((e as { name?: string }).name === "NotAllowedError" ? "Screen sharing was not allowed." : errorText(e));
     }

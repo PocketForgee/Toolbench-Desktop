@@ -47,6 +47,9 @@ out/
 # Launch film (HyperFrames project, renders)
 launch-video/
 
+# FFmpeg and PDFium for the Windows app, copied in by src-tauri/build.rs
+src-tauri/win-bin/
+
 # Android packages and signing output (large binaries; the upload key never goes in git)
 *.aab
 *.apk

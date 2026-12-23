@@ -2,8 +2,8 @@
 import { useEffect, useId, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
-import { byId } from "../core/catalog";
-import { createDocument, downloadsUri, openFd } from "../core/files";
+import { byId, PLATFORM } from "../core/catalog";
+import { createDocument, downloadsUri, openFd, showSaved } from "../core/files";
 import { bytesBody, inTauri, toBytes } from "../core/ipc";
 import { consumersOf, savePipeline, sendTo } from "../core/pipeline";
 import type { IO, OptionField, PreviewBox, RunContext, ToolDef } from "../core/types";
@@ -13,7 +13,8 @@ import { Icon } from "../design/Icon";
 import { lookOf } from "../design/toolIcon";
 import { parseNum } from "../core/format";
 import { toast } from "../ui/feedback";
-import { Button, Card, Chips, Section, Segmented, Slider, Select } from "../ui/kit";
+import { openHere } from "../shell/opener";
+import { Button, Card, Chips, DropArea, dropKind, Section, Segmented, Slider, Select } from "../ui/kit";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyDef = ToolDef<any, any, any>;
@@ -31,7 +32,27 @@ export const errorText = (e: unknown) =>
 /** The tool's one-paragraph intro. Viewers and editors pass `hide` once a file is open, so the page gets the room. */
 export function About({ def, hide }: { def: AnyDef; hide?: boolean }) {
   if (hide) return null;
-  return <p className="about">{rich(def.about)}</p>;
+  const about = <p className="about">{rich(def.about)}</p>;
+  // A studio that hides this once a file is open starts empty: on Windows that space takes the file.
+  if (PLATFORM !== "windows" || hide === undefined || def.template !== "studio") return about;
+  return (
+    <>
+      {about}
+      <div className="starter">
+        <DropArea
+          compact
+          art={dropKind(def.io.in, [])}
+          title="Drop a file here"
+          text="or pick one from this PC"
+          note="nothing is uploaded"
+        >
+          <Button variant="primary" icon="plus" onClick={() => openHere()}>
+            Choose a file
+          </Button>
+        </DropArea>
+      </div>
+    </>
+  );
 }
 
 /** Renders a ToolDef's option fields. */
@@ -282,7 +303,7 @@ export async function saveText(name: string, text: string, mime = "text/plain") 
   const uri = await createDocument(name, mime);
   if (!uri) return false;
   await invoke("write_text_fd", { fd: await openFd(uri, "w"), text });
-  toast("Saved", name);
+  toast("Saved", name, showSaved(uri));
   return true;
 }
 
@@ -306,7 +327,7 @@ export async function saveBytes(name: string, data: Uint8Array | ArrayBuffer | B
   }
   if (!uri) return false;
   await invoke("write_bytes_fd", bytesBody(bytes), { headers: { fd: String(await openFd(uri, "w")) } });
-  toast("Saved", `${name} in Downloads`);
+  toast("Saved", `${name} in Downloads`, showSaved(uri));
   return true;
 }
 
@@ -361,14 +382,17 @@ export function SendTo({
   what?: string;
 }) {
   const [ids, setIds] = useState<string[]>([]);
+  const ext = Array.isArray(value)
+    ? /\.([^.]+)$/.exec((value[0] as { name?: string })?.name ?? "")?.[1]?.toLowerCase()
+    : undefined;
   const navigate = useNavigate();
   useEffect(() => {
     let live = true;
-    consumersOf(io, from).then((x) => live && setIds(x));
+    consumersOf(io, from, ext).then((x) => live && setIds(x));
     return () => {
       live = false;
     };
-  }, [io, from]);
+  }, [io, from, ext]);
   if (!ids.length) return null;
   return (
     <Section title={`Continue with ${what}`}>

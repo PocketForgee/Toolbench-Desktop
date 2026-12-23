@@ -81,3 +81,43 @@ The app will carry banner ads on every screen. The web side is ready; the native
   - Debug builds and builds made with `-PtestAds` (or `ORG_GRADLE_PROJECT_testAds=true`) use Google's test banner unit. Plain release builds, as uploaded to Play, use the real unit.
   - The release manifest no longer removes ACCESS_NETWORK_STATE, which the ads SDK needs. The SDK also adds AD_ID.
 - **The user's to do:** a GDPR message in AdMob (Privacy & messaging), app-ads.txt on the developer website, Play's "Contains ads" and Advertising ID declarations, and the Data safety form (context/store-listing.md).
+
+## 2026-12-23: Windows app
+The user asked for the full desktop build from the shared code, following DESIGN.md and the "After phase 10" plan.
+- **One code base.** Tools, templates, studios and the Rust engine are the same files on both platforms. The Windows equivalents of the Android parts sit in `android-plugin/src/desktop.rs` (files, saving, HTTP, HEIC, speech, device facts) and answer the same command names as the Kotlin plugin.
+- **The shell is its own chunk.** `src/shell/desktop.tsx` and `src/ui/desktop.css` load only on Windows. Shared screens carry a few wrapper elements (`.toolpage`, `.ws-side`, `.ws-lead`) that draw nothing on the phone.
+- **Files.** A picked, dropped or opened file is granted by the Rust side and opened read-only. The page never sends a path that wasn't granted. Saving never overwrites: a taken name becomes "name (1).ext".
+- **File associations.** The installer adds Toolbench to "Open with" and to Default apps. It never takes over a file type, so the user's present defaults stay.
+- **Opened files.** A file dropped on an open tool goes to that tool. A file opened from Explorer always shows the "Open with" list.
+- **Global hotkey.** Ctrl+Alt+T opens the search. It can be changed or turned off in Settings.
+- **Tray.** Always there. Closing the window quits, unless "Keep running when closed" is on (off by default).
+- **Updates.** Checked only when the user clicks the button in Settings. The update address and the signing key are the user's to supply, and the button is off until they are set in `src-tauri/tauri.windows.conf.json`.
+- **H.264 on Windows** goes through Media Foundation (`h264_mf`), with MPEG-4 when the PC has no H.264 encoder.
+- **Wording.** `src/core/pcwords.ts` turns "this phone" and "Tap" into "this PC" and "Click" while the Windows bundle is built. The tool files keep the phone's text.
+
+## 2026-12-23: Windows window and layout
+
+The user asked for a title bar like their Event Faces app, a sidebar that can be switched, no empty space on the right, and a layout for any display. `DESIGN.md` §4.1 has the values and replaces the 1360 maximum width.
+- **Title bar.** Drawn by the page. A see-through native window over the three buttons (`src-tauri/src/titlebar.rs`) tells Windows which is which, because the snap layouts only appear over a real maximise button. It also keeps the buttons working while a dialog is open. Sticky notes keep Windows' own title bar.
+- **Sidebar.** Names or icons only, kept in the window's local storage so it is right from the first frame.
+- **Room on the right.** Workspaces grow up to a readable width. What is left shows other tools of the group, Pinned and Recent, instead of stretched fields.
+- **Smallest window.** 480 × 420 instead of 480 × 560: at 200% scaling a 1080p screen is only 540 tall, and the bottom of the app would have been out of reach.
+
+## 2026-12-23: Right-click menu
+
+The user asked for every tool that suits a file in Explorer's right-click menu, one click from the result, with a checkbox in the installer that is ticked at first.
+- **How it's shown.** A small DLL (`crates/explorer-menu`) that Explorer loads, registered for the current user. Plain registry entries start one copy of the app per file and can't hide by file type; the DLL gets the whole selection at once. It only draws the menu and starts Toolbench. It must never panic, because it runs inside Explorer.
+- **Where the menu comes from.** `src/core/explorer.ts` sorts the ToolDefs, and `tests/explorer.test.ts` writes `crates/explorer-menu/menu.tsv` from it. A new file tool appears by itself. A new studio or text tool fails the snapshot until someone decides which files it suits.
+- **Three flows.** `run`: at once with the defaults. `ask`: a few settings first (passwords, pages, sizes, formats, times, and file order for merging). `app`: viewers, editors, studios and online tools open in Toolbench with the file loaded.
+- **Saving.** Next to the original, never over a file. Many files from one go into a folder named after it. If Windows refuses the folder, the user picks another. Text reports are shown, with Copy and Save.
+- **Installer.** The checkbox is on its own page before installing. The answer is kept in `HKCU\Software\Toolbench` and used by updates. Uninstalling removes the entry.
+- **Windows 11's first menu** takes only entries from a signed app package. That needs a code-signing certificate Windows trusts, whose subject name goes in the package's manifest. The DLL already speaks the interface such a package uses (`IExplorerCommand`). Until then the entry is under "Show more options" (Shift+F10).
+
+## 2026-12-23: Windows builds
+
+`pnpm build:windows` builds the installer into `out/`. The settings are in `tools/build-windows.mjs`, not `Cargo.toml`, so the Android build is unchanged.
+- **Thin LTO, 16 units.** The old one-core "fat" link-time optimisation took 350 of the 480 seconds.
+- **At the same time:** type check, pages and the menu DLL.
+- **No gzip sizes** in the Windows page build.
+- **Jobs follow free memory**, about 0.8 GB each, because a build was once stopped by low memory.
+- **No GPU.** Rust, Vite and NSIS have no step that can run on one.

@@ -53,30 +53,32 @@ function Editor({ api, close }: EditorProps<Mmd>) {
           style={{ fontWeight: 600, marginBottom: 8 }}
         />
         <MermaidView got={got} label="Diagram" />
-        <textarea
-          className="field mono"
-          aria-label="Mermaid code"
-          spellCheck={false}
-          autoCapitalize="off"
-          rows={12}
-          value={d.code}
-          onChange={(e) => api.set({ ...d, code: e.target.value }, "code")}
-          style={{ marginTop: 8 }}
-        />
-        <Card>
-          <div className="opt">
-            <div className="opt-h">
-              <span>Start from an example</span>
+        <div className="ws-side ws-even">
+          <textarea
+            className="field mono"
+            aria-label="Mermaid code"
+            spellCheck={false}
+            autoCapitalize="off"
+            rows={12}
+            value={d.code}
+            onChange={(e) => api.set({ ...d, code: e.target.value }, "code")}
+            style={{ marginTop: 8 }}
+          />
+          <Card>
+            <div className="opt">
+              <div className="opt-h">
+                <span>Start from an example</span>
+              </div>
+              <div className="chips">
+                {Object.keys(EXAMPLES).map((k) => (
+                  <button key={k} type="button" className="chip" onClick={() => api.set({ ...d, code: EXAMPLES[k]! })}>
+                    {k}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="chips">
-              {Object.keys(EXAMPLES).map((k) => (
-                <button key={k} type="button" className="chip" onClick={() => api.set({ ...d, code: EXAMPLES[k]! })}>
-                  {k}
-                </button>
-              ))}
-            </div>
-          </div>
-        </Card>
+          </Card>
+        </div>
       </main>
       <ActionBar>
         <Button onClick={() => void saveText(`${name}.mmd`, d.code, "text/plain")}>.mmd</Button>

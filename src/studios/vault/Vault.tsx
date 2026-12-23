@@ -209,11 +209,13 @@ export default function Vault({ def }: { def: AnyDef }) {
     };
     poke();
     const evs = ["pointerdown", "keydown", "scroll"] as const;
-    evs.forEach((e) => window.addEventListener(e, poke, { passive: true }));
+    // Captured, as the Windows window scrolls a box inside the page.
+    const how = { passive: true, capture: true };
+    evs.forEach((e) => window.addEventListener(e, poke, how));
     document.addEventListener("visibilitychange", vis);
     return () => {
       clearTimeout(idle.current);
-      evs.forEach((e) => window.removeEventListener(e, poke));
+      evs.forEach((e) => window.removeEventListener(e, poke, how));
       document.removeEventListener("visibilitychange", vis);
     };
   }, [phase, lock]);

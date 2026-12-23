@@ -2,6 +2,7 @@
 // can see which box is which. Fill, optionally flatten (no longer editable), and save.
 import { useRef, useState } from "react";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card, Select } from "../../ui/kit";
 import { openPdf, pdfJob, saveResult, type FieldInfo, type Opened } from "./core";
@@ -38,6 +39,7 @@ export default function FormFill({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     }
   };
+  useOpener(open);
 
   const save = async () => {
     if (!doc) return;

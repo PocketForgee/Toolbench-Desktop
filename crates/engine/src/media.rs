@@ -1,4 +1,4 @@
-//! Audio and video through FFmpeg's own programs (LGPL build: third_party/ffmpeg/build-android.sh), run as child
+//! Audio and video through FFmpeg's own programs (LGPL builds: third_party/ffmpeg), run as child
 //! processes. A crash or a stuck encode can't take the app down, cancel is a kill (the half-written file is then
 //! deleted by the caller), and progress comes from `-progress pipe:1` (out_time against the duration).
 
@@ -92,6 +92,12 @@ fn command(ff: &Ff, prog: &Path, keep_fds: &[i32]) -> Command {
                 Ok(())
             });
         }
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        c.creation_flags(CREATE_NO_WINDOW);
     }
     #[cfg(not(unix))]
     let _ = keep_fds;
@@ -253,7 +259,7 @@ fn friendly(log: &str) -> String {
     } else if log.contains("does not contain any stream") || log.contains("matches no streams") {
         "The file has no audio or video of the kind this needs.".into()
     } else if log.contains("No space left") {
-        "The phone is out of storage.".into()
+        "This device is out of storage.".into()
     } else {
         format!("The media engine stopped: {l}")
     }
@@ -301,23 +307,29 @@ mod tests {
         };
         let dir = std::env::temp_dir().join(format!("utk-media-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
+        // Three seconds of a square wave as WAV: the shipped builds have no lavfi to make a tone with.
+        let tone = dir.join("tone.wav");
+        let pcm: Vec<u8> = (0..24000i32)
+            .flat_map(|i| (if i / 20 % 2 == 0 { 8000i16 } else { -8000 }).to_le_bytes())
+            .collect();
+        let mut wav = b"RIFF".to_vec();
+        wav.extend((36 + pcm.len() as u32).to_le_bytes());
+        wav.extend(b"WAVEfmt \x10\0\0\0\x01\0\x01\0");
+        wav.extend(8000u32.to_le_bytes());
+        wav.extend(16000u32.to_le_bytes());
+        wav.extend(b"\x02\0\x10\0data");
+        wav.extend((pcm.len() as u32).to_le_bytes());
+        wav.extend(&pcm);
+        std::fs::write(&tone, wav).unwrap();
+        let tone = tone.to_string_lossy().into_owned();
         let out = dir.join("tone.m4a");
         let no = AtomicBool::new(false);
         let ticks = Mutex::new(Vec::new());
-        let args: Vec<String> = [
-            "-f",
-            "lavfi",
-            "-i",
-            "sine=frequency=440:duration=3",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "96k",
-        ]
-        .iter()
-        .map(|s| s.to_string())
-        .chain([out.to_string_lossy().into_owned()])
-        .collect();
+        let args: Vec<String> = ["-i", &tone, "-c:a", "aac", "-b:a", "96k"]
+            .iter()
+            .map(|s| s.to_string())
+            .chain([out.to_string_lossy().into_owned()])
+            .collect();
         run(&ff, &args, &[], 3.0, &no, &|t| {
             ticks.lock().unwrap().push(t)
         })
@@ -347,7 +359,7 @@ mod tests {
         assert!(probe(&ff, &bad.to_string_lossy(), &[]).is_err());
         // Cancel stops a long encode at once.
         let stop = AtomicBool::new(true);
-        let long: Vec<String> = ["-f", "lavfi", "-i", "sine=duration=600", "-c:a", "flac"]
+        let long: Vec<String> = ["-stream_loop", "200", "-i", &tone, "-c:a", "flac"]
             .iter()
             .map(|s| s.to_string())
             .chain([dir.join("long.flac").to_string_lossy().into_owned()])

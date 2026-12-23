@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": { "beforeBuildCommand": "node tools/build-windows.mjs --parts" },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Toolbench",
+        "width": 1320,
+        "height": 860,
+        "minWidth": 480,
+        "minHeight": 420,
+        "preventOverflow": true,
+        "center": true,
+        "decorations": false,
+        "shadow": true,
+        "backgroundColor": "#F6F4EC"
+      }
+    ]
+  },
+  "bundle": {
+    "targets": ["nsis"],
+    "publisher": "Toolbench",
+    "category": "Utility",
+    "shortDescription": "All-in-one offline tools",
+    "resources": { "win-bin/*": "./" },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [],
+      "windows": { "installMode": "passive" }
+    }
+  }
+}

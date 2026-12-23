@@ -54,115 +54,117 @@ function Editor({ api, close }: EditorProps<GanttDoc>) {
         <PanZoom label={`Gantt chart of ${d.tasks.length} tasks`} box={g.box} height="40vh">
           <g dangerouslySetInnerHTML={{ __html: g.inner }} />
         </PanZoom>
-        <Section title={`Tasks (${d.tasks.length})`}>
-          {d.tasks.map((t, i) => (
-            <div key={t.id} className="card" style={{ padding: 12, marginBottom: 8, display: "grid", gap: 8 }}>
-              <div style={{ display: "flex", gap: 8 }}>
-                <input
-                  className="field"
-                  aria-label={`Task ${i + 1} name`}
-                  value={t.name}
-                  placeholder="Task"
-                  onChange={(e) => set(t.id, { name: e.target.value }, `n${t.id}`)}
-                />
-                <Button
-                  aria-label={`Move ${t.name} up`}
-                  disabled={!i}
-                  onClick={() => {
-                    const tasks = [...d.tasks];
-                    [tasks[i - 1], tasks[i]] = [tasks[i]!, tasks[i - 1]!];
-                    api.set({ ...d, tasks });
-                  }}
-                >
-                  ↑
-                </Button>
-                <Button
-                  aria-label={`Delete ${t.name}`}
-                  onClick={() =>
-                    api.set({
-                      ...d,
-                      tasks: d.tasks
-                        .filter((x) => x.id !== t.id)
-                        .map((x) => (x.after === t.id ? { ...x, after: undefined } : x)),
-                    })
-                  }
-                >
-                  ×
-                </Button>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                <label className="lf">
-                  <span>Starts</span>
-                  <Select
-                    label="Starts"
-                    value={t.after ?? ""}
-                    options={[
-                      ["", "On a date"],
-                      ...d.tasks
-                        .filter((o) => o.id !== t.id)
-                        .map((o): [string, string] => [o.id, `After ${o.name || "untitled"}`]),
-                    ]}
-                    onChange={(v) => set(t.id, { after: v || undefined })}
+        <div className="ws-side ws-even">
+          <Section title={`Tasks (${d.tasks.length})`}>
+            {d.tasks.map((t, i) => (
+              <div key={t.id} className="card" style={{ padding: 12, marginBottom: 8, display: "grid", gap: 8 }}>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input
+                    className="field"
+                    aria-label={`Task ${i + 1} name`}
+                    value={t.name}
+                    placeholder="Task"
+                    onChange={(e) => set(t.id, { name: e.target.value }, `n${t.id}`)}
                   />
-                </label>
-                {!t.after ? (
+                  <Button
+                    aria-label={`Move ${t.name} up`}
+                    disabled={!i}
+                    onClick={() => {
+                      const tasks = [...d.tasks];
+                      [tasks[i - 1], tasks[i]] = [tasks[i]!, tasks[i - 1]!];
+                      api.set({ ...d, tasks });
+                    }}
+                  >
+                    ↑
+                  </Button>
+                  <Button
+                    aria-label={`Delete ${t.name}`}
+                    onClick={() =>
+                      api.set({
+                        ...d,
+                        tasks: d.tasks
+                          .filter((x) => x.id !== t.id)
+                          .map((x) => (x.after === t.id ? { ...x, after: undefined } : x)),
+                      })
+                    }
+                  >
+                    ×
+                  </Button>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                   <label className="lf">
-                    <span>Date</span>
-                    <input
-                      type="date"
-                      className="field num"
-                      value={t.start}
-                      onChange={(e) => e.target.value && set(t.id, { start: e.target.value })}
+                    <span>Starts</span>
+                    <Select
+                      label="Starts"
+                      value={t.after ?? ""}
+                      options={[
+                        ["", "On a date"],
+                        ...d.tasks
+                          .filter((o) => o.id !== t.id)
+                          .map((o): [string, string] => [o.id, `After ${o.name || "untitled"}`]),
+                      ]}
+                      onChange={(v) => set(t.id, { after: v || undefined })}
                     />
                   </label>
-                ) : (
-                  <span />
-                )}
-                <label className="lf">
-                  <span>Days (0 = milestone)</span>
-                  <input
-                    className="field num"
-                    inputMode="numeric"
-                    value={String(t.days)}
-                    onChange={(e) =>
-                      set(
-                        t.id,
-                        { days: Math.min(3650, Math.max(0, Math.round(Number(e.target.value)) || 0)) },
-                        `d${t.id}`,
-                      )
-                    }
-                  />
-                </label>
-                <label className="lf">
-                  <span>Done %</span>
-                  <input
-                    className="field num"
-                    inputMode="numeric"
-                    value={String(t.done)}
-                    onChange={(e) =>
-                      set(
-                        t.id,
-                        { done: Math.min(100, Math.max(0, Math.round(Number(e.target.value)) || 0)) },
-                        `p${t.id}`,
-                      )
-                    }
-                  />
-                </label>
+                  {!t.after ? (
+                    <label className="lf">
+                      <span>Date</span>
+                      <input
+                        type="date"
+                        className="field num"
+                        value={t.start}
+                        onChange={(e) => e.target.value && set(t.id, { start: e.target.value })}
+                      />
+                    </label>
+                  ) : (
+                    <span />
+                  )}
+                  <label className="lf">
+                    <span>Days (0 = milestone)</span>
+                    <input
+                      className="field num"
+                      inputMode="numeric"
+                      value={String(t.days)}
+                      onChange={(e) =>
+                        set(
+                          t.id,
+                          { days: Math.min(3650, Math.max(0, Math.round(Number(e.target.value)) || 0)) },
+                          `d${t.id}`,
+                        )
+                      }
+                    />
+                  </label>
+                  <label className="lf">
+                    <span>Done %</span>
+                    <input
+                      className="field num"
+                      inputMode="numeric"
+                      value={String(t.done)}
+                      onChange={(e) =>
+                        set(
+                          t.id,
+                          { done: Math.min(100, Math.max(0, Math.round(Number(e.target.value)) || 0)) },
+                          `p${t.id}`,
+                        )
+                      }
+                    />
+                  </label>
+                </div>
               </div>
-            </div>
-          ))}
-          <Button
-            onClick={() => {
-              const last = d.tasks[d.tasks.length - 1];
-              api.set({
-                ...d,
-                tasks: [...d.tasks, { id: tid(), name: "", start: isoDay(), days: 5, done: 0, after: last?.id }],
-              });
-            }}
-          >
-            Add task
-          </Button>
-        </Section>
+            ))}
+            <Button
+              onClick={() => {
+                const last = d.tasks[d.tasks.length - 1];
+                api.set({
+                  ...d,
+                  tasks: [...d.tasks, { id: tid(), name: "", start: isoDay(), days: 5, done: 0, after: last?.id }],
+                });
+              }}
+            >
+              Add task
+            </Button>
+          </Section>
+        </div>
       </main>
       <ActionBar>
         <Button disabled={!d.tasks.length} onClick={() => void saveText(`${name}.csv`, ganttCsv(d), "text/csv")}>

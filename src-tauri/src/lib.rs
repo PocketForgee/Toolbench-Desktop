@@ -2,8 +2,14 @@
 mod desktop;
 mod jobs;
 mod media;
+#[cfg(desktop)]
+mod quick;
 mod sandbox;
+#[cfg(desktop)]
+mod shell;
 mod store;
+#[cfg(windows)]
+mod titlebar;
 mod vault;
 mod wifi;
 
@@ -75,7 +81,15 @@ macro_rules! handler {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let b = tauri::Builder::default()
+    let b = tauri::Builder::default();
+    // The single-instance check comes first, so a second launch hands its files over before anything else starts.
+    #[cfg(desktop)]
+    let b = b
+        .plugin(tauri_plugin_single_instance::init(shell::second))
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .on_window_event(shell::window_event);
+    let b = b
         .plugin(tauri_plugin_toolkit::init())
         .manage(sandbox::Pages::default())
         .manage(vault::Vault::default())
@@ -93,6 +107,8 @@ pub fn run() {
             app.manage(store::Store(std::sync::Mutex::new(db)));
             app.manage(jobs::Jobs::default());
             jobs::clear_cache(app.handle());
+            #[cfg(desktop)]
+            shell::setup(app.handle())?;
             Ok(())
         });
     #[cfg(desktop)]
@@ -113,6 +129,15 @@ pub fn run() {
         desktop::clip_ignore,
         desktop::sticky_open,
         desktop::sticky_close,
+        quick::take_tool,
+        quick::open_in_app,
+        quick::pick_save_folder,
+        quick::save_beside,
+        shell::pc_prefs,
+        shell::set_hotkey,
+        shell::update_check,
+        shell::update_install,
+        shell::caption_buttons,
     ]);
     #[cfg(mobile)]
     let b = b.invoke_handler(handler![]);

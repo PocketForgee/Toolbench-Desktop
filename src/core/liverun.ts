@@ -12,7 +12,8 @@ const ctx = (): RunContext => ({
   engine: () => Promise.reject(new ToolError("This tool can't run its engine part here.")),
 });
 
-function inWorker(id: string, input: unknown, opts: object, here: () => Promise<unknown>) {
+/** Runs a light tool off the main thread, stopped after LIMIT_MS; `here` runs it on this one when it has no worker. */
+export function inWorker(id: string, input: unknown, opts: object, here: () => Promise<unknown>) {
   const w = new Worker(new URL("../workers/tool.worker.ts", import.meta.url), { type: "module" });
   let timer = 0;
   const done = new Promise<unknown>((resolve, reject) => {

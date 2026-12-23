@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject, type SVGPr
 import type { FileRef } from "../../core/types";
 import { errorText } from "../../templates/common";
 import { dpiFor, pageUrl, type Size } from "./core";
+import { pageBox } from "../../core/page";
 
 /** An element's width in CSS pixels, kept up to date. */
 export function useWidth(ref: RefObject<HTMLElement | null>): number {
@@ -61,6 +62,7 @@ export default function Page({
   useEffect(() => {
     if (near || !box.current) return;
     const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setNear(true), {
+      root: pageBox(),
       rootMargin: "600px 0px",
     });
     io.observe(box.current);

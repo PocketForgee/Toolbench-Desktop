@@ -8,6 +8,7 @@ import { ActionBar } from "../../shell/frame";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Icon } from "../../design/Icon";
 import { HeadAction } from "../../shell/headslot";
+import { useOpener } from "../../shell/opener";
 import { Button, Select } from "../../ui/kit";
 import { pdfJob } from "./core";
 
@@ -65,6 +66,7 @@ export default function Epub({ def }: { def: AnyDef }) {
       setBusy(false);
     }
   };
+  useOpener(open);
 
   const go = (k: number) => {
     if (!book) return;
@@ -182,7 +184,7 @@ export default function Epub({ def }: { def: AnyDef }) {
             srcDoc={doc}
             style={{
               width: "100%",
-              height: "calc(100vh - var(--abh) - var(--sat) - var(--actbar-h, 96px) - 120px)",
+              height: "calc(var(--vh, 100vh) - var(--abh) - var(--sat) - var(--actbar-h, 96px) - 120px)",
               minHeight: 320,
               border: 0,
               borderRadius: 12,

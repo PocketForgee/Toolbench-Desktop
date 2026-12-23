@@ -126,48 +126,50 @@ function makeEditor(mode: Mode) {
               {err}
             </p>
           )}
-          {frame && (
-            <iframe
-              key={frame.n}
-              ref={ref}
-              title="Result"
-              sandbox="allow-scripts allow-modals"
-              src={frame.src}
-              srcDoc={frame.srcDoc}
-              style={{
-                width: "100%",
-                height: mode === "js" ? 0 : "40vh",
-                border: mode === "js" ? 0 : "1px solid var(--color-line)",
-                borderRadius: 12,
-                background: "#fff",
-                marginTop: 8,
-              }}
-            />
-          )}
-          <section aria-label="Console" style={{ marginTop: 8 }}>
-            <div className="opt-h">
-              <span>Console</span>
-              <button type="button" className="chip" onClick={() => setLogs([])} disabled={!logs.length}>
-                Clear
-              </button>
-            </div>
-            <pre
-              className="mono card"
-              role="log"
-              style={{ padding: 12, minHeight: 64, maxHeight: "30vh", overflow: "auto", margin: 0, fontSize: 13 }}
-            >
-              {logs.length
-                ? logs.map((l, i) => (
-                    <div
-                      key={i}
-                      style={{ color: l.t === "error" ? "var(--color-bad)" : l.t === "warn" ? "#9a6700" : undefined }}
-                    >
-                      {l.text}
-                    </div>
-                  ))
-                : "Nothing logged yet."}
-            </pre>
-          </section>
+          <div className="ws-side ws-even">
+            {frame && (
+              <iframe
+                key={frame.n}
+                ref={ref}
+                title="Result"
+                sandbox="allow-scripts allow-modals"
+                src={frame.src}
+                srcDoc={frame.srcDoc}
+                style={{
+                  width: "100%",
+                  height: mode === "js" ? 0 : "40vh",
+                  border: mode === "js" ? 0 : "1px solid var(--color-line)",
+                  borderRadius: 12,
+                  background: "#fff",
+                  marginTop: 8,
+                }}
+              />
+            )}
+            <section aria-label="Console" style={{ marginTop: 8 }}>
+              <div className="opt-h">
+                <span>Console</span>
+                <button type="button" className="chip" onClick={() => setLogs([])} disabled={!logs.length}>
+                  Clear
+                </button>
+              </div>
+              <pre
+                className="mono card"
+                role="log"
+                style={{ padding: 12, minHeight: 64, maxHeight: "30vh", overflow: "auto", margin: 0, fontSize: 13 }}
+              >
+                {logs.length
+                  ? logs.map((l, i) => (
+                      <div
+                        key={i}
+                        style={{ color: l.t === "error" ? "var(--color-bad)" : l.t === "warn" ? "#9a6700" : undefined }}
+                      >
+                        {l.text}
+                      </div>
+                    ))
+                  : "Nothing logged yet."}
+              </pre>
+            </section>
+          </div>
         </main>
         <ActionBar>
           <Button aria-pressed={auto} onClick={() => setAuto(!auto)}>

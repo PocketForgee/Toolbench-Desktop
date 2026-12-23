@@ -76,7 +76,8 @@ pub(crate) fn cache(app: &AppHandle) -> Result<PathBuf, String> {
     app.path().app_cache_dir().map_err(|e| e.to_string())
 }
 
-/// Takes ownership of the descriptor, or opens a path that must be inside the app cache.
+/// Takes ownership of the descriptor (on Windows, the open file it stands for: android-plugin/src/desktop.rs), or
+/// opens a path that must be inside the app cache.
 pub(crate) fn open(src: &Src, cache: &Path) -> Result<File, Error> {
     if let Some(fd) = src.fd {
         #[cfg(unix)]
@@ -85,16 +86,14 @@ pub(crate) fn open(src: &Src, cache: &Path) -> Result<File, Error> {
             // SAFETY: the Kotlin plugin detached this descriptor for us; nothing else closes it.
             return Ok(unsafe { File::from_raw_fd(fd) });
         }
-        #[cfg(not(unix))]
-        return Err(Error::Engine(format!(
-            "file descriptors are Android only (fd {fd})"
-        )));
+        #[cfg(windows)]
+        return tauri_plugin_toolkit::desktop::take(fd)
+            .ok_or_else(|| Error::Engine(format!("no open file {fd}")));
     }
     let p = src
         .path
         .as_deref()
         .ok_or_else(|| Error::Engine("no file given".into()))?;
-    // shortcut: only app-cache paths for now; the Windows build (phase 9) widens this to picked files.
     let real = Path::new(p).canonicalize()?;
     if !real.starts_with(cache.canonicalize()?) {
         return Err(Error::Engine("path outside the app cache".into()));
@@ -145,6 +144,17 @@ pub async fn run_job(
     let cancel = Arc::new(AtomicBool::new(false));
     jobs.0.lock().unwrap().insert(id, cancel.clone());
     let cache = cache(&app)?;
+    // FFmpeg opens a picked file by its path on Windows; Android passes it the descriptor.
+    #[cfg(windows)]
+    let files: Vec<Src> = files
+        .into_iter()
+        .map(|mut s| {
+            if let Some(p) = s.fd.and_then(tauri_plugin_toolkit::desktop::path_of) {
+                s.path = Some(p.to_string_lossy().into_owned());
+            }
+            s
+        })
+        .collect();
     let result = tauri::async_runtime::spawn_blocking(move || {
         // Own every descriptor now, so each is closed even if the job stops early.
         let inputs: Vec<(String, Result<File, Error>)> = files.iter().map(|s| (s.name.clone(), open(s, &cache))).collect();
@@ -1493,7 +1503,7 @@ fn unpack_job(
     Ok(out)
 }
 
-/// Each input as FFmpeg reaches it: Android passes the picked file's descriptor to the child, desktop the cache path.
+/// Each input as FFmpeg reaches it: Android passes the picked file's descriptor to the child, Windows its path.
 fn media_inputs(
     files: &[Src],
     inputs: &[(String, Result<File, Error>)],
@@ -1517,7 +1527,7 @@ fn media_inputs(
 #[serde(rename_all = "camelCase")]
 struct MediaOpts {
     /// FFmpeg arguments with placeholders: {in} (this file, when `each`), {in0}.. (all files), {out}, and {v}
-    /// (the video encoder: `hw` on Android, else or on failure `sw`). Paths of our own only: no others pass.
+    /// (the video encoder: `hw` first, `sw` when that fails or this system has none). Paths of our own only: no others pass.
     args: Vec<String>,
     /// The output's name; {stem} is the input's name without its extension. A %03d makes a numbered sequence.
     out: String,
@@ -1612,7 +1622,7 @@ fn media_job(
             });
         };
         let uses_v = o.args.iter().any(|a| a == "{v}");
-        let hw_first = cfg!(target_os = "android") && uses_v && !o.hw.is_empty();
+        let hw_first = cfg!(any(target_os = "android", windows)) && uses_v && !o.hw.is_empty();
         let mut r = engine::media::run(
             &ff,
             &fill(if hw_first { &o.hw } else { &o.sw }),

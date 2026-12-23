@@ -53,11 +53,13 @@ export function Calculator({ def }: { def: AnyDef }) {
         )}
       </Card>
       {out && <Preview boxes={previewOf(def, out, opts)} />}
-      {def.options && (
-        <Section title="Numbers">
-          <Options fields={def.options.fields} value={opts} onChange={setOpts} />
-        </Section>
-      )}
+      <div className="ws-lead">
+        {def.options && (
+          <Section title="Numbers">
+            <Options fields={def.options.fields} value={opts} onChange={setOpts} />
+          </Section>
+        )}
+      </div>
       {out?.table && (
         <Section
           title={out.table.caption}

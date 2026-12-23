@@ -163,7 +163,7 @@ export function DocStudio<T>({
 
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: 160 }}>
+      <main className="main screen doc-list" style={{ paddingBottom: 160 }}>
         <About def={def} />
         <Card>
           {list && !list.length ? (

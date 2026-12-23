@@ -1,6 +1,7 @@
 // The UI kit (build-plan/PHASE-02.md step 4). Class names match src/ui/ui.css, ported from the Android prototype.
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { PLATFORM } from "../core/catalog";
 import { Icon } from "../design/Icon";
 import { rich } from "./rich";
 import type { IconName } from "../design/icons";
@@ -481,7 +482,13 @@ export function BottomSheet({
     >
       {/* The padding sits inside, so a tap on it isn't taken for a tap outside the sheet. */}
       <div className="sheet-in">
-        <div className="handle" />
+        {PLATFORM === "windows" ? (
+          <span className="sheet-x">
+            <IconButton icon="x" size={20} label="Close" onClick={onClose} />
+          </span>
+        ) : (
+          <div className="handle" />
+        )}
         <h2 id={id}>{title}</h2>
         {children}
       </div>
@@ -490,6 +497,52 @@ export function BottomSheet({
 }
 
 // ---------- dropdown ----------
+/** On Windows the choices open as a menu at the control, with arrow keys, Home and End, and typing to find one. */
+function Menu({ at, onClose, children }: { at: HTMLElement; onClose(): void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const typed = useRef({ s: "", t: 0 });
+  useEffect(() => {
+    const d = ref.current!;
+    d.showModal?.();
+    const r = at.getBoundingClientRect();
+    const below = innerHeight - r.bottom - 16;
+    const above = r.top - 16;
+    const up = below < Math.min(d.scrollHeight, 320) && above > below;
+    d.style.minWidth = `${Math.max(r.width, 160)}px`;
+    d.style.maxHeight = `${Math.min(up ? above : below, 420)}px`;
+    d.style.left = `${Math.max(8, Math.min(r.left, innerWidth - d.offsetWidth - 8))}px`;
+    d.style.top = `${up ? r.top - d.offsetHeight - 4 : r.bottom + 4}px`;
+    (d.querySelector<HTMLElement>('[aria-checked="true"]') ?? d.querySelector("button"))?.focus();
+  }, [at]);
+  return (
+    <dialog
+      ref={ref}
+      className="menu"
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}
+      onKeyDown={(e) => {
+        const all = [...ref.current!.querySelectorAll("button")];
+        const i = all.indexOf(document.activeElement as HTMLButtonElement);
+        let to: HTMLButtonElement | undefined;
+        if (e.key === "ArrowDown") to = all[Math.min(i + 1, all.length - 1)];
+        else if (e.key === "ArrowUp") to = all[Math.max(i - 1, 0)];
+        else if (e.key === "Home") to = all[0];
+        else if (e.key === "End") to = all.at(-1);
+        else if (e.key.length === 1 && e.key !== " " && !e.ctrlKey) {
+          const t = typed.current;
+          t.s = (e.timeStamp - t.t < 800 ? t.s : "") + e.key.toLowerCase();
+          t.t = e.timeStamp;
+          to = all.find((b) => b.textContent.trim().toLowerCase().startsWith(t.s));
+        } else return;
+        e.preventDefault();
+        to?.focus();
+      }}
+    >
+      {children}
+    </dialog>
+  );
+}
+
 /**
  * The app's dropdown: a pill that shows the choice, opening a rounded sheet of choices with a check on the
  * current one. It stands in for every native <select>, whose Android dialog ignores the theme.
@@ -519,12 +572,32 @@ export function Select<V extends string | number>({
   /** What the pill shows in a tight toolbar ("2 / 9", an icon); the sheet still lists the full choices. */
   short?: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<HTMLElement | null>(null);
   const list = useRef<HTMLUListElement>(null);
   const cur = options.find(([v]) => v === value);
   useEffect(() => {
     if (open) list.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView({ block: "center" });
   }, [open]);
+  const choices = (
+    <ul ref={list} className="picklist" role="radiogroup" aria-label={label}>
+      {options.map(([v, l]) => (
+        <li key={String(v)}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={v === value}
+            onClick={() => {
+              onChange(v);
+              setOpen(null);
+            }}
+          >
+            <span>{rich(l)}</span>
+            {v === value && <Icon name="check" size={20} />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <>
       <button
@@ -535,33 +608,21 @@ export function Select<V extends string | number>({
         aria-label={`${label}: ${cur?.[1] ?? placeholder}`}
         disabled={disabled}
         onFocus={onFocus}
-        onClick={() => setOpen(true)}
+        onClick={(e) => setOpen(e.currentTarget)}
       >
         <span className={cur || short ? undefined : "ph"}>{short ?? rich(cur?.[1] ?? placeholder)}</span>
         {!short && <Icon name="chevdown" size={18} />}
       </button>
-      {open && (
-        <BottomSheet open onClose={() => setOpen(false)} title={label}>
-          <ul ref={list} className="picklist" role="radiogroup" aria-label={label}>
-            {options.map(([v, l]) => (
-              <li key={String(v)}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={v === value}
-                  onClick={() => {
-                    onChange(v);
-                    setOpen(false);
-                  }}
-                >
-                  <span>{rich(l)}</span>
-                  {v === value && <Icon name="check" size={20} />}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </BottomSheet>
-      )}
+      {open &&
+        (PLATFORM === "windows" ? (
+          <Menu at={open} onClose={() => setOpen(null)}>
+            {choices}
+          </Menu>
+        ) : (
+          <BottomSheet open onClose={() => setOpen(null)} title={label}>
+            {choices}
+          </BottomSheet>
+        ))}
     </>
   );
 }

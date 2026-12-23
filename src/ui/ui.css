@@ -2501,6 +2501,13 @@ label.field > input[type="radio"] {
   flex: none;
 }
 
+/* Wrappers the Windows app lays out in columns (src/ui/desktop.css); here their children flow as if they weren't there. */
+.toolpage,
+.ws-side,
+.ws-lead {
+  display: contents;
+}
+
 /* ---------- banner ad (context/DECISIONS.md) ---------- */
 /* The Android shell lays the banner out below the page (html.ads while one shows), so the page loses its height:
    the bars tighten to give most of it back. */

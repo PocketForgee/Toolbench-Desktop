@@ -1,10 +1,12 @@
 // One file in → text or figures out, read in the web view (hex dump, checksums, photo details, glyphs).
 // The tool reads the file in pieces through ByteFile, so big files stream; long reads show progress.
 import { useEffect, useState } from "react";
+import { PLATFORM } from "../core/catalog";
 import { byteFile, pickFiles, shareText } from "../core/files";
 import { fmtBytes } from "../core/format";
 import type { ByteFile, Stat } from "../core/types";
 import { ActionBar } from "../shell/frame";
+import { useOpener } from "../shell/opener";
 import { toast } from "../ui/feedback";
 import { Button, Card, DropArea, dropKind, Progress, Section } from "../ui/kit";
 import {
@@ -50,12 +52,13 @@ export function Inspect({ def }: { def: AnyDef }) {
   }, [def, file, opts]);
 
   const pick = async () => {
-    const [f] = await pickFiles(spec.accept, false);
+    const [f] = await pickFiles(spec.accept, false, spec.exts);
     if (!f) return;
     const ext = (f.name.split(".").pop() ?? "").toLowerCase();
     if (spec.exts.length && !spec.exts.includes(ext)) return toast("Can't read that file", spec.hint);
     setFile(byteFile(f));
   };
+  useOpener(pick);
 
   const { out, err, progress } = state;
   const isText = typeof out === "string" && out !== "";
@@ -104,48 +107,52 @@ export function Inspect({ def }: { def: AnyDef }) {
             <Options fields={def.options.fields} value={opts} onChange={setOpts} />
           </Section>
         )}
-        {Array.isArray(out) && (
-          <Section title="Result">
-            <div className="stats" role="status" aria-live="polite">
-              {out.map((s) => (
-                <button
-                  type="button"
-                  key={s.label}
-                  onClick={() => copyText(s.value)}
-                  aria-label={`${s.label}: ${s.value}. Tap to copy`}
-                >
-                  <b>{s.value}</b>
-                  <span>{s.label}</span>
-                </button>
-              ))}
-            </div>
-          </Section>
-        )}
-        {isText && (
-          <Section title="Result">
-            <Card>
-              <div className="out" role="status" aria-live="polite">
-                {out.length > SHOW_MAX ? out.slice(0, SHOW_MAX) + "\n…" : out}
+        <div className="ws-side ws-even">
+          {Array.isArray(out) && (
+            <Section title="Result">
+              <div className="stats" role="status" aria-live="polite">
+                {out.map((s) => (
+                  <button
+                    type="button"
+                    key={s.label}
+                    onClick={() => copyText(s.value)}
+                    aria-label={`${s.label}: ${s.value}. Tap to copy`}
+                  >
+                    <b>{s.value}</b>
+                    <span>{s.label}</span>
+                  </button>
+                ))}
               </div>
-            </Card>
-          </Section>
-        )}
-        {out != null && <Preview boxes={previewOf(def, out, opts, file)} />}
-        {isText && <SendTo from={def.id} io={def.io.out} value={out} />}
+            </Section>
+          )}
+          {isText && (
+            <Section title="Result">
+              <Card>
+                <div className="out" role="status" aria-live="polite">
+                  {out.length > SHOW_MAX ? out.slice(0, SHOW_MAX) + "\n…" : out}
+                </div>
+              </Card>
+            </Section>
+          )}
+          {out != null && <Preview boxes={previewOf(def, out, opts, file)} />}
+          {isText && <SendTo from={def.id} io={def.io.out} value={out} />}
+        </div>
       </main>
       {isText && (
         <ActionBar>
           <Button icon="save" onClick={() => saveText(`${def.id}.txt`, out)}>
             Save
           </Button>
-          <Button
-            icon="send"
-            onClick={() =>
-              shareText(out.slice(0, 400_000), def.name).catch((e: unknown) => toast("Couldn't share", errorText(e)))
-            }
-          >
-            Share
-          </Button>
+          {PLATFORM === "android" && (
+            <Button
+              icon="send"
+              onClick={() =>
+                shareText(out.slice(0, 400_000), def.name).catch((e: unknown) => toast("Couldn't share", errorText(e)))
+              }
+            >
+              Share
+            </Button>
+          )}
           <Button variant="primary" grow onClick={() => copyText(out)}>
             Copy
           </Button>

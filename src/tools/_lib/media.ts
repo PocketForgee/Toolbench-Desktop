@@ -1,6 +1,7 @@
 // Audio and video tools: TypeScript builds FFmpeg arguments; the engine's "media" job runs them
 // (src-tauri/src/jobs.rs media_job, crates/engine/src/media.rs). Placeholders: {in}, {in0}.., {out}, {v}.
 import { invoke } from "@tauri-apps/api/core";
+import { PLATFORM } from "../../core/catalog";
 import { fmtBytes } from "../../core/format";
 import { bytesBody } from "../../core/ipc";
 import { runJob, toSrc } from "../../core/jobs";
@@ -85,14 +86,23 @@ export function done(r: FileResult): FileResult {
     .filter(Boolean);
   const text = used.length
     ? used.every((e) => e === "hardware")
-      ? "Encoded by the phone's video chip (fast, cool)."
-      : "Encoded in software: this phone's video chip refused the job, so it took longer. The result plays the same."
+      ? PLATFORM === "windows"
+        ? "Encoded with Windows' own H.264 encoder."
+        : "Encoded by the phone's video chip (fast, cool)."
+      : PLATFORM === "windows"
+        ? "Encoded as MPEG-4: this PC has no H.264 encoder (Windows N needs the Media Feature Pack)."
+        : "Encoded in software: this phone's video chip refused the job, so it took longer. The result plays the same."
     : undefined;
   return { ...r, text };
 }
 
-/** H.264 through MediaCodec; the software stand-in is MPEG-4 Part 2 (no LGPL H.264 encoder exists). */
+/** H.264 through MediaCodec, or Media Foundation on Windows; the software stand-in is MPEG-4 Part 2 (no LGPL H.264 encoder exists). */
 export function h264(kbps: number) {
+  if (PLATFORM === "windows")
+    return {
+      hw: ["-c:v", "h264_mf", "-b:v", `${Math.round(kbps)}k`, "-pix_fmt", "nv12"],
+      sw: ["-c:v", "mpeg4", "-b:v", `${Math.round(kbps * 1.4)}k`, "-pix_fmt", "yuv420p"],
+    };
   return {
     hw: ["-c:v", "h264_mediacodec", "-ndk_codec", "1", "-b:v", `${Math.round(kbps)}k`, "-pix_fmt", "nv12"],
     sw: ["-c:v", "mpeg4", "-b:v", `${Math.round(kbps * 1.4)}k`, "-pix_fmt", "yuv420p"],

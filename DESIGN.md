@@ -145,13 +145,21 @@ Spacing inside a group is always smaller than spacing between groups.
 
 | Element | Value |
 |---|---|
-| Sidebar | 248 wide, sticky, `--side` background, hairline on the right |
-| Sidebar contents | Brand row 56 → search button 36 → nav rows 34 (gap 2) → "Tools" label (24 above, 8 below) → group rows 34 with dot, name and right-aligned count → footer |
-| Top bar | 56 tall, sticky. Contents in order: breadcrumb, Ctrl K hint, spacer, "Works offline", theme button |
-| Content | Padding 40 (top) and 32 (sides), max width 1360 |
-| Hero | Two columns, `minmax(0,600px) 1fr`, gap 40. Left: text, then the drop area. Right: the Pinned / Recent / Pipelines panel, stretched to the height of the left column |
-| Tool groups | 72 below the hero, 40 between groups. Tool grid has 4 columns, 44px cells, hairline gaps, 12 tools shown, then "Show all N" |
-| Breakpoints | ≤1180: hero stacks, tool grid drops to 3 columns. ≤760: phone layout |
+| Title bar | Our own, 40 tall, `--paper`, no line under it. "Toolbench" on the left in the hand font (21, `--ink2`); thin minimise, maximise/restore and close on the right, 46 wide each. Close turns Windows' red on hover. Both halves fade when another window is in front. Moving, double-click, the right-click menu, snap layouts and edge resizing work as in any window |
+| Sidebar | 248 wide, or 60 with icons only (button at the left of the top bar, or Ctrl B; the choice is kept). `--side` background, hairline and a 14 radius where it meets the page. The icons stay in place while the names fade |
+| Sidebar contents | Search button 36 → nav rows 34 (gap 2) → "Tools" label (24 above, 8 below) → group rows 34 with dot, name and right-aligned count → footer. With icons only, a group shows its `CAT_ICON` and every item's name appears beside it on hover or keyboard focus |
+| Top bar | 52 tall. Contents in order: sidebar button, Back, breadcrumb, Ctrl K hint, spacer, "Works offline", theme button |
+| Scrolling | The page area scrolls, not the window, so the scrollbar sits below the title and top bars |
+| Content | Fills the window: no maximum width. Side padding 32 (44 from 2200, 20 below 860) |
+| Hero | From 1700 of page width, three columns: text, drop area, Pinned / Recent / Pipelines. Below that two columns, and one below 1060 |
+| Tool groups | 72 below the hero, 40 between groups. As many columns as fit at 250 each, three full rows shown (at least 12 tools), then "Show all N" |
+| Lists | Groups, Library and Settings use as many columns as fit |
+| Tool pages | The workspace takes 60% of the page, between 1180 and 1900 (46%, 800 to 1280, for one-column tools). The room left on the right holds "More in this group", Pinned and Recent. Narrower pages give the workspace everything |
+| Editors and viewers | Take the whole page and its height, with the picture, chart or code beside its controls |
+| Breakpoints | By the page area's width (container queries), so the sidebar counts: ≤1060 hero stacks, ≤800 workspaces stack, ≤560 smaller headings. Window ≤1020: the sidebar keeps to icons, and its button lays the full one over the page |
+| Smallest window | 480 × 420, so it also fits a 1080p screen at 200% scaling |
+
+**From File Explorer.** Right-clicking a supported file shows **Toolbench**: up to eight common tools, then submenus of about 30 at most, then "Any file" and "Find a tool…". Dots after a name mean something is asked first or another window opens. A tool opens a small window (500 × 620, at least 380 × 320, Windows' own title bar) with one column: the tool's name and the file, then one thing at a time (progress, settings, or the result), and a bar at the bottom with at most three buttons, the main one last. Enter presses the main button and Escape closes, except while it works. Before a run it shows only the settings the tool can't guess, with "More settings" for the rest.
 
 ### 4.2 Android
 
@@ -321,7 +329,7 @@ Spacing inside a group is always smaller than spacing between groups.
 
 **Windows**
 - The sidebar holds Home, All tools, Recent, Pinned, Pipelines, then the 21 groups with counts. The group in view is highlighted while scrolling.
-- Ctrl K / `/` opens the palette from anywhere.
+- Ctrl K / `/` opens the palette from anywhere. Ctrl B switches the sidebar between names and icons.
 - Dropping a file anywhere on the window opens the drop area's "Open with" list.
 
 **Android**

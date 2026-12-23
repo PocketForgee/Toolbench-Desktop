@@ -5,10 +5,12 @@ import { ActionBar } from "../../shell/frame";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Icon } from "../../design/Icon";
 import { HeadAction } from "../../shell/headslot";
+import { useOpener } from "../../shell/opener";
 import { Button, Select } from "../../ui/kit";
 import { openPdf, pdfJob, type Opened, type Rect } from "./core";
 import Page, { useWidth } from "./Page";
 import { usePinch } from "../../ui/ZoomView";
+import { pageScroller } from "../../core/page";
 
 type Hit = { page: number; rect: Rect };
 
@@ -50,6 +52,7 @@ export default function Viewer({
       setErr(errorText(e));
     }
   };
+  useOpener(open);
   const go = (page: number) => document.getElementById(`pv-${page}`)?.scrollIntoView({ block: "start" });
 
   const find = async () => {
@@ -87,8 +90,9 @@ export default function Viewer({
         }
       }
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const box = pageScroller();
+    box.addEventListener("scroll", onScroll, { passive: true });
+    return () => box.removeEventListener("scroll", onScroll);
   }, [doc]);
 
   const pageW = Math.max(120, width * zoom);

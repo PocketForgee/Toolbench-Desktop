@@ -6,6 +6,7 @@ import { pickFiles, saveFiles } from "../../core/files";
 import { fmtBytes } from "../../core/format";
 import { needsApp, toSrc } from "../../core/jobs";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { matrixSvg, qrMatrix } from "../../tools/_lib/qr";
 import { svgSrc } from "../../tools/_lib/svg";
 import { toast } from "../../ui/feedback";
@@ -61,6 +62,7 @@ export default function WifiTransfer({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     }
   };
+  useOpener(add);
 
   const stop = async () => {
     await invoke("wifi_stop");

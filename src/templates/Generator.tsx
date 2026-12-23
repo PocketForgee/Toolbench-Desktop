@@ -83,11 +83,13 @@ export function Generator({ def }: { def: AnyDef }) {
             {err}
           </p>
         )}
-        {def.options && (
-          <Section title="Options">
-            <Options fields={def.options.fields} value={opts} onChange={setOpts} />
-          </Section>
-        )}
+        <div className="ws-lead">
+          {def.options && (
+            <Section title="Options">
+              <Options fields={def.options.fields} value={opts} onChange={setOpts} />
+            </Section>
+          )}
+        </div>
         {out && <SendTo from={def.id} io={def.io.out} value={out} />}
       </main>
       <ActionBar>

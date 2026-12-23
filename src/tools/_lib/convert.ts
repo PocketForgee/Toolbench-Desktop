@@ -3,6 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { readAll } from "../../core/bytes";
 import { byteFile, type PickedFile } from "../../core/files";
+import { inTauri } from "../../core/ipc";
 import { runJob } from "../../core/jobs";
 import {
   ToolError,
@@ -145,13 +146,9 @@ export async function blobUrl(f: PickedFile, type: string, what: string): Promis
   return URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type }));
 }
 
-/** HEIC/HEIF through Android's decoder (Android 9+). */
+/** HEIC/HEIF through the system's decoder: Android 9+, or Windows with its HEIF and HEVC extensions. */
 export async function nativeConvert(f: PickedFile, format: Out, o: ConvOpt) {
-  if (!/Android/i.test(navigator.userAgent)) {
-    throw new ToolError(
-      "HEIC photos open in the Android app for now. On Windows, save them as JPG from the Photos app.",
-    );
-  }
+  if (!inTauri()) throw new ToolError("HEIC photos open in the Toolbench app, not in a browser.");
   const r = await invoke<{ path: string; size: number }>("plugin:toolkit|convert_image", {
     uri: f.uri,
     name: stem(f.name),

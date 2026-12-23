@@ -82,6 +82,7 @@ node tools/fetch-pdfium.mjs                 # PDFium into $PDFIUM_HOME (default 
 # FFmpeg: run third_party/ffmpeg/build-android.sh in MSYS2 once; output in $MEDIA_HOME (default D:/dev/media/out/arm64)
 
 pnpm dev                                    # interface in a browser, for quick work
+pnpm build:windows                                # Windows installer, into out/
 pnpm tauri android build --apk --target aarch64   # release APK
 pnpm tauri android build --aab --target aarch64   # Play bundle
 ```

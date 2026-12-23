@@ -9,6 +9,7 @@ import { ActionBar } from "../shell/frame";
 import { About, errorText, type AnyDef } from "../templates/common";
 import { Icon } from "../design/Icon";
 import { HeadAction } from "../shell/headslot";
+import { useOpener } from "../shell/opener";
 import { Button, Card } from "../ui/kit";
 import { nativeConvert } from "../tools/_lib/convert";
 import { ZoomView } from "../ui/ZoomView";
@@ -112,6 +113,7 @@ export default function ImageViewer({ def }: { def: AnyDef }) {
     reset();
     setI(0);
   };
+  useOpener(pick);
   const f = files[i];
 
   return (

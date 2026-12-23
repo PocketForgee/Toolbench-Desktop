@@ -1,5 +1,5 @@
 // Router (hash history, so Android back walks the history) and the app frame.
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import {
   createHashHistory,
   createRootRoute,
@@ -10,8 +10,8 @@ import {
   useLocation,
 } from "@tanstack/react-router";
 import { addPluginListener, invoke } from "@tauri-apps/api/core";
-import { byId } from "../core/catalog";
-import type { PickedFile } from "../core/files";
+import { byId, PLATFORM } from "../core/catalog";
+import { typed, type PickedFile } from "../core/files";
 import { inTauri } from "../core/ipc";
 import { useApp } from "../core/store";
 import type { Category } from "../core/types";
@@ -23,6 +23,13 @@ import { OpenWithSheet, openWith } from "./openWith";
 import { Browse, Group, Home, Library, Search, Settings } from "./screens";
 import { ToolScreen } from "./ToolScreen";
 
+// The Windows shell and its Home load only there.
+const windows = PLATFORM === "windows";
+const Desktop = lazy(() => import("./desktop"));
+const DesktopHome = lazy(() => import("./desktop").then((m) => ({ default: m.DesktopHome })));
+
+const HomeRoute = () => (windows ? <DesktopHome /> : <Home />);
+
 function Root() {
   const path = useLocation({ select: (l) => l.pathname });
   const load = useApp((s) => s.load);
@@ -33,9 +40,10 @@ function Root() {
   useEffect(() => {
     if (!inTauri()) return;
     invoke<{ files: PickedFile[] }>("plugin:toolkit|take_shared").then(
-      (r) => openWith(r.files),
+      (r) => openWith(windows ? typed(r.files) : r.files),
       () => {},
     );
+    if (windows) return; // Files that arrive later come as an event: src/shell/desktop.tsx.
     const l = addPluginListener<{ files: PickedFile[] }>("toolkit", "shared", (e) => openWith(e.files));
     return () =>
       void l.then(
@@ -45,13 +53,21 @@ function Root() {
   }, []);
   // A block body: newer Chromium returns a Promise from scrollTo, and React calls a returned value as cleanup.
   useEffect(() => {
-    scrollTo(0, 0);
+    if (!windows) scrollTo(0, 0);
   }, [path]);
   const bare = path.startsWith("/tool/") || path.startsWith("/dev/");
   return (
     <>
-      <Outlet />
-      {!bare && <BottomNav />}
+      {windows ? (
+        <Suspense>
+          <Desktop>
+            <Outlet />
+          </Desktop>
+        </Suspense>
+      ) : (
+        <Outlet />
+      )}
+      {!bare && !windows && <BottomNav />}
       <OpenWithSheet />
       <ToastHost />
       <ConfirmHost />
@@ -61,7 +77,7 @@ function Root() {
 
 const root = createRootRoute({ component: Root });
 const routes = [
-  createRoute({ getParentRoute: () => root, path: "/", component: Home }),
+  createRoute({ getParentRoute: () => root, path: "/", component: HomeRoute }),
   createRoute({ getParentRoute: () => root, path: "/browse", component: Browse }),
   createRoute({
     getParentRoute: () => root,
@@ -107,7 +123,10 @@ const [, , groupRoute, searchRoute, libraryRoute, , toolRoute] = routes;
 const router = createRouter({
   routeTree: root.addChildren([...routes]),
   history: createHashHistory(),
-  defaultNotFoundComponent: Home,
+  // Back returns to the same place in the long tool list; the phone always starts a screen at its top.
+  scrollRestoration: windows,
+  scrollToTopSelectors: windows ? [".dk-page"] : undefined,
+  defaultNotFoundComponent: HomeRoute,
 });
 
 declare module "@tanstack/react-router" {

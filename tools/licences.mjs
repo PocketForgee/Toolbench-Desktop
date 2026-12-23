@@ -13,21 +13,26 @@ const list = [];
 for (const [lic, pkgs] of Object.entries(JSON.parse(sh("pnpm licenses list --prod --json"))))
   for (const p of pkgs) for (const v of p.versions) list.push({ name: p.name, version: v, licence: lic === "Unknown" ? (KNOWN[p.name] ?? lic) : lic, kind: "js" });
 
-// Rust: what the Android app links (the app crate and everything it depends on, for that target).
-const meta = JSON.parse(sh("cargo metadata --format-version 1 --manifest-path src-tauri/Cargo.toml --filter-platform aarch64-linux-android"));
-const byId = new Map(meta.packages.map((p) => [p.id, p]));
-const seen = new Set();
-const walk = (id) => {
-  if (seen.has(id)) return;
-  seen.add(id);
-  const node = meta.resolve.nodes.find((n) => n.id === id);
-  for (const d of node?.deps ?? []) if (d.dep_kinds.some((k) => k.kind === null)) walk(d.pkg);
+// Rust: what each app links (the app crate and everything it depends on, for that target). A crate only the Windows
+// app has is marked, so the Android list stays what Android ships.
+const crates = (target) => {
+  const meta = JSON.parse(sh(`cargo metadata --format-version 1 --manifest-path src-tauri/Cargo.toml --filter-platform ${target}`));
+  const byId = new Map(meta.packages.map((p) => [p.id, p]));
+  const seen = new Set();
+  const walk = (id) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const node = meta.resolve.nodes.find((n) => n.id === id);
+    for (const d of node?.deps ?? []) if (d.dep_kinds.some((k) => k.kind === null)) walk(d.pkg);
+  };
+  walk(meta.resolve.root);
+  return [...seen].map((id) => byId.get(id)).filter((p) => p.source);
 };
-walk(meta.resolve.root);
-for (const id of seen) {
-  const p = byId.get(id);
-  if (p.source) list.push({ name: p.name, version: p.version, licence: p.license ?? (p.license_file ? "see licence file" : "Unknown"), kind: "rust" });
-}
+const android = crates("aarch64-linux-android");
+const has = new Set(android.map((p) => p.id));
+const entry = (p) => ({ name: p.name, version: p.version, licence: p.license ?? (p.license_file ? "see licence file" : "Unknown"), kind: "rust" });
+list.push(...android.map(entry));
+for (const p of crates("x86_64-pc-windows-msvc")) if (!has.has(p.id)) list.push({ ...entry(p), only: "windows" });
 
 list.push(
   { name: "FFmpeg", version: "7.1.1", licence: "LGPL-2.1-or-later", kind: "native" },

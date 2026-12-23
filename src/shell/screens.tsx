@@ -1,5 +1,5 @@
 // Home, Browse, Group, Search, Library, Settings (07-android/app.html; the 2026-12 redesign mockups).
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useDeferredValue, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { byId, DESC, groups, hereTools, hue, loadBlurbs, loadKeywords, metaOf, ORDER, PLATFORM } from "../core/catalog";
 import { dayGroup, fmtInt, relTime, type Grouping } from "../core/format";
@@ -16,6 +16,8 @@ import { confirmBox, toast } from "../ui/feedback";
 import { Icon } from "../design/Icon";
 import { AppBar, Brand, IconButton, SubBar } from "./frame";
 import { pickAndOpen } from "./openWith";
+
+const PcSettings = lazy(() => import("./desktop").then((m) => ({ default: m.PcSettings })));
 
 const TOTAL = fmtInt(hereTools.length);
 const OFFLINE = hereTools.filter((t) => !t.online).length;
@@ -506,8 +508,8 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
           </Button>
         )}
       </AppBar>
-      <main className="main screen">
-        <div style={{ margin: "8px 0 16px" }}>
+      <main className="main screen lib-main">
+        <div className="lib-tabs" style={{ margin: "8px 0 16px" }}>
           <Segmented<Tab>
             label="Show"
             value={tab}
@@ -587,7 +589,7 @@ export function Settings() {
       <AppBar>
         <h1 className="big">Settings</h1>
       </AppBar>
-      <main className="main screen">
+      <main className="main screen set-main">
         <Section title="Appearance">
           <Card>
             <div className="setrow">
@@ -668,6 +670,11 @@ export function Settings() {
             </List>
           </Card>
         </Section>
+        {PLATFORM === "windows" && (
+          <Suspense>
+            <PcSettings />
+          </Suspense>
+        )}
         <Section title="About Toolbench">
           <Card>
             <div className="kv">

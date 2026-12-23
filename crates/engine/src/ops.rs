@@ -392,6 +392,11 @@ pub fn source_format(bytes: &[u8]) -> Option<ImageFormat> {
     image::guess_format(bytes).ok()
 }
 
+/// Decoded pixels from outside the engine (Windows' own HEIC decoder). None when the size doesn't fit the bytes.
+pub fn from_rgba(w: u32, h: u32, bytes: Vec<u8>) -> Option<RgbaImage> {
+    RgbaImage::from_raw(w, h, bytes)
+}
+
 /// Encodes a finished picture as the pipeline says (format, quality, background, DPI, size target).
 /// `input` is the source format, for `same`; None means PNG.
 pub fn finish(

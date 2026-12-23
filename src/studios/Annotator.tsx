@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { readAll } from "../core/bytes";
 import { byteFile, pickFiles, saveFiles } from "../core/files";
 import { ActionBar } from "../shell/frame";
+import { useOpener } from "../shell/opener";
 import { About, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Chips, Segmented } from "../ui/kit";
 import { stamp, writeOut } from "./camera";
@@ -119,6 +120,7 @@ export default function Annotator({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     }
   };
+  useOpener(open);
   const at = (e: PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     return [

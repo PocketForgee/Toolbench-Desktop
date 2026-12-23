@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNoAd } from "../../core/store";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card } from "../../ui/kit";
 import { dpiFor, openPdf, pageUrl, type Opened } from "./core";
@@ -36,6 +37,7 @@ export default function Present({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     }
   };
+  useOpener(open);
   const start = () => {
     setI(Math.min(Math.max(1, from), n));
     setSecs(0);

@@ -86,48 +86,50 @@ function Editor({ api, close }: EditorProps<F.Flow>) {
             onChange={(dir) => api.set({ ...f, dir })}
           />
         </div>
-        <Section title={`Steps (${f.steps.length})`}>
-          {f.steps.map((s, i) => (
-            <div key={s.id} className="card" style={{ padding: 12, marginBottom: 8, display: "grid", gap: 8 }}>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <span className="num what">{i + 1}.</span>
-                <input
-                  className="field"
-                  aria-label={`Step ${i + 1} text`}
-                  value={s.text}
-                  placeholder="What happens"
-                  onChange={(e) => set(s.id, { text: e.target.value }, `t${s.id}`)}
-                />
-                <Button aria-label={`Delete step ${i + 1}`} onClick={() => api.set(F.removeStep(f, s.id))}>
-                  ×
-                </Button>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                <label className="lf">
-                  <span>Shape</span>
-                  <Select
-                    label="Shape"
-                    value={s.shape}
-                    options={SHAPES as [F.Shape, string][]}
-                    onChange={(shape) => set(s.id, { shape })}
+        <div className="ws-side ws-even">
+          <Section title={`Steps (${f.steps.length})`}>
+            {f.steps.map((s, i) => (
+              <div key={s.id} className="card" style={{ padding: 12, marginBottom: 8, display: "grid", gap: 8 }}>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <span className="num what">{i + 1}.</span>
+                  <input
+                    className="field"
+                    aria-label={`Step ${i + 1} text`}
+                    value={s.text}
+                    placeholder="What happens"
+                    onChange={(e) => set(s.id, { text: e.target.value }, `t${s.id}`)}
                   />
-                </label>
-                {s.shape === "decision" ? (
-                  <>
-                    <Target f={f} s={s} k="yes" label="If yes, go to" pick={pick} />
-                    <Target f={f} s={s} k="no" label="If no, go to" pick={pick} />
-                  </>
-                ) : s.shape !== "end" ? (
-                  <Target f={f} s={s} k="next" label="Then go to" pick={pick} />
-                ) : null}
+                  <Button aria-label={`Delete step ${i + 1}`} onClick={() => api.set(F.removeStep(f, s.id))}>
+                    ×
+                  </Button>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <label className="lf">
+                    <span>Shape</span>
+                    <Select
+                      label="Shape"
+                      value={s.shape}
+                      options={SHAPES as [F.Shape, string][]}
+                      onChange={(shape) => set(s.id, { shape })}
+                    />
+                  </label>
+                  {s.shape === "decision" ? (
+                    <>
+                      <Target f={f} s={s} k="yes" label="If yes, go to" pick={pick} />
+                      <Target f={f} s={s} k="no" label="If no, go to" pick={pick} />
+                    </>
+                  ) : s.shape !== "end" ? (
+                    <Target f={f} s={s} k="next" label="Then go to" pick={pick} />
+                  ) : null}
+                </div>
+                <Button onClick={() => api.set(F.insertStep(f, s.id))}>Add a step after</Button>
               </div>
-              <Button onClick={() => api.set(F.insertStep(f, s.id))}>Add a step after</Button>
-            </div>
-          ))}
-          {!f.steps.length && (
-            <Button onClick={() => api.set(F.insertStep(f, null, "start"))}>Add the first step</Button>
-          )}
-        </Section>
+            ))}
+            {!f.steps.length && (
+              <Button onClick={() => api.set(F.insertStep(f, null, "start"))}>Add the first step</Button>
+            )}
+          </Section>
+        </div>
       </main>
       <ActionBar>
         <Button onClick={() => void saveText(`${name}.mmd`, code, "text/plain")}>Mermaid</Button>

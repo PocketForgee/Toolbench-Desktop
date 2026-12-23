@@ -1,7 +1,8 @@
 // Device & Battery Info: the phone's maker, model, Android version, memory, storage, screen and battery (from the
-// Kotlin plugin), or what the browser engine can tell on Windows. Read only; nothing leaves the device.
+// Kotlin plugin), or from Windows (android-plugin/src/desktop.rs). Read only; nothing leaves the device.
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import { inTauri } from "../../core/ipc";
 import { ActionBar } from "../../shell/frame";
 import { About, copyText, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card, Section } from "../../ui/kit";
@@ -83,6 +84,7 @@ function webFacts(): Info {
 export default function DeviceInfo({ def }: { def: AnyDef }) {
   const [a, setA] = useState<Info | null>(null);
   const [web, setWeb] = useState<Info>(webFacts);
+  const [pc, setPc] = useState<[string, [string, string][]][]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -92,6 +94,7 @@ export default function DeviceInfo({ def }: { def: AnyDef }) {
         (e: unknown) => setErr(errorText(e)),
       );
     else {
+      if (inTauri()) invoke<typeof pc>("plugin:toolkit|device_info").then(setPc, (e: unknown) => setErr(errorText(e)));
       const nav = navigator as Navigator & { getBattery?: () => Promise<{ level: number; charging: boolean }> };
       nav.getBattery?.().then(
         (b) => setWeb((w) => ({ ...w, Battery: `${Math.round(b.level * 100)}%${b.charging ? " · charging" : ""}` })),
@@ -99,7 +102,7 @@ export default function DeviceInfo({ def }: { def: AnyDef }) {
       );
     }
   }, [n]);
-  const groups = rows(a, web);
+  const groups = [...pc, ...rows(a, web)];
   return (
     <>
       <main className="main screen" style={{ paddingBottom: 140 }}>

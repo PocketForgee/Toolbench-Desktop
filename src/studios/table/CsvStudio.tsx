@@ -3,6 +3,7 @@ import { useState } from "react";
 import { pickFiles } from "../../core/files";
 import type { FileRef } from "../../core/types";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { About, type AnyDef } from "../../templates/common";
 import { Button } from "../../ui/kit";
 import Table from "./Table";
@@ -22,6 +23,7 @@ export default function CsvStudio({ def }: { def: AnyDef }) {
     );
     if (f) setFile(f);
   };
+  useOpener(open);
   return (
     <>
       <main className="main screen">

@@ -1,0 +1,75 @@
+/* The small window behind Explorer's right-click menu (src/shell/Quick.tsx, DESIGN.md §4.1). */
+html.quickwin body {
+  font-size: 15px;
+  line-height: 22px;
+}
+.q-main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 20px 0;
+}
+.q-main > * {
+  flex-shrink: 0;
+}
+.q-main section {
+  margin-top: 0;
+}
+.q-head h1,
+.q-main > h1 {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+.q-head p {
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.q-work {
+  margin: auto 0;
+  text-align: center;
+  color: var(--ink2);
+}
+.q-work p {
+  margin-top: 10px;
+}
+.q-ok {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.q-names {
+  margin-top: 6px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.q-file {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+.q-file > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.q-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.q-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 10px;
+  margin: auto -20px 0;
+  padding: 12px 20px 16px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}

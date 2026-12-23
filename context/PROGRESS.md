@@ -1,10 +1,10 @@
 # Progress
 
-Last updated: 2026-12-12
+Last updated: 2026-12-23
 
 ## Now
 
-**Phase 4 in progress.** Phase 3 built 2026-12-12, APK handed over for the user's tests.
+**Windows app built, awaiting the user's tests.** The Android app is finished (phases 1 to 10, release files in `playstore/`). The Windows app runs the same tools, templates, studios and engine in its own desktop shell. The installer is in `out/`.
 
 ## Phases
 
@@ -13,14 +13,15 @@ Last updated: 2026-12-12
 | 0 | Planning, catalog, prototypes, design lock | Done | Approved 2026-12-11 |
 | 1 | Foundation | Done 2026-12-12 | APK 5.80 MB, no INTERNET; user confirmed it runs. Cold start not measured |
 | 2 | Shell, platform and pilots | Done 2026-12-12 | APK 10.29 MB (+4.5 MB approved by the user), no INTERNET; user confirmed it works |
-| 3 | Text, developer, security, design code | Built 2026-12-12 | APK 13.83 MB signed (+3.5 MB over 282 tools), INTERNET for the 4 online tools only; awaiting the user's tests |
-| 4 | Calculators, converters, everyday numbers | In progress | |
-| 5 | Images | Not started | |
-| 6 | PDF and documents | Not started | qpdf on NDK: ask the user if the spike takes more than a day |
-| 7 | Data and files | Not started | Wi-Fi transfer needs the user's OK |
-| 8 | Media | Not started | FFmpeg size and licence report: user review |
-| 9 | Studios, trackers, device | Not started | |
-| 10 | Hardening and Play release | Not started | Network permission decision; the user uploads to Play |
+| 3 | Text, developer, security, design code | Done | APK 13.83 MB signed |
+| 4 | Calculators, converters, everyday numbers | Done | |
+| 5 | Images | Done | |
+| 6 | PDF and documents | Done | |
+| 7 | Data and files | Done | |
+| 8 | Media | Done | LGPL FFmpeg, shared |
+| 9 | Studios, trackers, device | Done | |
+| 10 | Hardening and Play release | Built | The signed AAB is in `playstore/`; the user uploads to Play |
+| W | Windows app | Built 2026-12-23 | Installer in `out/`; awaiting the user's tests. Updates need the user's address and signing key |
 
 ## Tool counts
 
@@ -60,13 +61,21 @@ Android: 991 of 991 built. All: 1000 of 1000.
 | `tools/flow-test.mjs` | Playwright test of the prototype flow |
 | `docs/TOOLS-new.md` | The 449 tools beyond jellykit parity |
 | `graphify-out/` | Knowledge graph of the project |
-
-No app code exists yet. The Tauri project is created in phase 1.
+| `src/` | The app's screens, templates, studios and tools, shared by Android and Windows |
+| `src/shell/desktop.tsx`, `src/ui/desktop.css` | The Windows shell: title bar, sidebar (names or icons), top bar, Ctrl K, drop anywhere, the tools beside a tool |
+| `crates/engine/` | The Rust engine, shared |
+| `src/shell/Quick.tsx`, `src/core/explorer.ts`, `src-tauri/src/quick.rs`, `crates/explorer-menu/` | Toolbench in Explorer's right-click menu: the small window, the rules for each tool, saving beside the original, the DLL Explorer loads |
+| `tools/build-windows.mjs` | The Windows installer: `pnpm build:windows` |
+| `android-plugin/` | Device access: Kotlin on Android, `src/desktop.rs` on Windows, the same command names |
+| `src-tauri/` | The Tauri app; `src/shell.rs` has the tray, hotkey, updater and opened files |
+| `third_party/ffmpeg/` | FFmpeg build scripts for both platforms |
 
 ## Open questions for the user
 
-None right now. Gate questions come up at the end of phases 6, 7, 8 and 10.
+- **Windows updates:** where the update files will be hosted, and a signing key made with `pnpm tauri signer generate`. The address and public key go in `src-tauri/tauri.windows.conf.json`.
+- **Windows code signing:** without a certificate, SmartScreen warns on the first run of the installer, and Windows 11 keeps Toolbench under "Show more options" in the right-click menu (`DECISIONS.md`, "Right-click menu").
+- **BPM Detector on Android:** the shipped FFmpeg has no raw PCM output (`s16le` in `build-android.sh` should be `pcm_s16le`), so it can't read a tempo. Fixing it means a new Android build.
 
 ## Next step
 
-The user installs the APK and reports: it opens, the token page shows engine version and "android …", fonts look right with the network off, cold start (`adb shell am start -W -n com.ultimatetoolkit.app/.MainActivity`). The user also confirms targetSdk 36. Then the user says "start phase 2".
+The user installs the Windows app and works through the test list in the last `LOG.md` entry.

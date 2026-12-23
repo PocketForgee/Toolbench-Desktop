@@ -17,6 +17,15 @@ export function ff(args: string[]) {
   return r;
 }
 
+/** MEDIA_FF=D:/dev/media/out/win-x64/bin runs the tools through the build the Windows app ships, H.264 included. */
+const shipped = process.env.MEDIA_FF;
+const runTool = (args: string[]) =>
+  shipped
+    ? spawnSync(join(shipped, "ffmpeg.exe"), ["-hide_banner", "-nostdin", "-y", ...args], { encoding: "utf8" })
+    : ff(args);
+const encoder = (o: { hw?: string[]; sw?: string[] }) =>
+  (shipped && o.hw?.length ? o.hw.join(" ").replace("h264_mediacodec -ndk_codec 1", "h264_mf").split(" ") : o.sw) ?? [];
+
 export function probe(path: string) {
   const r = spawnSync("ffprobe", ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", path], {
     encoding: "utf8",
@@ -82,7 +91,7 @@ export async function fakeJob(
     const args: string[] = [];
     for (const x of o.args) {
       if (x === "{v}") {
-        args.push(...(o.sw ?? []));
+        args.push(...encoder(o));
         continue;
       }
       let y = x.replace("{in}", job.files[first]!.path!).replace("{out}", target);
@@ -90,7 +99,7 @@ export async function fakeJob(
       args.push(y);
     }
     const before = new Set(readdirSync(dir));
-    const r = ff(args);
+    const r = runTool(args);
     if (r.status !== 0)
       throw new Error(
         `ffmpeg failed: ${r.stderr.split("\n").filter(Boolean).slice(-3).join(" | ")}\nargs: ${args.join(" ")}`,

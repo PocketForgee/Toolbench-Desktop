@@ -5,6 +5,7 @@ import { pickFiles } from "../../core/files";
 import { fmtInt } from "../../core/format";
 import type { FileRef } from "../../core/types";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card } from "../../ui/kit";
 import { cacheRef, dataJob } from "./core";
@@ -33,6 +34,7 @@ export default function ParquetViewer({ def }: { def: AnyDef }) {
       setBusy(false);
     }
   };
+  useOpener(open);
 
   return (
     <>

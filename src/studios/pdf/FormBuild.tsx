@@ -2,6 +2,7 @@
 // and save a PDF that any PDF app can fill.
 import { useRef, useState, type PointerEvent } from "react";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card, Chips } from "../../ui/kit";
 import { openPdf, pdfJob, pointIn, saveResult, type Opened, type Rect } from "./core";
@@ -46,6 +47,7 @@ export default function FormBuild({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     }
   };
+  useOpener(open);
 
   const down = (e: PointerEvent<SVGSVGElement>) => {
     if (!size) return;

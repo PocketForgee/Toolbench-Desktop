@@ -31,22 +31,33 @@ export const accepts = (inIo: IO, outIo: IO) =>
 /** Templates whose screen reads a handoff; others would open empty, so they aren't offered. */
 export const TAKES_HANDOFF = new Set(["text", "file"]);
 
-let ioCache: Map<string, ToolDef["io"]> | null = null;
+let ioCache: Map<string, ToolDef["io"] & { exts?: string[] }> | null = null;
 async function ioOfBuilt() {
   if (!ioCache) {
     const defs = await Promise.all(builtIds().map(loadTool));
-    ioCache = new Map(defs.filter((d) => d && TAKES_HANDOFF.has(d.template)).map((d) => [d!.id, d!.io]));
+    ioCache = new Map(
+      defs.filter((d) => d && TAKES_HANDOFF.has(d.template)).map((d) => [d!.id, { ...d!.io, exts: d!.file?.exts }]),
+    );
   }
   return ioCache;
 }
 
-/** Built tools that take this output, Android ones only, never the sender itself. */
-export async function consumersOf(out: IO, from: string): Promise<string[]> {
+/**
+ * Built tools of this platform that take this output, never the sender itself. The desktop shows them all at once,
+ * so there the tools that can't read the file's extension are left out and the ones made for its kind come first.
+ */
+export async function consumersOf(out: IO, from: string, ext?: string): Promise<string[]> {
   if (out === "none") return [];
   const io = await ioOfBuilt();
-  return [...io.entries()]
-    .filter(([id, x]) => id !== from && accepts(x.in, out) && byId.get(id)?.platforms.includes(PLATFORM))
-    .map(([id]) => id);
+  const fit = [...io.entries()].filter(
+    ([id, x]) => id !== from && accepts(x.in, out) && byId.get(id)?.platforms.includes(PLATFORM),
+  );
+  if (PLATFORM === "windows")
+    return fit
+      .filter(([, x]) => !ext || !x.exts?.length || x.exts.includes(ext))
+      .sort(([, a], [, b]) => +(b.in === out) - +(a.in === out) || +!!b.exts?.length - +!!a.exts?.length)
+      .map(([id]) => id);
+  return fit.map(([id]) => id);
 }
 
 /** Hand the value over and count the chain; the second time a pair is used it is offered as a pipeline. */

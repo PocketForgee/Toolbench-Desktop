@@ -26,5 +26,5 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   reactHooks.configs.flat["recommended-latest"] ?? reactHooks.configs["recommended-latest"],
   { languageOptions: { globals: { ...globals.browser } } },
-  { files: ["scripts/**", "*.config.*"], languageOptions: { globals: { ...globals.node } } },
+  { files: ["scripts/**", "launch-video/tools/**", "*.config.*"], languageOptions: { globals: { ...globals.node } } },
 );

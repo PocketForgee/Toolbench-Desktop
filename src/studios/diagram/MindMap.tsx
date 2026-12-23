@@ -47,68 +47,70 @@ function Editor({ api, close }: EditorProps<M.MindDoc>) {
             dangerouslySetInnerHTML={{ __html: inner }}
           />
         </PanZoom>
-        <ul className="list" aria-label="Outline" style={{ marginTop: 12 }}>
-          {rows.map(({ n, depth, parent, i }) => (
-            <li
-              key={n.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-                paddingLeft: depth * 20,
-                background: sel === n.id ? "var(--color-hl)" : undefined,
-                borderRadius: 8,
-              }}
-            >
-              <input
-                id={`mm-${n.id}`}
-                className="field"
-                aria-label={depth ? `Idea, level ${depth}` : "Main idea"}
-                value={n.text}
-                placeholder="Type an idea"
-                style={{ flex: 1, fontWeight: depth ? undefined : 600 }}
-                onFocus={() => setSel(n.id)}
-                onChange={(e) => api.set(M.setText(d, n.id, e.target.value), `t${n.id}`)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    add(M.addSibling, n.id);
-                  } else if (e.key === "Tab") {
-                    e.preventDefault();
-                    api.set(e.shiftKey ? M.outdent(d, n.id) : M.indent(d, n.id));
-                    requestAnimationFrame(() => document.getElementById(`mm-${n.id}`)?.focus());
-                  }
+        <div className="ws-side">
+          <ul className="list" aria-label="Outline" style={{ marginTop: 12 }}>
+            {rows.map(({ n, depth, parent, i }) => (
+              <li
+                key={n.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 4,
+                  paddingLeft: depth * 20,
+                  background: sel === n.id ? "var(--color-hl)" : undefined,
+                  borderRadius: 8,
                 }}
-              />
-              {sel === n.id && (
-                <>
-                  <Button aria-label="Add a sub-idea" onClick={() => add(M.addChild, n.id)}>
-                    +
-                  </Button>
-                  {depth > 1 && (
-                    <Button aria-label="Move out a level" onClick={() => api.set(M.outdent(d, n.id))}>
-                      ←
+              >
+                <input
+                  id={`mm-${n.id}`}
+                  className="field"
+                  aria-label={depth ? `Idea, level ${depth}` : "Main idea"}
+                  value={n.text}
+                  placeholder="Type an idea"
+                  style={{ flex: 1, fontWeight: depth ? undefined : 600 }}
+                  onFocus={() => setSel(n.id)}
+                  onChange={(e) => api.set(M.setText(d, n.id, e.target.value), `t${n.id}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      add(M.addSibling, n.id);
+                    } else if (e.key === "Tab") {
+                      e.preventDefault();
+                      api.set(e.shiftKey ? M.outdent(d, n.id) : M.indent(d, n.id));
+                      requestAnimationFrame(() => document.getElementById(`mm-${n.id}`)?.focus());
+                    }
+                  }}
+                />
+                {sel === n.id && (
+                  <>
+                    <Button aria-label="Add a sub-idea" onClick={() => add(M.addChild, n.id)}>
+                      +
                     </Button>
-                  )}
-                  {parent && i > 0 && (
-                    <Button aria-label="Move in a level" onClick={() => api.set(M.indent(d, n.id))}>
-                      →
-                    </Button>
-                  )}
-                  {parent && (
-                    <Button
-                      aria-label={`Delete ${n.text || "idea"} and its sub-ideas`}
-                      onClick={() => api.set(M.remove(d, n.id))}
-                    >
-                      ×
-                    </Button>
-                  )}
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-        <p className="what">Enter adds the next idea; Tab and Shift+Tab move it in and out a level.</p>
+                    {depth > 1 && (
+                      <Button aria-label="Move out a level" onClick={() => api.set(M.outdent(d, n.id))}>
+                        ←
+                      </Button>
+                    )}
+                    {parent && i > 0 && (
+                      <Button aria-label="Move in a level" onClick={() => api.set(M.indent(d, n.id))}>
+                        →
+                      </Button>
+                    )}
+                    {parent && (
+                      <Button
+                        aria-label={`Delete ${n.text || "idea"} and its sub-ideas`}
+                        onClick={() => api.set(M.remove(d, n.id))}
+                      >
+                        ×
+                      </Button>
+                    )}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="what">Enter adds the next idea; Tab and Shift+Tab move it in and out a level.</p>
+        </div>
       </main>
       <ActionBar>
         <Button onClick={() => void saveText(`${name}.md`, M.toMarkdown(d), "text/markdown")}>Outline</Button>

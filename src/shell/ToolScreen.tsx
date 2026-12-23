@@ -1,6 +1,6 @@
 // /tool/<id>: loads the tool's definition and hands it to its template.
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
-import { byId, metaOf } from "../core/catalog";
+import { byId, metaOf, PLATFORM } from "../core/catalog";
 import { loadTool } from "../core/registry";
 import { useApp } from "../core/store";
 import type { TemplateName } from "../core/types";
@@ -24,6 +24,15 @@ const TEMPLATES: Partial<Record<TemplateName, ComponentType<{ def: AnyDef }>>> =
   studio: T(() => import("../templates/Studio"), "Studio"),
 };
 
+const ToolAside = lazy(() => import("./desktop").then((m) => ({ default: m.ToolAside })));
+
+/** Studios that use the whole window on Windows: editors, viewers, boards and canvases. */
+const WIDE = new Set(
+  "csv-studio excel-viewer json-studio parquet-viewer css-playground flexbox-playground html-css-js-playground javascript-playground mermaid-diagram-editor comic-reader-cbz-cbr-cb7 folder-compare image-viewer photo-editor screenshot-annotator-arrows-numbered-steps subtitle-editor-srt-vtt latex-editor page-organizer pdf-annotator pdf-editor pdf-studio pdf-form-builder flowchart-maker gantt-chart-maker kanban-board mind-map whiteboard-sketchpad markdown-editor teleprompter".split(
+    " ",
+  ),
+);
+
 export function ToolScreen({ id }: { id: string }) {
   const meta = byId.get(id);
   const touch = useApp((s) => s.touch);
@@ -41,7 +50,7 @@ export function ToolScreen({ id }: { id: string }) {
 
   const Tpl = def ? TEMPLATES[def.template] : undefined;
   return (
-    <>
+    <div className="toolpage" data-tpl={def?.template} data-wide={WIDE.has(id) || undefined}>
       <SubBar title={meta?.name ?? "Tool"} sub={meta?.category}>
         <span ref={setSlot} className="headslot" />
         {meta && <PinButton id={id} />}
@@ -69,6 +78,11 @@ export function ToolScreen({ id }: { id: string }) {
           </Card>
         </main>
       )}
-    </>
+      {PLATFORM === "windows" && meta && (
+        <Suspense>
+          <ToolAside t={meta} />
+        </Suspense>
+      )}
+    </div>
   );
 }

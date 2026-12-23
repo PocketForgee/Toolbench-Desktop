@@ -6,6 +6,7 @@ import { pickFiles } from "../../core/files";
 import { readAll } from "../../core/bytes";
 import { byteFile } from "../../core/files";
 import { ActionBar } from "../../shell/frame";
+import { useOpener } from "../../shell/opener";
 import { About, errorText, type AnyDef } from "../../templates/common";
 import { BottomSheet, Button, Card, Chips, Segmented } from "../../ui/kit";
 import { imageData, openPdf, pdfJob, pointIn, saveResult, type Opened } from "./core";
@@ -475,6 +476,7 @@ export default function Markup({ def }: { def: AnyDef }) {
       setErr(errorText(e));
     }
   };
+  useOpener(open);
 
   const choosePicture = async () => {
     const [f] = await pickFiles(["image/*"], false);
