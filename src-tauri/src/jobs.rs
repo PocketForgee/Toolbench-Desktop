@@ -106,7 +106,7 @@ pub(crate) fn cache(app: &AppHandle) -> Result<PathBuf, String> {
     app.path().app_cache_dir().map_err(|e| e.to_string())
 }
 
-/// Takes ownership of the descriptor (on Windows, the open file it stands for: android-plugin/src/desktop.rs), or
+/// Takes ownership of the descriptor (on Windows, the open file it stands for: native-plugin/src/desktop.rs), or
 /// opens a path that must be inside the app cache.
 pub(crate) fn open(src: &Src, cache: &Path) -> Result<File, Error> {
     if let Some(fd) = src.fd {

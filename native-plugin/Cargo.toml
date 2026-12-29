@@ -2,7 +2,7 @@
 name = "tauri-plugin-toolkit"
 version = "0.1.0"
 edition.workspace = true
-description = "Ultimate Tool Kit native bridge: SAF, share target, sensors, decoders (Android)"
+description = "Toolbench native bridge: file dialogs, saving, HTTP, HEIC, speech, device facts (Windows)"
 publish = false
 links = "tauri-plugin-toolkit"
 

@@ -1,0 +1,2 @@
+# Text stays LF on every PC: Prettier and the shell scripts need it.
+* text=auto eol=lf

@@ -20,7 +20,7 @@ tauri-build = { version = "2", features = [] }
 base64 = "0.23"
 tauri = { version = "2", features = ["protocol-asset"] }
 engine = { path = "../crates/engine" }
-tauri-plugin-toolkit = { path = "../android-plugin" }
+tauri-plugin-toolkit = { path = "../native-plugin" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rayon = "1"

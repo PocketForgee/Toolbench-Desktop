@@ -10,11 +10,9 @@
     "tauri": "tauri",
     "build:windows": "node tools/build-windows.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "lint": "eslint . && prettier --check src tests scripts",
-    "format": "prettier --write src tests scripts",
-    "test": "vitest run",
-    "size": "node scripts/size-report.mjs",
-    "e2e:android": "node scripts/e2e-android.mjs"
+    "lint": "eslint . && prettier --check src tests",
+    "format": "prettier --write src tests",
+    "test": "vitest run"
   },
   "dependencies": {
     "@noble/ciphers": "2.5.0",

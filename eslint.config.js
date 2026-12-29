@@ -10,7 +10,7 @@ export default tseslint.config(
       "target",
       "src-tauri",
       "crates",
-      "android-plugin",
+      "native-plugin",
       "prototypes",
       "graphify-out",
       "build-plan",
@@ -26,5 +26,5 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   reactHooks.configs.flat["recommended-latest"] ?? reactHooks.configs["recommended-latest"],
   { languageOptions: { globals: { ...globals.browser } } },
-  { files: ["scripts/**", "launch-video/tools/**", "*.config.*"], languageOptions: { globals: { ...globals.node } } },
+  { files: ["launch-video/tools/**", "*.config.*"], languageOptions: { globals: { ...globals.node } } },
 );

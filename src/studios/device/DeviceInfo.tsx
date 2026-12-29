@@ -1,5 +1,5 @@
 // Device & Battery Info: the phone's maker, model, Android version, memory, storage, screen and battery (from the
-// Kotlin plugin), or from Windows (android-plugin/src/desktop.rs). Read only; nothing leaves the device.
+// Kotlin plugin), or from Windows (native-plugin/src/desktop.rs). Read only; nothing leaves the device.
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { inTauri } from "../../core/ipc";

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# LGPL FFmpeg for the Windows app (x86_64), built in MSYS2 MINGW64 from the same sources as build-android.sh.
-# The same components, with Media Foundation's H.264/HEVC encoders in place of MediaCodec (context/DECISIONS.md).
+# LGPL FFmpeg for the Windows app (x86_64), built in MSYS2 MINGW64 from the sources listed in README.md, unpacked in $SRC.
+# H.264 and HEVC are encoded by Media Foundation (context/DECISIONS.md).
 # Needs mingw gcc, nasm, cmake, ninja and meson. Usage, from an MSYS2 shell:
 #   bash third_party/ffmpeg/build-windows.sh [lame|opus|dav1d|vpx|ffmpeg|all]
 # No GPL and no nonfree parts: --disable-gpl --disable-nonfree, and no x264/x265.

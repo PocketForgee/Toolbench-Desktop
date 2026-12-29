@@ -1,5 +1,5 @@
 // Files go through the native plugin (00-RULES §4): SAF content:// URIs and detached fds on Android, paths and
-// numbered open files on Windows (android-plugin/src/desktop.rs). The calls are the same.
+// numbered open files on Windows (native-plugin/src/desktop.rs). The calls are the same.
 import { invoke } from "@tauri-apps/api/core";
 import { PLATFORM } from "./catalog";
 import { inTauri } from "./ipc";

@@ -1,4 +1,4 @@
-// The phone's sensors, GPS, flash and device facts, through the Kotlin plugin (android-plugin). Readings arrive as
+// The phone's sensors, GPS, flash and device facts, through the Android app's Kotlin plugin. Readings arrive as
 // plugin events; every hook stops its stream when the screen closes, and restarts it when the app comes back.
 import { addPluginListener, invoke, type PluginListener } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";

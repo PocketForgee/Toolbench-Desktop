@@ -1,5 +1,5 @@
 [workspace]
-members = ["src-tauri", "crates/engine", "android-plugin", "crates/explorer-menu"]
+members = ["src-tauri", "crates/engine", "native-plugin", "crates/explorer-menu"]
 resolver = "3"
 
 [workspace.package]

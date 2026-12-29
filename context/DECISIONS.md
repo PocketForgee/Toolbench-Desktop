@@ -166,3 +166,12 @@ The user asked for the row to go. FFmpeg and LAME are LGPL and need their notice
 ## 2026-12-23: "Buy me a coffee" on Windows
 
 The user asked for it. A button at the right of the top bar opens https://buymeacoffee.com/pocketforgee in the browser; the app itself makes no request. Nothing is given in return, which Microsoft Store policy 10.8.2 needs for outside donations. Windows only, because Google Play has its own payment rules. "Works offline" left the top bar; "Needs internet" still shows on online tools.
+
+## 2026-12-29: The desktop app has its own repository
+
+The user asked to split the desktop and mobile apps. This repository (`Toolbench-Desktop`) is the Windows app; `ToolBench` stays the Android app, on its `main` branch.
+- **The history came along**, so every earlier version of the Windows app can still be opened and built. Commits before the split also hold the Android files.
+- **Left out:** the Android project, the Kotlin plugin, the Play Store and YouTube files, the privacy and ads site, the Android prototype, the phone test and size scripts, the Android FFmpeg script and CI job.
+- **`android-plugin/` is now `native-plugin/`.** The crate name (`tauri-plugin-toolkit`) and its commands are unchanged.
+- **The phone branches in `src/` and `crates/engine/` stay**, and so do the seven phone-only tools, which the Windows app doesn't list. Tools and templates are the same files as in the mobile app, so a fix can be copied across as it is. `src/` still tells the platforms apart with `__PC__`.
+- **Nothing users see changed:** same app identifier, data folder, version and installer.

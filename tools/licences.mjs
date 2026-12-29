@@ -1,4 +1,4 @@
-// Writes src/data/licences.json, the Settings → Licences list (PHASE-10 step 8): every production npm package and
+// Writes src/data/licences.json, which tools/build-windows.mjs turns into THIRD-PARTY-NOTICES.txt: every production npm package and
 // Rust crate the app ships, with its licence, plus the native libraries built or fetched outside the package
 // managers. Fails on a GPL or AGPL licence (LGPL is allowed: FFmpeg is linked as a separate library).
 // Run: node tools/licences.mjs
@@ -13,8 +13,7 @@ const list = [];
 for (const [lic, pkgs] of Object.entries(JSON.parse(sh("pnpm licenses list --prod --json"))))
   for (const p of pkgs) for (const v of p.versions) list.push({ name: p.name, version: v, licence: lic === "Unknown" ? (KNOWN[p.name] ?? lic) : lic, kind: "js" });
 
-// Rust: what each app links (the app crate and everything it depends on, for that target). A crate only the Windows
-// app has is marked, so the Android list stays what Android ships.
+// Rust: what the app links (the app crate and everything it depends on, for Windows).
 const crates = (target) => {
   const meta = JSON.parse(sh(`cargo metadata --format-version 1 --manifest-path src-tauri/Cargo.toml --filter-platform ${target}`));
   const byId = new Map(meta.packages.map((p) => [p.id, p]));
@@ -28,11 +27,8 @@ const crates = (target) => {
   walk(meta.resolve.root);
   return [...seen].map((id) => byId.get(id)).filter((p) => p.source);
 };
-const android = crates("aarch64-linux-android");
-const has = new Set(android.map((p) => p.id));
 const entry = (p) => ({ name: p.name, version: p.version, licence: p.license ?? (p.license_file ? "see licence file" : "Unknown"), kind: "rust" });
-list.push(...android.map(entry));
-for (const p of crates("x86_64-pc-windows-msvc")) if (!has.has(p.id)) list.push({ ...entry(p), only: "windows" });
+list.push(...crates("x86_64-pc-windows-msvc").map(entry));
 
 list.push(
   { name: "FFmpeg", version: "7.1.1", licence: "LGPL-2.1-or-later", kind: "native" },

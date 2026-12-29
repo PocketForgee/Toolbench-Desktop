@@ -1122,3 +1122,9 @@ The user reported that PDF to Word was very inaccurate: tables, entries, semicol
 - **Real screens:** taken from a debug build with its own identifier (`com.ultimatetoolkit.shots`), with real files and real results. Running the normal build by script writes to the user's own app data: a first try added 7 recent tools there, which were removed again.
 - **Seen on the way, not changed:** CSV Charts and Chart Maker show the SVG code above the drawn chart; in CSV Studio the column headers don't line up with the values.
 - **Before submitting:** the privacy page covers only Android and mentions ads; the right-click menu needs its own version in the MSIX package.
+
+## 2026-12-29: Split into its own repository
+
+- **Done:** the desktop app moved to `Toolbench-Desktop` with its history. What was left out and why: `DECISIONS.md`, "The desktop app has its own repository".
+- **Changed for it:** `src-tauri/build.rs`, `native-plugin/` (renamed, without the Kotlin side), `tools/fetch-pdfium.mjs`, `tools/licences.mjs`, `.cargo/config.toml`, `tauri.conf.json`, the CI jobs (Rust now on Windows), the README and the FFmpeg notes. `.gitattributes` keeps text files on LF.
+- **New packages:** none.

@@ -9,8 +9,6 @@ Reference builds, which are the source of truth when this file and a screen disa
 | File | What it is |
 |---|---|
 | `prototypes/06-sketchbook/index.html` | Windows home screen: sidebar, top bar, hero, file drop area and all 1,000 tools |
-| `prototypes/07-android/app.html` | Android app: 11 screens, hash-routed, working compressor and PDF chain |
-| `prototypes/07-android/index.html` | Gallery of every Android screen in a phone frame |
 | `prototypes/shared/flow.js` | Icon set (`ICON`) and the session state every tool screen renders |
 
 ---

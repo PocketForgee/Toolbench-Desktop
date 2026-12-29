@@ -23,11 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Ultimate Tool Kit
+# Toolbench
 target/
-src-tauri/gen/android/build/
-src-tauri/gen/android/app/build/
-src-tauri/gen/android/.gradle/
 *.jks
 *.keystore
 keystore.properties
@@ -50,11 +47,5 @@ launch-video/
 # FFmpeg and PDFium for the Windows app, copied in by src-tauri/build.rs
 src-tauri/win-bin/
 
-# Android packages and signing output (large binaries; the upload key never goes in git)
-*.aab
-*.apk
-*.idsig
-local.properties
-
-# Vercel project links (privacy site)
-.vercel/
+# Python's cache
+__pycache__/

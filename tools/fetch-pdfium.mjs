@@ -1,5 +1,5 @@
 // Downloads the pinned PDFium build (bblanchon/pdfium-binaries) to D:\dev\pdfium\<ver> (or $PDFIUM_HOME) and
-// checks each archive's SHA-256. src-tauri/build.rs copies the library into the app; engine tests load it from there.
+// checks its SHA-256. src-tauri/build.rs copies the library into the app; engine tests load it from there.
 // Run: node tools/fetch-pdfium.mjs
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -7,8 +7,6 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 
 export const VERSION = "8179";
 const SHA256 = {
-  "android-arm64": "e74f8d3deb968dcf7e09a15152f19393df932ffc4e519149e61e8e0ee15c9753",
-  "android-x64": "fd7f3afdae094549e77b44a95e88ff00cb59e84ba5eb5fc79470ccf10c85ccf9",
   "win-x64": "836a77c9053f624839c66010cddea7b675628a36b8831d2330178bb169d241b6",
 };
 const home = `${process.env.PDFIUM_HOME ?? "D:/dev/pdfium"}/${VERSION}`;
