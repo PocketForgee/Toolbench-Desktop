@@ -91,32 +91,34 @@ export default function WebSocketClient({ def }: { def: AnyDef }) {
             }}
           />
         </Section>
-        <Section
-          title="Log"
-          right={
-            log.length > 0 && (
-              <Button onClick={() => setLog([])} aria-label="Clear the log">
-                Clear
-              </Button>
-            )
-          }
-        >
-          <Card>
-            <div className="out mono" role="log" aria-live="polite" style={{ fontSize: 13, lineHeight: "20px" }}>
-              {log.length
-                ? log.map((l, i) => (
-                    <div
-                      key={i}
-                      onClick={() => copyText(l.text)}
-                      style={{ color: l.dir === "note" ? "var(--ink2)" : undefined }}
-                    >
-                      {time(l.t)} {l.dir === "in" ? "←" : l.dir === "out" ? "→" : "·"} {l.text}
-                    </div>
-                  ))
-                : "Nothing yet."}
-            </div>
-          </Card>
-        </Section>
+        <div className="ws-side">
+          <Section
+            title="Log"
+            right={
+              log.length > 0 && (
+                <Button onClick={() => setLog([])} aria-label="Clear the log">
+                  Clear
+                </Button>
+              )
+            }
+          >
+            <Card>
+              <div className="out mono" role="log" aria-live="polite" style={{ fontSize: 13, lineHeight: "20px" }}>
+                {log.length
+                  ? log.map((l, i) => (
+                      <div
+                        key={i}
+                        onClick={() => copyText(l.text)}
+                        style={{ color: l.dir === "note" ? "var(--ink2)" : undefined }}
+                      >
+                        {time(l.t)} {l.dir === "in" ? "←" : l.dir === "out" ? "→" : "·"} {l.text}
+                      </div>
+                    ))
+                  : "Nothing yet."}
+              </div>
+            </Card>
+          </Section>
+        </div>
       </main>
       <ActionBar note={state === "open" ? "Connected" : state === "connecting" ? "Connecting…" : "Not connected"}>
         {state === "closed" ? (

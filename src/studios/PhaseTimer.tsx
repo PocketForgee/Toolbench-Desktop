@@ -132,7 +132,7 @@ export default function PhaseTimer({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <Card className="result">
+        <Card className="result dial">
           <div role="timer" aria-live="off" style={{ textAlign: "center", padding: "12px 0" }}>
             {spec.big === "circle" && (
               <div
@@ -170,11 +170,13 @@ export default function PhaseTimer({ def }: { def: AnyDef }) {
             )}
           </div>
         </Card>
-        <Section title="Settings">
-          <Options fields={spec.fields} value={opts} onChange={(o) => save(o, run)} locked={!idle && !pos.done} />
-          {!idle && !pos.done && <p className="what">Reset to change the settings.</p>}
-        </Section>
-        <p className="what">Sounds and vibration play while the app is open; keep the screen on for cues.</p>
+        <div className="ws-side">
+          <Section title="Settings">
+            <Options fields={spec.fields} value={opts} onChange={(o) => save(o, run)} locked={!idle && !pos.done} />
+            {!idle && !pos.done && <p className="what">Reset to change the settings.</p>}
+          </Section>
+          <p className="what">Sounds and vibration play while the app is open; keep the screen on for cues.</p>
+        </div>
       </main>
       <ActionBar>
         <Button icon="x" disabled={idle} onClick={reset}>

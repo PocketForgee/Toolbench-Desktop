@@ -116,38 +116,40 @@ export default function Currency({ def }: { def: AnyDef }) {
           </div>
         )}
       </Card>
-      <Section
-        title="Rates"
-        right={
-          <Button disabled={busy} onClick={() => void update()}>
-            {busy ? "Updating…" : "Update rates"}
-          </Button>
-        }
-      >
-        <p style={{ margin: 0 }}>
-          European Central Bank reference rates of {rates.date}
-          {age > 0 ? ` (${age} day${age === 1 ? "" : "s"} old)` : ""}.
-        </p>
-        <p className="what" style={{ margin: "4px 0 0" }}>
-          Updating needs internet; the last rates stay on this device for offline use. The ECB publishes once each
-          working day around 16:00 CET. Banks and card networks add their own margin, so what you pay may differ.
-        </p>
-        {err && (
-          <p className="err-inline" role="alert">
-            {err}
+      <div className="ws-side">
+        <Section
+          title="Rates"
+          right={
+            <Button disabled={busy} onClick={() => void update()}>
+              {busy ? "Updating…" : "Update rates"}
+            </Button>
+          }
+        >
+          <p style={{ margin: 0 }}>
+            European Central Bank reference rates of {rates.date}
+            {age > 0 ? ` (${age} day${age === 1 ? "" : "s"} old)` : ""}.
           </p>
-        )}
-      </Section>
-      <Section title={`${fmtNum(ok ? n : 1, 2)} ${from} in other currencies`}>
-        {POPULAR.filter((c) => c !== from && rates.rates[c]).map((c) => (
-          <p key={c} style={{ margin: "0 0 4px", display: "flex", justifyContent: "space-between" }}>
-            <span>
-              {c} <span className="what">{nameOf(c)}</span>
-            </span>
-            <span className="num">{fmtNum(convert(ok ? n : 1, from, c, rates), 2)}</span>
+          <p className="what" style={{ margin: "4px 0 0" }}>
+            Updating needs internet; the last rates stay on this device for offline use. The ECB publishes once each
+            working day around 16:00 CET. Banks and card networks add their own margin, so what you pay may differ.
           </p>
-        ))}
-      </Section>
+          {err && (
+            <p className="err-inline" role="alert">
+              {err}
+            </p>
+          )}
+        </Section>
+        <Section title={`${fmtNum(ok ? n : 1, 2)} ${from} in other currencies`}>
+          {POPULAR.filter((c) => c !== from && rates.rates[c]).map((c) => (
+            <p key={c} style={{ margin: "0 0 4px", display: "flex", justifyContent: "space-between" }}>
+              <span>
+                {c} <span className="what">{nameOf(c)}</span>
+              </span>
+              <span className="num">{fmtNum(convert(ok ? n : 1, from, c, rates), 2)}</span>
+            </p>
+          ))}
+        </Section>
+      </div>
     </main>
   );
 }

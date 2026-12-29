@@ -88,7 +88,7 @@ export default function WorldClock({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <Card className="result">
+        <Card className="result dial">
           <div style={{ textAlign: "center" }} role="timer">
             <div className="big num">{fmt(here, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</div>
             <p className="what">
@@ -96,57 +96,59 @@ export default function WorldClock({ def }: { def: AnyDef }) {
             </p>
           </div>
         </Card>
-        <Section title="Cities">
-          {zones.map((z) => {
-            const day = fmt(z, { weekday: "short", day: "numeric" });
-            const h = Number(fmt(z, { hour: "2-digit", hourCycle: "h23" }));
-            return (
-              <Card key={z}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <div style={{ flex: 1 }}>
-                    <b>{city(z)}</b>
-                    <p className="what">
-                      {gap(zoneOffset(now, z) - mine)}
-                      {day !== today ? ` · ${day}` : ""}
-                      {h < 6 || h >= 21 ? " · night" : ""}
-                    </p>
+        <div className="ws-side">
+          <Section title="Cities">
+            {zones.map((z) => {
+              const day = fmt(z, { weekday: "short", day: "numeric" });
+              const h = Number(fmt(z, { hour: "2-digit", hourCycle: "h23" }));
+              return (
+                <Card key={z}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div style={{ flex: 1 }}>
+                      <b>{city(z)}</b>
+                      <p className="what">
+                        {gap(zoneOffset(now, z) - mine)}
+                        {day !== today ? ` · ${day}` : ""}
+                        {h < 6 || h >= 21 ? " · night" : ""}
+                      </p>
+                    </div>
+                    <span className="num" style={{ fontSize: 24 }}>
+                      {fmt(z, { hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                    <button
+                      className="lnk"
+                      aria-label={`Remove ${city(z)}`}
+                      onClick={() => save(zones.filter((x) => x !== z))}
+                    >
+                      Remove
+                    </button>
                   </div>
-                  <span className="num" style={{ fontSize: 24 }}>
-                    {fmt(z, { hour: "2-digit", minute: "2-digit" })}
-                  </span>
-                  <button
-                    className="lnk"
-                    aria-label={`Remove ${city(z)}`}
-                    onClick={() => save(zones.filter((x) => x !== z))}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </Card>
-            );
-          })}
-        </Section>
-        <label className="field">
-          <span>Add a city or time zone</span>
-          <input
-            className="input"
-            list="tz-list"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && add()}
-            placeholder="Mumbai, Paris, America/Chicago"
-          />
-          <datalist id="tz-list">
-            {all.map((z) => (
-              <option key={z} value={z} />
-            ))}
-          </datalist>
-        </label>
-        {err && (
-          <p className="err-inline" role="alert">
-            {err}
-          </p>
-        )}
+                </Card>
+              );
+            })}
+          </Section>
+          <label className="field">
+            <span>Add a city or time zone</span>
+            <input
+              className="input"
+              list="tz-list"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && add()}
+              placeholder="Mumbai, Paris, America/Chicago"
+            />
+            <datalist id="tz-list">
+              {all.map((z) => (
+                <option key={z} value={z} />
+              ))}
+            </datalist>
+          </label>
+          {err && (
+            <p className="err-inline" role="alert">
+              {err}
+            </p>
+          )}
+        </div>
       </main>
       <ActionBar>
         <Button variant="primary" grow onClick={add} disabled={!q.trim()}>

@@ -80,76 +80,78 @@ export default function CubicBezier({ def }: { def: AnyDef }) {
           {handle(0, "#c2410c")}
           {handle(1, "#2c5c8f")}
         </svg>
-        <Card>
-          <div className="opt">
-            <code className="mono" style={{ fontSize: 15, wordBreak: "break-all" }}>
-              transition-timing-function: {css};
-            </code>
-          </div>
-        </Card>
-        <Section title="Compare">
-          {[
-            ["Your curve", css],
-            ["linear", "linear"],
-          ].map(([l, f]) => (
-            <div key={`${l}${play}`} style={{ marginBottom: 8 }}>
-              <span className="what">{l}</span>
-              <div style={{ position: "relative", height: 28, background: "var(--color-paper)", borderRadius: 14 }}>
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 2,
-                    left: 2,
-                    width: 24,
-                    height: 24,
-                    borderRadius: 12,
-                    background: "var(--color-accent)",
-                    animation: play ? `utk-slide ${dur}s ${f} forwards` : undefined,
-                  }}
-                />
-              </div>
+        <div className="ws-side">
+          <Card>
+            <div className="opt">
+              <code className="mono" style={{ fontSize: 15, wordBreak: "break-all" }}>
+                transition-timing-function: {css};
+              </code>
             </div>
-          ))}
-          <style>{"@keyframes utk-slide{from{left:2px}to{left:calc(100% - 26px)}}"}</style>
-          <label className="lf">
-            <span>Duration: {dur} s</span>
-            <input
-              type="range"
-              min={0.2}
-              max={3}
-              step={0.1}
-              value={dur}
-              onChange={(e) => setDur(Number(e.target.value))}
-            />
-          </label>
-        </Section>
-        <Section title="Presets">
-          <div className="chips">
-            {PRESETS.map(([n, p]) => (
-              <button key={n} type="button" className="chip" onClick={() => setC(p)}>
-                {n}
-              </button>
+          </Card>
+          <Section title="Compare">
+            {[
+              ["Your curve", css],
+              ["linear", "linear"],
+            ].map(([l, f]) => (
+              <div key={`${l}${play}`} style={{ marginBottom: 8 }}>
+                <span className="what">{l}</span>
+                <div style={{ position: "relative", height: 28, background: "var(--color-paper)", borderRadius: 14 }}>
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: 2,
+                      left: 2,
+                      width: 24,
+                      height: 24,
+                      borderRadius: 12,
+                      background: "var(--color-accent)",
+                      animation: play ? `utk-slide ${dur}s ${f} forwards` : undefined,
+                    }}
+                  />
+                </div>
+              </div>
             ))}
-          </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <input
-              className="field mono"
-              aria-label="Paste a curve"
-              placeholder="cubic-bezier(.17,.67,.83,.67)"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-            <Button
-              disabled={!parseCurve(text)}
-              onClick={() => {
-                const p = parseCurve(text);
-                if (p) setC(clampCurve(p));
-              }}
-            >
-              Use
-            </Button>
-          </div>
-        </Section>
+            <style>{"@keyframes utk-slide{from{left:2px}to{left:calc(100% - 26px)}}"}</style>
+            <label className="lf">
+              <span>Duration: {dur} s</span>
+              <input
+                type="range"
+                min={0.2}
+                max={3}
+                step={0.1}
+                value={dur}
+                onChange={(e) => setDur(Number(e.target.value))}
+              />
+            </label>
+          </Section>
+          <Section title="Presets">
+            <div className="chips">
+              {PRESETS.map(([n, p]) => (
+                <button key={n} type="button" className="chip" onClick={() => setC(p)}>
+                  {n}
+                </button>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <input
+                className="field mono"
+                aria-label="Paste a curve"
+                placeholder="cubic-bezier(.17,.67,.83,.67)"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+              />
+              <Button
+                disabled={!parseCurve(text)}
+                onClick={() => {
+                  const p = parseCurve(text);
+                  if (p) setC(clampCurve(p));
+                }}
+              >
+                Use
+              </Button>
+            </div>
+          </Section>
+        </div>
       </main>
       <ActionBar>
         <Button onClick={() => setPlay(play + 1)}>Play</Button>

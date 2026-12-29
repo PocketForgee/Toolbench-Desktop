@@ -110,7 +110,7 @@ export default function Tuner({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <div style={{ textAlign: "center", padding: "16px 0" }} role="status" aria-live="polite">
+        <div className="dial" style={{ textAlign: "center", padding: "16px 0" }} role="status" aria-live="polite">
           <div className="big num" style={{ fontSize: 64, lineHeight: 1.1 }}>
             {label}
           </div>
@@ -151,21 +151,23 @@ export default function Tuner({ def }: { def: AnyDef }) {
           <strong>{advice}</strong>
           {hz != null && <div className="what num">{cents > 0 ? `+${cents}` : cents} cents</div>}
         </div>
-        <Section title="Instrument">
-          <Segmented<Mode>
-            label="Tune for"
-            value={mode}
-            choices={[
-              ["guitar", "Guitar"],
-              ["bass", "Bass"],
-              ["ukulele", "Ukulele"],
-              ["chromatic", "Any note"],
-            ]}
-            onChange={setMode}
-          />
-          {mode !== "chromatic" && <p className="what">Strings: {STRINGS[mode].map((s) => s[0]).join(" · ")}</p>}
-          <Slider label="Reference A4" value={a4} min={415} max={466} format={(v) => `${v} Hz`} onChange={setA4} />
-        </Section>
+        <div className="ws-side">
+          <Section title="Instrument">
+            <Segmented<Mode>
+              label="Tune for"
+              value={mode}
+              choices={[
+                ["guitar", "Guitar"],
+                ["bass", "Bass"],
+                ["ukulele", "Ukulele"],
+                ["chromatic", "Any note"],
+              ]}
+              onChange={setMode}
+            />
+            {mode !== "chromatic" && <p className="what">Strings: {STRINGS[mode].map((s) => s[0]).join(" · ")}</p>}
+            <Slider label="Reference A4" value={a4} min={415} max={466} format={(v) => `${v} Hz`} onChange={setA4} />
+          </Section>
+        </div>
         {err && (
           <p className="err-inline" role="alert">
             {err}

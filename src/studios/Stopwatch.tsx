@@ -1,4 +1,5 @@
 // Stopwatch with laps. The run is a start time kept in the app store, so it keeps counting if you leave the tool.
+import { PC } from "../ui/motion";
 import { useEffect, useState } from "react";
 import { db } from "../core/db";
 import { ActionBar } from "../shell/frame";
@@ -56,57 +57,59 @@ export default function Stopwatch({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <Card className="result">
+        <Card className="result dial">
           <div role="timer" style={{ textAlign: "center", padding: "16px 0" }}>
             <div className="big num">{watch(elapsed)}</div>
             <p className="what">{running ? "Running" : elapsed ? "Stopped" : "Ready"}</p>
           </div>
         </Card>
-        {laps.length > 0 && (
-          <Section
-            title={`Laps (${laps.length})`}
-            right={
-              <button
-                className="lnk"
-                onClick={() =>
-                  copyText(laps.map((l, i) => `Lap ${i + 1}\t${watch(l)}\t${watch(splits[i]!)}`).join("\n"))
-                }
-              >
-                Copy
-              </button>
-            }
-          >
-            <Card className="scrollx">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Lap</th>
-                    <th>Time</th>
-                    <th>Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {laps
-                    .map((l, i) => (
-                      <tr key={i}>
-                        <td>
-                          {i + 1}
-                          {l === best ? " · fastest" : l === worst ? " · slowest" : ""}
-                        </td>
-                        <td className="num">{watch(l)}</td>
-                        <td className="num">{watch(splits[i]!)}</td>
-                      </tr>
-                    ))
-                    .reverse()}
-                </tbody>
-              </table>
-            </Card>
-          </Section>
-        )}
+        <div className="ws-side" data-empty="Laps appear here">
+          {laps.length > 0 && (
+            <Section
+              title={`Laps (${laps.length})`}
+              right={
+                <button
+                  className="lnk"
+                  onClick={() =>
+                    copyText(laps.map((l, i) => `Lap ${i + 1}\t${watch(l)}\t${watch(splits[i]!)}`).join("\n"))
+                  }
+                >
+                  Copy
+                </button>
+              }
+            >
+              <Card className="scrollx">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Lap</th>
+                      <th>Time</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {laps
+                      .map((l, i) => (
+                        <tr key={i}>
+                          <td>
+                            {i + 1}
+                            {l === best ? " · fastest" : l === worst ? " · slowest" : ""}
+                          </td>
+                          <td className="num">{watch(l)}</td>
+                          <td className="num">{watch(splits[i]!)}</td>
+                        </tr>
+                      ))
+                      .reverse()}
+                  </tbody>
+                </table>
+              </Card>
+            </Section>
+          )}
+        </div>
       </main>
       <ActionBar>
         {running ? (
-          <Button icon="flow" onClick={() => save({ ...st, laps: [...st.laps, elapsed].slice(-999) })}>
+          <Button icon={PC ? "timer" : "flow"} onClick={() => save({ ...st, laps: [...st.laps, elapsed].slice(-999) })}>
             Lap
           </Button>
         ) : (

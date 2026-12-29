@@ -10,6 +10,8 @@ import { videoFrame } from "../tools/_lib/media";
 import { errorText, type AnyDef } from "./common";
 import { dragRect, type Grip } from "./stagebox";
 import { Lightbox, ZoomView } from "../ui/ZoomView";
+import { PC } from "../ui/motion";
+import { fmtBytes } from "../core/format";
 
 const shown = new Map<string, { src: string; aspect: number }>();
 
@@ -194,6 +196,12 @@ export function Outputs({ result }: { result: FileResult }) {
               onClick={() => setOpen(o.path)}
             >
               <img src={convertFileSrc(o.path)} alt="" />
+              {PC && (
+                <span className="cap">
+                  <span>{o.name}</span>
+                  <span className="num">{fmtBytes(o.size)}</span>
+                </span>
+              )}
             </button>
           ))}
         </div>

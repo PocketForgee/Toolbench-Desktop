@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import { fmtBytes, fmtInt } from "../../core/format";
 import { useFolderOpener } from "../../shell/opener";
-import { About, copyText, errorText, type AnyDef } from "../../templates/common";
+import { Ready, copyText, errorText, type AnyDef } from "../../templates/common";
 import { confirmBox, toast } from "../../ui/feedback";
 import { Button, Card, Empty, Section, Segmented } from "../../ui/kit";
 import { cancelWalk, pickFolder, relTo, reveal, useWalkCount } from "./desk";
@@ -82,33 +82,40 @@ export default function Scanner({ def }: { def: AnyDef }) {
 
   return (
     <main className="main screen" style={{ paddingBottom: 120 }}>
-      <About def={def} />
-      <Card>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <Button variant="primary" disabled={busy} onClick={() => void choose()}>
-            {root ? "Choose another folder" : "Choose a folder or drive"}
-          </Button>
-          {root && !busy && <Button onClick={() => void run(root)}>Scan again</Button>}
-          {busy && <Button onClick={() => void cancelWalk()}>Cancel</Button>}
-        </div>
-        {root && <p style={{ margin: "8px 0 0", overflowWrap: "anywhere" }}>{root}</p>}
-        {busy && (
-          <p className="what" aria-live="polite" style={{ margin: "4px 0 0" }}>
-            Scanning… {fmtInt(seen)} items so far
-          </p>
-        )}
-        {scan && !busy && (
-          <p className="what" style={{ margin: "4px 0 0" }}>
-            {fmtBytes(scan.root.size)} in {fmtInt(scan.root.files)} files
-            {scan.skipped ? ` · ${fmtInt(scan.skipped)} items Windows wouldn't let us read` : ""}
-          </p>
-        )}
-        {err && (
-          <p className="err-inline" role="alert">
-            {err}
-          </p>
-        )}
-      </Card>
+      <Ready
+        def={def}
+        when={!root && !busy && !err}
+        title="Choose a folder to look through"
+        button="Choose a folder or drive"
+        onPick={() => void choose()}
+      >
+        <Card>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <Button variant="primary" disabled={busy} onClick={() => void choose()}>
+              {root ? "Choose another folder" : "Choose a folder or drive"}
+            </Button>
+            {root && !busy && <Button onClick={() => void run(root)}>Scan again</Button>}
+            {busy && <Button onClick={() => void cancelWalk()}>Cancel</Button>}
+          </div>
+          {root && <p style={{ margin: "8px 0 0", overflowWrap: "anywhere" }}>{root}</p>}
+          {busy && (
+            <p className="what" aria-live="polite" style={{ margin: "4px 0 0" }}>
+              Scanning… {fmtInt(seen)} items so far
+            </p>
+          )}
+          {scan && !busy && (
+            <p className="what" style={{ margin: "4px 0 0" }}>
+              {fmtBytes(scan.root.size)} in {fmtInt(scan.root.files)} files
+              {scan.skipped ? ` · ${fmtInt(scan.skipped)} items Windows wouldn't let us read` : ""}
+            </p>
+          )}
+          {err && (
+            <p className="err-inline" role="alert">
+              {err}
+            </p>
+          )}
+        </Card>
+      </Ready>
 
       {scan && !busy && view === "tree" && here && (
         <Section title={here.name}>

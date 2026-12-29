@@ -79,42 +79,44 @@ export default function KeyboardInspector({ def }: { def: AnyDef }) {
           e.currentTarget.value = "";
         }}
       />
-      <Section title={last ? last.kind : "Last key"}>
-        {last ? (
-          <div className="stats" role="status" aria-live="polite">
-            {last.rows.map(([k, v]) => (
-              <button type="button" key={k} onClick={() => copyText(v)} aria-label={`${k}: ${v}. Tap to copy`}>
-                <b>{v}</b>
-                <span>{k}</span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <Card>
-            <p style={{ color: "var(--ink2)", margin: 0 }}>
-              Nothing yet. Phone keyboards often report key "Unidentified" (229); the input event that follows says what
-              was typed.
-            </p>
-          </Card>
-        )}
-      </Section>
-      {log.length > 1 && (
-        <Section title="Recent">
-          <Card>
-            <div className="out mono" style={{ fontSize: 13, lineHeight: "20px" }}>
-              {log
-                .map(
-                  (s) =>
-                    `${s.kind.padEnd(11)} ${s.rows
-                      .slice(0, 2)
-                      .map((r) => r[1])
-                      .join("  ")}`,
-                )
-                .join("\n")}
+      <div className="ws-side">
+        <Section title={last ? last.kind : "Last key"}>
+          {last ? (
+            <div className="stats" role="status" aria-live="polite">
+              {last.rows.map(([k, v]) => (
+                <button type="button" key={k} onClick={() => copyText(v)} aria-label={`${k}: ${v}. Tap to copy`}>
+                  <b>{v}</b>
+                  <span>{k}</span>
+                </button>
+              ))}
             </div>
-          </Card>
+          ) : (
+            <Card>
+              <p style={{ color: "var(--ink2)", margin: 0 }}>
+                Nothing yet. Phone keyboards often report key "Unidentified" (229); the input event that follows says
+                what was typed.
+              </p>
+            </Card>
+          )}
         </Section>
-      )}
+        {log.length > 1 && (
+          <Section title="Recent">
+            <Card>
+              <div className="out mono" style={{ fontSize: 13, lineHeight: "20px" }}>
+                {log
+                  .map(
+                    (s) =>
+                      `${s.kind.padEnd(11)} ${s.rows
+                        .slice(0, 2)
+                        .map((r) => r[1])
+                        .join("  ")}`,
+                  )
+                  .join("\n")}
+              </div>
+            </Card>
+          </Section>
+        )}
+      </div>
     </main>
   );
 }

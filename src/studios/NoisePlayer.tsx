@@ -1,4 +1,6 @@
 // White / Pink / Brown Noise: a seamless 20-second loop, volume, and a sleep timer that fades out.
+import { SoundWave } from "../ui/pcStart";
+import { PC } from "../ui/motion";
 import { useEffect, useRef, useState } from "react";
 import { ActionBar } from "../shell/frame";
 import { About, type AnyDef } from "../templates/common";
@@ -85,25 +87,36 @@ export default function NoisePlayer({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <Segmented<Noise>
-          label="Noise"
-          value={kind}
-          choices={KINDS}
-          onChange={(k) => {
-            setKind(k);
-            if (playing) start(k);
-          }}
-        />
-        <p className="what">{ABOUT[kind]}</p>
-        <Slider label="Volume" value={vol} min={1} max={100} format={(v) => `${v}%`} onChange={setVol} />
-        <Section title="Sleep timer">
-          <Segmented<number> label="Stop after" value={timer} choices={TIMERS} onChange={setTimer} disabled={playing} />
-          {left !== null && (
-            <p className="what" role="status">
-              Fades out in about {left} min
-            </p>
-          )}
-        </Section>
+        <div className="dial">
+          {PC && <SoundWave shape={kind} hz={0} />}
+          <Segmented<Noise>
+            label="Noise"
+            value={kind}
+            choices={KINDS}
+            onChange={(k) => {
+              setKind(k);
+              if (playing) start(k);
+            }}
+          />
+          <p className="what">{ABOUT[kind]}</p>
+          <Slider label="Volume" value={vol} min={1} max={100} format={(v) => `${v}%`} onChange={setVol} />
+        </div>
+        <div className="ws-side">
+          <Section title="Sleep timer">
+            <Segmented<number>
+              label="Stop after"
+              value={timer}
+              choices={TIMERS}
+              onChange={setTimer}
+              disabled={playing}
+            />
+            {left !== null && (
+              <p className="what" role="status">
+                Fades out in about {left} min
+              </p>
+            )}
+          </Section>
+        </div>
       </main>
       <ActionBar>
         <Button variant="primary" grow onClick={() => (playing ? stop(0.5) : start())}>

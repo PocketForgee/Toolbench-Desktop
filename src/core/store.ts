@@ -1,8 +1,10 @@
 // Zustand cache over the SQLite store: screens read from here, writes go through to Rust.
 import { useEffect } from "react";
 import { create } from "zustand";
+import { invoke } from "@tauri-apps/api/core";
 import { db, type Pipeline, type Recent } from "./db";
 import { setGrouping, type Grouping } from "./format";
+import { inTauri } from "./ipc";
 import { crossfade } from "../ui/motion";
 
 export type ThemePref = "light" | "dark" | "system";
@@ -55,6 +57,8 @@ export const useApp = create<AppState>((set, get) => ({
   },
   async clearRecents() {
     await db.clearRecents();
+    // The files opened lately go with the tools (Windows).
+    if (__PC__ && inTauri()) await invoke("plugin:toolkit|clear_recent_files");
     set({ recents: [] });
   },
   async togglePin(id) {

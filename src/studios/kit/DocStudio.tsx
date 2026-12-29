@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { db, type DocMeta } from "../../core/db";
 import { pickFiles, readTextFile } from "../../core/files";
-import { relTime } from "../../core/format";
+import { relTime, plural } from "../../core/format";
 import { ActionBar } from "../../shell/frame";
 import { About, errorText, saveText, type AnyDef } from "../../templates/common";
 import { confirmBox, toast } from "../../ui/feedback";
 import { Button, Card, Empty, List } from "../../ui/kit";
-import { useFlip } from "../../ui/motion";
+import { PC, useFlip } from "../../ui/motion";
+import { Docs } from "../../ui/pcStart";
 import { newDocId, useDoc, type DocSpec } from "./useDoc";
 
 export type DocApi<T> = ReturnType<typeof useDoc<T>> & { doc: T };
@@ -168,37 +169,56 @@ export function DocStudio<T>({
     <>
       <main className="main screen doc-list" style={{ paddingBottom: 160 }}>
         <About def={def} />
-        <Card>
-          {list && !list.length ? (
-            <Empty title={`No ${noun}s yet`}>Start one with New. It saves itself as you go, on this device only.</Empty>
-          ) : (
-            <List ref={rows}>
-              {(list ?? []).map((m) => (
-                <li key={m.id} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <button
-                    type="button"
-                    className="row"
-                    style={{ flex: 1, textAlign: "left", padding: "12px 8px" }}
-                    onClick={() => setOpen(m.id)}
-                  >
-                    <strong>{m.title}</strong>
-                    <br />
-                    <span className="what">Edited {relTime(m.updated)}</span>
-                  </button>
-                  <Button onClick={() => void duplicate(m)} aria-label={`Duplicate ${m.title}`}>
-                    Copy
-                  </Button>
-                  <Button onClick={() => void exportDoc(m)} aria-label={`Export ${m.title}`}>
-                    Export
-                  </Button>
-                  <Button onClick={() => void remove(m)} aria-label={`Delete ${m.title}`}>
-                    Delete
-                  </Button>
-                </li>
-              ))}
-            </List>
-          )}
-        </Card>
+        {PC ? (
+          list && (
+            <Docs
+              def={def}
+              noun={noun}
+              list={list}
+              rows={rows}
+              open={setOpen}
+              start={() => setOpen(newDocId())}
+              bring={() => void importDoc()}
+              duplicate={(m) => void duplicate(m)}
+              save={(m) => void exportDoc(m)}
+              remove={(m) => void remove(m)}
+            />
+          )
+        ) : (
+          <Card>
+            {list && !list.length ? (
+              <Empty title={`No ${plural(noun)} yet`}>
+                Start one with New. It saves itself as you go, on this device only.
+              </Empty>
+            ) : (
+              <List ref={rows}>
+                {(list ?? []).map((m) => (
+                  <li key={m.id} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                    <button
+                      type="button"
+                      className="row"
+                      style={{ flex: 1, textAlign: "left", padding: "12px 8px" }}
+                      onClick={() => setOpen(m.id)}
+                    >
+                      <strong>{m.title}</strong>
+                      <br />
+                      <span className="what">Edited {relTime(m.updated)}</span>
+                    </button>
+                    <Button onClick={() => void duplicate(m)} aria-label={`Duplicate ${m.title}`}>
+                      Copy
+                    </Button>
+                    <Button onClick={() => void exportDoc(m)} aria-label={`Export ${m.title}`}>
+                      Export
+                    </Button>
+                    <Button onClick={() => void remove(m)} aria-label={`Delete ${m.title}`}>
+                      Delete
+                    </Button>
+                  </li>
+                ))}
+              </List>
+            )}
+          </Card>
+        )}
         {err && (
           <p className="err-inline" role="alert">
             {err}

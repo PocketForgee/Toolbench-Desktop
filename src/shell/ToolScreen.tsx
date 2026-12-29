@@ -1,4 +1,5 @@
 // /tool/<id>: loads the tool's definition and hands it to its template.
+import { PC } from "../ui/motion";
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { byId, metaOf, PLATFORM } from "../core/catalog";
 import { loadTool } from "../core/registry";
@@ -51,7 +52,12 @@ export function ToolScreen({ id }: { id: string }) {
 
   const Tpl = def ? TEMPLATES[def.template] : undefined;
   return (
-    <div className="toolpage" data-tpl={def?.template} data-wide={WIDE.has(id) || undefined}>
+    <div
+      className="toolpage"
+      data-tpl={def?.template}
+      data-wide={WIDE.has(id) || undefined}
+      data-cat={PC ? meta?.category : undefined}
+    >
       <SubBar title={meta?.name ?? "Tool"} sub={meta?.category}>
         <span ref={setSlot} className="headslot" />
         {meta && <PinButton id={id} />}

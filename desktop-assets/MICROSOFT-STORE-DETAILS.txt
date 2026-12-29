@@ -1,0 +1,168 @@
+TOOLBENCH FOR WINDOWS: MICROSOFT STORE DETAILS
+Everything to type into Partner Center for the first release, with the image for each field.
+Prepared 2026-12-24. Numbers come from src/core/catalog.json: 1,003 Windows tools, 998 of them work offline.
+
+Lines marked [YOU] need something only you can supply. Lines marked [CHECK] depend on the MSIX package,
+which isn't built yet.
+
+
+========================================================================
+1. PRODUCT NAME
+========================================================================
+
+Reserve:   Toolbench: All-in-One Tools      (same as on Google Play)
+Backup:    Toolbench - Offline Tools
+[YOU] The name must be free in Partner Center. The package must use the name you reserve.
+
+
+========================================================================
+2. STORE LISTING, English (United States)
+========================================================================
+
+Short description (best under 270 characters):
+------------------------------------------------------------------------
+1,003 everyday tools in one app: PDF, photos, video, spreadsheets, converters, calculators and developer tools. They run on your own PC, so your files are never uploaded. No account, no ads.
+------------------------------------------------------------------------
+
+Description (10,000 max). Paste everything between the lines:
+------------------------------------------------------------------------
+Toolbench puts 1,003 everyday tools in one Windows app. Compress photos, merge PDFs, trim videos, open spreadsheets, convert units, format JSON, plan a loan and much more. The work happens on your own PC.
+
+YOUR FILES STAY ON THIS PC
+Your files are never uploaded. There is no account and there are no ads. 998 of the 1,003 tools need no internet at all.
+
+DROP A FILE, PICK A TOOL
+Drop any file on the window and Toolbench shows the tools that work on it. Or press Ctrl K and type what you want to do, such as "make pdf smaller" or "jpg to png". Pin the tools you use most.
+
+RIGHT-CLICK IN FILE EXPLORER
+Choose Toolbench on a file, pick a tool, and the result is saved beside the original. It works on several files at once too.
+
+CHAIN TOOLS TOGETHER
+Send one tool's result straight into the next: resize photos, turn them into a PDF, then compress the PDF. A chain you use twice can be saved and run again.
+
+WHAT'S INSIDE
+• Images (132): compress to a target size, convert HEIC, AVIF and WebP, crop, resize, watermarks, collages, passport photos, remove metadata.
+• PDF (84): merge, split, compress, rotate, sign, fill forms, add page numbers, PDF to images and text, password protect.
+• Developer (151): JSON, YAML, CSV and XML formatters and converters, regex tester, JWT decoder, hashes, UUIDs, cron, playgrounds.
+• Text & writing (72): word counter, case converter, readability, Markdown editor, teleprompter.
+• Media (65): trim, compress and convert video and audio, video to MP3, GIFs, subtitles.
+• Data (58): view Excel, CSV, Parquet and SQLite files, query a CSV with SQL, pivot tables, charts.
+• Finance (55): loans, savings, tax and budgets.
+• Files (30): ZIP, RAR, 7z and TAR archives, folder compare, large file finder, bulk organizer.
+• Only on Windows: clipboard history, sticky notes, a screen eyedropper, a disk space analyzer and more.
+• Also: invoices, design and print makers, student tools, math solvers, health logs, home and DIY, kitchen, travel and an encrypted password vault.
+
+NEEDS INTERNET (5 tools, only when you use them)
+Currency rates, DNS lookup, password breach check (only the first 5 characters of a hash are sent), HTTP client and WebSocket client. Wi-Fi File Transfer works over your own Wi-Fi.
+------------------------------------------------------------------------
+[CHECK] "RIGHT-CLICK IN FILE EXPLORER" and screenshot 05 are true for today's installer. The Store package needs
+its own version of that menu. If it isn't in the first Store release, delete the paragraph and skip the image.
+
+What's new in this version: leave blank for the first release.
+
+Product features (one per line, 200 max each, up to 20; the Store adds the bullets):
+1,003 tools in 21 groups
+998 tools work with no internet
+Files are processed on your PC and never uploaded
+No account and no ads
+Drop any file to see the tools that work on it
+Press Ctrl K to find a tool by what it does
+Compress, convert, crop and resize photos, many at once
+Merge, split, sign, compress and convert PDFs
+Trim, compress and convert video and audio
+Open Excel, CSV, Parquet and SQLite files, and query a CSV with SQL
+Formatters, converters and testers for developers
+Calculators for loans, tax, health, school and home
+Chains: send one result straight into the next tool
+Light and dark themes
+
+Search terms, if the form shows the field (7 max):
+pdf tools, image compressor, video compressor, file converter, offline tools, pdf merge, calculator
+
+
+========================================================================
+3. IMAGES
+========================================================================
+
+Screenshots, Desktop (up to 10, in this order). Paste the caption into the caption field.
+
+  screenshots/01-home.png         Home: 1,003 tools, a place to drop any file, and your pinned tools.
+  screenshots/02-photos.png       Image Compressor: six photos made 62% smaller in one go.
+  screenshots/03-pdf.png          PDF Studio: turn, move, copy and delete the pages of a PDF.
+  screenshots/04-video.png        Compress Video: a 33.8 MB clip made 3.2 MB.
+  screenshots/05-right-click.png  From File Explorer: pick a tool, and the result is saved beside the original. [CHECK]
+  screenshots/06-search.png       Ctrl K finds a tool by its name or by what it does.
+  screenshots/07-json.png         JSON Formatter: paste on the left, tidy JSON on the right.
+  screenshots/08-money.png        EMI Calculator: the monthly payment and the full schedule.
+  screenshots/09-groups.png       All 21 groups of tools.
+  screenshots/10-dark.png         The dark theme.
+
+  Microsoft's image guidance says not to add logos or marketing messages to screenshots. The set above has a
+  caption, like the Google Play images, and no logo. If certification objects, upload screenshots-plain/ instead:
+  the same screens with nothing added.
+
+Store logos
+  1:1 App tile icon, 300 x 300        store-logos/app-tile-icon-300x300.png      (upload this one for sure)
+  1:1 Box art                         store-logos/box-art-2160x2160.png          (or 1080x1080; required for an EXE listing)
+  2:3 Poster art                      store-logos/poster-1440x2160.png           (or 720x1080)
+
+Trailers and additional assets
+  16:9 Super hero art                 hero/super-hero-3840x2160.png              (or 1920x1080)
+  Trailers                            none yet
+
+Not for this form
+  hero/feature-graphic-1920x1080.png  The titled graphic, for the website and social posts. Don't use it as
+                                      Super hero art: Microsoft allows no text there.
+  package-icons/                      For the MSIX package's Assets folder.
+
+
+========================================================================
+4. PROPERTIES
+========================================================================
+
+Category:                 Utilities & tools
+Privacy policy URL:       https://toolbench-app.vercel.app/privacy
+                          Do not submit yet: that page covers only the Android app and says it shows ads.
+                          It needs a Windows part first.
+Website:                  https://toolbench-app.vercel.app
+Support contact:          pocket.forge01@gmail.com
+Does it collect personal information?   No for the app itself. It has no account, ads or analytics.
+System requirements:      Windows 10 or 11, 64-bit (x64). Camera and microphone are optional: only some tools use them.
+
+
+========================================================================
+5. PRICING, AGE RATING
+========================================================================
+
+Price:         Free. No trial, no in-app purchases.
+Markets:       all.
+Age rating:    IARC form, "All other app types" (utility). Violence, sexuality, language, drugs, gambling,
+               user interaction, location sharing, digital purchases: No to all. Expected: 3+ / Everyone.
+
+
+========================================================================
+6. NOTES FOR CERTIFICATION (paste)
+========================================================================
+
+------------------------------------------------------------------------
+No sign-in is needed. Every tool can be used straight away.
+
+"Buy me a coffee" at the top right opens https://buymeacoffee.com/pocketforgee in the default browser. It is a voluntary donation. Nothing is unlocked or given in return, and the app does not handle any payment.
+
+Five tools use the internet, and only when the user runs them: HTTP Client, WebSocket Client, Currency Converter, DNS Lookup and Password Breach Check.
+
+Camera, microphone and screen recording are used only inside the tools that need them, after the user starts them.
+------------------------------------------------------------------------
+[CHECK] For the MSIX, Partner Center also asks why the app needs "runFullTrust". Answer: it is a packaged Win32
+desktop app that reads and writes the files the user picks and runs its own bundled converters.
+
+
+========================================================================
+7. BEFORE YOU SUBMIT
+========================================================================
+
+[ ] Developer account approved, name reserved
+[ ] MSIX package built with the reserved name and publisher ID
+[ ] Right-click menu working in the package, or its paragraph and screenshot left out
+[ ] Privacy policy covers Windows
+[ ] Images uploaded in the order of section 3

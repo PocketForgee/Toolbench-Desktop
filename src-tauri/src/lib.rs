@@ -117,6 +117,7 @@ pub fn run() {
     let b = b.manage(desktop::Desk::default()).invoke_handler(handler![
         desktop::pick_folder,
         desktop::reveal,
+        desktop::open_coffee,
         desktop::fs_scan,
         desktop::fs_progress,
         desktop::fs_cancel,

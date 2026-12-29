@@ -116,45 +116,47 @@ export default function TextToSpeech({ def }: { def: AnyDef }) {
             Only the first {MAX.toLocaleString()} characters are read.
           </p>
         )}
-        <Section title="Voice">
-          {list === null ? (
-            <p style={{ color: "var(--ink2)" }}>Finding voices…</p>
-          ) : list.length ? (
-            <Select<string>
-              label="Voice"
-              value={voice}
-              options={list.map((v): [string, string] => [
-                v.name,
-                `${v.label}, ${v.lang}${v.online ? ", needs internet" : ""}`,
-              ])}
-              onChange={setVoice}
+        <div className="ws-side">
+          <Section title="Voice">
+            {list === null ? (
+              <p style={{ color: "var(--ink2)" }}>Finding voices…</p>
+            ) : list.length ? (
+              <Select<string>
+                label="Voice"
+                value={voice}
+                options={list.map((v): [string, string] => [
+                  v.name,
+                  `${v.label}, ${v.lang}${v.online ? ", needs internet" : ""}`,
+                ])}
+                onChange={setVoice}
+              />
+            ) : (
+              <p className="err-inline" role="alert">
+                {PLATFORM === "windows"
+                  ? "No voices on this PC. Add one in Windows Settings under Time & language, Speech."
+                  : "No voices on this device. On Android, install Speech Services by Google."}
+              </p>
+            )}
+            <Slider
+              label="Speed"
+              value={rate}
+              min={50}
+              max={200}
+              step={5}
+              onChange={setRate}
+              format={(v) => `${v / 100}×`}
             />
-          ) : (
-            <p className="err-inline" role="alert">
-              {PLATFORM === "windows"
-                ? "No voices on this PC. Add one in Windows Settings under Time & language, Speech."
-                : "No voices on this device. On Android, install Speech Services by Google."}
-            </p>
-          )}
-          <Slider
-            label="Speed"
-            value={rate}
-            min={50}
-            max={200}
-            step={5}
-            onChange={setRate}
-            format={(v) => `${v / 100}×`}
-          />
-          <Slider
-            label="Pitch"
-            value={pitch}
-            min={50}
-            max={200}
-            step={5}
-            onChange={setPitch}
-            format={(v) => `${v / 100}×`}
-          />
-        </Section>
+            <Slider
+              label="Pitch"
+              value={pitch}
+              min={50}
+              max={200}
+              step={5}
+              onChange={setPitch}
+              format={(v) => `${v / 100}×`}
+            />
+          </Section>
+        </div>
       </main>
       <ActionBar>
         {inTauri() && (

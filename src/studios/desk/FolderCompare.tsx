@@ -78,11 +78,11 @@ export default function FolderCompare({ def }: { def: AnyDef }) {
     <main className="main screen" style={{ paddingBottom: 120 }}>
       <About def={def} />
       <Card>
-        <div style={{ display: "grid", gap: 8 }}>
-          <Button disabled={busy} onClick={() => void pick(setA)}>
+        <div className="two-folders" style={{ display: "grid", gap: 8 }}>
+          <Button icon="folder" disabled={busy} onClick={() => void pick(setA)}>
             {a ? `A: ${a}` : "Choose folder A"}
           </Button>
-          <Button disabled={busy} onClick={() => void pick(setB)}>
+          <Button icon="folder" disabled={busy} onClick={() => void pick(setB)}>
             {b ? `B: ${b}` : "Choose folder B"}
           </Button>
         </div>

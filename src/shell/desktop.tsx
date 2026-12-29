@@ -31,11 +31,12 @@ import { Icon } from "../design/Icon";
 import { CAT_ICON, type IconName } from "../design/icons";
 import { lookOf } from "../design/toolIcon";
 import { confirmBox, toast } from "../ui/feedback";
-import { Button, Dot, dropClick, IconBadge, Papers, Segmented } from "../ui/kit";
+import { Button, dropClick, Empty, IconBadge, Papers, Segmented } from "../ui/kit";
 import { useFlip, useGlide, useHeld } from "../ui/motion";
 import { Mark, useBack } from "./frame";
 import { openFolderHere, openHere } from "./opener";
-import { pickAndOpen, useOpenWith } from "./openWith";
+import { FileCard, useRecentFiles } from "../ui/pcStart";
+import { openWith, pickAndOpen, useOpenWith } from "./openWith";
 import { give, KeysSheet, OpenSheet, useKeysSheet } from "./desktopSheets";
 import "../ui/pc.css";
 import "../ui/desktop.css";
@@ -475,8 +476,7 @@ function Sidebar({ rail }: { rail: boolean }) {
               }}
             >
               <span className="grp-i">
-                <Dot color={hue(g)} />
-                <Icon name={CAT_ICON[g] ?? "file"} />
+                <IconBadge icon={CAT_ICON[g] ?? "file"} tint={hue(g)} size={16} />
               </span>
               <span className="grp-n">{g}</span>
               <span className="n">{inGroup(g).length}</span>
@@ -544,10 +544,12 @@ function TopBar({ open }: { open: boolean }) {
         <span>Search {TOTAL} tools</span>
       </button>
       <span className="sp" />
-      <span className="status" title={`${OFFLINE} of ${TOTAL} tools work without internet`}>
-        <i aria-hidden="true" />
-        <span>{tool?.online ? "Needs internet" : "Works offline"}</span>
-      </span>
+      {tool?.online && (
+        <span className="status">
+          <i aria-hidden="true" />
+          <span>Needs internet</span>
+        </span>
+      )}
       <button
         type="button"
         className="iconbtn"
@@ -556,6 +558,16 @@ function TopBar({ open }: { open: boolean }) {
         onClick={() => void setTheme(night ? "light" : "dark")}
       >
         <Icon name={night ? "sun" : "moon"} />
+      </button>
+      <button
+        type="button"
+        className="coffee"
+        aria-label="Buy me a coffee"
+        title="Buy me a coffee (opens in your browser)"
+        onClick={() => void invoke("open_coffee").catch((x) => toast("Couldn't open your browser", String(x)))}
+      >
+        <Icon name={"cup" as IconName} size={18} />
+        <span>Buy me a coffee</span>
       </button>
     </header>
   );
@@ -848,6 +860,7 @@ export function DesktopHome() {
   const open = (id: string) => void navigate({ to: "/tool/$id", params: { id } });
   const pinned = pins.filter((id) => byId.has(id)).slice(0, 8);
   const rec = recents.filter((r) => byId.has(r.id)).slice(0, 5);
+  const files = useRecentFiles([], 6);
   const [first] = useState(() => !greeted);
   const pinList = useRef<HTMLUListElement>(null);
   useFlip(pinList, pinned.join());
@@ -887,109 +900,131 @@ export function DesktopHome() {
       <section className="hero" aria-labelledby="home-h">
         <div className="hero-text">
           <h1 id="home-h">
-            <span className="num">{TOTAL}</span> everyday tools
-            <span className="sub">
-              right on <span className="marked">this PC</span>
-            </span>
+            <span className="num">{TOTAL}</span> everyday tools, right on <span className="marked">this PC</span>
           </h1>
           <p className="lede">
-            Compress photos, merge PDFs, clean up spreadsheets, format code and convert files. Everything runs on your
-            own machine, and {OFFLINE} of the tools work with no internet at all.
+            Your files stay on your own machine, and {OFFLINE} of the tools need no internet at all.
           </p>
           <div className="actions">
-            <Button variant="primary" icon="grid" onClick={() => goTo("tools")}>
-              Browse all tools
-            </Button>
             <Button icon="search" onClick={openPalette}>
               Find a tool <Keys k="Ctrl+K" />
             </Button>
+            <Button icon="grid" onClick={() => goTo("tools")}>
+              Browse all
+            </Button>
           </div>
         </div>
-        <div className="drop" onClick={dropClick}>
-          <div className="drop-in">
-            <div>
-              <h2>Drop any file</h2>
-              <p>See the tools that work on it</p>
-              <ul className="kinds" aria-label="Files it knows">
-                {KINDS.map((k) => (
-                  <li key={k}>{k}</li>
-                ))}
-              </ul>
-              <div className="btns">
-                <Button variant="primary" icon="plus" onClick={() => void pickAndOpen()}>
-                  Choose files
-                </Button>
-                <span className="or">
-                  or press <Keys k="Ctrl+O" />
-                </span>
-              </div>
+        <div className="drop home-drop" onClick={dropClick}>
+          <Papers />
+          <div>
+            <h2>Drop any file</h2>
+            <p>See the tools that work on it</p>
+            <ul className="kinds" aria-label="Files it knows">
+              {KINDS.map((k) => (
+                <li key={k}>{k}</li>
+              ))}
+            </ul>
+            <div className="btns">
+              <Button variant="primary" icon="plus" onClick={() => void pickAndOpen()}>
+                Choose files
+              </Button>
+              <span className="or">
+                or press <Keys k="Ctrl+O" />
+              </span>
             </div>
-            <Papers />
+            <span className="hand">nothing leaves this PC</span>
           </div>
-          <span className="hand">nothing leaves this PC</span>
         </div>
-        <aside className="hero-side" aria-label="Your tools">
-          <div className="blk">
-            <div className="blk-h">
-              <h2>Pinned</h2>
-              <Link to="/library" search={{ tab: "pinned" }}>
-                Edit
-              </Link>
-            </div>
-            {pinned.length ? (
-              <ul ref={pinList} className="pins">
-                {pinned.map((id) => (
+        <section className="blk home-pins" aria-labelledby="pins-h">
+          <div className="blk-h">
+            <h2 id="pins-h">Pinned</h2>
+            <Link to="/library" search={{ tab: "pinned" }}>
+              Edit
+            </Link>
+          </div>
+          {pinned.length ? (
+            <ul ref={pinList} className="ptiles">
+              {pinned.map((id) => {
+                const t = byId.get(id)!;
+                return (
                   <li key={id}>
-                    <SideRow t={byId.get(id)!} onClick={() => open(id)} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="blk-empty">Point at any tool below and click its star to keep it here.</p>
-            )}
-          </div>
-          <div className="blk">
-            <div className="blk-h">
-              <h2>Recent</h2>
-              {rec.length > 0 && <Link to="/library">See all</Link>}
-            </div>
-            {rec.length ? (
-              <ul>
-                {rec.map((r) => (
-                  <li key={r.id}>
-                    <SideRow t={byId.get(r.id)!} when={relTime(r.at)} onClick={() => open(r.id)} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="blk-empty">Tools you open show up here.</p>
-            )}
-          </div>
-          <div className="blk">
-            <div className="blk-h">
-              <h2>Pipelines</h2>
-            </div>
-            {pipelines.length ? (
-              <ul>
-                {pipelines.slice(0, 3).map((p) => (
-                  <li key={p.id}>
-                    <button type="button" className="chain" onClick={() => open(p.steps[0]!)}>
-                      {p.steps.map((s, i) => (
-                        <span key={s} style={{ display: "contents" }}>
-                          {i > 0 && <Icon name="send" size={14} />}
-                          <span>{byId.get(s)?.name ?? s}</span>
-                        </span>
-                      ))}
+                    <button type="button" className="ptile" onClick={() => open(id)}>
+                      <IconBadge icon={lookOf(t).icon} tint={hue(t.category)} size={26} />
+                      <span>{t.name}</span>
                     </button>
                   </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="blk-empty">Send a result to the same next tool twice and it is offered here.</p>
-            )}
-          </div>
-        </aside>
+                );
+              })}
+            </ul>
+          ) : (
+            <Empty icon="star" title="Nothing pinned yet">
+              Point at any tool below and click its star to keep it here.
+            </Empty>
+          )}
+        </section>
       </section>
+      <div className="home-row" aria-label="Pick up again" role="group">
+        <section className="blk" aria-labelledby="rec-h">
+          <div className="blk-h">
+            <h2 id="rec-h">Recent tools</h2>
+            {rec.length > 0 && <Link to="/library">See all</Link>}
+          </div>
+          {rec.length ? (
+            <ul>
+              {rec.map((r) => (
+                <li key={r.id}>
+                  <SideRow t={byId.get(r.id)!} when={relTime(r.at)} onClick={() => open(r.id)} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty icon="clock" title="No tools opened yet">
+              The last ones you used wait here.
+            </Empty>
+          )}
+        </section>
+        <section className="blk" aria-labelledby="files-h">
+          <div className="blk-h">
+            <h2 id="files-h">Recent files</h2>
+          </div>
+          {files.length ? (
+            <div className="fcards">
+              {files.map((f) => (
+                <FileCard key={f.uri} f={f} onClick={() => openWith([f])} />
+              ))}
+            </div>
+          ) : (
+            <Empty icon="folder" title="No files opened yet">
+              Open one, and it is a click away next time.
+            </Empty>
+          )}
+        </section>
+        <section className="blk" aria-labelledby="pipe-h">
+          <div className="blk-h">
+            <h2 id="pipe-h">Pipelines</h2>
+          </div>
+          {pipelines.length ? (
+            <ul>
+              {pipelines.slice(0, 5).map((p) => (
+                <li key={p.id}>
+                  <button type="button" className="chain" onClick={() => open(p.steps[0]!)}>
+                    {p.steps.map((s, i) => (
+                      <span key={s} style={{ display: "contents" }}>
+                        {i > 0 && <Icon name="send" size={14} />}
+                        <span>{byId.get(s)?.name ?? s}</span>
+                      </span>
+                    ))}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty icon="flow" title="No pipelines yet">
+              Send a result to the same next tool twice and the pair is kept here.
+            </Empty>
+          )}
+        </section>
+      </div>
       <section id="tools" ref={tools} aria-labelledby="tools-h">
         <div className="tools-h">
           <h2 id="tools-h">All tools</h2>
@@ -1017,7 +1052,7 @@ const SideRow = ({ t, when, onClick }: { t: CatalogTool; when?: string; onClick(
 function useCols(ref: RefObject<HTMLElement | null>) {
   const [cols, setCols] = useState(4);
   useLayoutEffect(() => {
-    const ro = new ResizeObserver(([e]) => setCols(Math.max(1, Math.floor(e!.contentRect.width / 250))));
+    const ro = new ResizeObserver(([e]) => setCols(Math.max(1, Math.floor(e!.contentRect.width / 280))));
     ro.observe(ref.current!);
     return () => ro.disconnect();
   }, [ref]);
@@ -1042,7 +1077,7 @@ function GroupBlock({
   return (
     <section className="grp" id={sectionId(g)} aria-labelledby={sectionId(g) + "-h"}>
       <div className="grp-h">
-        <IconBadge icon={CAT_ICON[g] ?? "file"} tint={hue(g)} />
+        <IconBadge icon={CAT_ICON[g] ?? "file"} tint={hue(g)} size={26} />
         <h3 id={sectionId(g) + "-h"}>{g}</h3>
         <span className="c">{list.length}</span>
         <p>{DESC[g]}</p>
@@ -1057,7 +1092,7 @@ function GroupBlock({
         {list.slice(0, first).map((t) => (
           <li key={t.id}>
             <button type="button" className="tcell" onClick={() => open(t.id)}>
-              <Icon name={lookOf(t).icon} />
+              <IconBadge icon={lookOf(t).icon} tint={hue(t.category)} />
               <span className="tn">{t.name}</span>
               {metaOf(t) && <span className="tm">{metaOf(t)}</span>}
             </button>
@@ -1083,53 +1118,30 @@ function GroupBlock({
 // ---------- beside a tool ----------
 const wordsOf = (t: CatalogTool) => new Set(t.name.toLowerCase().match(/[a-z]{3,}/g));
 
-/** Fills the room a wide window leaves beside a tool: its group's other tools (closest names first), Pinned, Recent. */
+/** One line under a tool: the closest of its group's other tools, and the way to all of them. */
 export function ToolAside({ t }: { t: CatalogTool }) {
-  const { pins, recents } = useApp();
   const navigate = useNavigate();
-  const open = (id: string) => void navigate({ to: "/tool/$id", params: { id } });
   const mine = wordsOf(t);
   const near = (x: CatalogTool) => [...wordsOf(x)].filter((w) => mine.has(w)).length;
   const more = inGroup(t.category)
     .filter((x) => x.id !== t.id)
     .map((x) => [near(x), x] as const)
     .sort((a, b) => b[0] - a[0])
-    .slice(0, 24)
+    .slice(0, 6)
     .map(([, x]) => x);
-  const known = (ids: string[]) => ids.flatMap((id) => (id === t.id ? [] : (byId.get(id) ?? []))).slice(0, 8);
-  const blocks: [string, CatalogTool[], ReactNode][] = [
-    [
-      `More in ${t.category}`,
-      more,
-      <Link key="all" to="/group/$name" params={{ name: t.category }}>
-        Show all {inGroup(t.category).length}
-      </Link>,
-    ],
-    ["Pinned", known(pins), null],
-    ["Recent", known(recents.map((r) => r.id)), null],
-  ];
   return (
-    <aside className="beside" aria-label="Other tools">
-      <div className="beside-in">
-        {blocks.map(
-          ([title, list, right]) =>
-            list.length > 0 && (
-              <section key={title} className="blk">
-                <div className="blk-h">
-                  <h2>{title}</h2>
-                  {right}
-                </div>
-                <ul>
-                  {list.map((x) => (
-                    <li key={x.id}>
-                      <SideRow t={x} onClick={() => open(x.id)} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ),
-        )}
-      </div>
+    <aside className="others" aria-label="Other tools">
+      <h2>Related</h2>
+      <ul>
+        {more.map((x) => (
+          <li key={x.id}>
+            <SideRow t={x} onClick={() => void navigate({ to: "/tool/$id", params: { id: x.id } })} />
+          </li>
+        ))}
+      </ul>
+      <Link to="/group/$name" params={{ name: t.category }}>
+        All {t.category}
+      </Link>
     </aside>
   );
 }
@@ -1208,6 +1220,7 @@ export function PcSettings() {
       </div>
       <div className="card">
         <div className="setrow">
+          <Icon name="folder" size={20} />
           <span>
             Save files in
             <small>
@@ -1221,6 +1234,7 @@ export function PcSettings() {
           <Segmented label="Save files in" value={place} choices={SAVE_TO} onChange={(v) => void saveTo(v)} />
         </div>
         <div className="setrow">
+          <Icon name="search" size={20} />
           <span>
             Find a tool from anywhere
             <small>Opens Toolbench and its search over any other program</small>
@@ -1251,6 +1265,7 @@ export function PcSettings() {
           </div>
         </div>
         <label className="setrow">
+          <Icon name="window" size={20} />
           <span>
             Keep running when closed
             <small>The window closes to the icon beside the clock</small>
@@ -1266,6 +1281,7 @@ export function PcSettings() {
           />
         </label>
         <div className="setrow">
+          <Icon name="grid" size={20} />
           <span>
             Keyboard shortcuts
             <small>Everything that has a key</small>
@@ -1273,6 +1289,7 @@ export function PcSettings() {
           <Button onClick={showKeys}>Show</Button>
         </div>
         <div className="setrow">
+          <Icon name="down" size={20} />
           <span>
             Updates
             <small>

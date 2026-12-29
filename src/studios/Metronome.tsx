@@ -92,44 +92,48 @@ export default function Metronome({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <div style={{ textAlign: "center", padding: "8px 0" }}>
-          <div className="big num">{bpm}</div>
-          <p className="what">BPM · {tempoName(bpm)}</p>
-          <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 12 }} aria-hidden="true">
-            {Array.from({ length: beats }, (_, i) => (
-              <span
-                key={i}
-                style={{
-                  width: 18,
-                  height: 18,
-                  borderRadius: 9,
-                  border: "2px solid var(--ink, #2b2838)",
-                  background: beat === i ? (i === 0 && accent ? "var(--ink, #2b2838)" : "#9cc5a1") : "transparent",
-                }}
-              />
-            ))}
+        <div className="dial">
+          <div style={{ textAlign: "center", padding: "8px 0" }}>
+            <div className="big num">{bpm}</div>
+            <p className="what">BPM · {tempoName(bpm)}</p>
+            <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 12 }} aria-hidden="true">
+              {Array.from({ length: beats }, (_, i) => (
+                <span
+                  key={i}
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 9,
+                    border: "2px solid var(--ink, #2b2838)",
+                    background: beat === i ? (i === 0 && accent ? "var(--ink, #2b2838)" : "#9cc5a1") : "transparent",
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+          <Slider label="Tempo" value={bpm} min={30} max={300} ends={["30", "300"]} onChange={setBpm} />
+          <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+            <Button onClick={() => setBpm((b) => Math.max(30, b - 1))}>−1</Button>
+            <Button onClick={() => setBpm((b) => Math.min(300, b + 1))}>+1</Button>
+            <Button onClick={tap}>Tap tempo</Button>
           </div>
         </div>
-        <Slider label="Tempo" value={bpm} min={30} max={300} ends={["30", "300"]} onChange={setBpm} />
-        <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
-          <Button onClick={() => setBpm((b) => Math.max(30, b - 1))}>−1</Button>
-          <Button onClick={() => setBpm((b) => Math.min(300, b + 1))}>+1</Button>
-          <Button onClick={tap}>Tap tempo</Button>
+        <div className="ws-side">
+          <Section title="Bar">
+            <Slider label="Beats in a bar" value={beats} min={1} max={12} onChange={setBeats} />
+            <Segmented<number> label="Clicks" value={sub} choices={SUBS} onChange={setSub} />
+            <Segmented<number>
+              label="Accent"
+              value={accent ? 1 : 0}
+              choices={[
+                [1, "Accent beat 1"],
+                [0, "All the same"],
+              ]}
+              onChange={(v) => setAccent(v === 1)}
+            />
+            <Slider label="Volume" value={vol} min={5} max={100} format={(v) => `${v}%`} onChange={setVol} />
+          </Section>
         </div>
-        <Section title="Bar">
-          <Slider label="Beats in a bar" value={beats} min={1} max={12} onChange={setBeats} />
-          <Segmented<number> label="Clicks" value={sub} choices={SUBS} onChange={setSub} />
-          <Segmented<number>
-            label="Accent"
-            value={accent ? 1 : 0}
-            choices={[
-              [1, "Accent beat 1"],
-              [0, "All the same"],
-            ]}
-            onChange={(v) => setAccent(v === 1)}
-          />
-          <Slider label="Volume" value={vol} min={5} max={100} format={(v) => `${v}%`} onChange={setVol} />
-        </Section>
       </main>
       <ActionBar>
         <Button variant="primary" grow onClick={() => setOn((x) => !x)}>

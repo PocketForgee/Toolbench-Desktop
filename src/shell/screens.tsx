@@ -16,7 +16,8 @@ import { confirmBox, toast } from "../ui/feedback";
 import { PC, useFlip } from "../ui/motion";
 import { Icon } from "../design/Icon";
 import { AppBar, Brand, IconButton, SubBar } from "./frame";
-import { pickAndOpen } from "./openWith";
+import { openWith, pickAndOpen } from "./openWith";
+import { FileCard, useRecentFiles } from "../ui/pcStart";
 
 const PcSettings =
   __PC__ || import.meta.env.DEV ? lazy(() => import("./desktop").then((m) => ({ default: m.PcSettings }))) : null;
@@ -402,8 +403,8 @@ type Tab = "recent" | "pinned" | "pipelines" | "files";
 async function clearRecentAsk(n: number, clear: () => Promise<void>) {
   if (
     await confirmBox(
-      "Clear recent tools?",
-      `This removes ${n} tool${n > 1 ? "s" : ""} from Recent. Pinned tools stay.`,
+      PC ? "Clear recent tools and files?" : "Clear recent tools?",
+      `This removes ${n} tool${n > 1 ? "s" : ""} from Recent${PC ? ", and the list of files you opened. The files themselves stay" : ""}. Pinned tools stay.`,
       "Clear",
     )
   ) {
@@ -538,6 +539,22 @@ export function Library({ tab = "recent" }: { tab?: Tab }) {
   );
 }
 
+/** Files opened from this PC lately; one opens again with a tool of choice (Windows). */
+function OpenedFiles() {
+  const files = useRecentFiles([], 24);
+  if (!files.length) return null;
+  return (
+    <>
+      <h2 className="divider">Opened from this PC</h2>
+      <div className="fcards">
+        {files.map((f) => (
+          <FileCard key={f.uri} f={f} onClick={() => openWith([f])} />
+        ))}
+      </div>
+    </>
+  );
+}
+
 /** Every studio document (notes, boards, designs), newest first; tap to open it in its tool. */
 function YourFiles() {
   const [list, setList] = useState<DocMeta[] | null>(null);
@@ -562,51 +579,58 @@ function YourFiles() {
   };
   if (PC && docs.length)
     return (
-      <ul ref={rows} className="cardrows">
-        {docs.map((d) => (
-          <li key={d.id} className="pinrow">
-            <ListRow
-              icon={lookOf(byId.get(d.tool)!).icon}
-              tint={hue(byId.get(d.tool)!.category)}
-              title={d.title}
-              sub={`${byId.get(d.tool)!.name} · ${relTime(d.updated)}`}
-              onClick={() => open(d)}
-            />
-            <IconButton icon="trash" size={20} label={`Delete ${d.title}`} onClick={() => void remove(d)} />
-          </li>
-        ))}
-      </ul>
-    );
-  return (
-    <Card>
-      {list && !docs.length ? (
-        <Empty icon="folder" title="Nothing made yet">
-          Notes, boards, diagrams and designs you make in studios show up here
-        </Empty>
-      ) : (
-        <List>
+      <>
+        <h2 className="divider">Made here</h2>
+        <ul ref={rows} className="cardrows">
           {docs.map((d) => (
-            <li key={d.id} style={{ display: "flex", alignItems: "center" }}>
-              <button
-                type="button"
-                className="row"
-                style={{ flex: 1, textAlign: "left", padding: "12px 16px" }}
+            <li key={d.id} className="pinrow">
+              <ListRow
+                icon={lookOf(byId.get(d.tool)!).icon}
+                tint={hue(byId.get(d.tool)!.category)}
+                title={d.title}
+                sub={`${byId.get(d.tool)!.name} · ${relTime(d.updated)}`}
                 onClick={() => open(d)}
-              >
-                <strong>{d.title}</strong>
-                <br />
-                <span className="s">
-                  {byId.get(d.tool)!.name} · {relTime(d.updated)}
-                </span>
-              </button>
-              <Button aria-label={`Delete ${d.title}`} onClick={() => void remove(d)}>
-                Delete
-              </Button>
+              />
+              <IconButton icon="trash" size={20} label={`Delete ${d.title}`} onClick={() => void remove(d)} />
             </li>
           ))}
-        </List>
-      )}
-    </Card>
+        </ul>
+        {PC && <OpenedFiles />}
+      </>
+    );
+  return (
+    <>
+      <Card>
+        {list && !docs.length ? (
+          <Empty icon="folder" title="Nothing made yet">
+            Notes, boards, diagrams and designs you make in studios show up here
+          </Empty>
+        ) : (
+          <List>
+            {docs.map((d) => (
+              <li key={d.id} style={{ display: "flex", alignItems: "center" }}>
+                <button
+                  type="button"
+                  className="row"
+                  style={{ flex: 1, textAlign: "left", padding: "12px 16px" }}
+                  onClick={() => open(d)}
+                >
+                  <strong>{d.title}</strong>
+                  <br />
+                  <span className="s">
+                    {byId.get(d.tool)!.name} · {relTime(d.updated)}
+                  </span>
+                </button>
+                <Button aria-label={`Delete ${d.title}`} onClick={() => void remove(d)}>
+                  Delete
+                </Button>
+              </li>
+            ))}
+          </List>
+        )}
+      </Card>
+      {PC && <OpenedFiles />}
+    </>
   );
 }
 
@@ -623,6 +647,7 @@ export function Settings() {
         <Section title="Appearance">
           <Card>
             <div className="setrow">
+              {PC && <Icon name="moon" size={20} />}
               <span id="set-theme">Theme</span>
               <Segmented<ThemePref>
                 labelledBy="set-theme"
@@ -636,6 +661,7 @@ export function Settings() {
               />
             </div>
             <div className="setrow">
+              {PC && <Icon name="hash" size={20} />}
               <span id="set-num">Number format</span>
               <Segmented<Grouping>
                 labelledBy="set-num"
@@ -665,7 +691,11 @@ export function Settings() {
                 <ListRow
                   icon="history"
                   title="Clear recent"
-                  sub={rec ? `${rec} tool${rec > 1 ? "s" : ""}` : "Nothing to clear"}
+                  sub={
+                    rec
+                      ? `${rec} tool${rec > 1 ? "s" : ""}${PC ? ", and the list of files you opened" : ""}`
+                      : "Nothing to clear"
+                  }
                   disabled={!rec}
                   chev
                   onClick={() => clearRecentAsk(rec, clearRecents)}
@@ -721,11 +751,14 @@ export function Settings() {
               <span>Files uploaded</span>
               <span>None, everything stays here</span>
             </div>
-            <List>
-              <li>
-                <LicencesRow />
-              </li>
-            </List>
+            {/* On Windows the notices are a text file beside the app (tools/build-windows.mjs). */}
+            {!PC && (
+              <List>
+                <li>
+                  <LicencesRow />
+                </li>
+              </List>
+            )}
           </Card>
         </Section>
       </main>

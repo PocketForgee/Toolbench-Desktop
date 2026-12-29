@@ -95,3 +95,6 @@ export function relTime(t: number, now = Date.now()) {
 /** Local calendar day as YYYY-MM-DD. */
 export const dayOf = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** "entries" for "entry", "days" for "day". */
+export const plural = (noun: string) => `${noun.replace(/([^aeiou])y$/, "$1ie")}s`;

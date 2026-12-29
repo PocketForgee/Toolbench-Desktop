@@ -32,6 +32,7 @@ import {
   ResultBars,
 } from "../ui/kit";
 import { PC, useFlip } from "../ui/motion";
+import { goWord, MadeFiles, Start } from "../ui/pcStart";
 import { About, copyText, errorText, lightCtx, Options, SendTo, type AnyDef, shrinks } from "./common";
 import { pageScroller } from "../core/page";
 import { taskbar } from "../core/taskbar";
@@ -138,7 +139,7 @@ async function readThumbs(def: AnyDef, items: Item[]) {
         continue;
       }
       try {
-        const p = await probeImage(it.file);
+        const p = await probeImage(it.file, PC ? 480 : undefined);
         set(it.key, { status: "ready", thumb: convertFileSrc(p.thumb), width: p.width, height: p.height });
       } catch (e) {
         set(it.key, { status: "error", error: errorText(e) });
@@ -392,7 +393,18 @@ export function FileTransform({ def }: { def: AnyDef }) {
 
   // Choose files, with the options right under it: they can be set before any file is picked.
   if (phase === "empty")
-    return (
+    return PC ? (
+      <main className="main screen">
+        <Start
+          def={def}
+          title={`Add ${spec.noun[1]}`}
+          note={spec.hand}
+          button={`Choose ${spec.noun[1]}`}
+          onPick={pick}
+          side={options}
+        />
+      </main>
+    ) : (
       <main className="main screen">
         <About def={def} />
         <DropArea compact art={art} title={`Choose ${spec.noun[1]}`} text={spec.hint} note={spec.hand}>
@@ -409,9 +421,61 @@ export function FileTransform({ def }: { def: AnyDef }) {
   const skipped = st.items.filter((i) => i.status === "error");
   // On Windows a compressor's result leads with the figure and its bars (DESIGN.md §7).
   const smaller = PC && shrinks(def.id) && t.before > 0 && t.after < t.before;
+  const rescard = outs.length > 0 && (
+    <Card className="rescard mt-2">
+      <div className="row">
+        <IconBadge icon={OUT_ICON[art] ?? "file"} tint={hue(byId.get(def.id)?.category ?? "Files")} />
+        <span className="tx">
+          <span className="t">{outs.length === 1 ? outs[0]!.name : plural(spec, outs.length)}</span>
+          <span className="s num">{spec.many ? `${plural(spec, valid.length)} in one file` : fmtBytes(t.after)}</span>
+        </span>
+        {PC && <DoneMark />}
+      </div>
+      {smaller && (
+        <div className="shrunk">
+          <div className="big num">{fmtPct(t.before, t.after)}</div>
+          <ResultBars before={t.before} after={t.after} format={fmtBytes} />
+        </div>
+      )}
+      <p className="badges">
+        <span className={st.saved ? "pill ok" : "pill"}>
+          {st.saved ? (PLATFORM === "windows" ? "Saved" : "Saved to Downloads") : "Not saved yet"}
+        </span>
+        {!smaller && t.before > 0 && t.after < t.before && (
+          <span className="pill num">
+            {fmtBytes(t.after)}, {fmtPct(t.before, t.after).replace(/^\D/, "")} smaller
+          </span>
+        )}
+      </p>
+      {st.result?.text != null && (
+        <p className="found">
+          <Icon name="inspect" size={16} />
+          {st.result.text}
+        </p>
+      )}
+      {def.options && (
+        <button type="button" className="lnk edit" onClick={editSettings}>
+          <Icon name="sliders" size={16} /> Edit settings and run again
+        </button>
+      )}
+    </Card>
+  );
+  const textCard = textOnly && (
+    <Card className="mt-2">
+      <div className="out" role="status">
+        {st.result!.text}
+      </div>
+    </Card>
+  );
+  const skippedNote = skipped.length > 0 && (
+    <p className="errnote" role="status">
+      {skipped.length} skipped: {skipped[0]!.file.name}
+      {skipped[0]!.error ? `, ${skipped[0]!.error}` : ""}
+    </p>
+  );
   return (
     <>
-      <main className="main screen" style={done ? { paddingBottom: 190 } : undefined}>
+      <main className="main screen" style={done && !PC ? { paddingBottom: 190 } : undefined}>
         {st.from && <ChainLine from={st.from} what={plural(spec, valid.length)} />}
         {st.lastError && (
           <div className="errcard" role="alert" style={{ marginTop: 8 }}>
@@ -426,62 +490,14 @@ export function FileTransform({ def }: { def: AnyDef }) {
                 <Outputs result={st.result} />
               </Suspense>
             )}
-            {outs.length > 0 && (
-              <Card className="rescard mt-2">
-                <div className="row">
-                  <IconBadge icon={OUT_ICON[art] ?? "file"} tint={hue(byId.get(def.id)?.category ?? "Files")} />
-                  <span className="tx">
-                    <span className="t">{outs.length === 1 ? outs[0]!.name : plural(spec, outs.length)}</span>
-                    <span className="s num">
-                      {spec.many ? `${plural(spec, valid.length)} in one file` : fmtBytes(t.after)}
-                    </span>
-                  </span>
-                  {PC && <DoneMark />}
-                </div>
-                {smaller && (
-                  <div className="shrunk">
-                    <div className="big num">{fmtPct(t.before, t.after)}</div>
-                    <ResultBars before={t.before} after={t.after} format={fmtBytes} />
-                  </div>
-                )}
-                <p className="badges">
-                  <span className={st.saved ? "pill ok" : "pill"}>
-                    {st.saved ? (PLATFORM === "windows" ? "Saved" : "Saved to Downloads") : "Not saved yet"}
-                  </span>
-                  {!smaller && t.before > 0 && t.after < t.before && (
-                    <span className="pill num">
-                      {fmtBytes(t.after)}, {fmtPct(t.before, t.after).replace(/^\D/, "")} smaller
-                    </span>
-                  )}
-                </p>
-                {st.result?.text != null && (
-                  <p className="found">
-                    <Icon name="inspect" size={16} />
-                    {st.result.text}
-                  </p>
-                )}
-                {def.options && (
-                  <button type="button" className="lnk edit" onClick={editSettings}>
-                    <Icon name="sliders" size={16} /> Edit settings and run again
-                  </button>
-                )}
-              </Card>
-            )}
-            {textOnly && (
-              <Card className="mt-2">
-                <div className="out" role="status">
-                  {st.result!.text}
-                </div>
-              </Card>
-            )}
-            {skipped.length > 0 && (
-              <p className="errnote" role="status">
-                {skipped.length} skipped: {skipped[0]!.file.name}
-                {skipped[0]!.error ? `, ${skipped[0]!.error}` : ""}
-              </p>
-            )}
+            {PC && outs[0] && !outs.some((o) => /^(image|video|audio)\//.test(o.mime)) && <MadeFiles outs={outs} />}
+            {!PC && rescard}
+            {textCard}
+            {!PC && skippedNote}
             {outs.length > 0 && (
               <div className="ws-side">
+                {PC && rescard}
+                {PC && skippedNote}
                 <SendTo from={def.id} io={outIo} value={outs} what={nounOf(spec, outs.length)} />
               </div>
             )}
@@ -511,51 +527,61 @@ export function FileTransform({ def }: { def: AnyDef }) {
                 />
               </Suspense>
             )}
-            <Section
-              title={plural(spec, valid.length)}
-              right={
-                <span style={{ display: "flex", gap: 16, alignItems: "baseline" }}>
-                  {errors > 0 && <small>{errors} skipped</small>}
-                  {!st.working && (
-                    <>
-                      <button type="button" className="lnk" onClick={pick}>
-                        Add
-                      </button>
-                      <button type="button" className="lnk" onClick={clearAll}>
-                        Clear
-                      </button>
-                    </>
-                  )}
-                </span>
-              }
-            >
-              <Card>
-                <List ref={rows}>
-                  {st.items.map((it, k) => (
-                    <FileRow
-                      key={it.key}
-                      it={it}
-                      spec={spec}
-                      locked={st.working}
-                      video={peekable ? def.io.in === "video" : undefined}
-                      onRemove={() =>
-                        use.setState((cur) => ({ items: cur.items.filter((i) => i.key !== it.key), result: null }))
-                      }
-                      onUp={
-                        spec.ordered && k > 0
-                          ? () =>
-                              use.setState((cur) => {
-                                const items = [...cur.items];
-                                [items[k - 1], items[k]] = [items[k]!, items[k - 1]!];
-                                return { items, result: null };
-                              })
-                          : undefined
-                      }
-                    />
-                  ))}
-                </List>
-              </Card>
-            </Section>
+            <div className="files" data-grid={(PC && spec.thumbs && !stageable && !deck) || undefined}>
+              <Section
+                title={plural(spec, valid.length)}
+                right={
+                  <span style={{ display: "flex", gap: 16, alignItems: "baseline" }}>
+                    {errors > 0 && <small>{errors} skipped</small>}
+                    {!st.working && (
+                      <>
+                        <button type="button" className="lnk" onClick={pick}>
+                          Add
+                        </button>
+                        <button type="button" className="lnk" onClick={clearAll}>
+                          Clear
+                        </button>
+                      </>
+                    )}
+                  </span>
+                }
+              >
+                <Card>
+                  <List ref={rows}>
+                    {st.items.map((it, k) => (
+                      <FileRow
+                        key={it.key}
+                        it={it}
+                        spec={spec}
+                        locked={st.working}
+                        video={peekable ? def.io.in === "video" : undefined}
+                        onRemove={() =>
+                          use.setState((cur) => ({ items: cur.items.filter((i) => i.key !== it.key), result: null }))
+                        }
+                        onUp={
+                          spec.ordered && k > 0
+                            ? () =>
+                                use.setState((cur) => {
+                                  const items = [...cur.items];
+                                  [items[k - 1], items[k]] = [items[k]!, items[k - 1]!];
+                                  return { items, result: null };
+                                })
+                            : undefined
+                        }
+                      />
+                    ))}
+                  </List>
+                </Card>
+                {PC && !st.working && (
+                  <button type="button" className="addmore" onClick={pick}>
+                    <Icon name="plus" size={20} />
+                    <span>
+                      Add more {spec.noun[1]} <small>or drop them here</small>
+                    </span>
+                  </button>
+                )}
+              </Section>
+            </div>
             {options && <div className="ws-side">{options}</div>}
           </>
         )}
@@ -666,7 +692,7 @@ export function FileTransform({ def }: { def: AnyDef }) {
             disabled={loading || !ready.length}
             onClick={() => run(def)}
           >
-            {spec.verb[1]} ({plural(spec, ready.length)})
+            {PC ? goWord(def) : spec.verb[1]} ({plural(spec, ready.length)})
           </Button>
         </ActionBar>
       )}

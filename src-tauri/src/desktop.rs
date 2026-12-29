@@ -60,6 +60,17 @@ pub fn reveal(path: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Opens the support page in the browser. The address is fixed, so the pages can't have another one opened.
+#[tauri::command]
+pub fn open_coffee() -> Result<(), String> {
+    #[cfg(windows)]
+    std::process::Command::new("explorer")
+        .arg("https://buymeacoffee.com/pocketforgee")
+        .spawn()
+        .map_err(err)?;
+    Ok(())
+}
+
 async fn blocking<T: Send + 'static>(
     desk: &Desk,
     f: impl FnOnce(&Flags) -> Result<T, engine::Error> + Send + 'static,

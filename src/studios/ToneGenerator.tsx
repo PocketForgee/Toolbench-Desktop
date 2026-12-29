@@ -1,4 +1,6 @@
 // Tone Generator: a WebAudio oscillator you can retune while it plays, and Save WAV of the same tone.
+import { SoundWave } from "../ui/pcStart";
+import { PC } from "../ui/motion";
 import { useEffect, useRef, useState } from "react";
 import { ActionBar } from "../shell/frame";
 import { About, saveBytes, type AnyDef } from "../templates/common";
@@ -68,51 +70,56 @@ export default function ToneGenerator({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <div className="big num" style={{ textAlign: "center", padding: "12px 0" }} role="status">
-          {hz.toLocaleString("en-US")} Hz
-        </div>
-        <Slider
-          label="Frequency"
-          value={toPos(hz)}
-          min={0}
-          max={1000}
-          step={1}
-          ends={["20 Hz", "20 kHz"]}
-          format={() => `${hz} Hz`}
-          onChange={(p) => setHz(toHz(p))}
-        />
-        <label className="field">
-          <span>Exact frequency (Hz)</span>
-          <input
-            className="input num"
-            type="number"
-            min={20}
-            max={20000}
-            step={0.01}
-            value={hz}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (Number.isFinite(v) && v >= 20 && v <= 20000) setHz(v);
-            }}
-          />
-        </label>
-        <Section title="Presets">
-          <div className="chips">
-            {PRESETS.map(([f, l]) => (
-              <Chip key={l} onClick={() => setHz(f)}>
-                {l}
-              </Chip>
-            ))}
+        <div className="dial">
+          <div className="big num" style={{ textAlign: "center", padding: "12px 0" }} role="status">
+            {hz.toLocaleString("en-US")} Hz
           </div>
-        </Section>
-        <Section title="Sound">
-          <Segmented<Wave> label="Waveform" value={wave} choices={WAVES} onChange={setWave} />
-          <Slider label="Volume" value={vol} min={1} max={100} format={(v) => `${v}%`} onChange={setVol} />
-          <p className="what">Start low: high tones and full volume can hurt hearing and small speakers.</p>
-        </Section>
-        <Section title="Save as a sound file">
-          <Slider label="Length" value={secs} min={1} max={60} format={(v) => `${v} s`} onChange={setSecs} />
-        </Section>
+          {PC && <SoundWave shape={wave} hz={hz} />}
+          <Slider
+            label="Frequency"
+            value={toPos(hz)}
+            min={0}
+            max={1000}
+            step={1}
+            ends={["20 Hz", "20 kHz"]}
+            format={() => `${hz} Hz`}
+            onChange={(p) => setHz(toHz(p))}
+          />
+          <label className="field">
+            <span>Exact frequency (Hz)</span>
+            <input
+              className="input num"
+              type="number"
+              min={20}
+              max={20000}
+              step={0.01}
+              value={hz}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                if (Number.isFinite(v) && v >= 20 && v <= 20000) setHz(v);
+              }}
+            />
+          </label>
+        </div>
+        <div className="ws-side">
+          <Section title="Presets">
+            <div className="chips">
+              {PRESETS.map(([f, l]) => (
+                <Chip key={l} onClick={() => setHz(f)}>
+                  {l}
+                </Chip>
+              ))}
+            </div>
+          </Section>
+          <Section title="Sound">
+            <Segmented<Wave> label="Waveform" value={wave} choices={WAVES} onChange={setWave} />
+            <Slider label="Volume" value={vol} min={1} max={100} format={(v) => `${v}%`} onChange={setVol} />
+            <p className="what">Start low: high tones and full volume can hurt hearing and small speakers.</p>
+          </Section>
+          <Section title="Save as a sound file">
+            <Slider label="Length" value={secs} min={1} max={60} format={(v) => `${v} s`} onChange={setSecs} />
+          </Section>
+        </div>
       </main>
       <ActionBar>
         <Button

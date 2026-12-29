@@ -12,6 +12,8 @@ import { useUnsaved } from "../shell/unsaved";
 import { toast } from "../ui/feedback";
 import { Button, Card, ChainLine, Section } from "../ui/kit";
 import { byId, PLATFORM } from "../core/catalog";
+import { PC } from "../ui/motion";
+import { Example } from "../ui/pcStart";
 import {
   About,
   copyText,
@@ -81,98 +83,159 @@ export function TextTransform({ def }: { def: AnyDef }) {
     }
   };
 
+  const label = (
+    <label htmlFor={id} style={{ fontWeight: 500 }}>
+      Text
+    </label>
+  );
+  const links = (
+    <>
+      <button type="button" className="lnk" onClick={open}>
+        Open file
+      </button>
+      {text && (
+        <button
+          type="button"
+          className="lnk"
+          onClick={() => {
+            setText("");
+            setFrom(undefined);
+          }}
+        >
+          Clear
+        </button>
+      )}
+    </>
+  );
+  const field = (
+    <textarea
+      id={id}
+      className="field"
+      autoComplete={def.secret ? "off" : undefined}
+      style={def.secret ? ({ WebkitTextSecurity: "disc", minHeight: 64 } as CSSProperties) : undefined}
+      placeholder={def.secret ? "Type it here" : "Type or paste text"}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      spellCheck={false}
+      aria-invalid={!!err}
+      aria-describedby={err ? `${id}-err` : undefined}
+    />
+  );
+  const status = (
+    <>
+      {err != null && (
+        <p className="err-inline" role="alert" id={`${id}-err`}>
+          {errorText(err)}
+        </p>
+      )}
+      {busy && (
+        <p className="err-inline" role="status" style={{ color: "var(--ink2)" }}>
+          {manual ? "Waiting for the answer…" : `Working on ${fmtInt(text.length)} characters…`}
+        </p>
+      )}
+    </>
+  );
+  const options = def.options && (
+    <Section title="Options">
+      <Options fields={def.options.fields} value={opts} onChange={setOpts} />
+    </Section>
+  );
+  const figures = Array.isArray(out) && (
+    <div className="stats" role="status" aria-live="polite">
+      {out.map((s) => (
+        <button
+          type="button"
+          key={s.label}
+          onClick={() => copyText(s.value)}
+          aria-label={`${s.label}: ${s.value}. Tap to copy`}
+        >
+          <b>{s.value}</b>
+          <span>{s.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+  const answer = hasText && (
+    <div className="out" role="status" aria-live={out.length > BIG ? "off" : "polite"}>
+      {out.length > SHOW_MAX ? out.slice(0, SHOW_MAX) + "\n…" : out}
+    </div>
+  );
+
   return (
     <>
-      <main className="main screen" style={{ paddingBottom: hasText ? 200 : undefined }}>
-        <About def={def} />
-        {from && <ChainLine from={from} what={`${fmtInt(text.length)} characters`} />}
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", margin: "0 4px 8px" }}>
-          <label htmlFor={id} style={{ fontWeight: 500 }}>
-            Text
-          </label>
-          <span style={{ display: "flex", gap: 16 }}>
-            <button type="button" className="lnk" onClick={open}>
-              Open file
-            </button>
-            {text && (
-              <button
-                type="button"
-                className="lnk"
-                onClick={() => {
-                  setText("");
-                  setFrom(undefined);
-                }}
-              >
-                Clear
-              </button>
-            )}
-          </span>
-        </div>
-        <textarea
-          id={id}
-          className="field"
-          autoComplete={def.secret ? "off" : undefined}
-          style={def.secret ? ({ WebkitTextSecurity: "disc", minHeight: 64 } as CSSProperties) : undefined}
-          placeholder={def.secret ? "Type it here" : "Type or paste text"}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          spellCheck={false}
-          aria-invalid={!!err}
-          aria-describedby={err ? `${id}-err` : undefined}
-        />
-        {err != null && (
-          <p className="err-inline" role="alert" id={`${id}-err`}>
-            {errorText(err)}
-          </p>
-        )}
-        {busy && (
-          <p className="err-inline" role="status" style={{ color: "var(--ink2)" }}>
-            {manual ? "Waiting for the answer…" : `Working on ${fmtInt(text.length)} characters…`}
-          </p>
-        )}
-        {def.options && (
-          <Section title="Options">
-            <Options fields={def.options.fields} value={opts} onChange={setOpts} />
-          </Section>
-        )}
-        <div className="ws-side ws-even" data-empty="The result shows here">
-          {Array.isArray(out) && (
-            <Section title="Result">
-              <div className="stats" role="status" aria-live="polite">
-                {out.map((s) => (
-                  <button
-                    type="button"
-                    key={s.label}
-                    onClick={() => copyText(s.value)}
-                    aria-label={`${s.label}: ${s.value}. Tap to copy`}
-                  >
-                    <b>{s.value}</b>
-                    <span>{s.label}</span>
-                  </button>
-                ))}
+      {PC ? (
+        <main className="main screen">
+          <About def={def} />
+          {from && <ChainLine from={from} what={`${fmtInt(text.length)} characters`} />}
+          <div className="panes" data-opts={def.options ? "" : undefined}>
+            <section className="pane">
+              <div className="pane-h">
+                {label}
+                {links}
               </div>
-            </Section>
-          )}
-          {hasText && !busy && (
-            <>
-              <Section
-                title="Result"
-                right={def.image ? undefined : <small className="num">{fmtInt(out.length)} characters</small>}
-              >
-                {!def.image && (
-                  <Card>
-                    <div className="out" role="status" aria-live={out.length > BIG ? "off" : "polite"}>
-                      {out.length > SHOW_MAX ? out.slice(0, SHOW_MAX) + "\n…" : out}
-                    </div>
-                  </Card>
-                )}
-              </Section>
-              <Preview boxes={previewOf(def, out, opts, text)} />
-              <SendTo from={def.id} io={def.io.out} value={out} />
-            </>
-          )}
-        </div>
-      </main>
+              {field}
+              {status}
+            </section>
+            <section className="pane out-p" aria-labelledby={`${id}-r`}>
+              <div className="pane-h">
+                <h2 id={`${id}-r`}>Result</h2>
+                {hasText && !def.image && <small className="num">{fmtInt(out.length)} characters</small>}
+              </div>
+              {figures}
+              {hasText && !busy && !def.image && answer}
+              {hasText && !busy && def.image && <Preview boxes={previewOf(def, out, opts, text)} />}
+              {!figures && !hasText && !busy && (
+                <Example
+                  def={def}
+                  mine={!!text.trim()}
+                  use={(input, o) => {
+                    setText(input);
+                    setOpts({ ...(def.options?.defaults ?? {}), ...o });
+                  }}
+                />
+              )}
+            </section>
+            {options && <div className="panes-opts">{options}</div>}
+            <div className="panes-foot">
+              {hasText && !busy && (
+                <>
+                  {!def.image && <Preview boxes={previewOf(def, out, opts, text)} />}
+                  <SendTo from={def.id} io={def.io.out} value={out} />
+                </>
+              )}
+            </div>
+          </div>
+        </main>
+      ) : (
+        <main className="main screen" style={{ paddingBottom: hasText ? 200 : undefined }}>
+          <About def={def} />
+          {from && <ChainLine from={from} what={`${fmtInt(text.length)} characters`} />}
+          <div
+            style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", margin: "0 4px 8px" }}
+          >
+            {label}
+            <span style={{ display: "flex", gap: 16 }}>{links}</span>
+          </div>
+          {field}
+          {status}
+          {options}
+          <div className="ws-side ws-even">
+            {figures && <Section title="Result">{figures}</Section>}
+            {hasText && !busy && (
+              <>
+                <Section
+                  title="Result"
+                  right={def.image ? undefined : <small className="num">{fmtInt(out.length)} characters</small>}
+                >
+                  {!def.image && <Card>{answer}</Card>}
+                </Section>
+                <Preview boxes={previewOf(def, out, opts, text)} />
+                <SendTo from={def.id} io={def.io.out} value={out} />
+              </>
+            )}
+          </div>
+        </main>
+      )}
       {manual && !hasText && (
         <ActionBar>
           <Button variant="primary" grow disabled={!text.trim() || busy} onClick={go}>

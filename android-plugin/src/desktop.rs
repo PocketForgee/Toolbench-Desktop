@@ -30,6 +30,56 @@ struct Files {
     /// Folders the user chose to save in.
     chosen: HashSet<PathBuf>,
     place: Place,
+    recent: Recent,
+}
+
+/// The files the user opened last, newest first, kept in a small file of the app's own. The page can list them and
+/// clear them, but never add one: a path gets here only by being picked, dropped, pasted or opened with the app.
+#[derive(Default)]
+struct Recent {
+    file: PathBuf,
+    paths: Vec<PathBuf>,
+}
+const RECENT_MAX: usize = 60;
+
+impl Recent {
+    fn read(file: PathBuf) -> Self {
+        let paths = std::fs::read(&file)
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default();
+        Self { file, paths }
+    }
+    fn add(&mut self, new: &[PathBuf]) {
+        if self.file.as_os_str().is_empty() {
+            return;
+        }
+        // A whole folder of files at once is one job, not sixty files to come back to.
+        let new: Vec<PathBuf> = new
+            .iter()
+            .filter(|p| p.is_file() && !p.starts_with(std::env::temp_dir()))
+            .take(12)
+            .cloned()
+            .collect();
+        if new.is_empty() {
+            return;
+        }
+        self.paths.retain(|p| !new.contains(p));
+        self.paths.splice(0..0, new);
+        self.paths.truncate(RECENT_MAX);
+        self.write();
+    }
+    /// Losing the list costs a convenience, so a failed write is let go.
+    fn write(&self) {
+        if let Ok(b) = serde_json::to_vec(&self.paths) {
+            let _ = std::fs::write(&self.file, b);
+        }
+    }
+}
+
+/// Where the recent files are kept; called once, before the first file is granted.
+pub fn remember_in(file: PathBuf) {
+    files().recent = Recent::read(file);
 }
 
 /// Where Save puts files, as set in Settings.
@@ -85,8 +135,12 @@ pub fn grant(paths: &[PathBuf]) -> Vec<Picked> {
         }
     }
     let mut f = files();
-    all.into_iter()
-        .take(MAX)
+    f.recent.add(paths);
+    describe(&mut f, all.into_iter().take(MAX))
+}
+
+fn describe(f: &mut Files, paths: impl Iterator<Item = PathBuf>) -> Vec<Picked> {
+    paths
         .filter_map(|p| {
             let size = std::fs::metadata(&p).ok().filter(|m| m.is_file())?.len();
             let picked = Picked {
@@ -158,6 +212,35 @@ pub async fn pick_files<Rt: Runtime>(
     Ok(FileList {
         files: grant(&paths),
     })
+}
+
+/// Recently opened files of these types (all when none are given) that are still there, and may be opened again.
+#[tauri::command]
+pub async fn recent_files(exts: Vec<String>, max: usize) -> R<FileList> {
+    let paths = files().recent.paths.clone();
+    // Looking on a drive that is asleep or gone takes a while, so the lock isn't held for it.
+    let there = blocking(move || {
+        paths
+            .into_iter()
+            .filter(|p| {
+                let e = p.extension().unwrap_or_default().to_string_lossy();
+                exts.is_empty() || exts.iter().any(|x| x.eq_ignore_ascii_case(&e))
+            })
+            .filter(|p| p.is_file())
+            .take(max)
+            .collect::<Vec<_>>()
+    })
+    .await?;
+    Ok(FileList {
+        files: describe(&mut files(), there.into_iter()),
+    })
+}
+
+#[tauri::command]
+pub fn clear_recent_files() {
+    let mut f = files();
+    f.recent.paths.clear();
+    f.recent.write();
 }
 
 #[tauri::command]
@@ -747,6 +830,28 @@ mod tests {
         assert!(take(fd).is_some() && take(fd).is_none());
         // A dropped folder stands for the files in it.
         assert_eq!(grant(std::slice::from_ref(&d)).len(), 2);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn recent_files_are_the_users_own_newest_first_and_survive_a_restart() {
+        let d = tmp("recent");
+        let list = d.join("recent.json");
+        // The files stand in this folder, as those in the temporary one aren't kept.
+        let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let (a, b) = (here.join("Cargo.toml"), here.join("build.rs"));
+        let mut r = Recent::read(list.clone());
+        r.add(std::slice::from_ref(&a));
+        r.add(std::slice::from_ref(&b));
+        r.add(&[a.clone(), here.join("gone.txt"), here.clone(), list.clone()]);
+        assert_eq!(r.paths, [a.clone(), b]);
+        assert_eq!(Recent::read(list.clone()).paths, r.paths);
+        std::fs::write(&list, "not json").unwrap();
+        assert!(Recent::read(list).paths.is_empty());
+        // With nowhere to keep them, nothing is remembered.
+        let mut none = Recent::default();
+        none.add(&[a]);
+        assert!(none.paths.is_empty());
         std::fs::remove_dir_all(&d).unwrap();
     }
 

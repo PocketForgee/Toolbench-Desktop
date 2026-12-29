@@ -1,5 +1,6 @@
 // Dead Pixel & Screen Test: full-screen solid colours (tap for the next), plus a gradient for banding and a fine
 // checkerboard for sharpness. A stuck pixel stays one colour on every screen; a dead one stays black.
+import { PC } from "../../ui/motion";
 import { useEffect, useRef, useState } from "react";
 import { useNoAd } from "../../core/store";
 import { About, type AnyDef } from "../../templates/common";
@@ -55,9 +56,12 @@ export default function ScreenTest({ def }: { def: AnyDef }) {
   return (
     <main className="main screen">
       <About def={def} />
-      <ol className="list">
-        {SCREENS.map(([n]) => (
-          <li key={n}>{n}</li>
+      <ol className="list swatches">
+        {SCREENS.map(([n, b]) => (
+          <li key={n}>
+            {PC && <i style={{ background: b }} />}
+            {n}
+          </li>
         ))}
       </ol>
       <p className="what">

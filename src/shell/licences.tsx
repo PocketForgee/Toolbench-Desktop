@@ -1,4 +1,4 @@
-// Settings → About → Licences: the open-source software the app ships (src/data/licences.json, made by
+// Settings → About → Licences, on Android only: the open-source software the app ships (src/data/licences.json, made by
 // tools/licences.mjs). The list loads only when opened, so it costs nothing at start.
 import { useState } from "react";
 import { PLATFORM } from "../core/catalog";

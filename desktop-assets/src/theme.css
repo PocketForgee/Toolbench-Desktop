@@ -1,0 +1,24 @@
+/* The Sketchbook look of the Play Store images (paper, dot grid, ink, one highlighted word), for the PC sizes. */
+@font-face { font-family: "Inter"; src: url("../../src/design/fonts/inter-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Caveat"; src: url("../../src/design/fonts/caveat-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; }
+body {
+  position: relative; background: #f6f4ec; color: #222126; font-family: "Inter";
+  background-image: radial-gradient(rgba(34, 33, 38, 0.09) 2.2px, transparent 2.6px); background-size: 28px 28px;
+}
+h1 { font-weight: 800; letter-spacing: -0.045em; line-height: 1; white-space: nowrap; }
+h1 em, .line em { font-style: normal; color: #3d6189; }
+h1 em { background: linear-gradient(transparent 62%, #c8dcef 62%, #c8dcef 92%, transparent 92%); }
+p.sub { font-weight: 500; color: #535157; letter-spacing: -0.01em; line-height: 1.25; }
+.note { font: 600 1em/1 "Caveat"; color: #535157; }
+
+/* A tool's icon on its group's pastel, drawn as in the app (src/ui/pc.css). */
+.tile {
+  position: absolute; display: grid; place-items: center; width: var(--s); height: var(--s); border-radius: calc(var(--s) * 0.26);
+  border: calc(var(--s) * 0.028) solid #222126; box-shadow: calc(var(--s) * 0.055) calc(var(--s) * 0.055) 0 rgba(34, 33, 38, 0.16);
+}
+.tile svg { width: 58%; height: 58%; fill: none; stroke: #222126; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.tile .f { fill: #fffdf8; }
+.tile .k { fill: #222126; }
+.tile .halo * { stroke: var(--bg); stroke-width: 5; fill: var(--bg); }

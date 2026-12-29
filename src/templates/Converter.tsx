@@ -1,4 +1,5 @@
 // A value in one unit → the same value in every unit of its group (PHASE-02 step 5).
+import { PC } from "../ui/motion";
 import { useEffect, useId, useState } from "react";
 import { fmtSig } from "../core/format";
 import { Card, IconButton, List, Section, Segmented, Select } from "../ui/kit";
@@ -78,7 +79,7 @@ export function Converter({ def }: { def: AnyDef }) {
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
           {select("From", from, setFrom)}
           <IconButton
-            icon="flow"
+            icon={PC ? "convert" : "flow"}
             label="Swap units"
             onClick={() => {
               setFrom(to);

@@ -1,4 +1,7 @@
 // Frequency Sweep, Binaural Beats and DTMF Tone Generator: synthesised here, played through WebAudio, saved as WAV.
+import { Graph } from "../ui/pcStart";
+import { SoundWave } from "../ui/pcStart";
+import { PC } from "../ui/motion";
 import { useEffect, useRef, useState } from "react";
 import { ActionBar } from "../shell/frame";
 import { About, saveBytes, type AnyDef } from "../templates/common";
@@ -59,44 +62,51 @@ function Sweep({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <Section title="Sweep">
-          <label className="field">
-            <span>From (Hz)</span>
-            <input
-              className="input num"
-              type="number"
-              min={1}
-              max={22000}
-              value={f0}
-              onChange={(e) => setF0(Math.max(1, Math.min(22000, +e.target.value || 1)))}
+        {PC && (
+          <div className="dial">
+            <Graph f0={f0} f1={f1} secs={secs} log={log} />
+          </div>
+        )}
+        <div className="ws-side">
+          <Section title="Sweep">
+            <label className="field">
+              <span>From (Hz)</span>
+              <input
+                className="input num"
+                type="number"
+                min={1}
+                max={22000}
+                value={f0}
+                onChange={(e) => setF0(Math.max(1, Math.min(22000, +e.target.value || 1)))}
+              />
+            </label>
+            <label className="field">
+              <span>To (Hz)</span>
+              <input
+                className="input num"
+                type="number"
+                min={1}
+                max={22000}
+                value={f1}
+                onChange={(e) => setF1(Math.max(1, Math.min(22000, +e.target.value || 1)))}
+              />
+            </label>
+            <Slider label="Length" value={secs} min={1} max={60} format={(v) => `${v} s`} onChange={setSecs} />
+            <Segmented<"log" | "lin">
+              label="Speed"
+              value={log ? "log" : "lin"}
+              choices={[
+                ["log", "Even per octave"],
+                ["lin", "Even per Hz"],
+              ]}
+              onChange={(v) => setLog(v === "log")}
             />
-          </label>
-          <label className="field">
-            <span>To (Hz)</span>
-            <input
-              className="input num"
-              type="number"
-              min={1}
-              max={22000}
-              value={f1}
-              onChange={(e) => setF1(Math.max(1, Math.min(22000, +e.target.value || 1)))}
-            />
-          </label>
-          <Slider label="Length" value={secs} min={1} max={60} format={(v) => `${v} s`} onChange={setSecs} />
-          <Segmented<"log" | "lin">
-            label="Speed"
-            value={log ? "log" : "lin"}
-            choices={[
-              ["log", "Even per octave"],
-              ["lin", "Even per Hz"],
-            ]}
-            onChange={(v) => setLog(v === "log")}
-          />
-          <Slider label="Volume" value={vol} min={1} max={100} format={(v) => `${v}%`} onChange={setVol} />
-          <p className="what">
-            Start quiet. Use it to find rattles, check speaker range or test your hearing's top end.
-          </p>
-        </Section>
+            <Slider label="Volume" value={vol} min={1} max={100} format={(v) => `${v}%`} onChange={setVol} />
+            <p className="what">
+              Start quiet. Use it to find rattles, check speaker range or test your hearing's top end.
+            </p>
+          </Section>
+        </div>
       </main>
       <ActionBar>
         <Button onClick={() => void saveBytes(`sweep-${f0}-${f1}Hz.wav`, encodeWav(make(), RATE), "audio/wav")}>
@@ -128,31 +138,47 @@ function Binaural({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <Section title="Beat">
-          <div className="chips">
-            {BANDS.map(([b, l]) => (
-              <Chip key={b} onClick={() => setBeat(b)}>
-                {l}
-              </Chip>
-            ))}
+        {PC && (
+          <div className="dial">
+            <div className="big num">{beat} Hz</div>
+            <SoundWave shape="beat" hz={beat} />
           </div>
-          <Slider label="Beat" value={beat} min={1} max={40} step={0.5} format={(v) => `${v} Hz`} onChange={setBeat} />
-          <Slider
-            label="Carrier tone"
-            value={base}
-            min={100}
-            max={500}
-            step={5}
-            format={(v) => `${v} Hz`}
-            onChange={setBase}
-          />
-          <Slider label="Length" value={mins} min={1} max={60} format={(v) => `${v} min`} onChange={setMins} />
-          <Slider label="Volume" value={vol} min={1} max={100} format={(v) => `${v}%`} onChange={setVol} />
-          <p className="what">
-            Use headphones: each ear gets a slightly different tone ({base - beat / 2} and {base + beat / 2} Hz) and the
-            brain hears the {beat} Hz difference. Effects on mood or sleep are not well proven.
-          </p>
-        </Section>
+        )}
+        <div className="ws-side">
+          <Section title="Beat">
+            <div className="chips">
+              {BANDS.map(([b, l]) => (
+                <Chip key={b} onClick={() => setBeat(b)}>
+                  {l}
+                </Chip>
+              ))}
+            </div>
+            <Slider
+              label="Beat"
+              value={beat}
+              min={1}
+              max={40}
+              step={0.5}
+              format={(v) => `${v} Hz`}
+              onChange={setBeat}
+            />
+            <Slider
+              label="Carrier tone"
+              value={base}
+              min={100}
+              max={500}
+              step={5}
+              format={(v) => `${v} Hz`}
+              onChange={setBase}
+            />
+            <Slider label="Length" value={mins} min={1} max={60} format={(v) => `${v} min`} onChange={setMins} />
+            <Slider label="Volume" value={vol} min={1} max={100} format={(v) => `${v}%`} onChange={setVol} />
+            <p className="what">
+              Use headphones: each ear gets a slightly different tone ({base - beat / 2} and {base + beat / 2} Hz) and
+              the brain hears the {beat} Hz difference. Effects on mood or sleep are not well proven.
+            </p>
+          </Section>
+        </div>
       </main>
       <ActionBar>
         <Button

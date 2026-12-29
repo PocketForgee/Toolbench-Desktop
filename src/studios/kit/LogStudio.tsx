@@ -1,3 +1,4 @@
+import { plural } from "../../core/format";
 // A dated log kept in SQLite (records table): add, edit and delete entries, a line chart, a summary, CSV export.
 import { useEffect, useMemo, useState } from "react";
 import { db } from "../../core/db";
@@ -155,7 +156,7 @@ export default function LogStudio({ def }: { def: AnyDef }) {
         {spec.chart && recs && <Chart recs={recs} spec={spec.chart} fields={spec.fields} />}
         <Section title={`Entries (${sorted.length})`}>
           {recs && !sorted.length && (
-            <Empty title={`No ${spec.noun}s yet`}>Tap Add to log the first one. It stays on this device.</Empty>
+            <Empty title={`No ${plural(spec.noun)} yet`}>Tap Add to log the first one. It stays on this device.</Empty>
           )}
           <ul className="list">
             {sorted.map((r) => {

@@ -2,13 +2,15 @@
 // The tool reads the file in pieces through ByteFile, so big files stream; long reads show progress.
 import { useEffect, useState } from "react";
 import { PLATFORM } from "../core/catalog";
-import { byteFile, pickFiles, shareText } from "../core/files";
+import { byteFile, pickFiles, shareText, type PickedFile } from "../core/files";
 import { fmtBytes } from "../core/format";
 import type { ByteFile, Stat } from "../core/types";
 import { ActionBar } from "../shell/frame";
 import { useOpener } from "../shell/opener";
 import { toast } from "../ui/feedback";
 import { Button, Card, DropArea, dropKind, Progress, Section } from "../ui/kit";
+import { PC } from "../ui/motion";
+import { FileFace, Start } from "../ui/pcStart";
 import {
   About,
   copyText,
@@ -27,6 +29,7 @@ const SHOW_MAX = 200_000;
 export function Inspect({ def }: { def: AnyDef }) {
   const spec = def.inspect!;
   const [file, setFile] = useState<ByteFile | null>(null);
+  const [picked, setPicked] = useState<PickedFile | null>(null);
   const [opts, setOpts] = useState(def.options?.defaults ?? {});
   const [state, setState] = useState<{ out: string | Stat[] | null; err: unknown; progress: number | null }>({
     out: null,
@@ -56,6 +59,7 @@ export function Inspect({ def }: { def: AnyDef }) {
     if (!f) return;
     const ext = (f.name.split(".").pop() ?? "").toLowerCase();
     if (spec.exts.length && !spec.exts.includes(ext)) return toast("Can't read that file", spec.hint);
+    setPicked(f);
     setFile(byteFile(f));
   };
   useOpener(pick);
@@ -63,7 +67,11 @@ export function Inspect({ def }: { def: AnyDef }) {
   const { out, err, progress } = state;
   const isText = typeof out === "string" && out !== "";
   if (!file)
-    return (
+    return PC ? (
+      <main className="main screen">
+        <Start def={def} title="Open a file" note="read here, never uploaded" button="Choose a file" onPick={pick} />
+      </main>
+    ) : (
       <main className="main screen">
         <About def={def} />
         <DropArea
@@ -85,6 +93,7 @@ export function Inspect({ def }: { def: AnyDef }) {
       <main className="main screen" style={{ paddingBottom: isText ? 200 : undefined }}>
         <About def={def} />
         <Card>
+          {PC && picked && <FileFace f={picked} />}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
               <b style={{ fontWeight: 500 }}>{file.name}</b>

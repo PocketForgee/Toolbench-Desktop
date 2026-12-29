@@ -6,7 +6,7 @@ import { db } from "../../core/db";
 import { fmtInt } from "../../core/format";
 import { useFolderOpener } from "../../shell/opener";
 import { useHold } from "../../shell/unsaved";
-import { About, errorText, type AnyDef } from "../../templates/common";
+import { Ready, errorText, type AnyDef } from "../../templates/common";
 import { toast } from "../../ui/feedback";
 import { Button, Card, Empty, Section, Segmented } from "../../ui/kit";
 import { byFolder, cancelWalk, pickFolder, relTo, reveal, useWalkCount, type Move, type Moved } from "./desk";
@@ -119,58 +119,65 @@ export default function Organizer({ def }: { def: AnyDef }) {
 
   return (
     <main className="main screen" style={{ paddingBottom: 120 }}>
-      <About def={def} />
-      <Card>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Button variant="primary" disabled={busy} onClick={() => void choose()}>
-            {root ? "Choose another folder" : "Choose a folder"}
-          </Button>
-          {busy && !moving && <Button onClick={() => void cancelWalk()}>Cancel</Button>}
-        </div>
-        {root && <p style={{ margin: "8px 0 0", overflowWrap: "anywhere" }}>{root}</p>}
-        <div style={{ marginTop: 12 }}>
-          <Segmented
-            label={photos ? "Folders" : "Sort"}
-            value={by}
-            choices={photos ? PHOTO : SORT}
-            disabled={busy}
-            onChange={(v) => {
-              setBy(v);
-              void preview(root, v);
-            }}
-          />
-        </div>
-        {photos && (
-          <label className="lf inline" style={{ marginTop: 8 }}>
-            <input
-              type="checkbox"
-              checked={deep}
+      <Ready
+        def={def}
+        when={!root && !busy && !err}
+        title="Choose a folder to tidy"
+        button="Choose a folder"
+        onPick={() => void choose()}
+      >
+        <Card>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Button variant="primary" disabled={busy} onClick={() => void choose()}>
+              {root ? "Choose another folder" : "Choose a folder"}
+            </Button>
+            {busy && !moving && <Button onClick={() => void cancelWalk()}>Cancel</Button>}
+          </div>
+          {root && <p style={{ margin: "8px 0 0", overflowWrap: "anywhere" }}>{root}</p>}
+          <div style={{ marginTop: 12 }}>
+            <Segmented
+              label={photos ? "Folders" : "Sort"}
+              value={by}
+              choices={photos ? PHOTO : SORT}
               disabled={busy}
-              onChange={(e) => {
-                setDeep(e.target.checked);
-                void preview(root, by, e.target.checked);
+              onChange={(v) => {
+                setBy(v);
+                void preview(root, v);
               }}
             />
-            <span>Include photos in subfolders</span>
-          </label>
-        )}
-        <p className="what" style={{ margin: "8px 0 0" }}>
-          {photos
-            ? "Photos and videos go into date folders inside this folder, by the date the camera saved (EXIF), else the date the file last changed."
-            : "Files directly in this folder go into subfolders inside it. Subfolders and hidden files stay where they are."}{" "}
-          A name that's taken gets " (2)"; nothing is overwritten.
-        </p>
-        {busy && (
-          <p className="what" aria-live="polite">
-            Working… {seen ? `${fmtInt(seen)} items` : ""}
+          </div>
+          {photos && (
+            <label className="lf inline" style={{ marginTop: 8 }}>
+              <input
+                type="checkbox"
+                checked={deep}
+                disabled={busy}
+                onChange={(e) => {
+                  setDeep(e.target.checked);
+                  void preview(root, by, e.target.checked);
+                }}
+              />
+              <span>Include photos in subfolders</span>
+            </label>
+          )}
+          <p className="what" style={{ margin: "8px 0 0" }}>
+            {photos
+              ? "Photos and videos go into date folders inside this folder, by the date the camera saved (EXIF), else the date the file last changed."
+              : "Files directly in this folder go into subfolders inside it. Subfolders and hidden files stay where they are."}{" "}
+            A name that's taken gets " (2)"; nothing is overwritten.
           </p>
-        )}
-        {err && (
-          <p className="err-inline" role="alert">
-            {err}
-          </p>
-        )}
-      </Card>
+          {busy && (
+            <p className="what" aria-live="polite">
+              Working… {seen ? `${fmtInt(seen)} items` : ""}
+            </p>
+          )}
+          {err && (
+            <p className="err-inline" role="alert">
+              {err}
+            </p>
+          )}
+        </Card>
+      </Ready>
 
       {last && (
         <Section

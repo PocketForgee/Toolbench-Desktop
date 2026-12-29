@@ -80,6 +80,9 @@ pub fn second(app: &AppHandle, args: Vec<String>, cwd: String) {
 }
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
+    if let Ok(dir) = app.path().app_data_dir() {
+        files::remember_in(dir.join("recent-files.json"));
+    }
     files::set_place(place_of(setting(app, "saveTo").as_deref().unwrap_or("")));
     let args: Vec<String> = std::env::args_os()
         .map(|a| a.to_string_lossy().into_owned())

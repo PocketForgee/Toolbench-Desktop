@@ -56,6 +56,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         desktop::create_document,
         desktop::save_to_downloads,
         desktop::take_shared,
+        desktop::recent_files,
+        desktop::clear_recent_files,
         desktop::http,
         desktop::convert_image,
         desktop::tts_save,

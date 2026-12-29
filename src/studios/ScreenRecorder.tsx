@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { saveFiles, savedIn } from "../core/files";
 import { ActionBar } from "../shell/frame";
 import { mayReplace, useHold } from "../shell/unsaved";
-import { About, errorText, saveBytes, type AnyDef } from "../templates/common";
+import { Ready, errorText, saveBytes, type AnyDef } from "../templates/common";
 import { Button, Card, Section, Segmented } from "../ui/kit";
 import { stamp } from "./camera";
 import { openMic } from "./mic";
@@ -141,9 +141,15 @@ export default function ScreenRecorder({ def }: { def: AnyDef }) {
   return (
     <>
       <main className="main screen">
-        <About def={def} />
+        <Ready
+          def={def}
+          when={!live && !take}
+          title="Record your screen"
+          button="Start recording"
+          onPick={() => void start()}
+        />
         {live && (
-          <div style={{ textAlign: "center", padding: "12px 0" }} role="status">
+          <div className="dial" style={{ textAlign: "center", padding: "12px 0" }} role="status">
             <div className="big num" style={{ fontSize: 56 }}>
               ● {clockOf(now - status.startedAt)}
             </div>
@@ -162,33 +168,35 @@ export default function ScreenRecorder({ def }: { def: AnyDef }) {
             />
           </Card>
         )}
-        <Section title="Settings">
-          <Segmented<"on" | "off">
-            label="Microphone"
-            value={mic ? "on" : "off"}
-            choices={[
-              ["on", "Record my voice"],
-              ["off", "Silent"],
-            ]}
-            disabled={live}
-            onChange={(v) => setMic(v === "on")}
-          />
-          <Segmented<1280 | 1920>
-            label="Quality"
-            value={size}
-            choices={[
-              [1280, "720p"],
-              [1920, "1080p"],
-            ]}
-            disabled={live}
-            onChange={setSize}
-          />
-          <p className="what">
-            {android()
-              ? "Sound from other apps isn't recorded, only the microphone. Notifications that pop up will show in the video."
-              : "Your system asks which screen or window to share."}
-          </p>
-        </Section>
+        <div className="ws-side">
+          <Section title="Settings">
+            <Segmented<"on" | "off">
+              label="Microphone"
+              value={mic ? "on" : "off"}
+              choices={[
+                ["on", "Record my voice"],
+                ["off", "Silent"],
+              ]}
+              disabled={live}
+              onChange={(v) => setMic(v === "on")}
+            />
+            <Segmented<1280 | 1920>
+              label="Quality"
+              value={size}
+              choices={[
+                [1280, "720p"],
+                [1920, "1080p"],
+              ]}
+              disabled={live}
+              onChange={setSize}
+            />
+            <p className="what">
+              {android()
+                ? "Sound from other apps isn't recorded, only the microphone. Notifications that pop up will show in the video."
+                : "Your system asks which screen or window to share."}
+            </p>
+          </Section>
+        </div>
         {note && (
           <p className="what" role="status">
             {note}

@@ -239,7 +239,15 @@ type RowBody = {
   trail?: ReactNode;
   chev?: boolean;
 };
-export const IconBadge = ({ icon, tint, size = 20 }: { icon: IconName; tint: string; size?: 18 | 20 | 22 }) => (
+export const IconBadge = ({
+  icon,
+  tint,
+  size = 20,
+}: {
+  icon: IconName;
+  tint: string;
+  size?: 16 | 18 | 20 | 22 | 26 | 30;
+}) => (
   <span className="ico" style={{ ["--h" as string]: tint }} aria-hidden="true">
     <Icon name={icon} size={size} />
   </span>
@@ -403,10 +411,12 @@ export function dropKind(io: string, exts: string[]): DropKind {
   if (exts.length && exts.every((e) => /^(csv|tsv|xlsx|xls|ods|parquet)$/.test(e))) return "sheet";
   if (exts.length && exts.every((e) => /^(txt|md|json|xml|srt|vtt|html)$/.test(e))) return "text";
   if (exts.length && exts.every((e) => e === "pdf")) return "pdf";
+  if (PC && exts.length && exts.every((e) => /^(jpe?g|png|webp|gif|bmp|avif|tiff?|ico|svg|hei[cf])$/.test(e)))
+    return "image";
   return "file";
 }
 /** The papers in a drop area, drawn as what the tool takes: a photo, a film strip, a waveform, a PDF… */
-export function DropArt({ kind }: { kind: DropKind }) {
+export function DropArt({ kind, label }: { kind: DropKind; label?: string }) {
   if (kind === "any") return <Papers />;
   const tag = { pdf: "PDF", sheet: "CSV", text: "TXT", archive: "ZIP", file: "FILE" } as Record<string, string>;
   return (
@@ -460,7 +470,7 @@ export function DropArt({ kind }: { kind: DropKind }) {
       ) : (
         <div className="pp doc">
           <span className="tag" data-k={kind}>
-            {tag[kind]}
+            {label ?? tag[kind]}
           </span>
           {kind === "sheet" ? (
             <div className="g">

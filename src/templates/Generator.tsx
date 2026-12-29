@@ -4,6 +4,7 @@ import { saveFiles } from "../core/files";
 import { runJob } from "../core/jobs";
 import { ActionBar } from "../shell/frame";
 import { Button, Card, Section } from "../ui/kit";
+import { PC } from "../ui/motion";
 import {
   About,
   copyText,
@@ -57,27 +58,35 @@ export function Generator({ def }: { def: AnyDef }) {
     };
   }, [def, opts, round]);
 
+  const result = (
+    <>
+      <Card>
+        <div
+          hidden={!!def.image}
+          className="out mono"
+          role="status"
+          aria-live="polite"
+          // Short results (a PIN, one UUID) read large; keys and JSON need the normal size.
+          style={
+            out && out.length > 120
+              ? { fontSize: 13, lineHeight: "20px", wordBreak: "break-all" }
+              : PC
+                ? undefined
+                : { fontSize: 20, lineHeight: "30px" }
+          }
+        >
+          {out ?? " "}
+        </div>
+      </Card>
+      {out && <Preview boxes={previewOf(def, out, opts)} />}
+    </>
+  );
+
   return (
     <>
       <main className="main screen">
         <About def={def} />
-        <Card>
-          <div
-            hidden={!!def.image}
-            className="out mono"
-            role="status"
-            aria-live="polite"
-            // Short results (a PIN, one UUID) read large; keys and JSON need the normal size.
-            style={
-              out && out.length > 120
-                ? { fontSize: 13, lineHeight: "20px", wordBreak: "break-all" }
-                : { fontSize: 20, lineHeight: "30px" }
-            }
-          >
-            {out ?? " "}
-          </div>
-        </Card>
-        {out && <Preview boxes={previewOf(def, out, opts)} />}
+        {PC ? <div className="gen">{result}</div> : result}
         {err && (
           <p className="err-inline" role="alert">
             {err}
@@ -100,7 +109,7 @@ export function Generator({ def }: { def: AnyDef }) {
           </>
         ) : (
           <>
-            <Button icon="flow" onClick={() => setRound((r) => r + 1)}>
+            <Button icon={PC ? "dice" : "flow"} onClick={() => setRound((r) => r + 1)}>
               Again
             </Button>
             {def.save && (

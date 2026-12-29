@@ -1,5 +1,5 @@
 // Pieces every template shares: options form, run context, copy/save, Send to.
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import { byId, PLATFORM } from "../core/catalog";
@@ -9,12 +9,15 @@ import { consumersOf, savePipeline, sendTo } from "../core/pipeline";
 import type { IO, OptionField, PreviewBox, RunContext, ToolDef } from "../core/types";
 import { ToolError } from "../core/types";
 import { rich } from "../ui/rich";
+import { svgSrc } from "../tools/_lib/svg";
 import { Icon } from "../design/Icon";
 import { lookOf } from "../design/toolIcon";
 import { parseNum } from "../core/format";
 import { toast } from "../ui/feedback";
 import { openHere } from "../shell/opener";
 import { Button, Card, Chips, DropArea, dropKind, Section, Segmented, Slider, Select } from "../ui/kit";
+import { PC } from "../ui/motion";
+import { Start } from "../ui/pcStart";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyDef = ToolDef<any, any, any>;
@@ -38,6 +41,7 @@ export function About({ def, hide }: { def: AnyDef; hide?: boolean }) {
   const about = <p className="about">{rich(def.about)}</p>;
   // A studio that hides this once a file is open starts empty: on Windows that space takes the file.
   if (PLATFORM !== "windows" || hide === undefined || def.template !== "studio") return about;
+  if (PC) return <Start def={def} title="Open a file to begin" button="Choose a file" onPick={() => void openHere()} />;
   return (
     <>
       {about}
@@ -54,6 +58,32 @@ export function About({ def, hide }: { def: AnyDef; hide?: boolean }) {
           </Button>
         </DropArea>
       </div>
+    </>
+  );
+}
+
+/** The way into a studio that starts with a folder, a camera or a switch. On Windows, before it starts, that is a
+ *  start screen; everywhere else the text about the tool and what is given as children. */
+export function Ready({
+  def,
+  when,
+  children,
+  ...start
+}: {
+  def: AnyDef;
+  when: boolean;
+  title: string;
+  button: string;
+  disabled?: boolean;
+  onPick(): void;
+  more?: [string, () => void];
+  children?: ReactNode;
+}) {
+  if (PC && when) return <Start def={def} plain {...start} />;
+  return (
+    <>
+      <About def={def} />
+      {children}
     </>
   );
 }
@@ -385,6 +415,8 @@ export function SendTo({
   what?: string;
 }) {
   const [ids, setIds] = useState<string[]>([]);
+  // On Windows the first few, and the rest on request: they are the next step, not the page.
+  const [all, setAll] = useState(!PC);
   const ext = Array.isArray(value)
     ? /\.([^.]+)$/.exec((value[0] as { name?: string })?.name ?? "")?.[1]?.toLowerCase()
     : undefined;
@@ -400,7 +432,7 @@ export function SendTo({
   return (
     <Section title={`Continue with ${what}`}>
       <ul className="strip" aria-label={`Tools that take ${what}`}>
-        {ids.map((id) => {
+        {(all ? ids : ids.slice(0, 8)).map((id) => {
           const t = byId.get(id)!;
           return (
             <li key={id}>
@@ -424,6 +456,13 @@ export function SendTo({
             </li>
           );
         })}
+        {!all && ids.length > 8 && (
+          <li>
+            <button type="button" className="chip" onClick={() => setAll(true)}>
+              {ids.length - 8} more
+            </button>
+          </li>
+        )}
       </ul>
     </Section>
   );
@@ -494,7 +533,10 @@ export function Preview({ boxes }: { boxes: PreviewBox[] }) {
 /** A tool's preview, or none when it can't draw this result. */
 export function previewOf(def: AnyDef, out: unknown, opts: unknown, input: unknown = null): PreviewBox[] {
   try {
-    return def.preview?.(out, opts, input) ?? [];
+    const boxes = def.preview?.(out, opts, input) ?? [];
+    // A picture whose tool draws no preview of its own (the QR code) is shown as it is.
+    if (PC && !boxes.length && def.image && typeof out === "string" && out) return [{ src: svgSrc(out), style: {} }];
+    return boxes;
   } catch {
     return [];
   }

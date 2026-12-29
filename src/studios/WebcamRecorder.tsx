@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { saveFiles } from "../core/files";
 import { ActionBar } from "../shell/frame";
 import { mayReplace, useHold } from "../shell/unsaved";
-import { About, errorText, saveBytes, type AnyDef } from "../templates/common";
+import { Ready, errorText, saveBytes, type AnyDef } from "../templates/common";
 import { cacheFile, h264, media } from "../tools/_lib/media";
 import { Button, Card, Section, Segmented } from "../ui/kit";
 import { cameraError, stamp, type Facing } from "./camera";
@@ -115,7 +115,13 @@ export default function WebcamRecorder({ def }: { def: AnyDef }) {
   return (
     <>
       <main className="main screen">
-        <About def={def} />
+        <Ready
+          def={def}
+          when={!stream && !take}
+          title="Record a video"
+          button="Open camera"
+          onPick={() => void open()}
+        />
         {stream && !take && (
           <Card>
             <video
@@ -136,43 +142,45 @@ export default function WebcamRecorder({ def }: { def: AnyDef }) {
             <video src={take.url} controls playsInline style={{ width: "100%", borderRadius: 8 }} />
           </Card>
         )}
-        <Section title="Settings">
-          <Segmented<Facing>
-            label="Camera"
-            value={facing}
-            choices={[
-              ["user", "Front"],
-              ["environment", "Back"],
-            ]}
-            disabled={!!rec}
-            onChange={(f) => {
-              setFacing(f);
-              if (stream) void open(f);
-            }}
-          />
-          <Segmented<"720" | "1080">
-            label="Quality"
-            value={quality}
-            choices={[
-              ["720", "720p"],
-              ["1080", "1080p"],
-            ]}
-            disabled={!!rec}
-            onChange={(q) => {
-              setQuality(q);
-              if (stream) void open(facing, q);
-            }}
-          />
-          <Segmented<"mp4" | "webm">
-            label="Save as"
-            value={fmt}
-            choices={[
-              ["mp4", "MP4 (plays everywhere)"],
-              ["webm", "As recorded (WebM)"],
-            ]}
-            onChange={setFmt}
-          />
-        </Section>
+        <div className="ws-side">
+          <Section title="Settings">
+            <Segmented<Facing>
+              label="Camera"
+              value={facing}
+              choices={[
+                ["user", "Front"],
+                ["environment", "Back"],
+              ]}
+              disabled={!!rec}
+              onChange={(f) => {
+                setFacing(f);
+                if (stream) void open(f);
+              }}
+            />
+            <Segmented<"720" | "1080">
+              label="Quality"
+              value={quality}
+              choices={[
+                ["720", "720p"],
+                ["1080", "1080p"],
+              ]}
+              disabled={!!rec}
+              onChange={(q) => {
+                setQuality(q);
+                if (stream) void open(facing, q);
+              }}
+            />
+            <Segmented<"mp4" | "webm">
+              label="Save as"
+              value={fmt}
+              choices={[
+                ["mp4", "MP4 (plays everywhere)"],
+                ["webm", "As recorded (WebM)"],
+              ]}
+              onChange={setFmt}
+            />
+          </Section>
+        </div>
         {err && (
           <p className="err-inline" role="alert">
             {err}

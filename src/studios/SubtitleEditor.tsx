@@ -1,12 +1,13 @@
 // Subtitle Editor: cues in a list, the video playing above with the current cue over it, and the sound's waveform
 // as a timeline. The video is remuxed into the app cache (no re-encode) so the web view can play a picked file.
+import { PC } from "../ui/motion";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useMemo, useRef, useState } from "react";
 import { pickFiles, readTextFile, type PickedFile } from "../core/files";
 import { ActionBar } from "../shell/frame";
 import { useOpener } from "../shell/opener";
 import { useUnsaved } from "../shell/unsaved";
-import { About, errorText, saveText, type AnyDef } from "../templates/common";
+import { Ready, errorText, saveText, type AnyDef } from "../templates/common";
 import { h264, media } from "../tools/_lib/media";
 import { readCues, stamp as ts, toMs, writeSrt, writeVtt, type Cue } from "../tools/_lib/subtitles";
 import { Button, Card, Section } from "../ui/kit";
@@ -124,16 +125,26 @@ export default function SubtitleEditor({ def }: { def: AnyDef }) {
   const bad = cues.findIndex((c) => !(c.end > c.start) || !c.text.trim());
   const span = Math.max(dur * 1000, ...cues.map((c) => c.end), 1);
 
+  const start = PC && !video && !cues.length && !err;
   return (
     <>
       <main className="main screen">
-        <About def={def} />
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Button onClick={() => void openSubs()}>Open .srt / .vtt</Button>
-          <Button onClick={() => void openVideo()} disabled={!!busy}>
-            {video ? "Change video" : "Open video"}
-          </Button>
-        </div>
+        <Ready
+          def={def}
+          when={start}
+          title="Open a video or its subtitles"
+          button="Open video"
+          disabled={!!busy}
+          onPick={() => void openVideo()}
+          more={["Open .srt / .vtt", () => void openSubs()]}
+        >
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Button onClick={() => void openSubs()}>Open .srt / .vtt</Button>
+            <Button onClick={() => void openVideo()} disabled={!!busy}>
+              {video ? "Change video" : "Open video"}
+            </Button>
+          </div>
+        </Ready>
         {busy && (
           <p className="what" role="status">
             {busy}
@@ -240,118 +251,120 @@ export default function SubtitleEditor({ def }: { def: AnyDef }) {
             />
           </div>
         )}
-        <div className="ws-side ws-even">
-          {cur && sel != null && (
-            <Section title={`Cue ${sel + 1}`}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "end" }}>
+        {!start && (
+          <div className="ws-side ws-even">
+            {cur && sel != null && (
+              <Section title={`Cue ${sel + 1}`}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "end" }}>
+                  <label className="field">
+                    <span>Start</span>
+                    <input
+                      className="input num"
+                      defaultValue={ts(cur.start, ",")}
+                      key={`s${sel}-${cur.start}`}
+                      onBlur={(e) => {
+                        try {
+                          edit(sel, { start: toMs(e.target.value) });
+                        } catch {
+                          setErr("Type a time like 00:01:02,500.");
+                        }
+                      }}
+                    />
+                  </label>
+                  <Button onClick={() => edit(sel, { start: Math.round(t * 1000) })} disabled={!video}>
+                    Set to now
+                  </Button>
+                  <label className="field">
+                    <span>End</span>
+                    <input
+                      className="input num"
+                      defaultValue={ts(cur.end, ",")}
+                      key={`e${sel}-${cur.end}`}
+                      onBlur={(e) => {
+                        try {
+                          edit(sel, { end: toMs(e.target.value) });
+                        } catch {
+                          setErr("Type a time like 00:01:04,000.");
+                        }
+                      }}
+                    />
+                  </label>
+                  <Button onClick={() => edit(sel, { end: Math.round(t * 1000) })} disabled={!video}>
+                    Set to now
+                  </Button>
+                </div>
                 <label className="field">
-                  <span>Start</span>
-                  <input
-                    className="input num"
-                    defaultValue={ts(cur.start, ",")}
-                    key={`s${sel}-${cur.start}`}
-                    onBlur={(e) => {
-                      try {
-                        edit(sel, { start: toMs(e.target.value) });
-                      } catch {
-                        setErr("Type a time like 00:01:02,500.");
-                      }
-                    }}
+                  <span>Text</span>
+                  <textarea
+                    className="input"
+                    rows={3}
+                    value={cur.text}
+                    onChange={(e) => edit(sel, { text: e.target.value })}
                   />
                 </label>
-                <Button onClick={() => edit(sel, { start: Math.round(t * 1000) })} disabled={!video}>
-                  Set to now
-                </Button>
-                <label className="field">
-                  <span>End</span>
-                  <input
-                    className="input num"
-                    defaultValue={ts(cur.end, ",")}
-                    key={`e${sel}-${cur.end}`}
-                    onBlur={(e) => {
-                      try {
-                        edit(sel, { end: toMs(e.target.value) });
-                      } catch {
-                        setErr("Type a time like 00:01:04,000.");
-                      }
+                <div style={{ display: "flex", gap: 8 }}>
+                  <Button onClick={() => seek(cur.start)} disabled={!video}>
+                    Play from here
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      setCues((cs) => cs.filter((_, k) => k !== sel));
+                      setSel(null);
                     }}
-                  />
-                </label>
-                <Button onClick={() => edit(sel, { end: Math.round(t * 1000) })} disabled={!video}>
-                  Set to now
-                </Button>
-              </div>
-              <label className="field">
-                <span>Text</span>
-                <textarea
-                  className="input"
-                  rows={3}
-                  value={cur.text}
-                  onChange={(e) => edit(sel, { text: e.target.value })}
-                />
-              </label>
-              <div style={{ display: "flex", gap: 8 }}>
-                <Button onClick={() => seek(cur.start)} disabled={!video}>
-                  Play from here
-                </Button>
-                <Button
-                  onClick={() => {
-                    setCues((cs) => cs.filter((_, k) => k !== sel));
-                    setSel(null);
-                  }}
-                >
-                  Delete cue
-                </Button>
-              </div>
-            </Section>
-          )}
-          <Section title={`Cues (${cues.length})`}>
-            {cues.length === 0 && (
-              <p className="what">Open a subtitle file, or open a video and add cues as it plays.</p>
+                  >
+                    Delete cue
+                  </Button>
+                </div>
+              </Section>
             )}
-            <ul className="list">
-              {cues
-                .map((c, i) => [c, i] as const)
-                .sort((a, b) => a[0].start - b[0].start)
-                .map(([c, i]) => (
-                  <li key={i}>
-                    <button
-                      type="button"
-                      className="row"
-                      aria-current={i === sel}
-                      onClick={() => {
-                        setSel(i);
-                        if (video) seek(c.start);
-                      }}
-                      style={{
-                        display: "block",
-                        width: "100%",
-                        textAlign: "left",
-                        padding: "8px 4px",
-                        fontWeight: i === sel ? 700 : 400,
-                      }}
-                    >
-                      <span className="what num">
-                        {ts(c.start, ",")} → {ts(c.end, ",")}
-                      </span>
-                      <br />
-                      {c.text || <em>(empty)</em>}
-                    </button>
-                  </li>
-                ))}
-            </ul>
-          </Section>
-          {bad >= 0 && (
-            <p className="what" role="status">
-              Cue {bad + 1} needs text and an end after its start.
-            </p>
-          )}
-          {err && (
-            <p className="err-inline" role="alert">
-              {err}
-            </p>
-          )}
-        </div>
+            <Section title={`Cues (${cues.length})`}>
+              {cues.length === 0 && (
+                <p className="what">Open a subtitle file, or open a video and add cues as it plays.</p>
+              )}
+              <ul className="list">
+                {cues
+                  .map((c, i) => [c, i] as const)
+                  .sort((a, b) => a[0].start - b[0].start)
+                  .map(([c, i]) => (
+                    <li key={i}>
+                      <button
+                        type="button"
+                        className="row"
+                        aria-current={i === sel}
+                        onClick={() => {
+                          setSel(i);
+                          if (video) seek(c.start);
+                        }}
+                        style={{
+                          display: "block",
+                          width: "100%",
+                          textAlign: "left",
+                          padding: "8px 4px",
+                          fontWeight: i === sel ? 700 : 400,
+                        }}
+                      >
+                        <span className="what num">
+                          {ts(c.start, ",")} → {ts(c.end, ",")}
+                        </span>
+                        <br />
+                        {c.text || <em>(empty)</em>}
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            </Section>
+            {bad >= 0 && (
+              <p className="what" role="status">
+                Cue {bad + 1} needs text and an end after its start.
+              </p>
+            )}
+            {err && (
+              <p className="err-inline" role="alert">
+                {err}
+              </p>
+            )}
+          </div>
+        )}
       </main>
       <ActionBar>
         <Button onClick={add}>Add cue{video ? " here" : ""}</Button>

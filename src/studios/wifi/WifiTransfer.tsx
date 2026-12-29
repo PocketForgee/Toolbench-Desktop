@@ -1,5 +1,6 @@
 // Wi-Fi File Transfer: the engine serves files on the LAN address only (crates/engine/src/wifi.rs), behind a random
 // token that the QR code and the address carry. Leaving this screen stops it; so do 30 idle minutes.
+import { PC } from "../../ui/motion";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { pickFiles, saveFiles, savedIn } from "../../core/files";
@@ -11,7 +12,7 @@ import { useHold } from "../../shell/unsaved";
 import { matrixSvg, qrMatrix } from "../../tools/_lib/qr";
 import { svgSrc } from "../../tools/_lib/svg";
 import { toast } from "../../ui/feedback";
-import { About, copyText, errorText, type AnyDef } from "../../templates/common";
+import { Ready, copyText, errorText, type AnyDef } from "../../templates/common";
 import { Button, Card, Section } from "../../ui/kit";
 
 type Got = { path: string; name: string; size: number; mime: string };
@@ -82,13 +83,20 @@ export default function WifiTransfer({ def }: { def: AnyDef }) {
   return (
     <>
       <main className="main screen">
-        <About def={def} />
+        <Ready
+          def={def}
+          when={!running}
+          title="Send files over Wi-Fi"
+          button={status ? "Start again" : "Start"}
+          disabled={busy}
+          onPick={() => void start()}
+        />
         {err && (
           <p className="err-inline" role="alert">
             {err}
           </p>
         )}
-        {!running && (
+        {!running && !PC && (
           <Card>
             <p style={{ margin: 0 }}>
               Put both devices on the same Wi-Fi and tap Start. On the other device, scan the code with its camera or

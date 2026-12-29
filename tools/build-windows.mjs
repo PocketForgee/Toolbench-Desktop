@@ -2,7 +2,7 @@
 // Tauri calls this back with --parts for what goes into the app: the type check, the pages and the Explorer menu
 // extension, all at once. Numbers and reasons: context/DECISIONS.md, "Windows builds".
 import { spawn } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism, freemem } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -21,6 +21,22 @@ function run(name, command) {
       else done();
     }),
   );
+}
+
+// The licences ask that this goes with the app, and Settings doesn't show it on Windows.
+function notices() {
+  const list = JSON.parse(readFileSync(path.join(root, "src/data/licences.json"), "utf8"));
+  const lgpl = readFileSync(path.join(root, "third_party/ffmpeg/COPYING.LGPLv2.1"), "utf8");
+  return [
+    "Toolbench uses the open-source software listed here.",
+    "",
+    "FFmpeg and LAME are under the LGPL. FFmpeg, with LAME inside it, is separate DLL files here that can be replaced.",
+    "Their source is at https://ffmpeg.org and https://lame.sourceforge.io. The LGPL is at the end of this file.",
+    "",
+    ...list.map((x) => `${x.name} ${x.version}: ${x.licence}`),
+    "",
+    lgpl,
+  ].join("\n");
 }
 
 // Thin LTO works on every core and reaches nearly the size of one-core "fat" LTO, which took 6 of the 8 minutes.
@@ -42,6 +58,7 @@ try {
     const bin = path.join(root, "src-tauri/win-bin");
     mkdirSync(bin, { recursive: true });
     copyFileSync(path.join(target, "release/toolbench_menu.dll"), path.join(bin, "toolbench-menu.dll"));
+    writeFileSync(path.join(bin, "THIRD-PARTY-NOTICES.txt"), notices());
   } else {
     console.log(`[build] ${process.env.CARGO_BUILD_JOBS} jobs`);
     await run("app and installer", "pnpm tauri build");

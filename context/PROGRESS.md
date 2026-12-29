@@ -4,7 +4,7 @@ Last updated: 2026-12-23
 
 ## Now
 
-**Windows app built, awaiting the user's tests.** The Android app is finished (phases 1 to 10, release files in `playstore/`). The Windows app runs the same tools, templates, studios and engine in its own desktop shell. Its look and motion were reworked on 2026-12-23. The installer is in `out/`.
+**Windows app built, awaiting the user's tests.** The Android app is finished (phases 1 to 10, release files in `playstore/`). The Windows app runs the same tools, templates, studios and engine in its own desktop shell. It was redesigned on 2026-12-23, with its own icon set (`DESIGN.md` 4.1, 6.1, 7.2). The installer is in `out/`.
 
 ## Phases
 
@@ -68,6 +68,7 @@ Android: 991 of 991 built. All: 1000 of 1000.
 | `crates/engine/` | The Rust engine, shared |
 | `src/shell/Quick.tsx`, `src/core/explorer.ts`, `src-tauri/src/quick.rs`, `crates/explorer-menu/` | Toolbench in Explorer's right-click menu: the small window, the rules for each tool, saving beside the original, the DLL Explorer loads |
 | `tools/build-windows.mjs` | The Windows installer: `pnpm build:windows` |
+| `desktop-assets/` | Microsoft Store images, package icons and the Partner Center text |
 | `android-plugin/` | Device access: Kotlin on Android, `src/desktop.rs` on Windows, the same command names |
 | `src-tauri/` | The Tauri app; `src/shell.rs` has the tray, hotkey, updater and opened files |
 | `third_party/ffmpeg/` | FFmpeg build scripts for both platforms |

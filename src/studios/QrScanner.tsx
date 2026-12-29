@@ -5,7 +5,7 @@ import { byteFile, pickFiles, shareText } from "../core/files";
 import { ActionBar } from "../shell/frame";
 import { useOpener } from "../shell/opener";
 import { readPayload } from "../tools/_lib/qr";
-import { About, copyText, errorText, type AnyDef } from "../templates/common";
+import { Ready, copyText, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Section } from "../ui/kit";
 
 type Found = { text: string; from: string };
@@ -120,7 +120,14 @@ export default function QrScanner({ def }: { def: AnyDef }) {
   return (
     <>
       <main className="main screen">
-        <About def={def} />
+        <Ready
+          def={def}
+          when={!stream && !found}
+          title="Scan a QR code"
+          button="Use the camera"
+          onPick={() => void camera()}
+          more={["Pick photo", () => void photo()]}
+        />
         <canvas ref={canvas} hidden />
         {stream && (
           <Card>

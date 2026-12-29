@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- ?kind=hero     16:9 Super hero art: no text and no app screens (Microsoft's rule), the subject in the centre
+     ?kind=feature  the titled graphic, same layout as the Play feature graphic
+     ?kind=poster   2:3 poster art: name and subject in the top two thirds
+     ?kind=mark&w=&h=&k=&r=  the app mark on amber: k scales the drawing, r rounds the corners -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="theme.css" />
+    <style>
+      .panel { position: absolute; background: #f4d58f; border: 6px solid #222126; border-radius: 44px; box-shadow: 20px 20px 0 rgba(34, 33, 38, 0.15); display: grid; place-items: center; }
+      .panel svg { display: block; }
+      body.mark { background: none; }
+      body.mark #plate { position: absolute; inset: 0; background: #f4d58f; display: grid; place-items: center; }
+      .name { position: absolute; font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
+      .line { position: absolute; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+      .note { position: absolute; }
+    </style>
+  </head>
+  <body>
+    <script src="../raw/icons.js"></script>
+    <script type="module">
+      const q = new URLSearchParams(location.search);
+      const kind = q.get("kind");
+      document.body.className = kind;
+      // The mark without its amber square, cropped to the drawing.
+      const mark = (w) => MARK.replace(/<rect width="1024" height="1024"[^>]*>/, "").replace(/viewBox="[^"]*"/, 'viewBox="92 80 840 880"').replace("<svg", `<svg width="${w}"`);
+      const tile = (i, x, y, s) => {
+        const t = ICONS[i % ICONS.length];
+        const tilt = ((i * 37) % 9) - 4;
+        return `<div class="tile" style="--s:${s}px;--bg:${t.bg};background:${t.bg};left:${x - s / 2}px;top:${y - s / 2}px;transform:rotate(${tilt}deg)"><svg viewBox="0 0 24 24">${t.svg}</svg></div>`;
+      };
+      let html = "";
+      if (kind === "hero") {
+        let i = 0;
+        for (let r = 0; r < 6; r++)
+          for (let c = 0; c < 10; c++)
+            if (!(r > 0 && r < 4 && c > 2 && c < 7)) html += tile(i++, 96 + c * 192, 108 + r * 192, 132);
+        html += `<div class="panel" style="left:596px;top:226px;width:728px;height:536px">${mark(520)}</div>`;
+      } else if (kind === "feature") {
+        html = `<div class="panel" style="left:190px;top:260px;width:560px;height:560px">${mark(450)}</div>
+          <div class="name" style="left:830px;top:318px;font-size:196px">Toolbench</div>
+          <div class="line" style="left:840px;top:562px;font-size:76px"><em>1,003</em> tools. One app.</div>
+          <div class="note" style="left:842px;top:676px;font-size:74px">nothing leaves this PC</div>`;
+      } else if (kind === "poster") {
+        html = `<div class="panel" style="left:60px;top:56px;width:600px;height:436px;border-width:5px">${mark(410)}</div>
+          <div class="name" style="left:60px;top:530px;font-size:121px">Toolbench</div>
+          <div class="line" style="left:66px;top:666px;font-size:41px"><em>1,003</em> tools. One app.</div>`;
+        for (let i = 0; i < 15; i++) html += tile(i, 112 + (i % 5) * 124, 812 + Math.floor(i / 5) * 124, 88);
+      } else {
+        const [w, h, k, r] = ["w", "h", "k", "r"].map((x) => Number(q.get(x)));
+        html = `<div id="plate" style="border-radius:${r}px">${mark(Math.min(w, h) * k)}</div>`;
+      }
+      document.body.insertAdjacentHTML("beforeend", html);
+    </script>
+  </body>
+</html>

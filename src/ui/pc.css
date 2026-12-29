@@ -766,3 +766,43 @@ dialog.menu .picklist button:focus-visible {
   justify-self: start;
   min-height: 32px;
 }
+
+/* ---------- icons: drawn for this app (src/design/pcIcons.ts) ----------
+   .f is the part filled with paper, .k the part filled with ink; a tool's action is cut free of its subject by a halo in
+   the colour behind the icon, --b. */
+html.pc {
+  --b: var(--card);
+}
+html.pc .i .f {
+  fill: var(--icf, color-mix(in srgb, currentColor 14%, transparent));
+}
+html.pc .i .k {
+  fill: currentColor;
+  stroke: none;
+}
+html.pc .i .halo * {
+  fill: var(--b);
+  stroke: var(--b);
+  stroke-width: 5.5;
+}
+html.pc .i .mk {
+  stroke-width: 2;
+}
+html.pc :is(.ico, .fl-tool, .fcard-i) {
+  --icf: #fffdf6;
+}
+html.pc .ico {
+  --b: color-mix(in srgb, var(--h) 82%, var(--card));
+  background: var(--b);
+  color: var(--on-pastel);
+}
+html.pc[data-theme="dark"] .ico {
+  background: var(--b);
+  color: var(--on-pastel);
+}
+html.pc[data-theme="dark"] :is(.ico, .fl-tool, .fcard-i) {
+  --icf: color-mix(in srgb, #fffdf6 78%, var(--h));
+}
+html.pc .ico svg {
+  color: inherit;
+}

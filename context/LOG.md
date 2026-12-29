@@ -1102,3 +1102,23 @@ The user reported that PDF to Word was very inaccurate: tables, entries, semicol
 - **New packages:** none.
 - **Checks:** typechecks, eslint, prettier, clippy, rustfmt and Rust tests pass. The unit tests pass, but in full runs one slow test at a time went over its 5 s limit (RSA 4096-bit keys, then JSON to Zod) and passed when run alone. No test was changed.
 - **Not checked, for the user:** everything on screen, in both themes.
+
+## 2026-12-23: Windows redesign and icon set
+
+- **Built:** `src/design/pcIcons.ts` (icon set), `src/ui/pcStart.tsx` (start screens, file cards, examples, sound drawings, document gallery), new Home, tool pages for every template, instruments, folder and camera tools, Library with opened files, one-column Settings, sidebar tiles, `recent_files` and `clear_recent_files` in the plugin.
+- **Looked at:** screenshots in a headless browser with a stand-in for the Rust side: every studio, tracker and converter page at 1600×900; each kind of screen in light and dark at sizes between 480×420 and 2560×1300, one at 200% scaling.
+- **Checks:** typecheck, eslint, prettier, 6,464 unit tests (2 new in `tests/pc-icons.test.ts`), Rust fmt, clippy and tests. The phone bundle holds none of the new screens or icons.
+- **New packages:** none.
+- **Not done:** the installed app was not run; camera, microphone, recording and Wi-Fi tools were only seen before they start.
+
+- **After the redesign:** the Open-source licences row is off Settings on Windows; `tools/build-windows.mjs` writes `THIRD-PARTY-NOTICES.txt` into the install folder instead.
+- **"Buy me a coffee"** button in the Windows top bar (`open_coffee` in `src-tauri/src/desktop.rs`), in place of "Works offline".
+
+## 2026-12-24: Microsoft Store images and listing text
+
+- **Built:** `desktop-assets/`: 10 captioned screenshots (4K), the same screens plain, tile icon, box art, poster, Super hero art, a titled graphic, 72 MSIX package icons, and `MICROSOFT-STORE-DETAILS.txt` for Partner Center. How to re-run: `desktop-assets/README.md`.
+- **For other apps:** `desktop-assets/STORE-ASSETS-PLAYBOOK.md` holds the method, the skills used and general versions of the scripts. Tried from the file alone with a test page and with the Toolbench test build.
+- **Look:** that of the Play images. The app mark is left off the screenshots and the Super hero art has no text, because Microsoft's image guidance asks for that.
+- **Real screens:** taken from a debug build with its own identifier (`com.ultimatetoolkit.shots`), with real files and real results. Running the normal build by script writes to the user's own app data: a first try added 7 recent tools there, which were removed again.
+- **Seen on the way, not changed:** CSV Charts and Chart Maker show the SVG code above the drawn chart; in CSV Studio the column headers don't line up with the values.
+- **Before submitting:** the privacy page covers only Android and mentions ads; the right-click menu needs its own version in the MSIX package.

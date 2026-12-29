@@ -2,7 +2,9 @@
 // mark, loan tools the bank, and so on. The kind feeds the filter chips in a group's list. First match wins,
 // so the specific rules come before the broad ones; anything unmatched keeps its group's icon.
 import type { CatalogTool } from "../core/types";
+import { PC } from "../ui/motion";
 import { CAT_ICON, type IconName } from "./icons";
+import { drawingOf } from "./pcIcons";
 
 type Rule = [test: RegExp, icon: IconName, kind: string];
 
@@ -261,6 +263,8 @@ export function lookOf(t: Pick<CatalogTool, "id" | "category">): Look {
   if (!l) {
     const r = RULES.find(([re]) => re.test(t.id));
     l = r ? { icon: r[1], kind: r[2] } : { icon: CAT_ICON[t.category] ?? "file", kind: "More" };
+    // The Windows app draws each tool's own icon; the kind stays the same.
+    if (PC) l.icon = (drawingOf(t) as IconName | null) ?? l.icon;
     memo.set(t.id, l);
   }
   return l;

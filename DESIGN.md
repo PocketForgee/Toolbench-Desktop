@@ -147,15 +147,15 @@ Spacing inside a group is always smaller than spacing between groups.
 |---|---|
 | Title bar | Our own, 40 tall, `--paper`, no line under it. The toolbox mark (20) and "Toolbench" on the left in the hand font (21, `--ink2`); thin minimise, maximise/restore and close on the right, 46 wide each. Close turns Windows' red on hover. Both halves fade when another window is in front. Moving, double-click, the right-click menu, snap layouts and edge resizing work as in any window |
 | Sidebar | 248 wide, or 60 with icons only (button at the left of the top bar, or Ctrl B; the choice is kept). `--side` background, hairline and a 14 radius where it meets the page. The icons stay in place while the names fade |
-| Sidebar contents | Search button 36 → nav rows 34 (gap 2) → "Tools" label (24 above, 8 below) → group rows 34 with dot, name and right-aligned count → footer. With icons only, a group shows its `CAT_ICON` and every item's name appears beside it on hover or keyboard focus |
-| Top bar | 52 tall. The hairline under it appears as the page scrolls beneath it. Contents in order: sidebar button, Back, breadcrumb, Ctrl K hint, spacer, "Works offline", theme button |
+| Sidebar contents | Search button 36 → nav rows 34 (gap 2) → "Tools" label (24 above, 8 below) → group rows 34 with the group's icon on its pastel (24, radius 7), name and right-aligned count → footer. With icons only, every item's name appears beside it on hover or keyboard focus |
+| Top bar | 52 tall. The hairline under it appears as the page scrolls beneath it. Contents in order: sidebar button, Back, breadcrumb, Ctrl K hint, spacer, "Needs internet" (online tools only), theme button, "Buy me a coffee" (`--p-peach`, `--on-pastel` text; the cup alone under 720 wide) |
 | Scrolling | The page area scrolls, not the window, so the scrollbar sits below the title and top bars |
-| Content | Fills the window: no maximum width. Side padding 32 (44 from 2200, 20 below 860) |
-| Hero | From 1700 of page width, three columns: text, drop area, Pinned / Recent / Pipelines. Below that two columns, and one below 1060 |
+| Content | Side padding 32 (44 from 2200, 20 below 860). Pages are centred and stop growing where they still read well: Home and groups 1720, Library 1440, Settings 920, trackers and plain tools 960, other tool pages 1440 to 1840. Editors and viewers with something open use the whole width |
+| Hero | Home opens with the title and its two actions, then a row with the drop area and the pinned tools as tiles, then a row with recent tools, recent files and pipelines, each a card. One column on narrow pages |
 | Tool cells | 48 tall: icon, name, tag. A star at the end pins the tool: always there when pinned, otherwise under the mouse. The keyboard has the same star on the tool's page |
 | Tool groups | 72 below the hero, 40 between groups. As many columns as fit at 250 each, three full rows shown (at least 12 tools), then "Show all N" |
-| Lists | Groups, Library and Settings use as many columns as fit |
-| Tool pages | The workspace takes 60% of the page, between 1180 and 1900 (46%, 800 to 1280, for one-column tools). The room left on the right holds "More in this group", Pinned and Recent. Narrower pages give the workspace everything |
+| Lists | Groups and Library use as many columns as fit. Settings is one column: an icon, what the row does, its control at the right |
+| Tool pages | The tool is the page. Other tools are one "Related" line at the bottom (six at most, and a link to the group). See 7.2 |
 | Editors and viewers | Take the whole page and its height, with the picture, chart or code beside its controls |
 | Breakpoints | By the page area's width (container queries), so the sidebar counts: ≤1060 hero stacks, ≤800 workspaces stack, ≤560 smaller headings. Window ≤1020: the sidebar keeps to icons, and its button lays the full one over the page |
 | Smallest window | 480 × 420, so it also fits a 1080p screen at 200% scaling |
@@ -235,6 +235,16 @@ Right-clicking a folder, the empty space inside one or a drive shows **Toolbench
 - **No icons in tinted squares.** The pinned star is the only exception: its fill becomes `--p-amber`.
 - A group uses its `CAT_ICON` icon and its pastel dot. The dot is 10–14, with a slightly irregular radius and a 1.5px ink ring.
 
+### 6.1 Windows
+
+Windows has its own set, drawn for the app in `src/design/pcIcons.ts`. Android keeps the set above, and none of the Windows set is in its bundle.
+
+- 24×24, 1.75 stroke, round caps and joins, slightly uneven corners. A part can be filled with paper so a shape in front covers what is behind it, or with ink for small solid marks.
+- **A tool's icon is a subject and an action**: a film strip with scissors trims, with a speaker it takes the sound out. The action sits at the lower right and is cut free of the subject by a gap in the colour of the tile.
+- No two tools of a group share a drawing. `tests/pc-icons.test.ts` checks this for every tool.
+- Sizes: 16 in the sidebar, 18 to 24 in rows, 26 to 36 on tiles and cards, 52 in the drawing on a start screen.
+- **Tool and group icons sit on their group's pastel** as a rounded tile. The ink on it is `--on-pastel` in both themes. Navigation and action icons have no tile. Settings rows use a `--raised` tile.
+
 ---
 
 ## 7. Components
@@ -287,6 +297,21 @@ Right-clicking a folder, the empty space inside one or a drive shows **Toolbench
 - An inline error has an icon and a 5% wash of `--bad`.
 - A compressor's result leads with the figure and its before and after bars. Other tools show the file, its size and whether it is saved.
 - In the palette, what was typed is marked with `--hl`, and tools have their icon on the group's pastel.
+
+### 7.2 Windows tool pages
+
+| Page | What it shows |
+|---|---|
+| **Start screen** (a tool that takes files, before it has one) | A large drop area: what goes in, the tool and what comes out, drawn; a title, one sentence, the button, the formats. Beside it the tool's options, or what it can do. Below it files opened before that it takes, or the steps |
+| **Files added** | Photos as a grid of cards, other files as rows, with a place to add more. Options beside them |
+| **Finished** | The result on the left as pictures or papers. On the right what was saved, and up to eight tools to continue with; the rest open on request |
+| **Text tools** | Text, result and options as panes. Until there is text the result pane runs one of the tool's own examples, marked "For example" |
+| **Generators** | The result large, the options beside it |
+| **Instruments** (timers, sound, tuner, clock) | A dial card on the left as tall as the window allows, settings beside it. Sound tools draw the sound from their real numbers |
+| **Folder, camera and switch tools** | A start screen with their own drawing. Nothing is offered to drop |
+| **Saved documents** | Cards on the group's pastel, the first one makes a new document |
+
+Nothing invented is shown as if it were real: examples are labelled, and recent files are the user's own.
 
 ---
 

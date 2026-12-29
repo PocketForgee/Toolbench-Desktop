@@ -145,3 +145,24 @@ The user asked for the desktop app to be as beautiful as possible, with better c
 - **The line-drawing tick** animates `stroke-dashoffset`, which DESIGN.md §9 didn't list. It is now named there as the one exception.
 - **Group headers** use the icon on its pastel, as Browse has since 2026-12-14, instead of the dot. The sidebar keeps the dots.
 - **Phone.** Every branch is behind `PC` in `motion.ts`, which is `false` in the phone's build, so the code is dropped from it.
+
+## 2026-12-23: Windows redesign and icon set
+
+The user found the look-and-motion round still empty and list-like. Research is in `DESKTOP-RESEARCH.md`; the rules are in `DESIGN.md` 4.1, 6.1 and 7.2.
+
+- **Pages have a maximum width.** This reverses "fills the window". On a 2560 screen the old pages stretched controls and left holes between them.
+- **The column of other tools is gone.** One "Related" line at the bottom of the page replaces it, so the tool is the heaviest thing on its page.
+- **A start screen instead of an empty drop area**: a drawing of what the tool does, its options or abilities, and files opened before.
+- **Windows remembers files that were opened** (path, name, size), in `recent-files.json` in the app's data folder on this PC. It is not sent anywhere, files that are gone are left out, and Settings, "Clear recent" empties it.
+- **A separate icon set for Windows.** Tool icons are composed from a subject and an action, so 1,003 tools stay distinct without 1,003 drawings. Icons on pastel tiles are allowed on Windows; `DESIGN.md` 6 still forbids them on Android.
+- **Colour tokens are unchanged.**
+- **Phone.** Wrappers added to shared studios are plain `div`s or `.ws-side` (`display: contents`). Two texts changed on the phone too: "No entrys yet" is now "No entries yet".
+- **Not changed on Android:** QR Code Generator shows no picture of the code there, because the tool defines no preview. Windows now draws it.
+
+## 2026-12-23: No licences row in Windows Settings
+
+The user asked for the row to go. FFmpeg and LAME are LGPL and need their notice to ship with the app, so the build writes the list and the LGPL text to `THIRD-PARTY-NOTICES.txt` in the install folder. Android keeps the row.
+
+## 2026-12-23: "Buy me a coffee" on Windows
+
+The user asked for it. A button at the right of the top bar opens https://buymeacoffee.com/pocketforgee in the browser; the app itself makes no request. Nothing is given in return, which Microsoft Store policy 10.8.2 needs for outside donations. Windows only, because Google Play has its own payment rules. "Works offline" left the top bar; "Needs internet" still shows on online tools.

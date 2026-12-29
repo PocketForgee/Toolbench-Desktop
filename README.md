@@ -112,7 +112,7 @@ pnpm size                 # bundle size report
 
 ## Open-source parts
 
-Settings → About → Open-source licences lists every third-party component: Rust crates, npm packages, native libraries and fonts. `tools/licences.mjs` generates that list and stops with an error if a GPL component appears. FFmpeg and LAME are LGPL and ship as separate shared libraries. Their sources and build script are in `third_party/ffmpeg/`.
+On Android, Settings → About → Open-source licences lists every third-party component: Rust crates, npm packages, native libraries and fonts. On Windows the same list is `THIRD-PARTY-NOTICES.txt` in the install folder. `tools/licences.mjs` generates that list and stops with an error if a GPL component appears. FFmpeg and LAME are LGPL and ship as separate shared libraries. Their sources and build script are in `third_party/ffmpeg/`.
 
 ## Contact
 

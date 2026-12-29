@@ -119,7 +119,7 @@ export default function VoiceRecorder({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <div style={{ textAlign: "center", padding: "12px 0" }} role="status">
+        <div className="dial" style={{ textAlign: "center", padding: "12px 0" }} role="status">
           <div className="big num" style={{ fontSize: 56 }}>
             {clockOf(ms)}
           </div>
@@ -128,28 +128,30 @@ export default function VoiceRecorder({ def }: { def: AnyDef }) {
             <i style={{ transform: `scaleX(${Math.max(0.02, bar)})`, transition: "transform 80ms linear" }} />
           </div>
         </div>
-        <Section title="Settings">
-          <Segmented<"clean" | "raw">
-            label="Sound"
-            value={clean ? "clean" : "raw"}
-            choices={[
-              ["clean", "Voice (less noise)"],
-              ["raw", "Music (untouched)"],
-            ]}
-            onChange={(v) => setClean(v === "clean")}
-            disabled={state !== "idle"}
-          />
-          <Segmented<Fmt>
-            label="Save as"
-            value={fmt}
-            choices={[
-              ["mp3", "MP3"],
-              ["m4a", "M4A"],
-              ["original", "As recorded (smallest)"],
-            ]}
-            onChange={setFmt}
-          />
-        </Section>
+        <div className="ws-side">
+          <Section title="Settings">
+            <Segmented<"clean" | "raw">
+              label="Sound"
+              value={clean ? "clean" : "raw"}
+              choices={[
+                ["clean", "Voice (less noise)"],
+                ["raw", "Music (untouched)"],
+              ]}
+              onChange={(v) => setClean(v === "clean")}
+              disabled={state !== "idle"}
+            />
+            <Segmented<Fmt>
+              label="Save as"
+              value={fmt}
+              choices={[
+                ["mp3", "MP3"],
+                ["m4a", "M4A"],
+                ["original", "As recorded (smallest)"],
+              ]}
+              onChange={setFmt}
+            />
+          </Section>
+        </div>
         {takes.length > 0 && (
           <Section title="Recordings">
             {takes.map((t) => (

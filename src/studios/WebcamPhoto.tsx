@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { saveFiles, savedIn } from "../core/files";
 import { ActionBar } from "../shell/frame";
-import { About, errorText, type AnyDef } from "../templates/common";
+import { Ready, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Segmented } from "../ui/kit";
 import { cameraError, grab, openCamera, stamp, writeOut, type Facing } from "./camera";
 
@@ -72,7 +72,13 @@ export default function WebcamPhoto({ def }: { def: AnyDef }) {
   return (
     <>
       <main className="main screen">
-        <About def={def} />
+        <Ready
+          def={def}
+          when={!stream && !shot}
+          title="Take a photo"
+          button="Start camera"
+          onPick={() => void start()}
+        />
         {stream && (
           <Card>
             <div style={{ position: "relative" }}>

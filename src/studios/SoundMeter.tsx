@@ -71,7 +71,7 @@ export default function SoundMeter({ def }: { def: AnyDef }) {
     <>
       <main className="main screen">
         <About def={def} />
-        <div style={{ textAlign: "center", padding: "12px 0" }} role="status" aria-live="off">
+        <div className="dial" style={{ textAlign: "center", padding: "12px 0" }} role="status" aria-live="off">
           <div className="big num" style={{ fontSize: 64, lineHeight: 1.1 }}>
             {now == null ? "—" : now.toFixed(0)} <span style={{ fontSize: 24 }}>dB</span>
           </div>
@@ -90,14 +90,16 @@ export default function SoundMeter({ def }: { def: AnyDef }) {
             Min {fmt(stats.min)} · Average {stats.n ? (stats.sum / stats.n).toFixed(0) : "—"} · Max {fmt(stats.max)} dB
           </div>
         </div>
-        <Section title="Calibration">
-          <p className="what">
-            Phone microphones aren't calibrated, so readings are approximate (often ±5 dB) and very loud sounds are
-            capped by the mic. To calibrate, set the offset so a known sound (a meter beside the phone) reads the same
-            here.
-          </p>
-          <Slider label="Offset" value={offset} min={60} max={130} format={(v) => `+${v} dB`} onChange={setOffset} />
-        </Section>
+        <div className="ws-side">
+          <Section title="Calibration">
+            <p className="what">
+              Phone microphones aren't calibrated, so readings are approximate (often ±5 dB) and very loud sounds are
+              capped by the mic. To calibrate, set the offset so a known sound (a meter beside the phone) reads the same
+              here.
+            </p>
+            <Slider label="Offset" value={offset} min={60} max={130} format={(v) => `+${v} dB`} onChange={setOffset} />
+          </Section>
+        </div>
         {err && (
           <p className="err-inline" role="alert">
             {err}

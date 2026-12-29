@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- One Store screenshot, 1920x1080 CSS: real Toolbench windows (raw/*.png) under a caption.
+     ?img=home or img=a,b,c for small windows side by side; t=title with *one* accent word; s=subtitle -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="theme.css" />
+    <style>
+      h1 { position: absolute; left: 128px; top: 50px; font-size: 88px; }
+      p.sub { position: absolute; left: 132px; top: 152px; font-size: 34px; }
+      #wins { position: absolute; left: 128px; width: 1664px; top: 220px; display: flex; justify-content: center; gap: 72px; }
+      .win { border: 4px solid #222126; border-radius: 18px; overflow: hidden; background: #f6f4ec; box-shadow: 16px 16px 0 rgba(34, 33, 38, 0.14); }
+      .win img { display: block; width: 100%; }
+    </style>
+  </head>
+  <body>
+    <h1 id="t"></h1>
+    <p class="sub" id="s"></p>
+    <div id="wins"></div>
+    <script>
+      const q = new URLSearchParams(location.search);
+      const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      document.getElementById("t").innerHTML = esc(q.get("t") || "").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      document.getElementById("s").textContent = q.get("s") || "";
+      const imgs = (q.get("img") || "").split(",");
+      document.getElementById("wins").innerHTML = imgs
+        .map((i) => `<div class="win" style="width:${imgs.length > 1 ? 640 : 1664}px"><img src="../raw/${esc(i)}.png" alt=""></div>`)
+        .join("");
+    </script>
+  </body>
+</html>

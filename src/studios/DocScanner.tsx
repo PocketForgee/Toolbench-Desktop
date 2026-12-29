@@ -7,7 +7,7 @@ import { runJob } from "../core/jobs";
 import { ActionBar } from "../shell/frame";
 import { useOpener } from "../shell/opener";
 import { useUnsaved } from "../shell/unsaved";
-import { About, errorText, type AnyDef } from "../templates/common";
+import { Ready, errorText, type AnyDef } from "../templates/common";
 import { Button, Card, Section, Segmented } from "../ui/kit";
 import { cameraError, grab, openCamera, stamp, writeOut } from "./camera";
 
@@ -209,7 +209,14 @@ export default function DocScanner({ def }: { def: AnyDef }) {
   return (
     <>
       <main className="main screen">
-        <About def={def} />
+        <Ready
+          def={def}
+          when={!stream && !pages.length}
+          title="Scan paper into a PDF"
+          button="Scan a page"
+          onPick={() => void camera()}
+          more={["Add photos", () => void photos()]}
+        />
         {stream && (
           <Card>
             <video
